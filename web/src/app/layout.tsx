@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { parseLocale } from '@/shared/lib/cookies';
 import { parseTheme } from '@/shared/lib/theme';
 import { Providers } from './providers';
@@ -11,8 +11,10 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<'/'>) {
   const store = await cookies();
-  const locale = parseLocale(store.get('locale')?.value);
-  const theme = parseTheme(store.get('theme')?.value);
+  // the account's choice from proxy.ts, otherwise the last choice of this browser
+  const account = JSON.parse((await headers()).get('x-preferences') ?? '{}');
+  const locale = parseLocale(account.locale ?? store.get('locale')?.value);
+  const theme = parseTheme(account.theme ?? store.get('theme')?.value);
 
   return (
     <html lang={locale} data-theme={theme}>
