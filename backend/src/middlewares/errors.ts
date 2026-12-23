@@ -5,8 +5,10 @@ import { logger } from './logger.js';
 // Every error answer has this one shape.
 const errors = {
   bad_request: [400, 'Invalid request'],
+  forbidden: [403, 'Forbidden'],
   not_found: [404, 'Not found'],
   too_large: [413, 'Request body is too large'],
+  too_many_requests: [429, 'Too many requests'],
   server_error: [500, 'Internal server error'],
   service_unavailable: [503, 'Service unavailable'],
 } as const;

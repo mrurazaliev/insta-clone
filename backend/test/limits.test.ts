@@ -1,10 +1,20 @@
+import type { Server } from 'node:http';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 
 const perAddress = 600;
 
-async function sendMany(app: ReturnType<typeof createApp>, count: number, headers: (i: number) => string) {
+const servers: Server[] = [];
+
+// one listening server for hundreds of requests
+function start() {
+  const server = createApp().listen(0);
+  servers.push(server);
+  return server;
+}
+
+async function sendMany(app: Server, count: number, headers: (i: number) => string) {
   const statuses: number[] = [];
   for (let i = 0; i < count; i++) {
     statuses.push((await request(app).get('/api/anything').set('X-Forwarded-For', headers(i))).status);
@@ -12,12 +22,15 @@ async function sendMany(app: ReturnType<typeof createApp>, count: number, header
   return statuses;
 }
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  servers.splice(0).forEach((server) => server.close());
+});
 
 describe('[002-AC65] no more than 600 requests a minute from one address', () => {
   it('answers «too many requests» to the 601st', async () => {
     vi.stubEnv('TRUST_PROXY', '1');
-    const app = createApp();
+    const app = start();
 
     const first = await sendMany(app, perAddress, () => '1.1.1.1');
     const extra = await request(app).get('/api/anything').set('X-Forwarded-For', '1.1.1.1');
@@ -32,7 +45,7 @@ describe('[002-AC65] no more than 600 requests a minute from one address', () =>
 
 describe('[002-AC62] an address written by the sender is not believed', () => {
   it('ignores the header when there is no trusted proxy', async () => {
-    const app = createApp();
+    const app = start();
 
     const statuses = await sendMany(app, perAddress + 1, (i) => `10.0.${i >> 8}.${i & 255}`);
 
@@ -41,7 +54,7 @@ describe('[002-AC62] an address written by the sender is not believed', () => {
 
   it('believes only what the trusted proxy added', async () => {
     vi.stubEnv('TRUST_PROXY', '1');
-    const app = createApp();
+    const app = start();
 
     // the sender writes something new each time, the proxy adds the same real address
     const statuses = await sendMany(app, perAddress + 1, (i) => `10.0.${i >> 8}.${i & 255}, 3.3.3.3`);
