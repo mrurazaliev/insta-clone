@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "project": {
+    "name": "instagram",
+    "type": "monorepo",
+    "ui_language": "ru"
+  },
+  "commands": {},
+  "verify": {
+    "method": "browser",
+    "url": "http://localhost:3000",
+    "screenshots": "playwright"
+  },
+  "paths": {
+    "source": [
+      "backend/",
+      "web/"
+    ],
+    "tests": [
+      "apps/",
+      "packages/",
+      "services/",
+      "e2e/",
+      "backend/",
+      "web/"
+    ],
+    "protected": [
+      ".env",
+      ".env.*",
+      "node_modules/",
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.next/**"
+    ],
+    "generated": [
+      "docs/WORKFLOW.md"
+    ]
+  },
+  "branches": {
+    "base": "main",
+    "protected": [
+      "main"
+    ]
+  },
+  "quality": {
+    "e2e": null,
+    "mutation": null
+  },
+  "packages": []
+}
