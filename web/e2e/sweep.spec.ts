@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lowContrast } from './contrast';
 import { sections } from './sections';
 
@@ -40,6 +40,13 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
   await page.route(health, (route) => route.fulfill(up ? { status: 200, json: { ok: true } } : { status: 503, json: {} }));
   const check = async (screen: string) => expect(await lowContrast(page), screen).toEqual([]);
 
+  const checkHovered = async (button: Locator, screen: string) => {
+    await button.hover();
+    // wait for the colour to finish changing
+    await page.waitForTimeout(200);
+    await check(screen);
+  };
+
   // the checker must be able to fail: pale grey on white is found
   await page.goto('/no-such-page');
   await page.evaluate(() => {
@@ -58,6 +65,7 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
       for (const section of sections) {
         await openSection(page, section.path);
         await check(`${section.path} ${theme} ${width}`);
+        await checkHovered(page.getByRole('main').getByRole('link'), `hovered button of ${section.path} ${theme} ${width}`);
       }
 
       await page.getByRole('button', { name: 'Language' }).click();

@@ -22,12 +22,16 @@ export function lowContrast(page: Page) {
       return 0.2126 * x! + 0.7152 * y! + 0.0722 * z!;
     }
 
+    // the colour behind the text: half-transparent layers are mixed with what is under them
     function background(element: Element | null): number[] {
-      for (; element; element = element.parentElement) {
-        const colour = rgba(getComputedStyle(element).backgroundColor);
-        if (colour[3]! > 0.95) return colour;
-      }
-      return rgba(getComputedStyle(document.documentElement).colorScheme === 'dark' ? '#000' : '#fff');
+      if (!element) return rgba(getComputedStyle(document.documentElement).colorScheme === 'dark' ? '#000' : '#fff');
+
+      const colour = rgba(getComputedStyle(element).backgroundColor);
+      const alpha = colour[3]!;
+      if (alpha === 1) return colour;
+
+      const under = background(element.parentElement);
+      return [0, 1, 2].map((i) => colour[i]! * alpha + under[i]! * (1 - alpha));
     }
 
     const problems: string[] = [];
