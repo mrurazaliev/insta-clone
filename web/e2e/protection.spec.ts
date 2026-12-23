@@ -55,13 +55,19 @@ test('[001-AC34] a click on a javascript: link runs nothing', async ({ page }) =
 });
 
 test('[001-AC35] another site cannot show our site inside its page', async ({ page }) => {
+  // without this Chromium blocks the frame for its own reason, and the test would prove nothing
+  await page.context().grantPermissions(['local-network-access']);
+  const refusals: string[] = [];
+  page.on('console', (message) => refusals.push(message.text()));
+
   // 127.0.0.1 and localhost are two different sites to the browser
   await page.route('http://127.0.0.1:3100/foreign', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<iframe src="http://localhost:3100/" width="1200" height="600"></iframe>' }),
   );
 
   await page.goto('http://127.0.0.1:3100/foreign');
-  await page.waitForLoadState('networkidle');
 
+  // Chromium says why it refused the frame
+  await expect.poll(() => refusals.join(' ')).toContain('frame-ancestors');
   await expect(page.frameLocator('iframe').getByRole('navigation')).toHaveCount(0);
 });
