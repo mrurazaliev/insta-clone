@@ -29,3 +29,8 @@ export async function signUp(app: Express, changes: Record<string, unknown> = {}
 }
 
 export const getAccount = (app: Express, cookie: string) => request(app).get('/api/account').set('Cookie', cookie);
+
+export const login = (app: Express, name: string, pass = password) =>
+  request(app).post('/api/auth/login').send({ login: name, password: pass });
+
+export const logout = (app: Express, cookie: string) => request(app).post('/api/auth/logout').set('Cookie', cookie);
