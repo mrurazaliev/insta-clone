@@ -1,0 +1,32 @@
+import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
+import { logger } from './logger.js';
+
+// Every error answer has this one shape.
+const errors = {
+  bad_request: [400, 'Invalid request'],
+  not_found: [404, 'Not found'],
+  too_large: [413, 'Request body is too large'],
+  server_error: [500, 'Internal server error'],
+} as const;
+
+export function sendError(res: Response, code: keyof typeof errors) {
+  const [status, message] = errors[code];
+  res.status(status).json({ code, message });
+}
+
+export const notFound: RequestHandler = (_req, res) => {
+  sendError(res, 'not_found');
+};
+
+export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+
+  const status = Number(err?.status) || 500;
+
+  if (status === 413) return sendError(res, 'too_large');
+  if (status >= 400 && status < 500) return sendError(res, 'bad_request');
+
+  // details stay in the log, never in the answer
+  logger.error(err);
+  sendError(res, 'server_error');
+};
