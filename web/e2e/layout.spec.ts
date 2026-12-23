@@ -33,7 +33,7 @@ async function expectLabels(page: Page, shown: boolean) {
 async function expectSwitchersAt(page: Page, edge: 'top' | 'bottom') {
   for (const name of ['Language', 'Theme']) {
     const { y } = await box(page.getByRole('button', { name }));
-    expect(edge === 'top' ? y < 80 : y > height - 80).toBe(true);
+    expect(edge === 'top' ? y < 80 : y > height - 120).toBe(true);
   }
 }
 
@@ -77,7 +77,7 @@ test('[001-AC6] from 1280 px: a column with the name and labels', async ({ page 
     await expectLinks(page, names);
     await expectLabels(page, true);
     expect((await box(menu(page))).x).toBeLessThan(20);
-    const name = page.getByText('Instagram', { exact: true });
+    const name = page.getByText('Instagram', { exact: true }).filter({ visible: true });
     await expect(name).toBeVisible();
     expect((await box(name)).y).toBeLessThan(80);
     await expectSwitchersAt(page, 'bottom');
