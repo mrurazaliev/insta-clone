@@ -87,7 +87,9 @@ test.describe('a person who is logged in', () => {
     await page.route('**/api/account', async (route) => {
       if (route.request().method() !== 'PATCH') return route.continue();
       const dark = route.request().postDataJSON().theme === 'dark';
-      if (dark) await page.waitForTimeout(1000);
+      // the order of answers that is worst for each case
+      const delay = dark ? 1000 : lightIsSaved ? 0 : 1500;
+      await page.waitForTimeout(delay);
       await (!dark && lightIsSaved ? route.continue() : route.fulfill({ status: 500 }));
       answered += 1;
     });

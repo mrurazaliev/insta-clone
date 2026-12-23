@@ -142,6 +142,14 @@ describe('wrong passwords from one address', () => {
   });
 });
 
+it('[002-AC56] two very long logins are counted apart', async () => {
+  const long = 'a'.repeat(300);
+
+  expect(await wrong(5, long)).toEqual([401, 401, 401, 401, 401]);
+
+  expect((await loginFrom('1.1.1.1', `${long}b`)).status).toBe(401);
+});
+
 it('[002-AC56] a database failure is not counted as a wrong password', async () => {
   const name = uniqueName();
   const { prisma } = await import('../src/prisma.js');

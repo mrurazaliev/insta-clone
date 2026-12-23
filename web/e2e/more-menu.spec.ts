@@ -124,6 +124,28 @@ for (const [name, kind] of [
   });
 }
 
+test('[002-AC34] the message stays when a theme chosen before is saved after it', async ({ page }) => {
+  let saved = 0;
+  await page.route('**/api/auth/logout', (route) => route.fulfill({ status: 500 }));
+  await page.route('**/api/account', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.continue();
+    await page.waitForTimeout(1500);
+    await route.continue();
+    saved += 1;
+  });
+  await page.goto('/reels');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await page.getByRole('menuitemradio', { name: 'Light' }).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  const message = page.getByRole('alert').filter({ hasText: logoutFailed });
+  await expect(message).toBeVisible();
+
+  await expect.poll(() => saved).toBe(2);
+
+  await expect(message).toBeVisible();
+});
+
 test('[002-AC66] logout with a session that already ended shows login without an error', async ({ page, context, request }) => {
   await page.goto('/reels');
   await expect(page.getByRole('main').getByRole('link')).toBeVisible();
