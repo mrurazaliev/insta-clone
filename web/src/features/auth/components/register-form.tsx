@@ -1,21 +1,62 @@
 'use client';
 
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { errorData } from '@/shared/api/api-error';
+import type { TextKey } from '@/shared/lib/i18n';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { openPage } from '@/shared/lib/open-page';
+import { useAppSelector } from '@/shared/store/hooks';
 import { Button } from '@/shared/ui/button';
 import { PasswordField } from '@/shared/ui/password-field';
 import { TextField } from '@/shared/ui/text-field';
+import { useRegisterMutation } from '../api';
+import { registerSchema, type RegisterValues } from '../schema';
+import { useSendOnce } from '../use-send-once';
 import { OtherScreen } from './other-screen';
+
+const takenText = { email: 'error.emailTaken', username: 'error.usernameTaken' } as const;
 
 export function RegisterForm({ next }: { next?: string }) {
   const t = useT();
+  const preferences = useAppSelector((state) => state.preferences);
+  const [createAccount, { isLoading, isSuccess }] = useRegisterMutation();
+  const sendOnce = useSendOnce();
+  const { register, handleSubmit, setError, clearErrors, formState } = useForm<RegisterValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { email: '', username: '', password: '' },
+    reValidateMode: 'onSubmit',
+  });
+
+  const send = (values: RegisterValues) =>
+    sendOnce(async () => {
+      const { error } = await createAccount({ ...values, ...preferences });
+      if (!error) {
+        openPage('/');
+        return true;
+      }
+      for (const field of (errorData(error).fields ?? []) as (keyof typeof takenText)[]) {
+        setError(field, { message: takenText[field] });
+      }
+      return false;
+    });
+
+  // a change of a field removes its error
+  const field = (name: keyof RegisterValues) => {
+    const message = formState.errors[name]?.message as TextKey | undefined;
+    return { ...register(name, { onChange: () => clearErrors(name) }), error: message && t(message) };
+  };
 
   return (
     <>
-      <form method="post" noValidate className="flex flex-col gap-4">
-        <TextField label={t('auth.email')} name="email" type="email" autoComplete="email" />
-        <TextField label={t('auth.username')} name="username" autoComplete="username" autoCapitalize="none" />
-        <PasswordField label={t('auth.password')} name="password" autoComplete="new-password" />
-        <Button type="submit">{t('auth.signUp')}</Button>
+      {/* "post": sent before the scripts load, it must not put the password into the address */}
+      <form method="post" noValidate onSubmit={(event) => handleSubmit(send)(event)} className="flex flex-col gap-4">
+        <TextField label={t('auth.email')} type="email" autoComplete="email" {...field('email')} />
+        <TextField label={t('auth.username')} autoComplete="username" autoCapitalize="none" {...field('username')} />
+        <PasswordField label={t('auth.password')} autoComplete="new-password" {...field('password')} />
+        <Button type="submit" disabled={isLoading || isSuccess}>
+          {t('auth.signUp')}
+        </Button>
       </form>
       <OtherScreen question={t('auth.haveAccount')} action={t('auth.login')} path="/login" next={next} />
     </>
