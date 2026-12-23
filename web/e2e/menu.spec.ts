@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { sections } from './sections';
 
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Main menu' });

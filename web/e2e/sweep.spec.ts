@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, prefer, test, type Locator, type Page } from './fixtures';
 import { lowContrast } from './contrast';
 import { sections } from './sections';
 
@@ -6,7 +6,7 @@ const health = '**/api/health';
 const widths = [360, 414, 767, 768, 1024, 1279, 1280, 1920];
 
 async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
-  await page.context().addCookies([{ name, value, url: 'http://localhost:3100' }]);
+  await prefer(page.request, { [name]: value });
 }
 
 async function openSection(page: Page, path: string) {

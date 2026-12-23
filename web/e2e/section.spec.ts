@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, prefer, test, type Page } from './fixtures';
 
 // spec 001, "Sections and texts"
 const empty = [
@@ -39,7 +39,7 @@ test('[001-AC17] while the answer is awaited, a placeholder is shown, not the em
 
 test('[001-AC18] with a real server and no data, each section shows its text and button', async ({ page }) => {
   for (const language of ['en', 'ru'] as const) {
-    await page.context().addCookies([{ name: 'locale', value: language, url: 'http://localhost:3100' }]);
+    await prefer(page.request, { locale: language });
 
     for (const section of empty) {
       await page.goto(section.path);

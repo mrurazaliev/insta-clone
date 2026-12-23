@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, prefer, test, type Locator, type Page } from './fixtures';
 import { sections } from './sections';
 
 const height = 800;
@@ -87,7 +87,7 @@ test('[001-AC6] from 1280 px: a column with the name and labels', async ({ page 
 test('[001-AC8] every icon has the name of its section, on hover and for screen readers', async ({ page }) => {
   for (const width of [360, 800]) {
     for (const language of ['en', 'ru'] as const) {
-      await page.context().addCookies([{ name: 'locale', value: language, url: 'http://localhost:3100' }]);
+      await prefer(page.request, { locale: language });
       await open(page, width);
 
       for (const section of sections) {

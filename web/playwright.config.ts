@@ -11,9 +11,10 @@ export default defineConfig({
   use: { baseURL: webUrl, ...devices['Desktop Chrome'] },
   webServer: [
     {
-      command: 'npx tsx --env-file-if-exists=.env src/server.ts',
+      // on the test database; TRUST_PROXY lets every test have its own address
+      command: 'npx tsx test/e2eServer.ts',
       cwd: '../backend',
-      env: { PORT: '4100' },
+      env: { PORT: '4100', TRUST_PROXY: '1' },
       port: 4100,
     },
     {

@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from './fixtures';
 
 const message = 'No internet connection';
 const emptyHome = 'Posts from people you follow will appear here.';
