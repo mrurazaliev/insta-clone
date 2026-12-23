@@ -1,6 +1,7 @@
 import express from 'express';
 import { errorHandler, notFound } from './middlewares/errors.js';
 import { requestLogger } from './middlewares/logger.js';
+import healthRouter from './routes/health.routes.js';
 
 export function createApp() {
   const app = express();
@@ -9,6 +10,8 @@ export function createApp() {
   app.use(requestLogger);
   // every body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
+
+  app.use('/api/health', healthRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);

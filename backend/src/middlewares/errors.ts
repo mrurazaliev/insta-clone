@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
+import { isDatabaseDown } from './databaseDown.js';
 import { logger } from './logger.js';
 
 // Every error answer has this one shape.
@@ -7,6 +8,7 @@ const errors = {
   not_found: [404, 'Not found'],
   too_large: [413, 'Request body is too large'],
   server_error: [500, 'Internal server error'],
+  service_unavailable: [503, 'Service unavailable'],
 } as const;
 
 export function sendError(res: Response, code: keyof typeof errors) {
@@ -28,5 +30,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
 
   // details stay in the log, never in the answer
   logger.error(err);
+  if (isDatabaseDown(err)) return sendError(res, 'service_unavailable');
   sendError(res, 'server_error');
 };
