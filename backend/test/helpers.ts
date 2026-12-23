@@ -12,7 +12,11 @@ export function newAccount(changes: Record<string, unknown> = {}) {
   return { email: `${username}@example.com`, username, password, locale: 'en', theme: 'device', ...changes };
 }
 
-export const register = (app: Express, body: object) => request(app).post('/api/auth/register').send(body);
+// a different visitor each time (believed only with TRUST_PROXY=1)
+export const uniqueAddress = () => `10.${[...randomBytes(3)].join('.')}`;
+
+export const register = (app: Express, body: object, address = uniqueAddress()) =>
+  request(app).post('/api/auth/register').set('X-Forwarded-For', address).send(body);
 
 // the "name=value" part of a cookie the server set, or its whole line with the attributes
 export function setCookie(res: { headers: Record<string, unknown> }, name: string) {

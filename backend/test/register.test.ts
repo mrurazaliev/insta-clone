@@ -1,11 +1,13 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/prisma.js';
 import { reservedUsernames } from '../src/validation/reservedUsernames.js';
 import { badEmails, badPasswords, badUsernames, goodEmails, goodPasswords, goodUsernames } from './fieldValues.js';
 import { newAccount, password, register, uniqueName } from './helpers.js';
 
+// more than 20 accounts are made here, so each comes from its own address
+vi.stubEnv('TRUST_PROXY', '1');
 const app = createApp();
 
 const row = (username: string) =>
