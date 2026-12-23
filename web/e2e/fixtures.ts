@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { test as base, type APIRequestContext, type BrowserContext } from '@playwright/test';
+import { test as base, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 
 export * from '@playwright/test';
 
@@ -44,3 +44,10 @@ export const test = base.extend<Fixtures>({
   extraHTTPHeaders: async ({}, provide) => provide({ 'X-Forwarded-For': visitorAddress() }),
   account: [async ({ context, guest }, provide) => provide(guest ? null : await signUp(context)), { auto: true }],
 });
+
+// picks a language or theme in the menu «More», then closes it
+export async function chooseInMore(page: Page, choice: string) {
+  await page.getByRole('button', { name: /^(More|Ещё)$/ }).click();
+  await page.getByRole('menuitemradio', { name: choice, exact: true }).click();
+  await page.keyboard.press('Escape');
+}

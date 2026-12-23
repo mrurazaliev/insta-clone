@@ -61,7 +61,7 @@ for (const [name, kind] of failures) {
   });
 }
 
-test('[002-AC73] without the check the last language and theme of the browser are used', async ({ page, context }) => {
+test('[002-AC73] without the check the last language and theme of the browser are used', async ({ page, context, account }) => {
   await context.addCookies([
     { name: 'locale', value: 'ru', url: webUrl },
     { name: 'theme', value: 'dark', url: webUrl },
@@ -72,6 +72,8 @@ test('[002-AC73] without the check the last language and theme of the browser ar
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Ещё' }).click();
+  await expect(page.getByRole('menu')).not.toContainText(account!.username);
 });
 
 test('[002-AC69] too many requests is said in the section, the person stays logged in', async ({ page }) => {

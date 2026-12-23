@@ -1,14 +1,11 @@
-import { expect, test, type Page } from './fixtures';
+import { chooseInMore, expect, test, type Page } from './fixtures';
 
 const white = 'rgb(255, 255, 255)';
 const black = 'rgb(0, 0, 0)';
 
 const background = (page: Page) => page.locator('body');
 
-async function choose(page: Page, name: 'Light' | 'Dark' | 'Device') {
-  await page.getByRole('button', { name: 'Theme' }).click();
-  await page.getByRole('menuitemradio', { name, exact: true }).click();
-}
+const choose = (page: Page, name: 'Light' | 'Dark' | 'Device') => chooseInMore(page, name);
 
 test('[001-AC13] with no choice, or «Device», the site follows the device theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });

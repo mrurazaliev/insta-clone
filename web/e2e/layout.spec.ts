@@ -30,14 +30,13 @@ async function expectLabels(page: Page, shown: boolean) {
   }
 }
 
-async function expectSwitchersAt(page: Page, edge: 'top' | 'bottom') {
-  for (const name of ['Language', 'Theme']) {
-    const { y } = await box(page.getByRole('button', { name }));
-    expect(edge === 'top' ? y < 80 : y > height - 120).toBe(true);
-  }
+// since 002 language and theme are in the menu «More»
+async function expectMoreAt(page: Page, edge: 'top' | 'bottom') {
+  const { y } = await box(page.getByRole('button', { name: 'More' }));
+  expect(edge === 'top' ? y < 80 : y > height - 120).toBe(true);
 }
 
-test('[001-AC4] under 768 px: six icons below, name, notifications and switchers above', async ({ page }) => {
+test('[001-AC4] under 768 px: six icons below, name, notifications and «More» above', async ({ page }) => {
   for (const width of [360, 767]) {
     await open(page, width);
 
@@ -48,7 +47,7 @@ test('[001-AC4] under 768 px: six icons below, name, notifications and switchers
     const top = page.getByRole('banner');
     await expect(top.getByText('Instagram')).toBeVisible();
     await expect(top.getByRole('link', { name: 'Notifications' })).toBeVisible();
-    await expectSwitchersAt(page, 'top');
+    await expectMoreAt(page, 'top');
   }
 });
 
@@ -66,7 +65,7 @@ test('[001-AC5] from 768 to 1279 px: a narrow column of icons', async ({ page })
     await expect(logo).toBeVisible();
     await expect(page.getByTitle('Instagram', { exact: true })).toBeVisible();
     expect((await box(logo)).y).toBeLessThan(80);
-    await expectSwitchersAt(page, 'bottom');
+    await expectMoreAt(page, 'bottom');
   }
 });
 
@@ -80,7 +79,7 @@ test('[001-AC6] from 1280 px: a column with the name and labels', async ({ page 
     const name = page.getByText('Instagram', { exact: true }).filter({ visible: true });
     await expect(name).toBeVisible();
     expect((await box(name)).y).toBeLessThan(80);
-    await expectSwitchersAt(page, 'bottom');
+    await expectMoreAt(page, 'bottom');
   }
 });
 

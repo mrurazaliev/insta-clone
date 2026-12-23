@@ -69,11 +69,11 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
         await checkHovered(page.getByRole('main').getByRole('link'), `hovered button of ${section.path} ${theme} ${width}`);
       }
 
-      await page.getByRole('button', { name: 'Language' }).click();
+      await page.getByRole('button', { name: 'More' }).click();
       await expect(page.getByRole('menu')).toBeVisible();
       // wait for the menu to finish appearing
       await page.waitForTimeout(300);
-      await check(`language menu ${theme} ${width}`);
+      await check(`menu «More» ${theme} ${width}`);
       await page.keyboard.press('Escape');
 
       await page.context().setOffline(true);
