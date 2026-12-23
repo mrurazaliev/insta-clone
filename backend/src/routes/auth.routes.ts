@@ -1,8 +1,11 @@
 import { Router } from 'express';
-import { register } from '../controllers/auth.controller.js';
+import { login, logout, register } from '../controllers/auth.controller.js';
 
-const router = Router();
+// for guests
+export const openAuthRouter = Router();
+openAuthRouter.post('/register', register); // POST /api/auth/register
+openAuthRouter.post('/login', login); // POST /api/auth/login
 
-router.post('/register', register); // POST /api/auth/register
-
-export default router;
+// needs login
+export const closedAuthRouter = Router();
+closedAuthRouter.post('/logout', logout); // POST /api/auth/logout

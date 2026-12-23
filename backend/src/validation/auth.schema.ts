@@ -18,4 +18,11 @@ export const registerSchema = z.object({
   theme: z.enum(['light', 'dark', 'device']),
 });
 
+// only what a login cannot be: the rules of registration are not checked here
+export const loginSchema = z.object({
+  login: z.string().trim().toLowerCase().min(1).max(254),
+  password: z.string().min(1).max(1024),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;

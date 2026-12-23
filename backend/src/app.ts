@@ -5,7 +5,7 @@ import { requestLogger } from './middlewares/logger.js';
 import { requireAccount } from './middlewares/requireAccount.js';
 import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
-import authRouter from './routes/auth.routes.js';
+import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
 import healthRouter from './routes/health.routes.js';
 
 export function createApp() {
@@ -28,10 +28,11 @@ export function createApp() {
   app.use(express.json({ limit: '100kb', type: () => true }));
 
   app.use('/api/health', healthRouter);
-  app.use('/api/auth', authRouter);
+  app.use('/api/auth', openAuthRouter);
 
   // everything below needs login: a new route is closed unless it is put above (ADR-0006)
   app.use(requireAccount);
+  app.use('/api/auth', closedAuthRouter);
   app.use('/api/account', accountRouter);
 
   // These two must come AFTER all routes

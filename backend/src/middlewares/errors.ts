@@ -6,6 +6,7 @@ import { logger } from './logger.js';
 const errors = {
   bad_request: [400, 'Invalid request'],
   login_required: [401, 'Login required'],
+  wrong_credentials: [401, 'Wrong login or password'],
   forbidden: [403, 'Forbidden'],
   not_found: [404, 'Not found'],
   taken: [409, 'Already taken'],

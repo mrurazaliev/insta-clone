@@ -1,8 +1,8 @@
 import { Prisma } from '../generated/prisma/client.js';
-import { hashPassword } from '../lib/passwords.js';
+import { hashPassword, unknownHash, verifyPassword } from '../lib/passwords.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
-import type { RegisterInput } from '../validation/auth.schema.js';
+import type { LoginInput, RegisterInput } from '../validation/auth.schema.js';
 import { reservedUsernames } from '../validation/reservedUsernames.js';
 
 // what an answer may say about an account (R-054)
@@ -21,6 +21,18 @@ export async function createAccount({ password, ...data }: RegisterInput) {
     }
     throw err;
   }
+}
+
+export async function checkPassword({ login, password }: LoginInput) {
+  const account = await prisma.account.findUnique({
+    // a username cannot hold "@"
+    where: login.includes('@') ? { email: login } : { username: login },
+    select: { ...publicFields, passwordHash: true },
+  });
+  const right = await verifyPassword(account?.passwordHash ?? (await unknownHash), password);
+
+  if (!account || !right) throw new ApiError('wrong_credentials');
+  return account;
 }
 
 async function ensureFree(email: string, username: string) {
