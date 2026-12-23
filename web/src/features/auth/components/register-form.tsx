@@ -11,8 +11,10 @@ import { Button } from '@/shared/ui/button';
 import { PasswordField } from '@/shared/ui/password-field';
 import { TextField } from '@/shared/ui/text-field';
 import { useRegisterMutation } from '../api';
+import { safeNext } from '../next-path';
 import { registerSchema, type RegisterValues } from '../schema';
 import { useSendOnce } from '../use-send-once';
+import { FormError } from './form-error';
 import { OtherScreen } from './other-screen';
 
 const takenText = { email: 'error.emailTaken', username: 'error.usernameTaken' } as const;
@@ -20,7 +22,7 @@ const takenText = { email: 'error.emailTaken', username: 'error.usernameTaken' }
 export function RegisterForm({ next }: { next?: string }) {
   const t = useT();
   const preferences = useAppSelector((state) => state.preferences);
-  const [createAccount, { isLoading, isSuccess }] = useRegisterMutation();
+  const [createAccount, { error, isLoading, isSuccess }] = useRegisterMutation();
   const sendOnce = useSendOnce();
   const { register, handleSubmit, setError, clearErrors, formState } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -30,12 +32,12 @@ export function RegisterForm({ next }: { next?: string }) {
 
   const send = (values: RegisterValues) =>
     sendOnce(async () => {
-      const { error } = await createAccount({ ...values, ...preferences });
-      if (!error) {
-        openPage('/');
+      const result = await createAccount({ ...values, ...preferences });
+      if (!result.error) {
+        openPage(safeNext(next));
         return true;
       }
-      for (const field of (errorData(error).fields ?? []) as (keyof typeof takenText)[]) {
+      for (const field of (errorData(result.error).fields ?? []) as (keyof typeof takenText)[]) {
         setError(field, { message: takenText[field] });
       }
       return false;
@@ -54,6 +56,7 @@ export function RegisterForm({ next }: { next?: string }) {
         <TextField label={t('auth.email')} type="email" autoComplete="email" {...field('email')} />
         <TextField label={t('auth.username')} autoComplete="username" autoCapitalize="none" {...field('username')} />
         <PasswordField label={t('auth.password')} autoComplete="new-password" {...field('password')} />
+        <FormError error={error} />
         <Button type="submit" disabled={isLoading || isSuccess}>
           {t('auth.signUp')}
         </Button>

@@ -21,4 +21,11 @@ export const registerSchema = z.object({
   password: z.string().min(1, required).min(8, 'error.passwordShort').max(128, 'error.passwordLong'),
 });
 
+// the rules of registration are not checked at login
+export const loginSchema = z.object({
+  login: z.string().trim().min(1, required),
+  password: z.string().min(1, required),
+});
+
+export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
