@@ -2,7 +2,9 @@ import express from 'express';
 import { errorHandler, notFound } from './middlewares/errors.js';
 import { createLimits } from './middlewares/limits.js';
 import { requestLogger } from './middlewares/logger.js';
+import { requireAccount } from './middlewares/requireAccount.js';
 import { sameSite } from './middlewares/sameSite.js';
+import accountRouter from './routes/account.routes.js';
 import authRouter from './routes/auth.routes.js';
 import healthRouter from './routes/health.routes.js';
 
@@ -27,6 +29,10 @@ export function createApp() {
 
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
+
+  // everything below needs login: a new route is closed unless it is put above (ADR-0006)
+  app.use(requireAccount);
+  app.use('/api/account', accountRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);
