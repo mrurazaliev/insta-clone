@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: root,
   // the browser talks only to the site, so login cookies stay first-party (ADR-0001)
   rewrites: async () => [{ source: '/api/:path*', destination: `${backend}/api/:path*` }],
+  // a menu click without internet waits, instead of showing the browser's error page
+  experimental: { useOffline: true },
 };
 
 export default nextConfig;
