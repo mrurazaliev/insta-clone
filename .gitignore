@@ -3,7 +3,7 @@
 node_modules/
 dist/
 .next/
-src/generated/
+**/src/generated/
 
 .env
 .env.*
