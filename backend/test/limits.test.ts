@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createApp } from '../src/app.js';
+import { signUp } from './helpers.js';
 import { startServer, stopServers } from './server.js';
 
 const perAddress = 600;
@@ -51,5 +53,23 @@ describe('[002-AC62] an address written by the sender is not believed', () => {
     const statuses = await sendMany(send, perAddress + 1, (i) => `10.0.${i >> 8}.${i & 255}, 3.3.3.3`);
 
     expect(statuses.at(-1)).toBe(429);
+  }, 60_000);
+});
+
+describe('[002-AC64] no more than 300 requests a minute from one account', () => {
+  it('answers «too many requests» to the 301st, whatever the address', async () => {
+    vi.stubEnv('TRUST_PROXY', '1');
+    const { cookie } = await signUp(createApp());
+    const other = await signUp(createApp());
+    const send = await startServer();
+    const ask = (i: number, who = cookie) => send('/api/anything', { Cookie: who, 'X-Forwarded-For': `10.1.${i >> 8}.${i & 255}` });
+
+    const statuses: number[] = [];
+    for (let i = 0; i < 300; i++) statuses.push((await ask(i)).status);
+    const extra = await ask(300);
+
+    expect(statuses).not.toContain(429);
+    expect([extra.status, extra.body]).toEqual([429, { code: 'too_many_requests', message: 'Too many requests' }]);
+    expect((await ask(301, other.cookie)).status).toBe(404);
   }, 60_000);
 });
