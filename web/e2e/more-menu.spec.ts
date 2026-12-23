@@ -27,24 +27,27 @@ test('[002-AC35] under 768 px the top bar has the name, notifications and «More
   }
 });
 
-for (const [ac, widths, labelled] of [
-  ['002-AC36', [768, 1279], false],
-  ['002-AC37', [1280, 1920], true],
-] as const) {
-  test(`[${ac}] «More» at the bottom of the left column, ${labelled ? 'with' : 'without'} its label`, async ({ page }) => {
-    for (const width of widths) {
-      await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
+async function expectMoreInColumn(page: Page, widths: readonly number[], labelled: boolean) {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
 
-      await expect(more(page)).toHaveAttribute('title', 'More');
-      const place = await box(page);
-      expect(place.x).toBeLessThan(30);
-      expect(place.y).toBeGreaterThan(680);
-      const label = (await more(page).locator('span').boundingBox())!;
-      expect(label.width > 1).toBe(labelled);
-    }
-  });
+    await expect(more(page)).toHaveAttribute('title', 'More');
+    const place = await box(page);
+    expect(place.x).toBeLessThan(30);
+    expect(place.y).toBeGreaterThan(680);
+    const label = (await more(page).locator('span').boundingBox())!;
+    expect(label.width > 1).toBe(labelled);
+  }
 }
+
+test('[002-AC36] from 768 to 1279 px «More» is an icon at the bottom of the left column', async ({ page }) => {
+  await expectMoreInColumn(page, [768, 1279], false);
+});
+
+test('[002-AC37] from 1280 px «More» has its label', async ({ page }) => {
+  await expectMoreInColumn(page, [1280, 1920], true);
+});
 
 test('[002-AC38] the menu shows the name, language, theme and «Log out»', async ({ page, account }) => {
   for (const [language, button, texts] of [
