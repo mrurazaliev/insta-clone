@@ -16,6 +16,14 @@
 | `PORT` | `4000` |
 | `DATABASE_URL` | `postgresql://postgres:ПАРОЛЬ@localhost:5432/insta_clone` |
 
+Перед первым запуском создайте таблицы:
+
+```powershell
+npm --prefix backend run migrate
+```
+
+Проверки `npm --prefix backend test` пишут в отдельную базу: к имени из `DATABASE_URL` добавляется `_test`. Она создаётся сама, поэтому пользователю нужно право создавать базы.
+
 ## Запуск
 
 ```powershell
