@@ -92,7 +92,7 @@ web/
 
 ## Tasks
 Backend:
-- [ ] T1 — Backend project in TypeScript, `.gitignore`, README with how to run, ESLint rules against unsafe raw SQL · AC: 001-AC37 · files: .gitignore, README.md, backend/package.json, backend/tsconfig.json, backend/vitest.config.ts, backend/eslint.config.js, backend/test/lint.test.ts
+- [x] T1 — Backend project in TypeScript, `.gitignore`, README with how to run, ESLint rules against unsafe raw SQL · AC: 001-AC37 · files: .gitignore, README.md, backend/package.json, backend/tsconfig.json, backend/vitest.config.ts, backend/eslint.config.js, backend/test/lint.test.ts
 - [ ] T2 — Express app: request log, JSON body up to 100 KB, one shape for errors, unknown address · AC: 001-AC38, 001-AC39 · files: backend/src/app.ts, backend/src/server.ts, backend/src/middlewares/logger.ts, backend/src/middlewares/errors.ts, backend/test/requests.test.ts
 - [ ] T3 — Prisma client and `/api/health`; 503 while the database is down, 200 when it is back, no details in a 500 · AC: 001-AC30, 001-AC31, 001-AC40 · files: backend/prisma.config.ts, backend/prisma/schema.prisma, backend/src/prisma.ts, backend/package.json, backend/src/routes/health.routes.ts, backend/src/controllers/health.controller.ts, backend/src/services/health.service.ts, backend/src/middlewares/errors.ts, backend/src/app.ts, backend/test/health.test.ts, backend/test/serverError.test.ts, backend/test/tcpProxy.ts
 
