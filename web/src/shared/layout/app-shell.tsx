@@ -2,6 +2,7 @@
 
 import { useT } from '@/shared/lib/i18n/use-t';
 import { LanguageSwitcher } from '@/shared/ui/language-switcher';
+import { ThemeSwitcher } from '@/shared/ui/theme-switcher';
 import { NavLink } from './nav-link';
 import { sections } from './sections';
 
@@ -18,6 +19,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="flex gap-1">
           <LanguageSwitcher />
+          <ThemeSwitcher />
         </div>
       </div>
       <main className="flex-1">{children}</main>
