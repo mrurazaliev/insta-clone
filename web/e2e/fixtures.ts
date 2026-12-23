@@ -15,13 +15,17 @@ export function newAccount(changes: Partial<Record<'email' | 'username' | 'local
   return { email: `${username}@example.com`, username, password, locale: 'en', theme: 'device', ...changes };
 }
 
-// makes an account; its session and cookies stay with the context that asked
-export async function signUp(context: BrowserContext, changes: Parameters<typeof newAccount>[0] = {}) {
+// makes an account; its session and cookies stay with whoever asked
+export async function createAccount(request: APIRequestContext, changes: Parameters<typeof newAccount>[0] = {}) {
   const account = newAccount(changes);
-  const res = await context.request.post(`${webUrl}/api/auth/register`, { data: account });
+  const res = await request.post(`${webUrl}/api/auth/register`, { data: account });
   if (res.status() !== 201) throw new Error(`registration answered ${res.status()}`);
   return account;
 }
+
+// the browser of this context gets logged in
+export const signUp = (context: BrowserContext, changes: Parameters<typeof newAccount>[0] = {}) =>
+  createAccount(context.request, changes);
 
 // changes the language or theme of the account, and with them the cookies
 export async function prefer(request: APIRequestContext, change: { locale?: string; theme?: string }) {
