@@ -27,6 +27,8 @@
   --primary-foreground: light-dark(#ffffff, #ffffff);
   --border: light-dark(#dbdbdb, #262626);
   --ring: light-dark(#4a5df9, #8b97fb);
+  --link: light-dark(#3346d8, #8b97fb);
+  --danger: light-dark(#c4001a, #ff6b7a);
 }
 
 :root[data-theme='light'] {
@@ -49,6 +51,8 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-border: var(--border);
   --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-danger: var(--danger);
 }
 
 @layer base {
