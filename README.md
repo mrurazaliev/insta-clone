@@ -26,6 +26,16 @@ npm --prefix backend install
 npm --prefix backend run dev
 ```
 
+```powershell
+npm --prefix web install
+```
+
+```powershell
+npm --prefix web run dev
+```
+
+Сайт откроется на http://localhost:3000. Запросы `/api/*` он передаёт серверу из `BACKEND_URL` (по умолчанию `http://localhost:4000`); на Render эту переменную нужно задать до сборки. `E2E=1` на сервере задавать нельзя: такая сборка содержит специально ломающуюся страницу.
+
 ## Проверки
 
 ```powershell
@@ -38,4 +48,22 @@ npm --prefix backend run lint
 
 ```powershell
 npm --prefix backend test
+```
+
+```powershell
+npm --prefix web run typecheck
+```
+
+```powershell
+npm --prefix web run lint
+```
+
+```powershell
+npm --prefix web test
+```
+
+Проверки в браузере (первый раз: `npx --prefix web playwright install chromium`):
+
+```powershell
+npm --prefix web run e2e
 ```

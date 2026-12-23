@@ -107,7 +107,7 @@ Site:
 - [x] T11 — "No internet connection" message over the screen, retry, return by itself · AC: 001-AC22, 001-AC23, 001-AC24, 001-AC25 · files: web/next.config.ts, web/src/shared/lib/use-online.ts, web/src/shared/layout/offline-banner.tsx, web/src/app/providers.tsx, web/e2e/offline.spec.ts
 - [x] T12 — "Page not found" and "Something went wrong" screens · AC: 001-AC26, 001-AC27, 001-AC28, 001-AC29 · files: web/next.config.ts, web/src/app/not-found.tsx, web/src/app/(main)/error.tsx, web/src/app/(main)/broken/page.e2e.tsx, web/e2e/broken.spec.ts
 - [x] T13 — Browser protection: Content-Security-Policy with a nonce, no framing · AC: 001-AC32, 001-AC33, 001-AC34, 001-AC35 · files: web/src/proxy.ts, web/e2e/protection.spec.ts
-- [ ] T14 — Sweep over all finished screens: no sideways scroll, readable text in both themes · AC: 001-AC7, 001-AC16 · files: web/e2e/sweep.spec.ts, web/e2e/contrast.ts, web/src/app/globals.css
+- [x] T14 — Sweep over all finished screens: no sideways scroll, readable text in both themes · AC: 001-AC7, 001-AC16 · files: web/e2e/sweep.spec.ts, web/e2e/contrast.ts, web/src/app/globals.css
 
 ## Coverage matrix
 | AC | Task | Proven by |
@@ -169,3 +169,4 @@ Site:
 - 2026-12-23 — created.
 - 2026-12-23 — the author chose Prisma instead of `pg`, shadcn/ui, and RTK Query. RTK Query replaces axios, TanStack Query and zustand.
 - 2026-12-23 — the author chose TypeScript for the backend and Prisma 7.
+- 2026-12-23 — implemented. T3 and T10 stay open: 001-AC31 and 001-AC18 need `backend/.env` with a working database. Files added beyond the plan: `.gitattributes`, `backend/tsconfig.build.json`, `backend/src/middlewares/databaseDown.ts`, `web/src/shared/lib/use-theme.ts`, `web/src/shared/lib/i18n/use-t.ts`, `web/src/shared/ui/message.tsx`.
