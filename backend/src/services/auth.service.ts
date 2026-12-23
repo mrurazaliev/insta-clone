@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import { hashPassword, unknownHash, verifyPassword } from '../lib/passwords.js';
 import { ApiError } from '../middlewares/errors.js';
@@ -38,8 +39,8 @@ async function saveAccount({ password, ...data }: RegisterInput) {
 }
 
 export async function checkPassword(input: LoginInput, address: string, { wrongByLogin, wrongByAddress }: Limits) {
-  // no real login is longer, and a long one must not fill the memory
-  const key = `${address} ${input.login.slice(0, 254)}`;
+  // a hash, so that very long logins do not fill the memory
+  const key = `${address} ${createHash('sha256').update(input.login).digest('hex')}`;
   const wait = Math.max(wrongByLogin.wait(key), wrongByAddress.wait(address));
   if (wait > 0) throw new ApiError('too_many_attempts', { minutes: Math.ceil(wait / 60_000) });
 

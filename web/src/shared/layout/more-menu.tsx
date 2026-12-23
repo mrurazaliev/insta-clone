@@ -38,10 +38,7 @@ export function MoreMenu({ className }: { className?: string }) {
     setOpen(true);
   };
 
-  const save = async (change: Parameters<typeof updateAccount>[0]) => {
-    setProblem(undefined);
-    return !(await updateAccount(change)).error;
-  };
+  const save = async (change: Parameters<typeof updateAccount>[0]) => !(await updateAccount(change)).error;
   const onFail = () => fail('error.save');
   const chooseLocale = useSavedChoice({ value: locale, show: setLocale, save: (next) => save({ locale: next }), onFail });
   const chooseTheme = useSavedChoice({ value: theme, show: setTheme, save: (next) => save({ theme: next }), onFail });
@@ -77,9 +74,23 @@ export function MoreMenu({ className }: { className?: string }) {
         {/* unknown while the session cannot be checked (002-AC73) */}
         {data && !isError && <DropdownMenuLabel className="truncate text-sm font-semibold text-foreground">{data.username}</DropdownMenuLabel>}
         <DropdownMenuLabel>{t('language.label')}</DropdownMenuLabel>
-        <LanguageOptions value={locale} onChange={chooseLocale} keepOpen />
+        <LanguageOptions
+          value={locale}
+          onChange={(next) => {
+            setProblem(undefined);
+            void chooseLocale(next);
+          }}
+          keepOpen
+        />
         <DropdownMenuLabel>{t('theme.label')}</DropdownMenuLabel>
-        <ThemeOptions value={theme} onChange={chooseTheme} keepOpen />
+        <ThemeOptions
+          value={theme}
+          onChange={(next) => {
+            setProblem(undefined);
+            void chooseTheme(next);
+          }}
+          keepOpen
+        />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={(event) => {
