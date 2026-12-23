@@ -1,6 +1,6 @@
 ---
-status: draft
-version: 0.8
+status: approved
+version: 1.0
 ---
 
 # ТЗ — instagram
