@@ -28,7 +28,7 @@ export function createApp() {
   app.use(express.json({ limit: '100kb', type: () => true }));
 
   app.use('/api/health', healthRouter);
-  app.use('/api/auth', openAuthRouter);
+  app.use('/api/auth', openAuthRouter(limits));
 
   // everything below needs login: a new route is closed unless it is put above (ADR-0006)
   app.use(requireAccount);

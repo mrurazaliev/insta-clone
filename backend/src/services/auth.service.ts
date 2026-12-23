@@ -1,6 +1,7 @@
 import { Prisma } from '../generated/prisma/client.js';
 import { hashPassword, unknownHash, verifyPassword } from '../lib/passwords.js';
 import { ApiError } from '../middlewares/errors.js';
+import type { Limits } from '../middlewares/limits.js';
 import { prisma } from '../prisma.js';
 import type { LoginInput, RegisterInput } from '../validation/auth.schema.js';
 import { reservedUsernames } from '../validation/reservedUsernames.js';
@@ -8,7 +9,20 @@ import { reservedUsernames } from '../validation/reservedUsernames.js';
 // what an answer may say about an account (R-054)
 const publicFields = { id: true, username: true, locale: true, theme: true } as const;
 
-export async function createAccount({ password, ...data }: RegisterInput) {
+export async function createAccount(input: RegisterInput, address: string, limits: Limits) {
+  if (limits.accountsByAddress.wait(address) > 0) throw new ApiError('too_many_requests');
+  limits.accountsByAddress.take(address);
+
+  try {
+    return await saveAccount(input);
+  } catch (err) {
+    // only accounts that were made count
+    limits.accountsByAddress.giveBack(address);
+    throw err;
+  }
+}
+
+async function saveAccount({ password, ...data }: RegisterInput) {
   await ensureFree(data.email, data.username);
   const passwordHash = await hashPassword(password);
 
@@ -23,7 +37,35 @@ export async function createAccount({ password, ...data }: RegisterInput) {
   }
 }
 
-export async function checkPassword({ login, password }: LoginInput) {
+export async function checkPassword(input: LoginInput, address: string, { wrongByLogin, wrongByAddress }: Limits) {
+  const key = `${address} ${input.login}`;
+  const wait = Math.max(wrongByLogin.wait(key), wrongByAddress.wait(address));
+  if (wait > 0) throw new ApiError('too_many_attempts', { minutes: Math.ceil(wait / 60_000) });
+
+  // no await between the check above and these two lines, so many tries at once cannot slip through
+  wrongByLogin.take(key);
+  wrongByAddress.take(address);
+  const giveBack = () => {
+    wrongByLogin.giveBack(key);
+    wrongByAddress.giveBack(address);
+  };
+
+  let account;
+  try {
+    account = await findByPassword(input);
+  } catch (err) {
+    // the database failed, not the person
+    giveBack();
+    throw err;
+  }
+  if (!account) throw new ApiError('wrong_credentials');
+
+  wrongByLogin.forget(key);
+  wrongByAddress.giveBack(address);
+  return account;
+}
+
+async function findByPassword({ login, password }: LoginInput) {
   const account = await prisma.account.findUnique({
     // a username cannot hold "@"
     where: login.includes('@') ? { email: login } : { username: login },
@@ -31,8 +73,7 @@ export async function checkPassword({ login, password }: LoginInput) {
   });
   const right = await verifyPassword(account?.passwordHash ?? (await unknownHash), password);
 
-  if (!account || !right) throw new ApiError('wrong_credentials');
-  return account;
+  return right ? account : null;
 }
 
 async function ensureFree(email: string, username: string) {

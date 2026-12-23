@@ -1,10 +1,14 @@
 import { Router } from 'express';
 import { login, logout, register } from '../controllers/auth.controller.js';
+import type { Limits } from '../middlewares/limits.js';
 
 // for guests
-export const openAuthRouter = Router();
-openAuthRouter.post('/register', register); // POST /api/auth/register
-openAuthRouter.post('/login', login); // POST /api/auth/login
+export function openAuthRouter(limits: Limits) {
+  const router = Router();
+  router.post('/register', register(limits)); // POST /api/auth/register
+  router.post('/login', login(limits)); // POST /api/auth/login
+  return router;
+}
 
 // needs login
 export const closedAuthRouter = Router();

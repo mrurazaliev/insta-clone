@@ -11,6 +11,7 @@ const errors = {
   not_found: [404, 'Not found'],
   taken: [409, 'Already taken'],
   too_large: [413, 'Request body is too large'],
+  too_many_attempts: [429, 'Too many attempts'],
   too_many_requests: [429, 'Too many requests'],
   server_error: [500, 'Internal server error'],
   service_unavailable: [503, 'Service unavailable'],
