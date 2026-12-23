@@ -32,5 +32,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api/|_next/static|_next/image|icon.svg).*)'],
+  // every address except the site's files and the backend's answers
+  matcher: ['/((?!api/|_next/static/|_next/image$|icon\\.svg$).*)'],
 };

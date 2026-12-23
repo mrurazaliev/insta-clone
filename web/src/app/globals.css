@@ -23,6 +23,7 @@
   --muted: light-dark(#efefef, #262626);
   --muted-foreground: light-dark(#666666, #a8a8a8);
   --primary: light-dark(#4a5df9, #4a5df9);
+  --primary-hover: light-dark(#4150e0, #4150e0);
   --primary-foreground: light-dark(#ffffff, #ffffff);
   --border: light-dark(#dbdbdb, #262626);
   --ring: light-dark(#4a5df9, #8b97fb);
@@ -44,6 +45,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-border: var(--border);
   --color-ring: var(--ring);

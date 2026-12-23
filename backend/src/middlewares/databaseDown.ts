@@ -2,6 +2,17 @@
 
 const codes = new Set(['P1000', 'P1001', 'P1002', 'P1003', 'P1008', 'P1017', 'P2024']);
 
+// the network's own codes: the adapter passes some of them on as they are
+const networkCodes = new Set([
+  'ECONNREFUSED',
+  'ECONNRESET',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+  'ENOTFOUND',
+  'ETIMEDOUT',
+  'EAI_AGAIN',
+]);
+
 const kinds = new Set([
   'DatabaseNotReachable',
   'DatabaseDoesNotExist',
@@ -27,6 +38,7 @@ export function isDatabaseDown(err: unknown): boolean {
   return (
     codes.has(code ?? '') ||
     codes.has(errorCode ?? '') ||
+    networkCodes.has(code ?? '') ||
     kinds.has(cause?.kind ?? '') ||
     // the server is shutting down
     (cause?.originalCode ?? '').startsWith('57P') ||
