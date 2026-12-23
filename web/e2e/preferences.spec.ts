@@ -1,4 +1,4 @@
-import { createAccount, expect, password, test, webUrl } from './fixtures';
+import { chooseInMore, createAccount, expect, password, test, webUrl, type Page } from './fixtures';
 
 test.use({ guest: true });
 
@@ -35,4 +35,58 @@ test('[002-AC41] login applies the language and theme of the account', async ({ 
   await expect(page).toHaveURL('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test.describe('a person who is logged in', () => {
+  test.use({ guest: false });
+
+  const saved = async (page: Page) => (await page.request.get(`${webUrl}/api/account`)).json();
+  const saveFailed = "Couldn't save. Try again.";
+
+  test('[002-AC39] a choice changes the page at once and is saved in the account', async ({ page }) => {
+    await page.goto('/reels');
+    await page.evaluate(() => Object.assign(window, { notReloaded: true }));
+
+    await chooseInMore(page, 'Dark');
+    await chooseInMore(page, 'Русский');
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    await expect.poll(() => saved(page)).toMatchObject({ locale: 'ru', theme: 'dark' });
+    expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
+  });
+
+  for (const [name, choice, attribute, before] of [
+    ['language', 'Русский', 'lang', 'en'],
+    ['theme', 'Dark', 'data-theme', 'device'],
+  ] as const) {
+    for (const [failure, abort] of [
+      ['the server answers with an error', false],
+      ['there is no internet', true],
+    ] as const) {
+      test(`[002-AC43] when ${failure}, the ${name} goes back and the person is told`, async ({ page }) => {
+        await page.route('**/api/account', async (route) => {
+          if (route.request().method() !== 'PATCH') return route.continue();
+          return abort ? route.abort('internetdisconnected') : route.fulfill({ status: 500, body: 'Internal Server Error' });
+        });
+        await page.goto('/reels');
+
+        await chooseInMore(page, choice);
+
+        await expect(page.getByRole('alert').filter({ hasText: saveFailed })).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute(attribute, before);
+      });
+    }
+  }
+
+  test('[002-AC32] a change of theme with an ended session leads to login and back', async ({ page, context, request }) => {
+    await page.goto('/reels');
+    await expect(page.getByRole('main').getByRole('link')).toBeVisible();
+    const { value } = (await context.cookies()).find((cookie) => cookie.name === 'session')!;
+    await request.post(`${webUrl}/api/auth/logout`, { headers: { Cookie: `session=${value}` } });
+
+    await chooseInMore(page, 'Dark');
+
+    await expect(page).toHaveURL('/login?next=%2Freels');
+  });
 });
