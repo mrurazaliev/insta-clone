@@ -46,5 +46,13 @@
     "e2e": null,
     "mutation": null
   },
-  "packages": []
+  "packages": [ { "name": "backend", "path": "backend", "commands": {
+    "typecheck": "npm --prefix backend run typecheck",
+    "lint": "npm --prefix backend run lint",
+    "test": "npm --prefix backend test" } },
+  { "name": "web", "path": "web", "commands": {
+    "typecheck": "npm --prefix web run typecheck",
+    "lint": "npm --prefix web run lint",
+    "test": "npm --prefix web test",
+    "e2e": "npm --prefix web run e2e" } }]
 }

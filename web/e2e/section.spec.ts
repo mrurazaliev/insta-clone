@@ -1,0 +1,97 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// spec 001, "Sections and texts"
+const empty = [
+  { path: '/', en: ['Posts from people you follow will appear here. Find people you know and follow them.', 'Find people'], ru: ['Здесь появятся публикации людей, на которых вы подпишетесь. Найдите знакомых и подпишитесь на них.', 'Найти людей'], to: '/search' },
+  { path: '/search', en: ['People you find will appear here. Meanwhile, take a look at new posts.', 'Open Explore'], ru: ['Здесь появятся люди, которых вы найдёте. Пока посмотрите новые публикации.', 'Открыть Интересное'], to: '/explore' },
+  { path: '/explore', en: ['New posts from public accounts will appear here. Meanwhile, watch short videos.', 'Open Reels'], ru: ['Здесь появятся новые посты открытых аккаунтов. Пока посмотрите короткие видео.', 'Открыть Reels'], to: '/reels' },
+  { path: '/reels', en: ['Short videos will appear here. Meanwhile, take a look at new posts.', 'Open Explore'], ru: ['Здесь появятся короткие видео. Пока посмотрите новые посты.', 'Открыть Интересное'], to: '/explore' },
+  { path: '/messages', en: ['Your chats will appear here. Find someone to message.', 'Find people'], ru: ['Здесь появятся ваши переписки. Найдите человека, чтобы написать ему.', 'Найти людей'], to: '/search' },
+  { path: '/notifications', en: ['Likes, comments and new followers will appear here. Meanwhile, find people to follow.', 'Find people'], ru: ['Здесь появятся лайки, комментарии и новые подписчики. Пока найдите людей, на которых хотите подписаться.', 'Найти людей'], to: '/search' },
+  { path: '/profile', en: ['Your posts will appear here. Meanwhile, find people to follow.', 'Find people'], ru: ['Здесь появятся ваши публикации. Пока найдите людей, на которых хотите подписаться.', 'Найти людей'], to: '/search' },
+] as const;
+
+const health = '**/api/health';
+const loadError = "Couldn't load. Check your connection and try again.";
+
+const content = (page: Page) => page.getByRole('main');
+const skeleton = (page: Page) => content(page).getByRole('status', { name: 'Loading' });
+const ok = { status: 200, json: { ok: true } };
+const unavailable = { status: 503, json: { code: 'service_unavailable', message: 'Service unavailable' } };
+
+test('[001-AC17] while the answer is awaited, a placeholder is shown, not the empty text', async ({ page }) => {
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route(health, async (route) => {
+    await held;
+    await route.fulfill(ok);
+  });
+
+  await page.goto('/');
+
+  await expect(skeleton(page)).toBeVisible();
+  await expect(content(page).getByText(empty[0].en[0])).toBeHidden();
+
+  answer();
+  await expect(content(page).getByText(empty[0].en[0])).toBeVisible();
+  await expect(skeleton(page)).toBeHidden();
+});
+
+test('[001-AC18] with a real server and no data, each section shows its text and button', async ({ page }) => {
+  for (const language of ['en', 'ru'] as const) {
+    await page.context().addCookies([{ name: 'locale', value: language, url: 'http://localhost:3100' }]);
+
+    for (const section of empty) {
+      await page.goto(section.path);
+
+      const [text, action] = section[language];
+      await expect(content(page).getByText(text, { exact: true })).toBeVisible();
+      await expect(content(page).getByRole('link', { name: action, exact: true })).toBeVisible();
+    }
+  }
+});
+
+test('[001-AC19] the button of an empty screen opens the section from the table', async ({ page }) => {
+  await page.route(health, (route) => route.fulfill(ok));
+
+  for (const section of empty) {
+    await page.goto(section.path);
+    await content(page).getByRole('link', { name: section.en[1] }).click();
+    await expect(page).toHaveURL(section.to);
+  }
+});
+
+for (const [name, fail] of [
+  ['cannot be reached', 'abort'],
+  ['answers with an error', 'error'],
+  ['does not answer for 10 seconds', 'silence'],
+] as const) {
+  test(`[001-AC20] when the server ${name}, an error and «Try again» are shown`, async ({ page }) => {
+    await page.route(health, async (route) => {
+      if (fail === 'abort') await route.abort();
+      if (fail === 'error') await route.fulfill(unavailable);
+      // 'silence': the request is left without an answer
+    });
+
+    await page.goto('/reels');
+
+    await expect(content(page).getByText(loadError)).toBeVisible({ timeout: 13_000 });
+    await expect(content(page).getByRole('button', { name: 'Try again' })).toBeVisible();
+    await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
+    await expect(page).toHaveURL('/explore');
+  });
+}
+
+test('[001-AC21] «Try again» loads the section without reloading the page', async ({ page }) => {
+  let response: typeof ok | typeof unavailable = unavailable;
+  await page.route(health, (route) => route.fulfill(response));
+  await page.goto('/messages');
+  await expect(content(page).getByText(loadError)).toBeVisible();
+  await page.evaluate(() => Object.assign(window, { notReloaded: true }));
+
+  response = ok;
+  await content(page).getByRole('button', { name: 'Try again' }).click();
+
+  await expect(content(page).getByText(empty[4].en[0])).toBeVisible();
+  expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
+});

@@ -1,0 +1,69 @@
+# Insta Clone
+
+Учебный клон Инстаграма. Две программы в одном репозитории: `backend` (Express, TypeScript, Prisma) и `web` (Next.js).
+
+## Что нужно
+
+- Node.js 24
+- PostgreSQL 18, пустая база `insta_clone`
+
+## Настройки backend
+
+Создайте файл `backend/.env` (он не попадает в репозиторий):
+
+| Переменная | Пример |
+|---|---|
+| `PORT` | `4000` |
+| `DATABASE_URL` | `postgresql://postgres:ПАРОЛЬ@localhost:5432/insta_clone` |
+
+## Запуск
+
+```powershell
+npm --prefix backend install
+```
+
+```powershell
+npm --prefix backend run dev
+```
+
+```powershell
+npm --prefix web install
+```
+
+```powershell
+npm --prefix web run dev
+```
+
+Сайт откроется на http://localhost:3000. Запросы `/api/*` он передаёт серверу из `BACKEND_URL` (по умолчанию `http://localhost:4000`); на Render эту переменную нужно задать до сборки. `E2E=1` на сервере задавать нельзя: такая сборка содержит специально ломающуюся страницу.
+
+## Проверки
+
+```powershell
+npm --prefix backend run typecheck
+```
+
+```powershell
+npm --prefix backend run lint
+```
+
+```powershell
+npm --prefix backend test
+```
+
+```powershell
+npm --prefix web run typecheck
+```
+
+```powershell
+npm --prefix web run lint
+```
+
+```powershell
+npm --prefix web test
+```
+
+Проверки в браузере (первый раз: `npx --prefix web playwright install chromium`):
+
+```powershell
+npm --prefix web run e2e
+```
