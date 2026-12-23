@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: L
 branch: work/2026-12-23-001-app-foundation
 created: 2026-12-23
