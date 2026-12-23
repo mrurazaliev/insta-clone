@@ -11,18 +11,18 @@ const empty = [
   { path: '/profile', en: ['Your posts will appear here. Meanwhile, find people to follow.', 'Find people'], ru: ['Здесь появятся ваши публикации. Пока найдите людей, на которых хотите подписаться.', 'Найти людей'], to: '/search' },
 ] as const;
 
-const health = '**/api/health';
+const account = '**/api/account';
 const loadError = "Couldn't load. Check your connection and try again.";
 
 const content = (page: Page) => page.getByRole('main');
 const skeleton = (page: Page) => content(page).getByRole('status', { name: 'Loading' });
-const ok = { status: 200, json: { ok: true } };
+const ok = { status: 200, json: { username: 'anna', locale: 'en', theme: 'device' } };
 const unavailable = { status: 503, json: { code: 'service_unavailable', message: 'Service unavailable' } };
 
 test('[001-AC17] while the answer is awaited, a placeholder is shown, not the empty text', async ({ page }) => {
   let answer = () => {};
   const held = new Promise<void>((resolve) => (answer = resolve));
-  await page.route(health, async (route) => {
+  await page.route(account, async (route) => {
     await held;
     await route.fulfill(ok);
   });
@@ -52,7 +52,7 @@ test('[001-AC18] with a real server and no data, each section shows its text and
 });
 
 test('[001-AC19] the button of an empty screen opens the section from the table', async ({ page }) => {
-  await page.route(health, (route) => route.fulfill(ok));
+  await page.route(account, (route) => route.fulfill(ok));
 
   for (const section of empty) {
     await page.goto(section.path);
@@ -67,7 +67,7 @@ for (const [name, fail] of [
   ['does not answer for 10 seconds', 'silence'],
 ] as const) {
   test(`[001-AC20] when the server ${name}, an error and «Try again» are shown`, async ({ page }) => {
-    await page.route(health, async (route) => {
+    await page.route(account, async (route) => {
       if (fail === 'abort') await route.abort();
       if (fail === 'error') await route.fulfill(unavailable);
       // 'silence': the request is left without an answer
@@ -84,7 +84,7 @@ for (const [name, fail] of [
 
 test('[001-AC21] «Try again» loads the section without reloading the page', async ({ page }) => {
   let response: typeof ok | typeof unavailable = unavailable;
-  await page.route(health, (route) => route.fulfill(response));
+  await page.route(account, (route) => route.fulfill(response));
   await page.goto('/messages');
   await expect(content(page).getByText(loadError)).toBeVisible();
   await page.evaluate(() => Object.assign(window, { notReloaded: true }));

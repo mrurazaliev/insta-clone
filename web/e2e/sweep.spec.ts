@@ -2,7 +2,8 @@ import { expect, prefer, test, type Locator, type Page } from './fixtures';
 import { lowContrast } from './contrast';
 import { sections } from './sections';
 
-const health = '**/api/health';
+const account = '**/api/account';
+const answer = { username: 'anna', locale: 'en', theme: 'device' };
 const widths = [360, 414, 767, 768, 1024, 1279, 1280, 1920];
 
 async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
@@ -17,7 +18,7 @@ async function openSection(page: Page, path: string) {
 
 test('[001-AC7] no screen scrolls sideways from 360 to 1920 px', async ({ page }) => {
   test.setTimeout(120_000);
-  await page.route(health, (route) => route.fulfill({ status: 200, json: { ok: true } }));
+  await page.route(account, (route) => route.fulfill({ status: 200, json: answer }));
 
   for (const language of ['en', 'ru']) {
     await setCookie(page, 'locale', language);
@@ -37,7 +38,7 @@ test('[001-AC7] no screen scrolls sideways from 360 to 1920 px', async ({ page }
 test('[001-AC16] every text is readable in both themes', async ({ page }) => {
   test.setTimeout(120_000);
   let up = true;
-  await page.route(health, (route) => route.fulfill(up ? { status: 200, json: { ok: true } } : { status: 503, json: {} }));
+  await page.route(account, (route) => route.fulfill(up ? { status: 200, json: answer } : { status: 503, json: {} }));
   const check = async (screen: string) => expect(await lowContrast(page), screen).toEqual([]);
 
   const checkHovered = async (button: Locator, screen: string) => {

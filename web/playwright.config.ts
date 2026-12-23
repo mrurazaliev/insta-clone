@@ -24,5 +24,12 @@ export default defineConfig({
       url: webUrl,
       timeout: 180_000,
     },
+    { command: 'node e2e/silent-server.mjs', port: 4101 },
+    {
+      // the same build, whose session check (proxy.ts) gets no answer
+      command: 'npx next start -p 3101',
+      env: { BACKEND_URL: 'http://localhost:4101' },
+      port: 3101,
+    },
   ],
 });
