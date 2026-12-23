@@ -9,9 +9,12 @@ export type Account = { username: string; locale: Locale; theme: Theme };
 export const accountApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getAccount: build.query<Account, void>({ query: () => 'account' }),
+    updateAccount: build.mutation<Account, Partial<Pick<Account, 'locale' | 'theme'>>>({
+      query: (body) => ({ url: 'account', method: 'PATCH', body }),
+    }),
     // base-api.ts knows this name: an ended session is not an error here
     logout: build.mutation<null, void>({ query: () => ({ url: 'auth/logout', method: 'POST' }) }),
   }),
 });
 
-export const { useGetAccountQuery, useLogoutMutation } = accountApi;
+export const { useGetAccountQuery, useLogoutMutation, useUpdateAccountMutation } = accountApi;

@@ -71,7 +71,9 @@ test.describe('a person who is logged in', () => {
         });
         await page.goto('/reels');
 
-        await chooseInMore(page, choice);
+        // the menu stays open, the failure is said in it
+        await page.getByRole('button', { name: 'More' }).click();
+        await page.getByRole('menuitemradio', { name: choice, exact: true }).click();
 
         await expect(page.getByRole('alert').filter({ hasText: saveFailed })).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute(attribute, before);

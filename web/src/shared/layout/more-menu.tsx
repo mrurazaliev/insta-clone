@@ -2,7 +2,7 @@
 
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
-import { useGetAccountQuery, useLogoutMutation } from '@/shared/api/account-api';
+import { useGetAccountQuery, useLogoutMutation, useUpdateAccountMutation } from '@/shared/api/account-api';
 import { errorData } from '@/shared/api/api-error';
 import type { TextKey } from '@/shared/lib/i18n';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
@@ -26,6 +26,7 @@ export function MoreMenu({ className }: { className?: string }) {
   const [locale, setLocale] = useLocale();
   const [theme, setTheme] = useTheme();
   const { data, isError } = useGetAccountQuery();
+  const [updateAccount] = useUpdateAccountMutation();
   const [logout] = useLogoutMutation();
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState<TextKey>();
@@ -35,6 +36,16 @@ export function MoreMenu({ className }: { className?: string }) {
     setProblem(text);
     setOpen(true);
   };
+
+  // the page changes at once; the previous choice comes back if the account did not take it
+  async function choose<T>(apply: (value: T) => void, previous: T, next: T, change: Parameters<typeof updateAccount>[0]) {
+    setProblem(undefined);
+    apply(next);
+    const { error } = await updateAccount(change);
+    if (!error) return;
+    apply(previous);
+    fail('error.save');
+  }
 
   const leave = async () => {
     setProblem(undefined);
@@ -67,9 +78,9 @@ export function MoreMenu({ className }: { className?: string }) {
         {/* unknown while the session cannot be checked (002-AC73) */}
         {data && !isError && <DropdownMenuLabel className="truncate text-sm font-semibold text-foreground">{data.username}</DropdownMenuLabel>}
         <DropdownMenuLabel>{t('language.label')}</DropdownMenuLabel>
-        <LanguageOptions value={locale} onChange={setLocale} keepOpen />
+        <LanguageOptions value={locale} onChange={(next) => choose(setLocale, locale, next, { locale: next })} keepOpen />
         <DropdownMenuLabel>{t('theme.label')}</DropdownMenuLabel>
-        <ThemeOptions value={theme} onChange={setTheme} keepOpen />
+        <ThemeOptions value={theme} onChange={(next) => choose(setTheme, theme, next, { theme: next })} keepOpen />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={(event) => {

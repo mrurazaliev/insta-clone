@@ -89,6 +89,8 @@ test('[002-AC31] «Back» after logout shows the login screen, not the section',
 test('[002-AC31] a page brought back from the memory of the browser is loaded anew', async ({ page, context }) => {
   await page.goto('/reels');
   await expect(more(page)).toBeVisible();
+  // the listener is added by the scripts of the page
+  await page.waitForLoadState('networkidle');
   await context.clearCookies();
 
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
