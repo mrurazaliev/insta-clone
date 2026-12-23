@@ -81,6 +81,42 @@ test.describe('a person who is logged in', () => {
     }
   }
 
+  // Dark and Light are chosen one right after the other, while the server is slow
+  async function chooseTwo(page: Page, lightIsSaved: boolean) {
+    let answered = 0;
+    await page.route('**/api/account', async (route) => {
+      if (route.request().method() !== 'PATCH') return route.continue();
+      const dark = route.request().postDataJSON().theme === 'dark';
+      if (dark) await page.waitForTimeout(1000);
+      await (!dark && lightIsSaved ? route.continue() : route.fulfill({ status: 500 }));
+      answered += 1;
+    });
+    await page.goto('/reels');
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark', { timeout: 500 });
+    await page.getByRole('menuitemradio', { name: 'Light' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light', { timeout: 500 });
+
+    await expect.poll(() => answered).toBe(2);
+    // the page gets the last answer
+    await page.waitForTimeout(500);
+  }
+
+  test('[002-AC43] when two quick choices both fail, what the account holds comes back', async ({ page }) => {
+    await chooseTwo(page, false);
+
+    await expect(page.getByRole('alert').filter({ hasText: saveFailed })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'device');
+  });
+
+  test('[002-AC39] after two quick choices the page and the account hold the last one', async ({ page }) => {
+    await chooseTwo(page, true);
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    expect(await saved(page)).toMatchObject({ theme: 'light' });
+  });
+
   test('[002-AC32] a change of theme with an ended session leads to login and back', async ({ page, context, request }) => {
     await page.goto('/reels');
     await expect(page.getByRole('main').getByRole('link')).toBeVisible();

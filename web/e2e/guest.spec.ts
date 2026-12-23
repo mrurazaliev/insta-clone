@@ -38,6 +38,15 @@ for (const [name, cookie] of Object.entries(sessions)) {
   });
 }
 
+test('[002-AC2] a made-up session does not open a section inside a frame either', async ({ page }) => {
+  const res = await page.request.get('/reels', {
+    headers: { Cookie: 'session=made-up', 'Sec-Fetch-Dest': 'iframe' },
+    maxRedirects: 0,
+  });
+
+  expect(res.status()).toBe(307);
+});
+
 test('[002-AC50] neither the password nor the session appears in an address', async ({ page, context, browser }) => {
   const addresses: string[] = [];
   page.on('request', (request) => addresses.push(request.url()));

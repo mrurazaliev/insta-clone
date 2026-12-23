@@ -62,6 +62,12 @@ describe('login', () => {
     expect(setCookie(wrong, 'session').line).toBe('');
   });
 
+  it('[002-AC23] a login or password longer than any real one is just wrong', async () => {
+    const long = [await login(app, 'a'.repeat(255)), await login(app, uniqueName(), 'a'.repeat(1025))];
+
+    for (const res of long) expect([res.status, res.body.code]).toEqual([401, 'wrong_credentials']);
+  });
+
   it('[002-AC70] an unknown account costs the same password check', async () => {
     const verify = vi.spyOn(argon2, 'verify');
 
