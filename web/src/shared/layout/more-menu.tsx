@@ -19,6 +19,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { LanguageOptions } from '@/shared/ui/language-options';
 import { ThemeOptions } from '@/shared/ui/theme-options';
+import { useSavedChoice } from './use-saved-choice';
 
 // The account's name, language, theme and logout.
 export function MoreMenu({ className }: { className?: string }) {
@@ -37,15 +38,13 @@ export function MoreMenu({ className }: { className?: string }) {
     setOpen(true);
   };
 
-  // the page changes at once; the previous choice comes back if the account did not take it
-  async function choose<T>(apply: (value: T) => void, previous: T, next: T, change: Parameters<typeof updateAccount>[0]) {
+  const save = async (change: Parameters<typeof updateAccount>[0]) => {
     setProblem(undefined);
-    apply(next);
-    const { error } = await updateAccount(change);
-    if (!error) return;
-    apply(previous);
-    fail('error.save');
-  }
+    return !(await updateAccount(change)).error;
+  };
+  const onFail = () => fail('error.save');
+  const chooseLocale = useSavedChoice({ value: locale, show: setLocale, save: (next) => save({ locale: next }), onFail });
+  const chooseTheme = useSavedChoice({ value: theme, show: setTheme, save: (next) => save({ theme: next }), onFail });
 
   const leave = async () => {
     setProblem(undefined);
@@ -78,9 +77,9 @@ export function MoreMenu({ className }: { className?: string }) {
         {/* unknown while the session cannot be checked (002-AC73) */}
         {data && !isError && <DropdownMenuLabel className="truncate text-sm font-semibold text-foreground">{data.username}</DropdownMenuLabel>}
         <DropdownMenuLabel>{t('language.label')}</DropdownMenuLabel>
-        <LanguageOptions value={locale} onChange={(next) => choose(setLocale, locale, next, { locale: next })} keepOpen />
+        <LanguageOptions value={locale} onChange={chooseLocale} keepOpen />
         <DropdownMenuLabel>{t('theme.label')}</DropdownMenuLabel>
-        <ThemeOptions value={theme} onChange={(next) => choose(setTheme, theme, next, { theme: next })} keepOpen />
+        <ThemeOptions value={theme} onChange={chooseTheme} keepOpen />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={(event) => {

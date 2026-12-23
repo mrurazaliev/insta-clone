@@ -13,13 +13,12 @@ const isClosed = (pathname: string) =>
 
 type Session = { kind: 'guest' } | { kind: 'unknown' } | { kind: 'user'; account: Account; cookies: string[] };
 
-// Asks the backend who is here (ADR-0006). Only a page load is asked about: the loads made by the
-// site's own scripts are checked by the data requests of the page.
+// Asks the backend who is here (ADR-0006). The loads made by the site's own scripts
+// ("empty") are not asked about: they are checked by the data requests of the page.
 async function checkSession(request: NextRequest): Promise<Session> {
   const token = request.cookies.get('session')?.value;
   if (!token) return { kind: 'guest' };
-  const destination = request.headers.get('sec-fetch-dest');
-  if (destination && destination !== 'document') return { kind: 'unknown' };
+  if (request.headers.get('sec-fetch-dest') === 'empty') return { kind: 'unknown' };
 
   const headers: Record<string, string> = { cookie: `session=${encodeURIComponent(token)}` };
   // the backend counts requests by the visitor's address (ADR-0007)

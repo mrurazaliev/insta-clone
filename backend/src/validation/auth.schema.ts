@@ -18,10 +18,10 @@ export const registerSchema = z.object({
   theme: z.enum(['light', 'dark', 'device']),
 });
 
-// only what a login cannot be: the rules of registration are not checked here
+// Only empty fields are refused. A login no account can have is simply a wrong one (002-AC23).
 export const loginSchema = z.object({
-  login: z.string().trim().toLowerCase().min(1).max(254),
-  password: z.string().min(1).max(1024),
+  login: z.string().trim().toLowerCase().min(1),
+  password: z.string().min(1),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
