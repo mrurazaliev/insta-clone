@@ -25,6 +25,8 @@ const quarterHour = 15 * 60_000;
 export function createLimits() {
   return {
     requestsPerAddress: requestsPerMinute(600, addressOf),
+    // used after requireAccount
+    requestsPerAccount: requestsPerMinute(300, (req) => req.account!.id),
     // wrong passwords: 5 for one login, 20 for all of them, then closed for 15 minutes
     wrongByLogin: new AttemptLimit(5, quarterHour, quarterHour),
     wrongByAddress: new AttemptLimit(20, quarterHour, quarterHour),

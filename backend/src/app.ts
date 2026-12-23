@@ -32,6 +32,7 @@ export function createApp() {
 
   // everything below needs login: a new route is closed unless it is put above (ADR-0006)
   app.use(requireAccount);
+  app.use(limits.requestsPerAccount);
   app.use('/api/auth', closedAuthRouter);
   app.use('/api/account', accountRouter);
 
