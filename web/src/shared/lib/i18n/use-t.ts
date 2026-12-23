@@ -1,7 +1,24 @@
 'use client';
 
-import { dictionaries, type TextKey } from '.';
+import { saveCookie } from '@/shared/lib/cookies';
+import { useAppDispatch, useAppSelector } from '@/shared/store/hooks';
+import { setLocale } from '@/shared/store/preferences-slice';
+import { dictionaries, type Locale, type TextKey } from '.';
+
+export function useLocale() {
+  const locale = useAppSelector((state) => state.preferences.locale);
+  const dispatch = useAppDispatch();
+
+  const choose = (next: Locale) => {
+    saveCookie('locale', next);
+    document.documentElement.lang = next;
+    dispatch(setLocale(next));
+  };
+
+  return [locale, choose] as const;
+}
 
 export function useT() {
-  return (key: TextKey) => dictionaries.en[key];
+  const locale = useAppSelector((state) => state.preferences.locale);
+  return (key: TextKey) => dictionaries[locale][key];
 }
