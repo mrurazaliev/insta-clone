@@ -1,1 +1,16 @@
 .workflow/local/
+
+node_modules/
+dist/
+.next/
+src/generated/
+
+.env
+.env.*
+!.env.example
+
+*.log
+*.tsbuildinfo
+test-results/
+playwright-report/
+.DS_Store
