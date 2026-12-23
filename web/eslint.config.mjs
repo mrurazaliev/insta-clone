@@ -25,7 +25,6 @@ export default defineConfig([
   {
     // every text on the screen comes from the dictionaries (two languages)
     files: ['src/**/*.tsx'],
-    ignores: ['src/sample.tsx'],
     rules: {
       'react/jsx-no-literals': ['error', { noStrings: true, ignoreProps: true }],
     },
