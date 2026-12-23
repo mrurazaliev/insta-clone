@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { createAccount, expect, newAccount, password, test, uniqueName, visitorAddress, webUrl, type Page } from './fixtures';
 
 const hacked = (page: Page) => page.evaluate(() => 'hacked' in window);
 
@@ -74,3 +74,51 @@ for (const path of ['/', '/icon.svgx', '/_next/image-x']) {
     await expect(page.frameLocator('iframe').getByRole('link')).toHaveCount(0);
   });
 }
+
+test('[002-AC53] a page of another site cannot log out, log in or register', async ({ page, request, account }) => {
+  // without this Chromium stops the requests for its own reason, and the test would prove nothing
+  await page.context().grantPermissions(['local-network-access']);
+  const victim = await createAccount(request);
+  const fresh = newAccount();
+  const answers: number[] = [];
+  page.on('response', (response) => {
+    if (response.url().startsWith(`${webUrl}/api/`)) answers.push(response.status());
+  });
+  await page.route('http://127.0.0.1:3100/foreign', (route) => route.fulfill({ contentType: 'text/html', body: '<p>foreign</p>' }));
+  await page.goto('http://127.0.0.1:3100/foreign');
+
+  const requests: [string, object][] = [
+    ['/api/auth/logout', {}],
+    ['/api/auth/login', { login: victim.username, password }],
+    ['/api/auth/register', fresh],
+  ];
+  await page.evaluate(
+    async ({ url, list }) => {
+      for (const [path, body] of list) {
+        await fetch(`${url}${path}`, { method: 'POST', mode: 'no-cors', credentials: 'include', body: JSON.stringify(body) });
+      }
+    },
+    { url: webUrl, list: requests },
+  );
+
+  await expect.poll(() => answers).toEqual([403, 403, 403]);
+  // still logged in as before, and no new account
+  expect((await (await page.request.get(`${webUrl}/api/account`)).json()).username).toBe(account!.username);
+  const login = await request.post(`${webUrl}/api/auth/login`, { data: { login: fresh.username, password } });
+  expect(login.status()).toBe(401);
+});
+
+// The test server trusts one proxy, as on Render: the last address of the header is the real one.
+test('[002-AC62] addresses written by the sender do not reset the count of tries', async ({ request }) => {
+  const real = visitorAddress();
+  const login = uniqueName();
+  const attempt = (i: number) =>
+    request.post(`${webUrl}/api/auth/login`, {
+      headers: { 'X-Forwarded-For': `${visitorAddress()}, ${real}` },
+      data: { login, password: `wrong ${i}` },
+    });
+
+  for (let i = 0; i < 5; i++) expect((await attempt(i)).status()).toBe(401);
+
+  expect((await attempt(5)).status()).toBe(429);
+});

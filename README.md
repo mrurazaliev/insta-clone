@@ -5,7 +5,7 @@
 ## Что нужно
 
 - Node.js 24
-- PostgreSQL 18, пустая база `insta_clone`
+- PostgreSQL 18, база `insta_clone`
 
 ## Настройки backend
 
@@ -17,18 +17,18 @@
 | `DATABASE_URL` | `postgresql://postgres:ПАРОЛЬ@localhost:5432/insta_clone` |
 | `TRUST_PROXY` | не нужна на своём компьютере; сколько прокси перед сервером сами добавляют адрес посетителя (по умолчанию `0`) |
 
-Перед первым запуском создайте таблицы:
-
-```powershell
-npm --prefix backend run migrate
-```
-
 Проверки `npm --prefix backend test` пишут в отдельную базу: к имени из `DATABASE_URL` добавляется `_test`. Она создаётся сама, поэтому пользователю нужно право создавать базы.
 
 ## Запуск
 
 ```powershell
 npm --prefix backend install
+```
+
+Перед первым запуском и после новых миграций создайте таблицы:
+
+```powershell
+npm --prefix backend run migrate
 ```
 
 ```powershell
@@ -76,3 +76,5 @@ npm --prefix web test
 ```powershell
 npm --prefix web run e2e
 ```
+
+Они пишут в ту же тестовую базу и занимают порты 3100, 3101, 4100 и 4101.

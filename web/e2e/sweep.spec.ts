@@ -94,3 +94,62 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
     }
   }
 });
+
+// the login and registration screens with every error shown
+async function openWithErrors(page: Page, path: '/login' | '/register') {
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+  if (path === '/register') {
+    await page.locator('input[name="username"]').fill('.bad');
+    await page.locator('input[name="email"]').fill('bad');
+  }
+  await page.locator('button[type="submit"]').click();
+  await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+}
+
+test.describe('screens for guests', () => {
+  test.use({ guest: true });
+
+  test('[002-AC10] login and registration never scroll sideways from 360 to 1920 px', async ({ page, context }) => {
+    for (const language of ['en', 'ru']) {
+      await context.addCookies([{ name: 'locale', value: language, url: 'http://localhost:3100' }]);
+
+      for (const path of ['/login', '/register'] as const) {
+        await openWithErrors(page, path);
+
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 800 });
+          const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          expect(extra, `${path} ${language} ${width}px`).toBeLessThanOrEqual(0);
+        }
+      }
+    }
+  });
+
+  test('[001-AC16] the login and registration screens are readable in both themes', async ({ page, context }) => {
+    for (const theme of ['light', 'dark']) {
+      await context.addCookies([{ name: 'theme', value: theme, url: 'http://localhost:3100' }]);
+
+      for (const path of ['/login', '/register'] as const) {
+        await openWithErrors(page, path);
+        expect(await lowContrast(page), `${path} ${theme}`).toEqual([]);
+      }
+    }
+  });
+});
+
+test('[001-AC16] the menu «More» with its error is readable in both themes', async ({ page }) => {
+  await page.route('**/api/auth/logout', (route) => route.fulfill({ status: 500 }));
+
+  for (const theme of ['light', 'dark']) {
+    await setCookie(page, 'theme', theme);
+    await openSection(page, '/');
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Log out' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: "Couldn't log out" })).toBeVisible();
+    // wait for the menu to finish appearing
+    await page.waitForTimeout(300);
+
+    expect(await lowContrast(page), theme).toEqual([]);
+  }
+});
