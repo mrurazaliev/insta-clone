@@ -9,7 +9,9 @@ export type Account = { username: string; locale: Locale; theme: Theme };
 export const accountApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getAccount: build.query<Account, void>({ query: () => 'account' }),
+    // base-api.ts knows this name: an ended session is not an error here
+    logout: build.mutation<null, void>({ query: () => ({ url: 'auth/logout', method: 'POST' }) }),
   }),
 });
 
-export const { useGetAccountQuery } = accountApi;
+export const { useGetAccountQuery, useLogoutMutation } = accountApi;

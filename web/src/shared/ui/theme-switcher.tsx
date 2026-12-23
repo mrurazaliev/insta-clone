@@ -2,10 +2,10 @@
 
 import { SunMoon } from 'lucide-react';
 import { useT } from '@/shared/lib/i18n/use-t';
-import { themes, type Theme } from '@/shared/lib/theme';
 import { useTheme } from '@/shared/lib/use-theme';
 import { Button } from './button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from './dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './dropdown-menu';
+import { ThemeOptions } from './theme-options';
 
 export function ThemeSwitcher() {
   const t = useT();
@@ -19,13 +19,7 @@ export function ThemeSwitcher() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(value as Theme)}>
-          {themes.map((item) => (
-            <DropdownMenuRadioItem key={item} value={item}>
-              {t(`theme.${item}`)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        <ThemeOptions value={theme} onChange={setTheme} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
