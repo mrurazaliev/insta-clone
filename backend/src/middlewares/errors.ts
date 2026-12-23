@@ -7,15 +7,29 @@ const errors = {
   bad_request: [400, 'Invalid request'],
   forbidden: [403, 'Forbidden'],
   not_found: [404, 'Not found'],
+  taken: [409, 'Already taken'],
   too_large: [413, 'Request body is too large'],
   too_many_requests: [429, 'Too many requests'],
   server_error: [500, 'Internal server error'],
   service_unavailable: [503, 'Service unavailable'],
 } as const;
 
-export function sendError(res: Response, code: keyof typeof errors) {
+export type ErrorCode = keyof typeof errors;
+type Extra = Record<string, unknown>;
+
+export function sendError(res: Response, code: ErrorCode, extra?: Extra) {
   const [status, message] = errors[code];
-  res.status(status).json({ code, message });
+  res.status(status).json({ code, message, ...extra });
+}
+
+// an expected refusal, thrown from anywhere in a request
+export class ApiError extends Error {
+  constructor(
+    readonly code: ErrorCode,
+    readonly extra?: Extra,
+  ) {
+    super(code);
+  }
 }
 
 export const notFound: RequestHandler = (_req, res) => {
@@ -24,6 +38,7 @@ export const notFound: RequestHandler = (_req, res) => {
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.headersSent) return next(err);
+  if (err instanceof ApiError) return sendError(res, err.code, err.extra);
 
   const status = Number(err?.status) || 500;
 

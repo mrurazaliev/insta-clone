@@ -3,6 +3,7 @@ import { errorHandler, notFound } from './middlewares/errors.js';
 import { createLimits } from './middlewares/limits.js';
 import { requestLogger } from './middlewares/logger.js';
 import { sameSite } from './middlewares/sameSite.js';
+import authRouter from './routes/auth.routes.js';
 import healthRouter from './routes/health.routes.js';
 
 export function createApp() {
@@ -25,6 +26,7 @@ export function createApp() {
   app.use(express.json({ limit: '100kb', type: () => true }));
 
   app.use('/api/health', healthRouter);
+  app.use('/api/auth', authRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);
