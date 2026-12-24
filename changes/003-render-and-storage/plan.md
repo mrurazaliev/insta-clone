@@ -106,7 +106,7 @@ Site:
 - [x] T9 — Language, theme and «Выйти» wait for the server; the last choice wins; a failed wait returns what the account holds · AC: 003-AC18, 003-AC19, 003-AC39, 003-AC40, 003-AC42 · files: web/src/shared/api/account-api.ts, web/src/shared/layout/use-more-menu.ts, web/src/shared/layout/use-saved-choice.ts, web/src/shared/layout/more-menu.tsx, web/e2e/waking-menu.spec.ts
 
 Publishing (together with the user):
-- [ ] T10 — `render.yaml`, the checks of the published site, README: how it is published, the settings, how to add a migration safely · AC: 003-AC5, 003-AC8 · files: render.yaml, web/package.json, web/playwright.live.config.ts, web/e2e-live/live.spec.ts, README.md
+- [x] T10 — `render.yaml`, the checks of the published site, README: how it is published, the settings, how to add a migration safely · AC: 003-AC5, 003-AC8 · files: render.yaml, web/package.json, web/playwright.live.config.ts, web/e2e-live/live.spec.ts, README.md
 - [ ] T11 — First publishing from this branch; `TRUST_PROXY` is measured and written down; the published checks and the walk with a phone · AC: 003-AC1, 003-AC2, 003-AC3, 003-AC4, 003-AC5, 003-AC8, 003-AC9, 003-AC23, 003-AC24, 003-AC25, 003-AC26, 003-AC36, 003-AC37, 003-AC38 · files: render.yaml, changes/003-render-and-storage/evidence.md
 - [ ] T12 — A failed update on purpose, a real sleep and waking up; then the `test_…` accounts are deleted with the user's permission · AC: 003-AC6, 003-AC7, 003-AC10, 003-AC11, 003-AC12, 003-AC13 · files: changes/003-render-and-storage/evidence.md
 
