@@ -22,7 +22,7 @@ export default defineConfig({
     {
       // the production build, as it will run on the server
       command: 'npx next build && npx next start -p 3100',
-      env: { E2E: '1', BACKEND_URL: apiUrl, SITE_KEY: siteKey },
+      env: { E2E: '1', BACKEND_URL: apiUrl, SITE_KEY: siteKey, FILES_ENDPOINT: 'https://files.test' },
       url: webUrl,
       timeout: 180_000,
     },
