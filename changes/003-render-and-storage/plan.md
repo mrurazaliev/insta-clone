@@ -174,3 +174,4 @@ Publishing (together with the user):
 
 ## Log
 - 2026-12-24 — created. Checked before writing: a header from `proxy.ts` reaches the server through the rewrite and replaces a forged one, cookies and the body pass (Next.js 16.5.3, a throwaway site); RTK Query times out with `setTimeout`, so a fake clock works; Neon's documentation on storage and Render's on Blueprints, deploys and health checks. Not documented, so left to T11 and T12: the number of proxies, the answer of a sleeping server, whether Render asks for a card.
+- 2026-12-25 — verify: health no longer counts towards 600 requests a minute and is answered before the limits, otherwise anybody could lock a chosen visitor out past the site. `specs/server-basics.md` must say so at the archive.

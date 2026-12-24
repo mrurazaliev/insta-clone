@@ -24,12 +24,13 @@ export function createApp() {
     next();
   });
   app.use(onlySite);
+  // open to everybody, so it must not count as anybody's request: past the site any address can be written
+  app.use('/api/health', healthRouter);
   app.use(limits.requestsPerAddress);
   app.use(sameSite);
   // every body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
 
-  app.use('/api/health', healthRouter);
   app.use('/api/auth', openAuthRouter(limits));
 
   // everything below needs login: a new route is closed unless it is put above (ADR-0006)

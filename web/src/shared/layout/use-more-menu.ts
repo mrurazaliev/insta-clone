@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLogoutMutation, useUpdateAccountMutation, useWakeMutation } from '@/shared/api/account-api';
 import { errorData } from '@/shared/api/api-error';
 import type { Locale, TextKey } from '@/shared/lib/i18n';
@@ -16,7 +16,11 @@ export function useMoreMenu() {
   const [updateAccount] = useUpdateAccountMutation();
   const [wakeForLocale, localeWait] = useWakeMutation();
   const [wakeForTheme, themeWait] = useWakeMutation();
-  const [logout, { isLoading: isLeaving }] = useLogoutMutation();
+  const [wakeForLogout] = useWakeMutation();
+  const [logout] = useLogoutMutation();
+  const [isLeaving, setIsLeaving] = useState(false);
+  // done when every choice made so far is saved or refused
+  const saving = useRef<Promise<unknown>>(null);
   const waking = useWaking(localeWait.isLoading || themeWait.isLoading || isLeaving);
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState<TextKey>();
@@ -49,21 +53,28 @@ export function useMoreMenu() {
 
   const chooseLocale = (next: Locale) => {
     setProblem(undefined);
-    void saveLocale(next);
+    saving.current = Promise.all([saving.current, saveLocale(next)]);
   };
 
   const chooseTheme = (next: Theme) => {
     setProblem(undefined);
-    void saveTheme(next);
+    saving.current = Promise.all([saving.current, saveTheme(next)]);
   };
 
   const leave = async () => {
     // it can wait for a sleeping server: a second press must not log out twice
     if (isLeaving) return;
+    setIsLeaving(true);
     setProblem(undefined);
-    const { error } = await logout();
+    let { error } = await wakeForLogout();
+    if (!error) {
+      // without the session the choices could not be saved
+      await saving.current;
+      ({ error } = await logout());
+    }
     // a session that already ended is left just as well (002-AC66)
     if (!error || errorData(error).code === 'login_required') return openPage('/login');
+    setIsLeaving(false);
     fail(error, 'error.logout');
   };
 

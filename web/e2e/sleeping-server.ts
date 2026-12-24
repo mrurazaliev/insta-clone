@@ -12,7 +12,8 @@ const asleep: Record<Exclude<Sleep, 'silence'>, (route: Route) => Promise<void>>
 
 // Opens a page and waits for its first request: only then the time of the page can be moved forward.
 export async function openAsking(page: Page, address: string) {
-  const asked = page.waitForRequest('**/api/account', { timeout: 5_000 });
+  // the page itself opens slowly when the site cannot check the session
+  const asked = page.waitForRequest('**/api/account', { timeout: 15_000 });
   await page.goto(address);
   await asked;
 }
