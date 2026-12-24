@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 const siteUrl = process.env.LIVE_SITE_URL ?? 'https://insta-clone-site.onrender.com';
-const serverUrl = process.env.LIVE_SERVER_URL ?? 'https://insta-clone-server.onrender.com';
+const serverUrl = process.env.LIVE_SERVER_URL ?? 'https://insta-clone-server-4hsr.onrender.com';
 // answered by the test itself
 const foreignUrl = 'https://foreign.test/';
 const password = 'correct horse';

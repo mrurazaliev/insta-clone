@@ -87,7 +87,7 @@ npm --prefix web run e2e
 | Что | Где |
 |---|---|
 | Сайт | https://insta-clone-site.onrender.com, Render, папка `web` |
-| Сервер | https://insta-clone-server.onrender.com, Render, папка `backend` |
+| Сервер | https://insta-clone-server-4hsr.onrender.com, Render, папка `backend` |
 | База и файлы | Neon, проект `insta-clone`, хранилище `files` |
 
 Всё работает на бесплатных планах. После 15 минут без посетителей сайт и сервер засыпают, первый запрос будит их около минуты. Будить их по расписанию нельзя: 750 бесплатных часов в месяц у них общие.

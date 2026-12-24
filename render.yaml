@@ -18,10 +18,10 @@ services:
         value: 24.15.0
       - key: NODE_ENV
         value: production
-      # How many addresses before the server are written by proxies we believe. The smallest number is the safe
-      # one until the real hosting is measured (ADR-0009): nobody can pass a limit, but visitors share it.
+      # How many addresses before the server are written by proxies we believe (ADR-0009). Measured on 2026-12-24:
+      # Render adds 3 on the way to the site and 3 more on the way to the server. A made-up address stays to their left.
       - key: TRUST_PROXY
-        value: "1"
+        value: "6"
       - key: SITE_KEY
         generateValue: true
       - key: DATABASE_URL
