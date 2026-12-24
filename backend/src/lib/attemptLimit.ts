@@ -46,9 +46,13 @@ export class AttemptLimit {
     const entry = this.entries.get(key);
     if (!entry) return undefined;
 
-    if (!entry.closedUntil) entry.times = entry.times.filter((time) => time > Date.now() - this.windowMs);
-    const over = entry.closedUntil ? entry.closedUntil <= Date.now() : entry.times.length === 0;
-    if (!over) return entry;
+    const now = Date.now();
+    if (entry.closedUntil > now) return entry;
+
+    if (!entry.closedUntil) {
+      entry.times = entry.times.filter((time) => time > now - this.windowMs);
+      if (entry.times.length > 0) return entry;
+    }
 
     this.entries.delete(key);
     return undefined;

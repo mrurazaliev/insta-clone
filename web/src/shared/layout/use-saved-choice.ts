@@ -26,8 +26,11 @@ export function useSavedChoice<T>({ value, show, save, onFail }: Options<T>) {
     let sent: T;
     do {
       sent = wanted.current;
-      if (await save(sent)) saved = sent;
-      else if (wanted.current === sent) {
+      const taken = await save(sent);
+      if (taken) saved = sent;
+
+      // a newer choice, if there is one, is tried before going back
+      if (!taken && wanted.current === sent) {
         show(saved);
         onFail();
       }

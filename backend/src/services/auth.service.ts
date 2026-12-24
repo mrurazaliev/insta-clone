@@ -1,14 +1,12 @@
-import { createHash } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import { hashPassword, unknownHash, verifyPassword } from '../lib/passwords.js';
+import { publicFields } from '../lib/publicFields.js';
+import { sha256 } from '../lib/sha256.js';
 import { ApiError } from '../middlewares/errors.js';
 import type { Limits } from '../middlewares/limits.js';
 import { prisma } from '../prisma.js';
 import type { LoginInput, RegisterInput } from '../validation/auth.schema.js';
 import { reservedUsernames } from '../validation/reservedUsernames.js';
-
-// what an answer may say about an account (R-054)
-const publicFields = { id: true, username: true, locale: true, theme: true } as const;
 
 export async function createAccount(input: RegisterInput, address: string, limits: Limits) {
   if (limits.accountsByAddress.wait(address) > 0) throw new ApiError('too_many_requests');
@@ -40,7 +38,7 @@ async function saveAccount({ password, ...data }: RegisterInput) {
 
 export async function checkPassword(input: LoginInput, address: string, { wrongByLogin, wrongByAddress }: Limits) {
   // a hash, so that very long logins do not fill the memory
-  const key = `${address} ${createHash('sha256').update(input.login).digest('hex')}`;
+  const key = `${address} ${sha256(input.login)}`;
   const wait = Math.max(wrongByLogin.wait(key), wrongByAddress.wait(address));
   if (wait > 0) throw new ApiError('too_many_attempts', { minutes: Math.ceil(wait / 60_000) });
 

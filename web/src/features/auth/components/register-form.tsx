@@ -33,14 +33,13 @@ export function RegisterForm({ next }: { next?: string }) {
   const send = (values: RegisterValues) =>
     sendOnce(async () => {
       const result = await createAccount({ ...values, ...preferences });
-      if (!result.error) {
-        openPage(safeNext(next));
-        return true;
+      if (result.error) {
+        const taken = (errorData(result.error).fields ?? []) as (keyof typeof takenText)[];
+        taken.forEach((field) => setError(field, { message: takenText[field] }));
+        return false;
       }
-      for (const field of (errorData(result.error).fields ?? []) as (keyof typeof takenText)[]) {
-        setError(field, { message: takenText[field] });
-      }
-      return false;
+      openPage(safeNext(next));
+      return true;
     });
 
   // a change of a field removes its error
