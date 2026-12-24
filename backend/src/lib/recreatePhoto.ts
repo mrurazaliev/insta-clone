@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { ApiError } from '../middlewares/errors.js';
 
 // the free server has little memory: no cache, one thread
 sharp.cache(false);
@@ -15,9 +16,9 @@ const largeWidth = 1080;
 const smallWidth = 480;
 
 // Why a file was not accepted: not a photo, too heavy, too many pixels, cannot be opened.
-export class PhotoRejected extends Error {
+export class PhotoRejected extends ApiError {
   constructor(readonly reason: 'type' | 'weight' | 'pixels' | 'broken') {
-    super(reason);
+    super('photo_rejected', { reason });
   }
 }
 

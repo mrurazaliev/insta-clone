@@ -13,10 +13,16 @@ const linkLifetime = 15 * 60; // seconds
 // the site waits for an answer for 10 seconds, so we have to give up earlier
 const patience = 8_000;
 
-// Returns the key: keep it in the database.
-export async function saveFile(body: Buffer, contentType: string) {
-  const key = randomUUID();
-  const command = new PutObjectCommand({ Bucket, Key: key, Body: body, ContentType: contentType });
+// Returns the key: keep it in the database. A key can also be chosen and written there beforehand.
+export async function saveFile(body: Buffer, contentType: string, key: string = randomUUID()) {
+  const command = new PutObjectCommand({
+    Bucket,
+    Key: key,
+    Body: body,
+    ContentType: contentType,
+    // as long as a link works
+    CacheControl: `private, max-age=${linkLifetime}`,
+  });
   await orUnavailable(storage.send(command, { abortSignal: AbortSignal.timeout(patience) }));
   return key;
 }
@@ -35,7 +41,9 @@ async function orUnavailable(answer: Promise<unknown>) {
   try {
     await answer;
   } catch (err) {
-    logger.error(err, 'The file storage failed');
+    // not the whole error: the storage can write our key into it
+    const { name, message } = err as Error;
+    logger.error(`The file storage failed: ${name}: ${message}`);
     throw new ApiError('service_unavailable');
   }
 }

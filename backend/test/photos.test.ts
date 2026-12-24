@@ -11,6 +11,8 @@ const { createApp } = await import('../src/app.js');
 const { logger } = await import('../src/middlewares/logger.js');
 const { prisma } = await import('../src/prisma.js');
 
+// every account signs up from its own address
+vi.stubEnv('TRUST_PROXY', '1');
 const app = createApp();
 const megabyte = 1024 * 1024;
 const picture = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: 'red' } });
