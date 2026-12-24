@@ -1,4 +1,5 @@
 import { expect, password, test, webUrl, type Page } from './fixtures';
+import { openAsking } from './sleeping-server';
 
 // the site whose server cannot check the session
 const cutOff = 'http://localhost:3101';
@@ -41,20 +42,23 @@ test('[002-AC32] a session that ended sends to login, then back to the wanted se
 
 const failures = [
   ['cannot be reached', 'abort'],
-  ['answers with an error', 'error'],
-  ['is silent for 10 seconds', 'silence'],
+  ['is replaced by an error of the hosting', 'error'],
+  ['is silent', 'silence'],
 ] as const;
 
 for (const [name, kind] of failures) {
   test(`[002-AC33] when the server ${name}, an error is shown and nobody is logged out`, async ({ page }) => {
+    await page.clock.install();
     await page.route('**/api/account', async (route) => {
       if (kind === 'abort') await route.abort();
       if (kind === 'error') await route.fulfill({ status: 500, body: 'Internal Server Error' });
     });
 
-    await page.goto(`${cutOff}/reels`);
+    await openAsking(page, `${cutOff}/reels`);
+    // the server may be asleep, so the section waits for it (003-AC14)
+    await page.clock.fastForward(90_000);
 
-    await expect(content(page).getByText(loadError)).toBeVisible({ timeout: 15_000 });
+    await expect(content(page).getByText(loadError)).toBeVisible();
     await expect(content(page).getByRole('button', { name: 'Try again' })).toBeVisible();
     await menu(page).getByRole('link', { name: 'Explore' }).click();
     await expect(page).toHaveURL(`${cutOff}/explore`);

@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from './fixtures';
+import { openAsking } from './sleeping-server';
 
 const message = 'No internet connection';
 const emptyHome = 'Posts from people you follow will appear here.';
@@ -72,7 +73,10 @@ test('[001-AC24] the message goes away when the internet returns', async ({ page
 test('[001-AC25] a section that failed loads by itself when the internet returns', async ({ page, context }) => {
   const { server, setOnline } = await fakeServer(page, context);
   server.up = false;
-  await page.goto('/');
+  await page.clock.install();
+  await openAsking(page, '/');
+  // the server may be asleep, so the section waits for it (003-AC14)
+  await page.clock.fastForward(90_000);
   await expect(content(page).getByText(loadError)).toBeVisible();
   await setOnline(false);
 
