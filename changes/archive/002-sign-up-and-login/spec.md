@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: L
 branch: work/2026-12-23-002-sign-up-and-login
 created: 2026-12-23
