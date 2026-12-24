@@ -7,6 +7,7 @@ import { requireAccount } from './middlewares/requireAccount.js';
 import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
+import feedRouter from './routes/feed.routes.js';
 import healthRouter from './routes/health.routes.js';
 import photoRouter from './routes/photo.routes.js';
 import postRouter from './routes/post.routes.js';
@@ -42,6 +43,7 @@ export function createApp() {
   app.use(limits.requestsPerAccount);
   app.use('/api/auth', closedAuthRouter);
   app.use('/api/account', accountRouter);
+  app.use('/api/feed', feedRouter);
   app.use('/api/posts', postRouter);
 
   // These two must come AFTER all routes
