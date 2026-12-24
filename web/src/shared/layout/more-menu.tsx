@@ -14,13 +14,14 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { LanguageOptions } from '@/shared/ui/language-options';
 import { ThemeOptions } from '@/shared/ui/theme-options';
+import { WakingMessage } from '@/shared/ui/waking-message';
 import { useMoreMenu } from './use-more-menu';
 
 // The account's name, language, theme and logout.
 export function MoreMenu({ className }: { className?: string }) {
   const t = useT();
   const { data, isError } = useGetAccountQuery();
-  const { open, onOpenChange, problem, locale, chooseLocale, theme, chooseTheme, leave } = useMoreMenu();
+  const { open, onOpenChange, problem, waking, locale, chooseLocale, theme, chooseTheme, leave } = useMoreMenu();
 
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
@@ -51,6 +52,7 @@ export function MoreMenu({ className }: { className?: string }) {
         >
           {t('menu.logout')}
         </DropdownMenuItem>
+        {waking && <WakingMessage className="px-2 py-1.5 text-left text-sm" />}
         {problem && (
           <p role="alert" className="px-2 py-1.5 text-sm text-danger">
             {t(problem)}

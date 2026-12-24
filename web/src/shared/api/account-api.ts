@@ -1,6 +1,6 @@
 import type { Locale } from '@/shared/lib/i18n';
 import type { Theme } from '@/shared/lib/theme';
-import { baseApi } from './base-api';
+import { baseApi, wakeServer } from './base-api';
 
 export type Account = { username: string; locale: Locale; theme: Theme };
 
@@ -14,9 +14,17 @@ export const accountApi = baseApi.injectEndpoints({
     updateAccount: build.mutation<Account, Partial<Pick<Account, 'locale' | 'theme'>>>({
       query: (body) => ({ url: 'account', method: 'PATCH', body }),
     }),
+    // the wait before a change, for those who can cancel it (plan 003, D6)
+    wake: build.mutation<null, void>({
+      queryFn: async (_, api, extra) => {
+        const error = await wakeServer(api, extra);
+        return error ? { error } : { data: null };
+      },
+    }),
     // base-api.ts knows this name: an ended session is not an error here
     logout: build.mutation<null, void>({ query: () => ({ url: 'auth/logout', method: 'POST' }) }),
   }),
 });
 
-export const { useGetAccountQuery, useGetVisitorQuery, useLogoutMutation, useUpdateAccountMutation } = accountApi;
+export const { useGetAccountQuery, useGetVisitorQuery, useLogoutMutation, useUpdateAccountMutation, useWakeMutation } =
+  accountApi;

@@ -63,7 +63,7 @@ function read(args: string | FetchArgs, api: BaseQueryApi, extra: Extra) {
 }
 
 // Comes back without an error when the server is ready for a change, or says why it is not.
-async function wakeServer(api: BaseQueryApi, extra: Extra): Promise<FetchBaseQueryError | undefined> {
+export async function wakeServer(api: BaseQueryApi, extra: Extra): Promise<FetchBaseQueryError | undefined> {
   if (isAwake(serverState(api))) return;
 
   const deadline = Date.now() + patience;
