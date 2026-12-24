@@ -1,7 +1,10 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { useAppDispatch } from '@/shared/store/hooks';
+import { sectionOpened } from '@/shared/store/server-slice';
 import { LogoIcon, Wordmark } from '@/shared/ui/logo';
 import { MoreMenu } from './more-menu';
 import { NavLink } from './nav-link';
@@ -14,6 +17,13 @@ const notifications = sections.filter((section) => section.id === 'notifications
 // The layout changes by CSS only: below md (768 px), md, and xl (1280 px).
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useT();
+  const path = usePathname();
+  const dispatch = useAppDispatch();
+
+  // every section waits for a sleeping server for its own 90 seconds (003-AC14)
+  useEffect(() => {
+    dispatch(sectionOpened(Date.now()));
+  }, [path, dispatch]);
 
   // «Back» can bring a page out of the browser's memory, after logout too (002-AC31)
   useEffect(() => {
