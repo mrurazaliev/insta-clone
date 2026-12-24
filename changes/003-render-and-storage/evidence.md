@@ -19,7 +19,7 @@ Only the published checks of T11 so far. The other criteria are added at the ver
 | 003-AC9 | ✅ | three live tests `[003-AC9]` |
 | 003-AC23 | ✅ | live test `[003-AC23]` |
 | 003-AC24 | ✅ | live test `[003-AC24]` |
-| 003-AC25 | ⚠️ | not proven: after 20 wrong passwords this computer gets 429 even with a right password. The phone got 429 too, and rightly: the computer was online through its hotspot, so both had one public address (compared in `/cdn-cgi/trace`). Open: a login from another address |
+| 003-AC25 | ⚠️ | not proven: after 20 wrong passwords this computer gets 429 even with a right password. No login from an address known to be another one yet, see "Unsure about" |
 | 003-AC26 | ✅ | live test `[003-AC26]`, run with `TRUST_PROXY` 6 |
 | 003-AC36 | ✅ | live test `[003-AC36]` |
 | 003-AC37 | ✅ | live test `[003-AC37]` |
@@ -53,3 +53,5 @@ The user also registered one account by hand from the phone at 12:15 UTC. Its na
 
 ## Unsure about
 - People behind one public address share the limits of login (002, ADR-0007). Seen in the walk: login was closed for the phone too, registration was not, it has its own limit.
+- 003-AC25, tries of 2026-12-24 (local time). 17:14: the phone got 429, it had the address of the computer (the computer was online through its hotspot). 18:12: another device got 401, but the block had ended at 17:37. 18:19 and 18:30: another device got 429, its address was not compared. 18:53: airplane mode gave the phone the same address again.
+- So it is measured how many addresses come, but not yet seen that the 6th from the right is the visitor. If a device with another address is refused, `TRUST_PROXY` is wrong.
