@@ -145,6 +145,31 @@ test('[003-AC18] another section opened during the wait does not cancel logout',
   expect(server.count('POST /api/auth/logout')).toBe(1);
 });
 
+test('[003-AC18] a choice made before logout is saved first, even when logout hears the server earlier', async ({ page }) => {
+  const server = await openOldPage(page);
+  let answerChoice = () => {};
+  const later = new Promise<void>((resolve) => (answerChoice = resolve));
+  await page.route('**/api/health', (route) => later.then(() => route.fallback()), { times: 1 });
+  const choiceAsked = page.waitForRequest('**/api/health');
+  await choose(page, 'Dark');
+  await choiceAsked;
+  await actAndWait(server, () => page.getByRole('menuitem', { name: 'Log out' }).click());
+
+  await server.wake();
+  // time for a mistake to show itself
+  await page.waitForTimeout(500);
+  expect(server.count('POST /api/auth/logout')).toBe(0);
+  const choiceSaved = page.waitForResponse((response) => response.request().method() === 'PATCH');
+  answerChoice();
+
+  expect((await choiceSaved).status()).toBe(200);
+  await expect(page).toHaveURL('/login');
+  expect(server.requests.filter((request) => !request.startsWith('GET'))).toEqual([
+    'PATCH /api/account',
+    'POST /api/auth/logout',
+  ]);
+});
+
 test('[003-AC39] of several choices only the last is saved, and its 90 seconds start anew', async ({ page }) => {
   const sent: unknown[] = [];
   page.on('request', (request) => {
