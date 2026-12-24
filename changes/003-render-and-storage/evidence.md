@@ -19,7 +19,7 @@ Only the published checks of T11 so far. The other criteria are added at the ver
 | 003-AC9 | ✅ | three live tests `[003-AC9]` |
 | 003-AC23 | ✅ | live test `[003-AC23]` |
 | 003-AC24 | ✅ | live test `[003-AC24]` |
-| 003-AC25 | ⚠️ | proven in two parts, not by the walk of the plan. Published server: the address it counts by is the visitor's own (probe below). Tests `[002-AC58]`, `[002-AC59]` in backend/test/loginLimits.test.ts: a block holds for one address, another one gets in. Waits for the user to accept this instead of the phone |
+| 003-AC25 | ✅ | proven in two parts, not by the walk of the plan. Published server: the address it counts by is the visitor's own (probe below). Tests `[002-AC58]`, `[002-AC59]` in backend/test/loginLimits.test.ts: a block holds for one address, another one gets in. The user accepted this instead of the phone on 2026-12-24 |
 | 003-AC26 | ✅ | live test `[003-AC26]`, run with `TRUST_PROXY` 6 |
 | 003-AC36 | ✅ | live test `[003-AC36]` |
 | 003-AC37 | ✅ | live test `[003-AC37]` |
@@ -50,7 +50,6 @@ Probe on 2026-12-24, 14:13–14:14 UTC, with a temporary log line (a170d79, remo
 The user also registered one account by hand from the phone at 12:15 UTC. Its name is not known here; ask before deleting it.
 
 ## Not done
-- T11: the user has to accept the proof of 003-AC25, or a device with another address logs in while this one is blocked.
 - T12.
 
 ## Unsure about
