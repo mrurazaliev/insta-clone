@@ -37,3 +37,8 @@ const serverSlice = createSlice({
 
 export const { answered, notAnswered, sectionOpened, waitStarted, waitEnded } = serverSlice.actions;
 export const serverReducer = serverSlice.reducer;
+
+const awakeFor = 10 * 60_000;
+
+// True while the server cannot have fallen asleep: a change is sent to it without a wait.
+export const isAwake = ({ answeredAt }: ServerState) => Date.now() - answeredAt < awakeFor;

@@ -7,7 +7,7 @@ import {
   type FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react';
 import { openPage } from '@/shared/lib/open-page';
-import { answered, notAnswered, waitEnded, waitStarted, type ServerState } from '@/shared/store/server-slice';
+import { answered, isAwake, notAnswered, waitEnded, waitStarted, type ServerState } from '@/shared/store/server-slice';
 import { errorData } from './api-error';
 import { patience, untilAnswered } from './until-answered';
 
@@ -62,11 +62,33 @@ function read(args: string | FetchArgs, api: BaseQueryApi, extra: Extra) {
   return sendUntilAnswered(args, api, extra, () => Math.max(start, serverState(api).openedAt) + patience);
 }
 
+// Comes back without an error when the server is ready for a change, or says why it is not.
+async function wakeServer(api: BaseQueryApi, extra: Extra): Promise<FetchBaseQueryError | undefined> {
+  if (isAwake(serverState(api))) return;
+
+  const deadline = Date.now() + patience;
+  const result = await sendUntilAnswered('health', api, extra, () => deadline);
+  // the person has left the form or made another choice
+  if (api.signal.aborted) return { status: 'CUSTOM_ERROR', error: 'Cancelled' };
+  if (isAnswer(result)) return;
+  // our own code, the server never sends it
+  if (!navigator.onLine) return { status: 'CUSTOM_ERROR', error: 'Offline', data: { code: 'connection_lost' } };
+  return result.error;
+}
+
+// A change is sent once and never repeated: only the wait before it is.
+async function change(args: string | FetchArgs, api: BaseQueryApi, extra: Extra) {
+  const error = await wakeServer(api, extra);
+  return error ? { error } : sendOnce(args, api, extra);
+}
+
+// here a session that ended, or never was, is an ordinary thing (002-AC66, 003-AC13)
+const forGuests = ['logout', 'getVisitor'];
+
 // An ended session is handled here, once, for every request of the site (ADR-0006).
 const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extra) => {
-  const result = await (api.type === 'query' ? read : sendOnce)(args, api, extra);
-  // logging out with an ended session is an ordinary logout (002-AC66)
-  if (errorData(result.error).code !== 'login_required' || api.endpoint === 'logout') return result;
+  const result = await (api.type === 'query' ? read : change)(args, api, extra);
+  if (errorData(result.error).code !== 'login_required' || forGuests.includes(api.endpoint)) return result;
 
   openPage(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
   // no answer: the page is being left, so nothing on it should change

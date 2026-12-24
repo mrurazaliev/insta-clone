@@ -9,6 +9,7 @@ const texts: Record<string, TextKey | undefined> = {
   wrong_credentials: 'error.wrongCredentials',
   too_many_attempts: 'error.tooManyAttempts',
   too_many_requests: 'error.tooManyRequests',
+  connection_lost: 'error.connectionLost',
 };
 
 // Why the form was not accepted, above its button. Errors of single fields are shown under them.
@@ -20,14 +21,15 @@ export function FormError({ error }: { error: unknown }) {
   // shown under the fields
   if (code === 'taken') return null;
 
-  // without a text the server's answer is not known: the form can be sent again
-  const known = code && texts[code];
+  const text = code && texts[code];
+  // the server has not answered: the form can be sent again
+  const canRepeat = !text || code === 'connection_lost';
 
   return (
     <div role="alert" className="flex flex-col items-center gap-2 text-center text-sm text-danger">
-      <p>{t(known || 'error.send').replace('{minutes}', String(minutes))}</p>
+      <p>{t(text || 'error.send').replace('{minutes}', String(minutes))}</p>
       {/* submits the form again, with what is in the fields now */}
-      {!known && (
+      {canRepeat && (
         <Button type="submit" variant="ghost" className="text-foreground">
           {t('action.retry')}
         </Button>

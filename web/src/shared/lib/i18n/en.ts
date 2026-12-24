@@ -24,6 +24,7 @@ export const en = {
   'loading': 'Loading',
   'server.waking': 'The server is waking up. This usually takes about a minute.',
   'error.load': "Couldn't load. Check your connection and try again.",
+  'error.connectionLost': "Connection lost. Try again when you're back online.",
   'error.offline': 'No internet connection',
   'error.notFound': 'Page not found',
   'error.crash': 'Something went wrong',

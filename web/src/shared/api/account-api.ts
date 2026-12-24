@@ -9,6 +9,8 @@ export type Account = { username: string; locale: Locale; theme: Theme };
 export const accountApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getAccount: build.query<Account, void>({ query: () => 'account' }),
+    // the same question on the screens for guests; base-api.ts knows this name
+    getVisitor: build.query<Account, void>({ query: () => 'account' }),
     updateAccount: build.mutation<Account, Partial<Pick<Account, 'locale' | 'theme'>>>({
       query: (body) => ({ url: 'account', method: 'PATCH', body }),
     }),
@@ -17,4 +19,4 @@ export const accountApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetAccountQuery, useLogoutMutation, useUpdateAccountMutation } = accountApi;
+export const { useGetAccountQuery, useGetVisitorQuery, useLogoutMutation, useUpdateAccountMutation } = accountApi;
