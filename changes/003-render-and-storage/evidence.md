@@ -13,7 +13,7 @@ Only the published checks of T11 so far. The other criteria are added at the ver
 | 003-AC1 | ✅ | live test `[003-AC1]`; walk: the phone showed the login screen, secure and without a warning (reported by the user) |
 | 003-AC2 | ✅ | live test `[003-AC2]` |
 | 003-AC3 | ✅ | live test `[003-AC3]` |
-| 003-AC4 | ✅ | test `[003-AC4]` in backend/test/files.test.ts (T4, not run again today); walk: a session opened before the update d7c335d answered 200 with the same account after it |
+| 003-AC4 | ✅ | test `[003-AC4]` in backend/test/files.test.ts (passed again on 2026-12-24); walk: a session opened before the update d7c335d answered 200 with the same account after it |
 | 003-AC5 | ✅ | walk: the push of d7c335d was published by itself, both services; Render's log shows `prisma migrate deploy`. From this branch; `main` is checked after the merge |
 | 003-AC8 | ✅ | live test `[003-AC8]` |
 | 003-AC9 | ✅ | three live tests `[003-AC9]` |
