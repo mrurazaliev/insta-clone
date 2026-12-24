@@ -58,6 +58,11 @@ it('[003-AC11] the message about a waking server is in both languages, word for 
   expect(ru).toMatchObject({ 'server.waking': 'Сервер просыпается. Обычно это занимает около минуты.' });
 });
 
+it('[003-AC40] the message about a lost connection is in both languages, word for word', () => {
+  expect(en).toMatchObject({ 'error.connectionLost': "Connection lost. Try again when you're back online." });
+  expect(ru).toMatchObject({ 'error.connectionLost': 'Соединение пропало. Попробуйте ещё раз, когда интернет вернётся.' });
+});
+
 it('[003-AC35] no text says the name of the original', () => {
   for (const text of [...Object.values(en), ...Object.values(ru)]) expect(text).not.toMatch(/instagram|инстаграм/i);
 });

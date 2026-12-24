@@ -2,6 +2,8 @@ import { expect, test, type Page } from './fixtures';
 import { sections } from './sections';
 import { openAsking, sleepingServer, wakingText, type Sleep } from './sleeping-server';
 
+test.describe.configure({ mode: 'parallel' });
+
 const emptyHome = 'Posts from people you follow will appear here.';
 const emptyExplore = 'New posts from public accounts will appear here.';
 const loadError = "Couldn't load. Check your connection and try again.";

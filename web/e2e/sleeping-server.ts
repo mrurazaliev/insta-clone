@@ -12,7 +12,7 @@ const asleep: Record<Exclude<Sleep, 'silence'>, (route: Route) => Promise<void>>
 
 // Opens a page and waits for its first request: only then the time of the page can be moved forward.
 export async function openAsking(page: Page, address: string) {
-  const asked = page.waitForRequest('**/api/account');
+  const asked = page.waitForRequest('**/api/account', { timeout: 5_000 });
   await page.goto(address);
   await asked;
 }
@@ -39,6 +39,9 @@ export async function sleepingServer(page: Page, sleep: Sleep = 'silence') {
       awake = true;
       // the page has given up on some of them
       for (const route of held.splice(0)) await route.fallback().catch(() => {});
+    },
+    fallAsleep: () => {
+      awake = false;
     },
   };
 }
