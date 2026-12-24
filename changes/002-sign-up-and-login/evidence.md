@@ -106,12 +106,13 @@ Fixed (tests 3d3c101 and 56e4058, code 6143876 and b2537d7):
 
 Optional, not done:
 - `use-saved-choice.ts`: the second of two quick choices waits for the first answer; if the page is reloaded before it, the second one is not saved.
-- `proxy.ts`: when the check takes over 3 seconds, the account's language and theme appear only after the next reload.
+- `check-session.ts`: when the check takes over 3 seconds, the account's language and theme appear only after the next reload.
 - `app.ts`: a guest who sends broken JSON to a closed address gets 400, not 401. Nothing is read or changed.
-- `proxy.ts`: a guest with a made-up cookie who sets `Sec-Fetch-Dest: empty` by hand sees the menu without data (accepted in ADR-0006).
-- The same list of public fields is written in `auth.service.ts`, `account.service.ts` and `session.service.ts`.
-- Tests that check less than they could: AC33 and AC69 (a 500 or 429 for the check inside `proxy.ts`), AC51 (registration only).
+- `check-session.ts`: a guest with a made-up cookie who sets `Sec-Fetch-Dest: empty` by hand sees the menu without data (accepted in ADR-0006).
+- Tests that check less than they could: AC33 and AC69 (a 500 or 429 for the check inside `check-session.ts`), AC51 (registration only).
 - Test names: `no-store` in sameSite.test.ts has no AC number; the test of omitted fields in accountTable.test.ts is named AC18 but shows AC55.
+
+After the review the code was simplified at the user's request, with the same behaviour and no changed tests: `proxy.ts` and `more-menu.tsx` were split, repeated code was moved to one place. All checks above were run again on that code; no separate reviewer read it.
 
 ## Changed tests
 - ↔ changed test [002-AC62], [002-AC65] (16fc61c): many requests through supertest crashed Node on Windows; the test now uses one server and fetch.
