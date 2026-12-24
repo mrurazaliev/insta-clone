@@ -2,6 +2,7 @@ import express from 'express';
 import { errorHandler, notFound } from './middlewares/errors.js';
 import { createLimits } from './middlewares/limits.js';
 import { requestLogger } from './middlewares/logger.js';
+import { onlySite } from './middlewares/onlySite.js';
 import { requireAccount } from './middlewares/requireAccount.js';
 import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
@@ -22,6 +23,7 @@ export function createApp() {
     res.set('Cache-Control', 'no-store');
     next();
   });
+  app.use(onlySite);
   app.use(limits.requestsPerAddress);
   app.use(sameSite);
   // every body is JSON and at most 100 KB, whatever the request calls it
