@@ -7,8 +7,6 @@ const required = [
   'AWS_REGION',
   'AWS_ACCESS_KEY_ID',
   'AWS_SECRET_ACCESS_KEY',
-  // 003-AC6, 003-AC7: a setting that Render does not have, on purpose. Removed with the next push.
-  'MISSING_ON_PURPOSE',
 ];
 
 export function missingSettings() {
