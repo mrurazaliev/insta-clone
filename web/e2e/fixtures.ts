@@ -5,6 +5,8 @@ export * from '@playwright/test';
 
 export const webUrl = 'http://localhost:3100';
 export const password = 'correct horse';
+// the same as in playwright.config.ts
+export const siteKey = 'the-key-of-the-test-site';
 
 export const uniqueName = () => 'e' + randomBytes(6).toString('hex');
 // believed by the test server only (TRUST_PROXY=1), so every test has its own limits
