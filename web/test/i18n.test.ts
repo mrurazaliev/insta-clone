@@ -52,3 +52,7 @@ it('[002-AC71] every text of the spec is in both languages, word for word', () =
     expect([en[key as keyof typeof en], ru[key as keyof typeof ru]], key).toEqual([english, russian]);
   }
 });
+
+it('[003-AC35] no text says the name of the original', () => {
+  for (const text of [...Object.values(en), ...Object.values(ru)]) expect(text).not.toMatch(/instagram|инстаграм/i);
+});
