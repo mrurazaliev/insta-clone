@@ -1,0 +1,64 @@
+import sharp from 'sharp';
+
+// the free server has little memory: no cache, one thread
+sharp.cache(false);
+sharp.concurrency(1);
+
+// width to height
+const ratios = { square: 1, portrait: 4 / 5, landscape: 1.91 };
+export type Shape = keyof typeof ratios;
+
+export const maxPhotoWeight = 10 * 1024 * 1024;
+const maxPixels = 50_000_000;
+
+const largeWidth = 1080;
+const smallWidth = 480;
+
+// Why a file was not accepted: not a photo, too heavy, too many pixels, cannot be opened.
+export class PhotoRejected extends Error {
+  constructor(readonly reason: 'type' | 'weight' | 'pixels' | 'broken') {
+    super(reason);
+  }
+}
+
+// Nothing of the sent file is kept: both sizes are new JPEG files, without the place and the camera (ADR-0012).
+export async function recreatePhoto(file: Buffer, shape: Shape) {
+  if (!isPhoto(file)) throw new PhotoRejected('type');
+  if (file.length > maxPhotoWeight) throw new PhotoRejected('weight');
+
+  // the number of pixels is checked here, before the photo is unpacked
+  const photo = sharp(file, { limitInputPixels: false });
+  const { width, height } = await orBroken(photo.metadata());
+  if (width * height > maxPixels) throw new PhotoRejected('pixels');
+
+  const large = await orBroken(
+    photo
+      .resize(sizeInShape(width, height, ratios[shape]))
+      .flatten({ background: 'white' })
+      .jpeg({ quality: 82 })
+      .toBuffer(),
+  );
+  const small = await sharp(large).resize({ width: smallWidth, withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+
+  return { large, small };
+}
+
+// The name and the declared type of a file can lie, its first bytes are what we go by.
+function isPhoto(file: Buffer) {
+  const start = file.toString('latin1', 0, 12);
+  return start.startsWith('\xff\xd8\xff') || start.startsWith('\x89PNG\r\n\x1a\n') || /^RIFF.{4}WEBP$/s.test(start);
+}
+
+// the largest size of this shape that fits into the photo
+function sizeInShape(width: number, height: number, ratio: number) {
+  const fitting = Math.min(largeWidth, width, Math.round(height * ratio));
+  return { width: fitting, height: Math.round(fitting / ratio) };
+}
+
+async function orBroken<T>(work: Promise<T>) {
+  try {
+    return await work;
+  } catch {
+    throw new PhotoRejected('broken');
+  }
+}
