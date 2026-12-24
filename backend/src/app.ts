@@ -7,6 +7,7 @@ import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
 import healthRouter from './routes/health.routes.js';
+import profileRouter from './routes/profile.routes.js';
 
 export function createApp() {
   const app = express();
@@ -34,7 +35,9 @@ export function createApp() {
   app.use(requireAccount);
   app.use(limits.requestsPerAccount);
   app.use('/api/auth', closedAuthRouter);
+
   app.use('/api/account', accountRouter);
+  app.use('/api/profiles', profileRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);
