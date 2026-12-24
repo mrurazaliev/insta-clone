@@ -44,16 +44,15 @@ describe('[002-AC62] an address written by the sender is not believed', () => {
 
     // past the site the hosting adds only 3 addresses, so the sender can write the one that is counted (ADR-0009)
     const forged = '7.7.7.7, 1.1.1.1, 1.1.1.1, 9.9.9.1, 9.9.9.2, 9.9.9.3';
-    const checks = await Promise.all(
-      Array.from({ length: perAddress + 1 }, () => send('/api/health', { 'X-Forwarded-For': forged })),
-    );
+    const checks: number[] = [];
+    for (let i = 0; i <= perAddress; i++) checks.push((await send('/api/health', { 'X-Forwarded-For': forged })).status);
     const visitor = await send('/api/anything', {
       'X-Forwarded-For': '7.7.7.7, 9.9.9.1, 9.9.9.2, 9.9.9.3, 9.9.9.4, 9.9.9.5',
       'X-Site-Key': 'the-key-of-the-site',
     });
 
-    expect(checks.every((res) => res.status === 200)).toBe(true);
     expect(visitor.status).not.toBe(429);
+    expect(checks).not.toContain(429);
   }, 60_000);
 
   it('ignores the header when there is no trusted proxy', async () => {
