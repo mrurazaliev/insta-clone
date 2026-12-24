@@ -10,7 +10,7 @@ Only the published checks of T11 so far. The other criteria are added at the ver
 ## Evidence
 | AC | Status | Evidence |
 |---|---|---|
-| 003-AC1 | ✅ | live test `[003-AC1]`; the user reports the login screen, secure and without a warning; looked at again on the phone with 003-AC25 |
+| 003-AC1 | ✅ | live test `[003-AC1]`; walk: the phone showed the login screen, secure and without a warning (reported by the user) |
 | 003-AC2 | ✅ | live test `[003-AC2]` |
 | 003-AC3 | ✅ | live test `[003-AC3]` |
 | 003-AC4 | ✅ | test `[003-AC4]` in backend/test/files.test.ts (T4, not run again today); walk: a session opened before the update d7c335d answered 200 with the same account after it |
@@ -19,7 +19,7 @@ Only the published checks of T11 so far. The other criteria are added at the ver
 | 003-AC9 | ✅ | three live tests `[003-AC9]` |
 | 003-AC23 | ✅ | live test `[003-AC23]` |
 | 003-AC24 | ✅ | live test `[003-AC24]` |
-| 003-AC25 | ⚠️ | half: after 20 wrong passwords this computer gets 429 even with a right password. Open: a phone on mobile internet logs in at that time |
+| 003-AC25 | ⚠️ | not proven: after 20 wrong passwords this computer gets 429 even with a right password. The phone on mobile internet got 429 too, but the user compared `/cdn-cgi/trace` on both: one and the same public address, so the refusal was right. Open: a login from another address |
 | 003-AC26 | ✅ | live test `[003-AC26]`, run with `TRUST_PROXY` 6 |
 | 003-AC36 | ✅ | live test `[003-AC36]` |
 | 003-AC37 | ✅ | live test `[003-AC37]` |
@@ -46,8 +46,8 @@ Render keeps what the visitor wrote and adds 3 addresses to the right of it on e
 `test_f809c906c89b`, `test_41d202845fcf`, `test_7a989fcf16a5`, `test_affc11952a98`, `test_96f250291c4e`
 
 ## Not done
-- T11: 003-AC25 on a phone with mobile internet.
+- T11: 003-AC25 from a device with another public address.
 - T12.
 
 ## Unsure about
-- 003-AC1 on a phone: the user reported the first screen, but could not do the phone login that day.
+- 003-AC25: the phone and the computer had one public address although Wi-Fi was off on the phone, by the user's words. Why is not known: a shared address of the operator or the phone's hotspot would explain it. People behind one such address share the limits of login (002, ADR-0007).
