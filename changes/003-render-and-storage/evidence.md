@@ -15,6 +15,8 @@ Only the published checks of T11 so far. The other criteria are added at the ver
 | 003-AC3 | ✅ | live test `[003-AC3]` |
 | 003-AC4 | ✅ | test `[003-AC4]` in backend/test/files.test.ts (passed again on 2026-12-24); walk: a session opened before the update d7c335d answered 200 with the same account after it |
 | 003-AC5 | ✅ | walk: the push of d7c335d was published by itself, both services; Render's log shows `prisma migrate deploy`. From this branch; `main` is checked after the merge |
+| 003-AC6 | ✅ | walk of T12: a version that does not build and one that does not start; the site and the server kept answering both times (below). A failed update of the tables was not tried on the published database |
+| 003-AC7 | ✅ | test `[003-AC7]` in backend/test/settings.test.ts; walk: Render's log says `The server cannot start without these settings: MISSING_ON_PURPOSE`, the process ended with 1 |
 | 003-AC8 | ✅ | live test `[003-AC8]` |
 | 003-AC9 | ✅ | three live tests `[003-AC9]` |
 | 003-AC23 | ✅ | live test `[003-AC23]` |
@@ -43,6 +45,19 @@ Probe on 2026-12-24, 14:13–14:14 UTC, with a temporary log line (a170d79, remo
 ## First publishing
 - The first build failed: `DATABASE_URL` was typed in wrong (Prisma P1013). The user typed it in again.
 - The name `insta-clone-server` was taken, the server is at `insta-clone-server-4hsr` (D8). `BACKEND_URL`, the README and the live tests were corrected. README.md and web/e2e-live/live.spec.ts are not in the file list of T11.
+
+## A failed update on purpose (T12)
+On 2026-12-24, both services each time. A script opened `/login` and `/api/health` through the site about every 6 seconds.
+
+| Pushed | What was wrong | Render | The site |
+|---|---|---|---|
+| c9a44bb, 15:07 UTC | a type error in both packages | `build_failed`, both | the earlier version kept answering |
+| aa81696, 15:09 UTC | the server needs a setting that Render does not have; the site ends at once | built, then `update_failed`, both | the earlier version kept answering |
+| 1d32b30, 15:11 UTC | nothing, the code of df6bc0d again | `live`, both | the new version answers |
+
+47 checks in a row were answered, from 15:07:51 to 15:12:30. The two checks before them were not: the server was asleep and woke up at 15:07:46, by its log.
+
+The tables: `migrate` is the last step of the build, so when it fails the build fails, and that case is the first row. It was seen once: the first publishing stopped there (P1013), but there was no earlier version yet. A broken migration was not sent on purpose, it could leave a mark in the real tables.
 
 ## Accounts to delete (T12, with the user's permission)
 `test_f809c906c89b`, `test_41d202845fcf`, `test_7a989fcf16a5`, `test_affc11952a98`, `test_96f250291c4e`
