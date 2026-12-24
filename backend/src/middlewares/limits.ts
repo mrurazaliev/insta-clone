@@ -1,0 +1,37 @@
+import type { Request } from 'express';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { AttemptLimit } from '../lib/attemptLimit.js';
+import { sendError } from './errors.js';
+
+// One address, or one IPv6 network: its owner could take a new address for every try.
+export const addressOf = (req: Request) => ipKeyGenerator(req.ip ?? '');
+
+function requestsPerMinute(limit: number, keyGenerator: (req: Request) => string) {
+  return rateLimit({
+    windowMs: 60_000,
+    limit,
+    keyGenerator,
+    standardHeaders: false,
+    legacyHeaders: false,
+    // without TRUST_PROXY the header is ignored on purpose (ADR-0007)
+    validate: { xForwardedForHeader: false },
+    handler: (_req, res) => sendError(res, 'too_many_requests'),
+  });
+}
+
+// Every app gets its own counters.
+const quarterHour = 15 * 60_000;
+
+export function createLimits() {
+  return {
+    requestsPerAddress: requestsPerMinute(600, addressOf),
+    // used after requireAccount
+    requestsPerAccount: requestsPerMinute(300, (req) => req.account!.id),
+    // wrong passwords: 5 for one login, 20 for all of them, then closed for 15 minutes
+    wrongByLogin: new AttemptLimit(5, quarterHour, quarterHour),
+    wrongByAddress: new AttemptLimit(20, quarterHour, quarterHour),
+    accountsByAddress: new AttemptLimit(20, 60 * 60_000),
+  };
+}
+
+export type Limits = ReturnType<typeof createLimits>;

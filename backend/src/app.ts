@@ -1,17 +1,40 @@
 import express from 'express';
 import { errorHandler, notFound } from './middlewares/errors.js';
+import { createLimits } from './middlewares/limits.js';
 import { requestLogger } from './middlewares/logger.js';
+import { requireAccount } from './middlewares/requireAccount.js';
+import { sameSite } from './middlewares/sameSite.js';
+import accountRouter from './routes/account.routes.js';
+import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
 import healthRouter from './routes/health.routes.js';
 
 export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
+  // how many proxies in front of us add the visitor's address (ADR-0007)
+  app.set('trust proxy', Number(process.env.TRUST_PROXY) || 0);
+  const limits = createLimits();
+
   app.use(requestLogger);
+  // answers depend on who asks, so nothing is kept
+  app.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  app.use(limits.requestsPerAddress);
+  app.use(sameSite);
   // every body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
 
   app.use('/api/health', healthRouter);
+  app.use('/api/auth', openAuthRouter(limits));
+
+  // everything below needs login: a new route is closed unless it is put above (ADR-0006)
+  app.use(requireAccount);
+  app.use(limits.requestsPerAccount);
+  app.use('/api/auth', closedAuthRouter);
+  app.use('/api/account', accountRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, prefer, test } from './fixtures';
 
 const crash = 'Something went wrong';
 
@@ -7,7 +7,7 @@ test('[001-AC26] an address that does not exist says so in the chosen language',
     ['en', 'Page not found', 'Go to Home'],
     ['ru', 'Страница не найдена', 'На главную'],
   ] as const) {
-    await page.context().addCookies([{ name: 'locale', value: language, url: 'http://localhost:3100' }]);
+    await prefer(page.request, { locale: language });
 
     const response = await page.goto('/no-such-page');
 

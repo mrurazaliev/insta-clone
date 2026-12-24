@@ -11,9 +11,10 @@ export default defineConfig({
   use: { baseURL: webUrl, ...devices['Desktop Chrome'] },
   webServer: [
     {
-      command: 'npx tsx --env-file-if-exists=.env src/server.ts',
+      // on the test database; TRUST_PROXY lets every test have its own address
+      command: 'npx tsx test/e2eServer.ts',
       cwd: '../backend',
-      env: { PORT: '4100' },
+      env: { PORT: '4100', TRUST_PROXY: '1' },
       port: 4100,
     },
     {
@@ -22,6 +23,13 @@ export default defineConfig({
       env: { E2E: '1', BACKEND_URL: apiUrl },
       url: webUrl,
       timeout: 180_000,
+    },
+    { command: 'node e2e/silent-server.mjs', port: 4101 },
+    {
+      // the same build, whose session check (proxy.ts) gets no answer
+      command: 'npx next start -p 3101',
+      env: { BACKEND_URL: 'http://localhost:4101' },
+      port: 3101,
     },
   ],
 });

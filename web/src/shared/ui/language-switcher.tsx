@@ -1,10 +1,10 @@
 'use client';
 
 import { Languages } from 'lucide-react';
-import { locales, type Locale } from '@/shared/lib/i18n';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { Button } from './button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from './dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './dropdown-menu';
+import { LanguageOptions } from './language-options';
 
 export function LanguageSwitcher() {
   const t = useT();
@@ -18,13 +18,7 @@ export function LanguageSwitcher() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuRadioGroup value={locale} onValueChange={(value) => setLocale(value as Locale)}>
-          {locales.map((item) => (
-            <DropdownMenuRadioItem key={item} value={item}>
-              {t(`language.${item}`)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        <LanguageOptions value={locale} onChange={setLocale} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

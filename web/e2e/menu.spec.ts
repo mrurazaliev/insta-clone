@@ -1,10 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { sections } from './sections';
 
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Main menu' });
 const link = (page: Page, name: string) => menu(page).getByRole('link', { name, exact: true });
 
 test('[001-AC1] every section leads to all seven sections', async ({ page }) => {
+  // 49 page loads, each with a check of the session
+  test.setTimeout(90_000);
   for (const from of sections) {
     for (const to of sections) {
       await page.goto(from.path);

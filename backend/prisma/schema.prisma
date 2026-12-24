@@ -1,5 +1,3 @@
-// Tables start in feature 002.
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -7,4 +5,35 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Locale {
+  en
+  ru
+}
+
+enum Theme {
+  light
+  dark
+  device
+}
+
+model Account {
+  id           String    @id @default(uuid(7))
+  email        String    @unique // lower case
+  username     String    @unique // lower case
+  passwordHash String
+  locale       Locale
+  theme        Theme
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+model Session {
+  tokenHash String   @id
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([accountId])
 }

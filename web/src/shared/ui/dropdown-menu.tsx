@@ -8,6 +8,20 @@ export const DropdownMenu = Primitive.Root;
 export const DropdownMenuTrigger = Primitive.Trigger;
 export const DropdownMenuRadioGroup = Primitive.RadioGroup;
 
+const item = 'relative flex cursor-default items-center rounded-md py-2 pr-8 pl-2 text-sm outline-none select-none focus:bg-muted';
+
+export function DropdownMenuItem({ className, ...props }: React.ComponentProps<typeof Primitive.Item>) {
+  return <Primitive.Item className={cn(item, className)} {...props} />;
+}
+
+export function DropdownMenuLabel({ className, ...props }: React.ComponentProps<typeof Primitive.Label>) {
+  return <Primitive.Label className={cn('px-2 py-1.5 text-xs text-muted-foreground', className)} {...props} />;
+}
+
+export function DropdownMenuSeparator() {
+  return <Primitive.Separator className="my-1 h-px bg-border" />;
+}
+
 export function DropdownMenuContent({ className, ...props }: React.ComponentProps<typeof Primitive.Content>) {
   return (
     <Primitive.Portal>
@@ -23,7 +37,7 @@ export function DropdownMenuContent({ className, ...props }: React.ComponentProp
 export function DropdownMenuRadioItem({ children, ...props }: React.ComponentProps<typeof Primitive.RadioItem>) {
   return (
     <Primitive.RadioItem
-      className="relative flex cursor-default items-center rounded-md py-2 pr-8 pl-2 text-sm outline-none select-none focus:bg-muted"
+      className={item}
       {...props}
     >
       {children}

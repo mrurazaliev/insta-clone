@@ -1,12 +1,13 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, prefer, test, type Locator, type Page } from './fixtures';
 import { lowContrast } from './contrast';
 import { sections } from './sections';
 
-const health = '**/api/health';
+const account = '**/api/account';
+const answer = { username: 'anna', locale: 'en', theme: 'device' };
 const widths = [360, 414, 767, 768, 1024, 1279, 1280, 1920];
 
 async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
-  await page.context().addCookies([{ name, value, url: 'http://localhost:3100' }]);
+  await prefer(page.request, { [name]: value });
 }
 
 async function openSection(page: Page, path: string) {
@@ -17,7 +18,7 @@ async function openSection(page: Page, path: string) {
 
 test('[001-AC7] no screen scrolls sideways from 360 to 1920 px', async ({ page }) => {
   test.setTimeout(120_000);
-  await page.route(health, (route) => route.fulfill({ status: 200, json: { ok: true } }));
+  await page.route(account, (route) => route.fulfill({ status: 200, json: answer }));
 
   for (const language of ['en', 'ru']) {
     await setCookie(page, 'locale', language);
@@ -37,7 +38,7 @@ test('[001-AC7] no screen scrolls sideways from 360 to 1920 px', async ({ page }
 test('[001-AC16] every text is readable in both themes', async ({ page }) => {
   test.setTimeout(120_000);
   let up = true;
-  await page.route(health, (route) => route.fulfill(up ? { status: 200, json: { ok: true } } : { status: 503, json: {} }));
+  await page.route(account, (route) => route.fulfill(up ? { status: 200, json: answer } : { status: 503, json: {} }));
   const check = async (screen: string) => expect(await lowContrast(page), screen).toEqual([]);
 
   const checkHovered = async (button: Locator, screen: string) => {
@@ -68,11 +69,11 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
         await checkHovered(page.getByRole('main').getByRole('link'), `hovered button of ${section.path} ${theme} ${width}`);
       }
 
-      await page.getByRole('button', { name: 'Language' }).click();
+      await page.getByRole('button', { name: 'More' }).click();
       await expect(page.getByRole('menu')).toBeVisible();
       // wait for the menu to finish appearing
       await page.waitForTimeout(300);
-      await check(`language menu ${theme} ${width}`);
+      await check(`menu «More» ${theme} ${width}`);
       await page.keyboard.press('Escape');
 
       await page.context().setOffline(true);
@@ -91,5 +92,64 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
       await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
       await check(`crash ${theme} ${width}`);
     }
+  }
+});
+
+// the login and registration screens with every error shown
+async function openWithErrors(page: Page, path: '/login' | '/register') {
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+  if (path === '/register') {
+    await page.locator('input[name="username"]').fill('.bad');
+    await page.locator('input[name="email"]').fill('bad');
+  }
+  await page.locator('button[type="submit"]').click();
+  await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+}
+
+test.describe('screens for guests', () => {
+  test.use({ guest: true });
+
+  test('[002-AC10] login and registration never scroll sideways from 360 to 1920 px', async ({ page, context }) => {
+    for (const language of ['en', 'ru']) {
+      await context.addCookies([{ name: 'locale', value: language, url: 'http://localhost:3100' }]);
+
+      for (const path of ['/login', '/register'] as const) {
+        await openWithErrors(page, path);
+
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 800 });
+          const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          expect(extra, `${path} ${language} ${width}px`).toBeLessThanOrEqual(0);
+        }
+      }
+    }
+  });
+
+  test('[001-AC16] the login and registration screens are readable in both themes', async ({ page, context }) => {
+    for (const theme of ['light', 'dark']) {
+      await context.addCookies([{ name: 'theme', value: theme, url: 'http://localhost:3100' }]);
+
+      for (const path of ['/login', '/register'] as const) {
+        await openWithErrors(page, path);
+        expect(await lowContrast(page), `${path} ${theme}`).toEqual([]);
+      }
+    }
+  });
+});
+
+test('[001-AC16] the menu «More» with its error is readable in both themes', async ({ page }) => {
+  await page.route('**/api/auth/logout', (route) => route.fulfill({ status: 500 }));
+
+  for (const theme of ['light', 'dark']) {
+    await setCookie(page, 'theme', theme);
+    await openSection(page, '/');
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Log out' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: "Couldn't log out" })).toBeVisible();
+    // wait for the menu to finish appearing
+    await page.waitForTimeout(300);
+
+    expect(await lowContrast(page), theme).toEqual([]);
   }
 });

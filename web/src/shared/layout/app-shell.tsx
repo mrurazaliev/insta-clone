@@ -1,9 +1,9 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
-import { LanguageSwitcher } from '@/shared/ui/language-switcher';
 import { LogoIcon, Wordmark } from '@/shared/ui/logo';
-import { ThemeSwitcher } from '@/shared/ui/theme-switcher';
+import { MoreMenu } from './more-menu';
 import { NavLink } from './nav-link';
 import { sections } from './sections';
 
@@ -15,6 +15,15 @@ const notifications = sections.filter((section) => section.id === 'notifications
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useT();
 
+  // «Back» can bring a page out of the browser's memory, after logout too (002-AC31)
+  useEffect(() => {
+    const reload = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    window.addEventListener('pageshow', reload);
+    return () => window.removeEventListener('pageshow', reload);
+  }, []);
+
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background px-3 md:hidden">
@@ -23,8 +32,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {notifications.map((section) => (
             <NavLink key={section.id} section={section} className="p-2" />
           ))}
-          <LanguageSwitcher />
-          <ThemeSwitcher />
+          <MoreMenu className="p-2" />
         </div>
       </header>
 
@@ -38,10 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <NavLink key={section.id} section={section} className="xl:justify-start" />
           ))}
         </nav>
-        <div className="flex flex-col items-center gap-1 xl:flex-row">
-          <LanguageSwitcher />
-          <ThemeSwitcher />
-        </div>
+        <MoreMenu className="xl:justify-start" />
       </div>
 
       <main className="flex-1 pb-14 md:pb-0">{children}</main>

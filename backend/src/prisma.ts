@@ -11,4 +11,8 @@ const adapter = new PrismaPg(
   { onPoolError: (err) => logger.error(err, 'PostgreSQL connection lost') },
 );
 
-export const prisma = new PrismaClient({ adapter });
+export const prisma = new PrismaClient({
+  adapter,
+  // secrets and addresses leave the database only when a query asks for them by name (R-054)
+  omit: { account: { passwordHash: true, email: true } },
+});

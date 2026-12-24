@@ -4,9 +4,11 @@ import { cn } from '@/shared/lib/utils';
 // Our own drawing and an open-licence font: no original logo files.
 const script = Grand_Hotel({ weight: '400', subsets: ['latin'] });
 const name = 'Instagram';
+const guestName = 'Insta Clone';
 
-export function Wordmark({ className }: { className?: string }) {
-  return <span className={cn(script.className, 'text-3xl leading-none', className)}>{name}</span>;
+// guests see «Insta Clone», never the name of the original (R-092)
+export function Wordmark({ guest, className }: { guest?: boolean; className?: string }) {
+  return <span className={cn(script.className, 'text-3xl leading-none', className)}>{guest ? guestName : name}</span>;
 }
 
 export function LogoIcon({ className }: { className?: string }) {

@@ -1,13 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { chooseInMore, expect, test, type Page } from './fixtures';
 import { sections } from './sections';
 
-async function chooseRussian(page: Page) {
-  await page.getByRole('button', { name: 'Language' }).click();
-  await page.getByRole('menuitemradio', { name: 'Русский' }).click();
-}
+const chooseRussian = (page: Page) => chooseInMore(page, 'Русский');
 
 const menuNames = (page: Page) => page.getByRole('navigation').getByRole('link').allInnerTexts();
 
+// since 002 a first visit is the login screen
 test('[001-AC9] a first visit is in English whatever the browser language is', async ({ browser }) => {
   for (const locale of ['ru-RU', 'de-DE']) {
     const context = await browser.newContext({ locale });
@@ -16,7 +14,7 @@ test('[001-AC9] a first visit is in English whatever the browser language is', a
     await page.goto('/');
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    expect(await menuNames(page)).toEqual(sections.map((s) => s.en));
+    await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();
     await context.close();
   }
 });
@@ -29,7 +27,7 @@ test('[001-AC10] choosing a language changes every text without a reload', async
 
   await expect(page.getByRole('navigation', { name: 'Главное меню' })).toBeVisible();
   expect(await menuNames(page)).toEqual(sections.map((s) => s.ru));
-  await expect(page.getByRole('button', { name: 'Язык' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ещё' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
 });

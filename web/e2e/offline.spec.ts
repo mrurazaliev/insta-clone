@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from './fixtures';
 
 const message = 'No internet connection';
 const emptyHome = 'Posts from people you follow will appear here.';
@@ -8,14 +8,14 @@ const loadError = "Couldn't load.";
 const content = (page: Page) => page.getByRole('main');
 const banner = (page: Page) => page.getByRole('alert').filter({ hasText: message });
 
-// The health request is answered by the test, so the test also has to cut it when offline.
+// The request of the sections is answered by the test, so the test also has to cut it when offline.
 async function fakeServer(page: Page, context: BrowserContext) {
   const server = { online: true, up: true, requests: 0 };
 
-  await page.route('**/api/health', async (route) => {
+  await page.route('**/api/account', async (route) => {
     server.requests += 1;
     if (!server.online || !server.up) return route.abort('internetdisconnected');
-    await route.fulfill({ status: 200, json: { ok: true } });
+    await route.fulfill({ status: 200, json: { username: 'anna', locale: 'en', theme: 'device' } });
   });
 
   const setOnline = async (online: boolean) => {

@@ -1,32 +1,44 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { sections } from '@/shared/layout/sections';
+import { checkSession } from '@/shared/lib/check-session';
+import { contentPolicy } from '@/shared/lib/content-policy';
 
-// Tells the browser what it may load and run (R-058). A fresh nonce marks our own scripts.
-export function proxy(request: NextRequest) {
-  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const dev = process.env.NODE_ENV === 'development';
+// pages only for people who are logged in; add here a page that is not a menu section
+const closedPaths = sections.map((section) => section.href);
+const guestPaths = ['/login', '/register'];
 
-  const policy = [
-    "default-src 'self'",
-    // no 'strict-dynamic': our own code must not load scripts from other sites
-    `script-src 'self' 'nonce-${nonce}'${dev ? " 'unsafe-eval'" : ''}`,
-    // the menu library positions itself with inline styles
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
-    "font-src 'self'",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-  ].join('; ');
+const isClosed = (pathname: string) =>
+  closedPaths.some((path) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
 
-  // Next.js reads the nonce from the request and puts it on its scripts
+// Runs before every page: sends people to the right screen and sets the protection headers.
+export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const session = await checkSession(request);
+
+  if (session.kind === 'guest' && isClosed(pathname)) {
+    return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(pathname + search)}`, request.url));
+  }
+  if (session.kind === 'user' && guestPaths.includes(pathname)) {
+    return NextResponse.redirect(new URL('/', request.url));
+  }
+
+  const policy = contentPolicy();
   const requestHeaders = new Headers(request.headers);
+  // Next.js reads the nonce from the request and puts it on its scripts
   requestHeaders.set('Content-Security-Policy', policy);
+  // only we may write this header: the page takes the account's language and theme from it
+  requestHeaders.delete('x-preferences');
+  if (session.kind === 'user') {
+    const { locale, theme } = session.account;
+    requestHeaders.set('x-preferences', JSON.stringify({ locale, theme }));
+  }
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', policy);
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('X-Content-Type-Options', 'nosniff');
+  // the visit starts the 30 days of the session again
+  if (session.kind === 'user') session.cookies.forEach((cookie) => response.headers.append('Set-Cookie', cookie));
 
   return response;
 }
