@@ -5,7 +5,7 @@ change: "003"
 
 # 003 — Evidence
 
-Only the published checks of T11 so far. The other criteria are added at the verify step.
+Only the published checks of T11 and T12 so far. The other criteria are added at the verify step.
 
 ## Evidence
 | AC | Status | Evidence |
@@ -19,6 +19,10 @@ Only the published checks of T11 so far. The other criteria are added at the ver
 | 003-AC7 | ✅ | test `[003-AC7]` in backend/test/settings.test.ts; walk: Render's log says `The server cannot start without these settings: MISSING_ON_PURPOSE`, the process ended with 1 |
 | 003-AC8 | ✅ | live test `[003-AC8]` |
 | 003-AC9 | ✅ | three live tests `[003-AC9]` |
+| 003-AC10 | ✅ | tests `[003-AC10]` in web/e2e/waking-section.spec.ts and web/e2e/waking-form.spec.ts; walk of T12: the login screen and a section asked the server by themselves, and it woke up |
+| 003-AC11 | ✅ | tests `[003-AC11]` in web/e2e/waking-section.spec.ts; walk of T12: the message in «Explore», opened from the menu while the server slept |
+| 003-AC12 | ✅ | tests `[003-AC12]` in web/e2e/waking-form.spec.ts; walk of T12: the message above «Log in», both fields filled in |
+| 003-AC13 | ✅ | tests `[003-AC13]` in web/e2e/waking-section.spec.ts and web/e2e/waking-form.spec.ts, "without a reload" is proven by them; walk of T12: the message went away, the section appeared, the form was sent once and opened Home |
 | 003-AC23 | ✅ | live test `[003-AC23]` |
 | 003-AC24 | ✅ | live test `[003-AC24]` |
 | 003-AC25 | ✅ | proven in two parts, not by the walk of the plan. Published server: the address it counts by is the visitor's own (probe below). Tests `[002-AC58]`, `[002-AC59]` in backend/test/loginLimits.test.ts: a block holds for one address, another one gets in. The user accepted this instead of the phone on 2026-12-24 |
@@ -59,13 +63,26 @@ On 2026-12-24, both services each time. A script opened `/login` and `/api/healt
 
 The tables: `migrate` is the last step of the build, so when it fails the build fails, and that case is the first row. It was seen once: the first publishing stopped there (P1013), but there was no earlier version yet. A broken migration was not sent on purpose, it could leave a mark in the real tables.
 
-## Accounts to delete (T12, with the user's permission)
-`test_f809c906c89b`, `test_41d202845fcf`, `test_7a989fcf16a5`, `test_affc11952a98`, `test_96f250291c4e`
+## A real sleep (T12)
+On 2026-12-24 the site was left alone from 15:13:45 to 15:31:15 UTC. Then a real browser opened it twice at once: a guest at `/login`, a person who is logged in at `/`. Seconds from the start:
 
-The user also registered one account by hand from the phone at 12:15 UTC. Its name is not known here; ask before deleting it.
+| Guest | Logged in |
+|---|---|
+| 4: the waiting page of Render, the site itself was asleep | 4: the same |
+| 20: the login screen, the fields are filled in | 23: Home with a placeholder and the menu |
+| 26: the message above the button, «Log in» is pressed | 27: «Explore» is opened from the menu, 32: the message in it |
+| 44: the server answered, the form is sent, once by the log of the server | 46: the message is replaced by the section |
+| 47: Home | |
+
+The log of Render shows new starts of both programs: the site at 15:31:23, the server at 15:31:49. The walk could not see whether the page was reloaded: its mark was lost with the page of Render.
+
+Browser tests of 003-AC10–AC13 were run again on 2026-12-24: 15 passed.
+
+## Accounts
+The five `test_…` accounts of the live tests were deleted on 2026-12-24 with the user's permission. One account is left, registered at 12:15 UTC, most likely the one the user made from the phone.
 
 ## Not done
-- T12.
+- `/aw:verify 003`. After the merge: 003-AC5 once more, from `main`.
 
 ## Unsure about
 - People behind one public address share the limits of login (002, ADR-0007). Seen in the walk: login was closed for the phone too, registration was not, it has its own limit.
