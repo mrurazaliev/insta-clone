@@ -19,7 +19,7 @@ Only the published checks of T11 so far. The other criteria are added at the ver
 | 003-AC9 | ✅ | three live tests `[003-AC9]` |
 | 003-AC23 | ✅ | live test `[003-AC23]` |
 | 003-AC24 | ✅ | live test `[003-AC24]` |
-| 003-AC25 | ⚠️ | not proven and may fail: this computer was blocked, and a person whose address the user compared as different got 429 too, see "Unsure about" |
+| 003-AC25 | ⚠️ | proven in two parts, not by the walk of the plan. Published server: the address it counts by is the visitor's own (probe below). Tests `[002-AC58]`, `[002-AC59]` in backend/test/loginLimits.test.ts: a block holds for one address, another one gets in. Waits for the user to accept this instead of the phone |
 | 003-AC26 | ✅ | live test `[003-AC26]`, run with `TRUST_PROXY` 6 |
 | 003-AC36 | ✅ | live test `[003-AC36]` |
 | 003-AC37 | ✅ | live test `[003-AC37]` |
@@ -38,6 +38,8 @@ Measured on 2026-12-24 by the number of addresses in the server's log:
 
 Render keeps what the visitor wrote and adds 3 addresses to the right of it on each of the two ways. So the visitor is the 6th from the right: `TRUST_PROXY` is 6.
 
+Probe on 2026-12-24, 14:13–14:14 UTC, with a temporary log line (a170d79, removed in 33456fd): this computer sent a hash of its own address, the server wrote on which place from the right it stands. Through the site, 3 of 3: the 6th, and `req.ip` was this address. Straight to the server, 2 of 2: the 3rd. So 6 is right.
+
 ## First publishing
 - The first build failed: `DATABASE_URL` was typed in wrong (Prisma P1013). The user typed it in again.
 - The name `insta-clone-server` was taken, the server is at `insta-clone-server-4hsr` (D8). `BACKEND_URL`, the README and the live tests were corrected. README.md and web/e2e-live/live.spec.ts are not in the file list of T11.
@@ -48,11 +50,9 @@ Render keeps what the visitor wrote and adds 3 addresses to the right of it on e
 The user also registered one account by hand from the phone at 12:15 UTC. Its name is not known here; ask before deleting it.
 
 ## Not done
-- T11: 003-AC25. Put off by the user on 2026-12-24; to be done before the project is handed in on 26 December.
+- T11: the user has to accept the proof of 003-AC25, or a device with another address logs in while this one is blocked.
 - T12.
 
 ## Unsure about
 - People behind one public address share the limits of login (002, ADR-0007). Seen in the walk: login was closed for the phone too, registration was not, it has its own limit.
-- 003-AC25, tries of 2026-12-24 (local time). 17:14: the phone got 429, it had the address of the computer (the computer was online through its hotspot). 18:12: another device got 401, but the block had ended at 17:37. 18:19 and 18:30: another device got 429, its address was not compared. 18:53: airplane mode gave the phone the same address again.
-- 18:58: this computer was blocked at 18:56, a person on another address (compared in `/cdn-cgi/trace` by the user) got 429 at the first try. So `TRUST_PROXY` 6 may be wrong. If it is, all visitors share one limit: 20 wrong passwords of anybody close login for everybody for 15 minutes, and 20 accounts an hour are for all.
-- How to find the right number without other people: for a short time the server logs a short code of each address in the header instead of the address; the code of this computer's own address shows its place. Then the log line is removed. It needs the user's "go" for two pushes.
+- 003-AC25: five tries by hand on 2026-12-24 proved nothing. The server's log shows one opening of the login screen from 18:12 to 19:10, by a device that was logged in before. So the refusals at 18:19, 18:30 and 18:58 most likely came from that one device, not from another person. Which address it had is not known.
