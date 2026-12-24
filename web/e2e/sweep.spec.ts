@@ -38,7 +38,7 @@ test('[001-AC7] no screen scrolls sideways from 360 to 1920 px', async ({ page }
 test('[001-AC16] every text is readable in both themes', async ({ page }) => {
   test.setTimeout(120_000);
   let up = true;
-  await page.route(account, (route) => route.fulfill(up ? { status: 200, json: answer } : { status: 503, json: {} }));
+  await page.route(account, (route) => route.fulfill(up ? { status: 200, json: answer } : { status: 503, json: { code: 'service_unavailable' } }));
   const check = async (screen: string) => expect(await lowContrast(page), screen).toEqual([]);
 
   const checkHovered = async (button: Locator, screen: string) => {

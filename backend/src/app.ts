@@ -2,6 +2,7 @@ import express from 'express';
 import { errorHandler, notFound } from './middlewares/errors.js';
 import { createLimits } from './middlewares/limits.js';
 import { requestLogger } from './middlewares/logger.js';
+import { onlySite } from './middlewares/onlySite.js';
 import { requireAccount } from './middlewares/requireAccount.js';
 import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
@@ -22,12 +23,14 @@ export function createApp() {
     res.set('Cache-Control', 'no-store');
     next();
   });
+  app.use(onlySite);
+  // open to everybody, so it must not count as anybody's request: past the site any address can be written
+  app.use('/api/health', healthRouter);
   app.use(limits.requestsPerAddress);
   app.use(sameSite);
   // every body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
 
-  app.use('/api/health', healthRouter);
   app.use('/api/auth', openAuthRouter(limits));
 
   // everything below needs login: a new route is closed unless it is put above (ADR-0006)

@@ -10,9 +10,18 @@ const guestPaths = ['/login', '/register'];
 const isClosed = (pathname: string) =>
   closedPaths.some((path) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
 
-// Runs before every page: sends people to the right screen and sets the protection headers.
+// The server answers only requests with the key of the site (ADR-0009). A key sent by the visitor is replaced.
+function withSiteKey(request: NextRequest) {
+  const headers = new Headers(request.headers);
+  headers.set('x-site-key', process.env.SITE_KEY ?? '');
+  return NextResponse.next({ request: { headers } });
+}
+
+// Runs before every page and request: sends people to the right screen and sets the protection headers.
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (pathname.startsWith('/api/')) return withSiteKey(request);
+
   const session = await checkSession(request);
 
   if (session.kind === 'guest' && isClosed(pathname)) {
@@ -44,6 +53,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // every address except the site's files and the backend's answers
-  matcher: ['/((?!api/|_next/static/|_next/image$|icon\\.svg$).*)'],
+  // every address except the site's files
+  matcher: ['/((?!_next/static/|_next/image$|icon\\.svg$).*)'],
 };

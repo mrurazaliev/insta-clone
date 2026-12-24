@@ -1,4 +1,5 @@
 import { expect, prefer, test, type Page } from './fixtures';
+import { openAsking } from './sleeping-server';
 
 // spec 001, "Sections and texts"
 const empty = [
@@ -64,18 +65,21 @@ test('[001-AC19] the button of an empty screen opens the section from the table'
 for (const [name, fail] of [
   ['cannot be reached', 'abort'],
   ['answers with an error', 'error'],
-  ['does not answer for 10 seconds', 'silence'],
+  ['does not answer', 'silence'],
 ] as const) {
   test(`[001-AC20] when the server ${name}, an error and «Try again» are shown`, async ({ page }) => {
+    await page.clock.install();
     await page.route(account, async (route) => {
       if (fail === 'abort') await route.abort();
       if (fail === 'error') await route.fulfill(unavailable);
       // 'silence': the request is left without an answer
     });
 
-    await page.goto('/reels');
+    await openAsking(page, '/reels');
+    // the server may be asleep, so the section waits for it (003-AC14)
+    if (fail !== 'error') await page.clock.fastForward(90_000);
 
-    await expect(content(page).getByText(loadError)).toBeVisible({ timeout: 13_000 });
+    await expect(content(page).getByText(loadError)).toBeVisible();
     await expect(content(page).getByRole('button', { name: 'Try again' })).toBeVisible();
     await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
     await expect(page).toHaveURL('/explore');

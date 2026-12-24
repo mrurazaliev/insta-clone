@@ -15,7 +15,9 @@ export const requestLogger: RequestHandler = (req, res, next) => {
   res.on('finish', () => {
     // without the query string: it may carry secrets
     const url = req.originalUrl.split('?')[0];
-    logger.info(`${req.method} ${url} ${res.statusCode} ${Date.now() - start}ms`);
+    // how many addresses came, never which ones: TRUST_PROXY is chosen by this number (ADR-0009)
+    const addresses = req.get('x-forwarded-for')?.split(',').length ?? 0;
+    logger.info(`${req.method} ${url} ${res.statusCode} ${Date.now() - start}ms, addresses: ${addresses}`);
   });
 
   next();

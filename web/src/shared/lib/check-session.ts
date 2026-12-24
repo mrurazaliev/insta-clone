@@ -12,7 +12,11 @@ export async function checkSession(request: NextRequest): Promise<Session> {
   if (!token) return { kind: 'guest' };
   if (request.headers.get('sec-fetch-dest') === 'empty') return { kind: 'unknown' };
 
-  const headers: Record<string, string> = { cookie: `session=${encodeURIComponent(token)}` };
+  const headers: Record<string, string> = {
+    cookie: `session=${encodeURIComponent(token)}`,
+    // the server answers only the site (ADR-0009)
+    'x-site-key': process.env.SITE_KEY ?? '',
+  };
   // the backend counts requests by the visitor's address (ADR-0007)
   const visitor = request.headers.get('x-forwarded-for');
   if (visitor) headers['x-forwarded-for'] = visitor;

@@ -8,16 +8,19 @@ import { openPage } from '@/shared/lib/open-page';
 import { Button } from '@/shared/ui/button';
 import { PasswordField } from '@/shared/ui/password-field';
 import { TextField } from '@/shared/ui/text-field';
+import { WakingMessage } from '@/shared/ui/waking-message';
 import { useLoginMutation } from '../api';
 import { safeNext } from '../next-path';
 import { loginSchema, type LoginValues } from '../schema';
 import { useSendOnce } from '../use-send-once';
+import { useWakeServer } from '../use-wake-server';
 import { FormError } from './form-error';
 import { OtherScreen } from './other-screen';
 
 export function LoginForm({ next }: { next?: string }) {
   const t = useT();
   const [login, { error, isLoading, isSuccess }] = useLoginMutation();
+  const waking = useWakeServer(isLoading || isSuccess);
   const sendOnce = useSendOnce();
   const { register, handleSubmit, clearErrors, formState } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -26,12 +29,14 @@ export function LoginForm({ next }: { next?: string }) {
   });
 
   const send = (values: LoginValues) =>
-    sendOnce(async () => {
-      const result = await login(values);
-      if (result.error) return false;
-      openPage(safeNext(next));
-      return true;
-    });
+    sendOnce(
+      () => login(values),
+      (result) => {
+        if (result.error) return false;
+        openPage(safeNext(next));
+        return true;
+      },
+    );
 
   // a change of a field removes its error
   const field = (name: keyof LoginValues) => {
@@ -46,6 +51,7 @@ export function LoginForm({ next }: { next?: string }) {
         <TextField label={t('auth.loginField')} autoComplete="username" autoCapitalize="none" {...field('login')} />
         <PasswordField label={t('auth.password')} autoComplete="current-password" {...field('password')} />
         <FormError error={error} />
+        {waking && <WakingMessage className="text-sm" />}
         <Button type="submit" disabled={isLoading || isSuccess}>
           {t('auth.login')}
         </Button>

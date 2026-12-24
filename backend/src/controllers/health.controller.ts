@@ -1,7 +1,6 @@
 import type { RequestHandler } from 'express';
-import { checkDatabase } from '../services/health.service.js';
 
-export const getHealth: RequestHandler = async (_req, res) => {
-  await checkDatabase();
+// The hosting asks this every few seconds. The database is not asked, so that it can sleep (ADR-0008).
+export const getHealth: RequestHandler = (_req, res) => {
   res.json({ ok: true });
 };
