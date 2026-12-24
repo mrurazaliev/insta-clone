@@ -92,3 +92,24 @@ export async function readPost(viewerId: string, id: string) {
   if (!post) throw new ApiError('not_found');
   return toPost(post, viewerId);
 }
+
+export async function changeCaption(authorId: string, id: string, caption: string) {
+  const post = await readPost(authorId, id);
+  if (!post.own) throw new ApiError('forbidden');
+  // it could have been deleted in another tab a moment ago
+  const { count } = await prisma.post.updateMany({ where: { AND: [available, { id }] }, data: { caption } });
+  if (count === 0) throw new ApiError('not_found');
+  return { ...post, caption };
+}
+
+// The post disappears for everybody, its author too, but stays in the database with its files for the archive (016).
+export async function hidePost(authorId: string, id: string) {
+  const own = isPostId(id) && (await prisma.post.findFirst({ where: { id, authorId }, select: { id: true } }));
+  if (!own) {
+    // a post that this person cannot see is «not found»
+    await readPost(authorId, id);
+    throw new ApiError('forbidden');
+  }
+  // the second time changes nothing: the post was deleted in another tab, which is what the person wants
+  await prisma.post.updateMany({ where: { id, deletedAt: null }, data: { deletedAt: new Date() } });
+}

@@ -13,6 +13,8 @@ const caption = z
 
 export const photoSchema = z.object({ shape });
 
+export const captionSchema = z.object({ caption });
+
 export const newPostSchema = z.object({
   requestId: z.uuid(),
   shape,
