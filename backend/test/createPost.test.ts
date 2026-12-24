@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { inspect } from 'node:util';
+import { symbols } from 'pino';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startStorage } from './storage.js';
@@ -108,7 +108,7 @@ it('[005-AC23] a post is not created while one of its photos is not saved', asyn
   expect([res.status, res.body.code]).toEqual([409, 'photos_missing']);
   expect(await postsOf(anna.id)).toEqual([]);
   // the saved ones still wait
-  expect(await prisma.photo.count({ where: { ownerId: anna.id, postId: null } })).toBe(3);
+  expect(await prisma.photo.count({ where: { id: { in: ids(saved) }, postId: null } })).toBe(2);
 });
 
 describe('[005-AC30] a wrong request past the window makes no post', () => {
@@ -206,18 +206,22 @@ it('[005-AC66] a guest cannot create a post', async () => {
 });
 
 it('the caption does not get into the log when the database refuses the post', async () => {
-  const lines: unknown[] = [];
-  vi.spyOn(logger, 'error').mockImplementation((...args: unknown[]) => void lines.push(...args));
+  // what is really written, after the logger has prepared it
+  const lines: string[] = [];
+  const stream = (logger as unknown as Record<symbol, { write: (line: string) => void }>)[symbols.streamSym]!;
+  vi.spyOn(stream, 'write').mockImplementation((line) => void lines.push(line));
+  logger.level = 'error';
   const secret = 'nobody should read this';
   await prisma.$executeRaw`ALTER TABLE "Post" ADD CONSTRAINT "refusal_of_the_test" CHECK (caption <> 'nobody should read this')`;
 
   try {
     expect((await anna.post('/api/posts', await goodBody({ caption: secret }))).status).toBe(500);
   } finally {
+    logger.level = 'silent';
     await prisma.$executeRaw`ALTER TABLE "Post" DROP CONSTRAINT "refusal_of_the_test"`;
   }
 
   expect(lines).toHaveLength(1);
-  // the log writes every field of an error, not only its text
-  expect(inspect(lines, { depth: 20, showHidden: true, maxStringLength: null })).not.toContain(secret);
+  expect(lines[0]).toContain('refusal_of_the_test');
+  expect(lines[0]).not.toContain(secret);
 });

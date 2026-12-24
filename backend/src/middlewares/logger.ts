@@ -5,6 +5,8 @@ const env = process.env.NODE_ENV;
 
 export const logger = pino({
   level: env === 'test' ? 'silent' : 'info',
+  // PostgreSQL puts the whole row here: a caption, an email
+  redact: ['err.meta.driverAdapterError.cause.detail'],
   // readable lines on the developer's computer, JSON on the server
   transport: env === 'production' || env === 'test' ? undefined : { target: 'pino-pretty' },
 });
