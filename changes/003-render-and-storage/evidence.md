@@ -19,7 +19,7 @@ Only the published checks of T11 so far. The other criteria are added at the ver
 | 003-AC9 | ✅ | three live tests `[003-AC9]` |
 | 003-AC23 | ✅ | live test `[003-AC23]` |
 | 003-AC24 | ✅ | live test `[003-AC24]` |
-| 003-AC25 | ⚠️ | not proven: after 20 wrong passwords this computer gets 429 even with a right password. The phone on mobile internet got 429 too, but the user compared `/cdn-cgi/trace` on both: one and the same public address, so the refusal was right. Open: a login from another address |
+| 003-AC25 | ⚠️ | not proven: after 20 wrong passwords this computer gets 429 even with a right password. The phone got 429 too, and rightly: the computer was online through its hotspot, so both had one public address (compared in `/cdn-cgi/trace`). Open: a login from another address |
 | 003-AC26 | ✅ | live test `[003-AC26]`, run with `TRUST_PROXY` 6 |
 | 003-AC36 | ✅ | live test `[003-AC36]` |
 | 003-AC37 | ✅ | live test `[003-AC37]` |
@@ -45,9 +45,11 @@ Render keeps what the visitor wrote and adds 3 addresses to the right of it on e
 ## Accounts to delete (T12, with the user's permission)
 `test_f809c906c89b`, `test_41d202845fcf`, `test_7a989fcf16a5`, `test_affc11952a98`, `test_96f250291c4e`
 
+The user also registered one account by hand from the phone at 12:15 UTC. Its name is not known here; ask before deleting it.
+
 ## Not done
 - T11: 003-AC25 from a device with another public address.
 - T12.
 
 ## Unsure about
-- 003-AC25: the phone and the computer had one public address although Wi-Fi was off on the phone, by the user's words. Why is not known: a shared address of the operator or the phone's hotspot would explain it. People behind one such address share the limits of login (002, ADR-0007).
+- People behind one public address share the limits of login (002, ADR-0007). Seen in the walk: login was closed for the phone too, registration was not, it has its own limit.
