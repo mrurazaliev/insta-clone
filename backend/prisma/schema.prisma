@@ -22,6 +22,8 @@ model Account {
   id           String    @id @default(uuid(7))
   email        String    @unique // lower case
   username     String    @unique // lower case
+  name         String    @default("") // up to 64 characters
+  bio          String    @default("") // up to 150 characters
   passwordHash String
   locale       Locale
   theme        Theme
