@@ -179,8 +179,9 @@ for (const [status, code] of [[503, 'service_unavailable'], [500, 'server_error'
 }
 
 test('[003-AC22] a person stays logged in while the server is waking up', async ({ page }) => {
-  // the site whose server never answers, not even to the check of the session
+  // the site whose check of the session gets no answer; the requests of the page get none either
   const cutOff = 'http://localhost:3101';
+  await sleepingServer(page);
   await openAsking(page, `${cutOff}/reels`);
   await expect(placeholder(page)).toBeVisible();
 
