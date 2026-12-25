@@ -21,6 +21,12 @@ export type Story = {
 // `own` says that the person has active Stories; the authors are those with Stories not seen yet
 export type TrayPart = { own: boolean; authors: string[]; next: string | null };
 
+// the Stories of one author that this person may see now, from old to new
+export type AuthorStories = { author: string; own: boolean; stories: Story[] };
+
+// They work for 15 minutes; `cover` is `null` for a photo.
+export type Links = { file: string; cover: string | null };
+
 type NewStory = Pick<Story, 'color' | 'mentions'> & { requestId: string; file: string };
 
 export const storiesApi = baseApi.injectEndpoints({
@@ -30,6 +36,9 @@ export const storiesApi = baseApi.injectEndpoints({
       infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
       query: ({ pageParam }) => (pageParam ? `tray?after=${encodeURIComponent(pageParam)}` : 'tray'),
     }),
+    // the viewer keeps them itself; an answer from before would show what is already watched
+    getStories: build.query<AuthorStories, string>({ query: (author) => `stories?author=${encodeURIComponent(author)}`, keepUnusedDataFor: 0 }),
+    getLinks: build.query<Links, string>({ query: (id) => `stories/${id}/links`, keepUnusedDataFor: 0 }),
     sendStoryPhoto: build.mutation<{ id: string }, Blob>({
       query: (body) => ({ url: 'story-files?kind=photo', method: 'POST', body, timeout: 60_000 }),
     }),
@@ -38,7 +47,10 @@ export const storiesApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetTrayInfiniteQuery, useSendStoryPhotoMutation, useCreateStoryMutation } = storiesApi;
+export const { useGetTrayInfiniteQuery, useGetStoriesQuery, useSendStoryPhotoMutation, useCreateStoryMutation } = storiesApi;
+
+// An author can come again with the next part, when they deleted their newest Story meanwhile.
+export const authorsIn = (parts: TrayPart[]) => [...new Set(parts.flatMap((part) => part.authors))];
 
 // The ring around «Your story» appears without asking the server (010-AC25).
 export const showOwnRing = () => (dispatch: AppDispatch) => {

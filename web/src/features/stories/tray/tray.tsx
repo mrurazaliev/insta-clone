@@ -7,8 +7,9 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { storiesApi, useGetTrayInfiniteQuery, type TrayPart } from '../api';
+import { authorsIn, storiesApi, useGetTrayInfiniteQuery, type TrayPart } from '../api';
 import { useOpenStoryWindow } from '../create/create-story';
+import { useOpenStories } from '../viewer/viewer-provider';
 import { Circle } from './circle';
 
 // The row of circles above the feed: one's own, then the authors of Stories not seen yet.
@@ -35,8 +36,8 @@ function Circles({ parts, tray }: Props) {
   const username = useGetAccountQuery().data?.username ?? '';
   const createStory = useOpenStoryWindow();
   const { own } = parts[0]!;
-  // an author can come again with the next part, when they deleted their newest Story meanwhile
-  const authors = useMemo(() => [...new Set(parts.flatMap((part) => part.authors))], [parts]);
+  const openOwn = useOpenStories(username, true);
+  const authors = useMemo(() => authorsIn(parts), [parts]);
   const { list, furthest } = useFurthestSeen<HTMLUListElement>(authors);
 
   // the first circle is one's own, so the last author has this number
@@ -48,7 +49,8 @@ function Circles({ parts, tray }: Props) {
   return (
     <ul ref={list} className="flex h-full items-center gap-2 overflow-x-auto px-3 [scrollbar-width:thin]">
       <li className="relative shrink-0">
-        <Circle username={username} text={t('tray.own')} ring={own} onClick={own ? undefined : createStory} />
+        {/* one's own Stories are asked for by the name, which can come after the row */}
+        <Circle username={username} text={t('tray.own')} ring={own} onClick={own ? openOwn : createStory} disabled={own && !username} />
         <button
           type="button"
           aria-label={t('tray.create')}
@@ -61,7 +63,7 @@ function Circles({ parts, tray }: Props) {
       </li>
       {authors.map((author) => (
         <li key={author} className="shrink-0">
-          <Circle username={author} text={author} label={t('tray.author', { username: author })} ring />
+          <AuthorCircle username={author} />
         </li>
       ))}
       {isFetchingNextPage && (
@@ -76,6 +78,13 @@ function Circles({ parts, tray }: Props) {
       )}
     </ul>
   );
+}
+
+function AuthorCircle({ username }: { username: string }) {
+  const t = useT();
+  const openStories = useOpenStories(username, true);
+
+  return <Circle username={username} text={username} label={t('tray.author', { username })} ring onClick={openStories} />;
 }
 
 function TrayError({ onRetry }: { onRetry: () => void }) {

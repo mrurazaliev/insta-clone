@@ -9,16 +9,18 @@ type Props = {
   label?: string;
   // active Stories that are worth opening
   ring: boolean;
-  onClick?: () => void;
+  onClick: () => void;
+  disabled?: boolean;
 };
 
-export function Circle({ username, text, label, ring, onClick }: Props) {
+export function Circle({ username, text, label, ring, onClick, disabled }: Props) {
   return (
     <button
       type="button"
       aria-label={label}
       title={text}
       onClick={onClick}
+      disabled={disabled}
       className="flex w-19 flex-col items-center gap-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className={cn('rounded-full p-[3px]', ring && 'bg-linear-to-tr from-amber-500 via-pink-600 to-primary')}>

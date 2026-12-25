@@ -3,6 +3,7 @@ import { colourAt } from './colours';
 import type { Picture } from './create-window';
 import { createAccount, filesUrl, visitorAddress, webUrl } from './fixtures';
 import { blue, png } from './pictures';
+import { fakeFeed } from './posts';
 
 type Options = { photo?: Buffer; color?: string; mentions?: { username: string; x: number; y: number }[] };
 
@@ -118,6 +119,8 @@ export const bars = (page: Page) =>
 // Answers as the server and the storage do for the row, the Stories of these authors and their files.
 // `boris: 2` gives Boris the Stories boris-1 and boris-2, from old to new. The test can change the answers.
 export async function fakeStories(page: Page, counts: Record<string, number>, own?: string) {
+  // posts of other tests would ask the storage for their photos
+  await fakeFeed(page, []);
   const row = await fakeTray(page, Object.keys(counts).filter((name) => name !== own), own !== undefined);
   const stories = Object.fromEntries(
     Object.entries(counts).map(([author, count]) => [author, Array.from({ length: count }, (_, i) => madeUpStory(`${author}-${i + 1}`))]),
@@ -129,6 +132,10 @@ export async function fakeStories(page: Page, counts: Record<string, number>, ow
     authors: [] as string[],
     links: [] as string[],
     files: [] as string[],
+    // the Stories it has reported as seen, and those that ended meanwhile
+    views: [] as string[],
+    gone: [] as string[],
+    viewsFail: false,
   };
 
   await page.route('**/api/stories?author=*', async (route) => {
@@ -141,7 +148,14 @@ export async function fakeStories(page: Page, counts: Record<string, number>, ow
   await page.route('**/api/stories/*/links', async (route) => {
     const id = new URL(route.request().url()).pathname.split('/')[3]!;
     server.links.push(id);
+    // a watched Story gets no new link, only its author does
+    const isWatched = server.views.includes(id) && !own;
+    if (isWatched || server.gone.includes(id)) return route.fulfill({ status: 404, json: { code: 'not_found' } });
     await route.fulfill({ json: { file: `${filesUrl}/files/${id}`, cover: null } });
+  });
+  await page.route('**/api/stories/*/view', async (route) => {
+    server.views.push(new URL(route.request().url()).pathname.split('/')[3]!);
+    await route.fulfill(server.viewsFail ? { status: 500, json: { code: 'server_error' } } : { status: 204 });
   });
   await page.route(`${filesUrl}/**`, async (route) => {
     server.files.push(new URL(route.request().url()).pathname.replace('/files/', ''));

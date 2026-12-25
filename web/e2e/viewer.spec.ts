@@ -5,6 +5,7 @@ import { blue, green } from './pictures';
 import { sleepingServer, wakingText } from './sleeping-server';
 import {
   authorNames,
+  authors,
   bars,
   expectOpen,
   fakeStories,
@@ -87,6 +88,19 @@ test('[010-AC7] «Your story» opens one\'s own active Stories, after them comes
   await expectOpen(page, 'boris-1');
 });
 
+test('[010-AC7] «Your story» waits for the name of the account, which can come after the row', async ({ page, account }) => {
+  await fakeStories(page, { [account!.username]: 1 }, account!.username);
+  const held: Route[] = [];
+  await page.route('**/api/account', (route) => void held.push(route));
+  await page.goto('/');
+  await expect(own(page)).toBeDisabled();
+
+  for (const route of held) await route.continue();
+  await own(page).click();
+
+  await expectOpen(page, `${account!.username}-1`);
+});
+
 test('[010-AC51] a photo is shown for 5 seconds, then the next Story, the next author and the end', async ({ page }) => {
   await fakeStories(page, { boris: 2, vera: 1 });
   await openFromRow(page, 'boris');
@@ -124,9 +138,12 @@ test('[010-AC51] after the last shown author the next part of the row is loaded,
 test('[010-AC51] [010-AC63] when the next part of the row fails, it is said, and «Try again» goes on', async ({ page }) => {
   const names = madeUpNames(21);
   const { row } = await fakeStories(page, Object.fromEntries(names.map((name) => [name, 1])));
-  await openFromRow(page, 'author.19');
-  await expectOpen(page, 'author.19-1');
+  await page.goto('/');
+  await expect(authors(page)).toHaveCount(20);
+  // now: the row itself asks for the next part when its end is seen
   row.fails = true;
+  await authors(page).nth(18).click();
+  await expectOpen(page, 'author.19-1');
   await inViewer(page, 'Next').click();
   await expectOpen(page, 'author.20-1');
   await inViewer(page, 'Next').click();
