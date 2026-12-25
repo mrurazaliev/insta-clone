@@ -1,6 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { Dialog } from 'radix-ui';
 import { createContext, useContext, useEffect, useRef } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -15,10 +16,14 @@ export const useClosePost = () => useContext(ClosePost);
 
 // A post above the page it was opened from. The window is a step in the history, so it closes by going back:
 // the page below, its scroll and its address are as they were (plan 023, D1 and D2).
+// Next.js keeps the window when a link leads to another page, so it is shown only at its own address. A page for all
+// other addresses instead (`[...rest]`) would also claim /login and /register, and they would not be found.
 export function PostWindow({ id }: { id: string }) {
   const t = useT();
   const focus = useReturnFocus();
   const close = useGoBackOnce();
+  const path = usePathname();
+  if (path !== `/p/${id}`) return null;
 
   return (
     <Dialog.Root open onOpenChange={(isOpen) => !isOpen && close()}>
