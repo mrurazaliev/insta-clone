@@ -24,3 +24,6 @@ export async function deleteStories() {
   await prisma.storyFile.deleteMany();
   await prisma.story.deleteMany();
 }
+
+export const watch = (storyId: string, viewerId: string, changes: Partial<Prisma.StoryViewUncheckedCreateInput> = {}) =>
+  prisma.storyView.create({ data: { storyId, viewerId, ...changes } });
