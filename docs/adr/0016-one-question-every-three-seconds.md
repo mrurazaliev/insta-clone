@@ -1,6 +1,6 @@
 # ADR-0016: New messages are found by one short question every three seconds
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-25
 
 ## Context
