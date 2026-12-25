@@ -53,9 +53,9 @@ export function CommentItem({ postId, comment, isNew, onAnswer, onDelete, childr
         </Link>
         <div className="min-w-0 flex-1">
           <div className="wrap-anywhere">
-            <Link href={`/${author}`} prefetch={false} className="mr-1 rounded-sm font-semibold hover:underline">
+            <Link href={`/${author}`} prefetch={false} className="rounded-sm font-semibold hover:underline">
               {author}
-            </Link>
+            </Link>{' '}
             <span className="whitespace-pre-wrap">{text}</span>
           </div>
           <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
@@ -69,12 +69,14 @@ export function CommentItem({ postId, comment, isNew, onAnswer, onDelete, childr
           </div>
           <ChangeError error={error} failed="error.send" gone="post.unavailable" />
         </div>
-        <CommentLike liked={liked} onPress={pressLike} />
-        {mayDelete && (
-          <Button variant="ghost" size="icon" aria-label={t('comment.delete')} title={t('comment.delete')} onClick={onDelete} className="shrink-0">
-            <Trash2 aria-hidden className="size-4" />
-          </Button>
-        )}
+        <div className="flex shrink-0">
+          <CommentLike liked={liked} onPress={pressLike} />
+          {mayDelete && (
+            <Button variant="ghost" size="icon" aria-label={t('comment.delete')} title={t('comment.delete')} onClick={onDelete}>
+              <Trash2 aria-hidden className="size-4" />
+            </Button>
+          )}
+        </div>
       </div>
       {children}
     </li>

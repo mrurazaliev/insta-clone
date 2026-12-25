@@ -11,7 +11,7 @@ export function CommentLike({ liked, onPress }: { liked: boolean; onPress: () =>
   const label = t(liked ? 'comment.unlike' : 'comment.like');
 
   return (
-    <Button variant="ghost" size="icon" aria-label={label} title={label} onClick={onPress} className="shrink-0">
+    <Button variant="ghost" size="icon" aria-label={label} title={label} onClick={onPress}>
       <Heart aria-hidden className={cn('size-4', liked && 'fill-danger text-danger')} />
     </Button>
   );
