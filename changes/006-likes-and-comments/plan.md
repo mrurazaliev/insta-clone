@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "006"
 spec: changes/006-likes-and-comments/spec.md
 created: 2026-12-25
@@ -84,3 +84,4 @@ Before T1 all checks run once on the base branch, so that a failure that was the
 ## Log
 - 2026-12-25 — created as a draft before the approval of the spec.
 - 2026-12-25 — rewritten after the answers of the other developer and the code of the branch with Stories: names, places of shared files, the limits that exist, the date of the migration.
+- 2026-12-25 17:48 UTC — approved by Habiba on the decision card, together with the spec.
