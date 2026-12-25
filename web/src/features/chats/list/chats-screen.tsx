@@ -11,10 +11,10 @@ import { NewMessage } from '../new/new-message';
 import { ChatList } from './chat-list';
 
 // The section «Messages».
-export function ChatsScreen() {
+export function ChatsScreen({ startsNew }: { startsNew: boolean }) {
   const t = useT();
   const router = useRouter();
-  const [isNewOpen, setIsNewOpen] = useState(false);
+  const [isNewOpen, setIsNewOpen] = useState(startsNew);
   const { enter, leave } = useBackGuard(() => {
     setIsNewOpen(false);
     return true;
@@ -24,9 +24,11 @@ export function ChatsScreen() {
     enter();
     setIsNewOpen(true);
   };
-  const closeNew = () => {
+  const closeNew = async () => {
     setIsNewOpen(false);
-    return leave();
+    await leave();
+    // so that a reload does not open it again
+    if (startsNew) window.history.replaceState(null, '', '/messages');
   };
 
   return (
