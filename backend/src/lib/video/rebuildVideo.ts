@@ -16,7 +16,7 @@ import {
   type InputTrack,
   type InputVideoTrack,
 } from 'mediabunny';
-import { ApiError } from '../middlewares/errors.js';
+import { ApiError } from '../../middlewares/errors.js';
 import { cleanSettings, readPicture, readSettings, type Size } from './h264.js';
 
 // a damaged file is an answer to its sender, not news for our log

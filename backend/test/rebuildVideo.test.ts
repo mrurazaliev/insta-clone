@@ -10,8 +10,8 @@ import {
   Mp4OutputFormat,
   Output,
 } from 'mediabunny';
-import { rebuildVideo } from '../src/lib/rebuildVideo.js';
-import { readSettings } from '../src/lib/h264.js';
+import { rebuildVideo } from '../src/lib/video/rebuildVideo.js';
+import { readSettings } from '../src/lib/video/h264.js';
 import { clip, cropToShown720, largest, makeVideo, ofWeight, openVideo, sayingItLasts, tooTall, tooWide, vp9, webm, withPiece } from './videos/videos.js';
 
 const megabyte = 1024 * 1024;
