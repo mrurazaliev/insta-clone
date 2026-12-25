@@ -1,7 +1,9 @@
 import type { Route } from '@playwright/test';
 import { expect, test } from './fixtures';
+import * as story from './panels';
 import { publish } from './posts';
 import { addComment, comments, fakeComments, field, none, otherPerson, savedComments, send } from './reactions';
+import { publishStory } from './stories';
 
 const createAddress = '**/api/posts/*/comments';
 
@@ -101,4 +103,34 @@ test('[023-AC12] a new comment is first and in sight, however far the list was s
 
   await expect(comments(page).first()).toContainText('the new one');
   await expect(comments(page).first()).toBeInViewport();
+});
+
+test('[023-AC16] in the comments of a Story Enter does the same', async ({ page, account }) => {
+  const { id } = await publishStory(page.request);
+  await story.openStill(page, account!.username);
+  await story.openComments(page);
+  const input = story.field(page);
+  let sent = 0;
+  page.on('request', (request) => void (request.method() === 'POST' && request.url().endsWith('/comments') && (sent += 1)));
+
+  for (const text of ['   ', 'a'.repeat(2201)]) {
+    await input.fill(text);
+    await input.press('Enter');
+    await expect(input).toHaveValue(text);
+  }
+  await input.fill('にほん');
+  await input.evaluate((element) =>
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })),
+  );
+  await page.waitForTimeout(300);
+  expect(sent).toBe(0);
+
+  await input.fill('one');
+  await input.press('Shift+Enter');
+  await input.pressSequentially('two');
+  await input.press('Enter');
+  await expect(story.comments(page)).toHaveCount(1);
+  await expect(input).toHaveValue('');
+  expect(sent).toBe(1);
+  expect(await story.savedComments(page.request, id)).toEqual(['one\ntwo']);
 });
