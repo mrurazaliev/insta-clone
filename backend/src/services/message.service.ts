@@ -2,8 +2,12 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { nextNumber } from '../lib/inChat.js';
 import { lockAccount } from '../lib/lockAccount.js';
 import { ApiError } from '../middlewares/errors.js';
+import { prisma } from '../prisma.js';
 import type { NewMessage } from '../validation/chat.schema.js';
 import { findPeer, openChat, pairOf } from './chat.service.js';
+
+const messagesInPart = 30;
+const changesInPart = 100;
 
 const messageFields = {
   id: true,
@@ -25,6 +29,62 @@ const toMessage = ({ authorId, author, requestId, ...message }: SavedMessage, vi
   author: author.username,
   ...(authorId === viewerId && { requestId }),
 });
+
+// The chat with a person. `version` is read before the messages: what changes in between comes once more
+// with the next changes, and nothing is skipped (ADR-0016).
+async function findChat(accountId: string, name: string) {
+  const peer = await findPeer(accountId, name);
+  const chat = await prisma.chat.findUnique({
+    where: { firstId_secondId: pairOf(accountId, peer.id) },
+    select: { id: true, version: true, members: { where: { accountId: peer.id }, select: { readTo: true } } },
+  });
+  return { peer, id: chat?.id, version: chat?.version ?? 0, seenTo: chat?.members[0]?.readTo ?? 0 };
+}
+
+// The last messages, or those before a number, from old to new. A chat that nobody has started is empty.
+export async function readChat(viewerId: string, name: string, before?: number) {
+  const { peer, id, version, seenTo } = await findChat(viewerId, name);
+  const found = id
+    ? await prisma.message.findMany({
+        where: { chatId: id, deletedAt: null, number: { lt: before } },
+        select: messageFields,
+        orderBy: { number: 'desc' },
+        take: messagesInPart + 1,
+      })
+    : [];
+
+  const messages = found.slice(0, messagesInPart).reverse();
+  return {
+    username: peer.username,
+    version,
+    seenTo,
+    messages: messages.map((message) => toMessage(message, viewerId)),
+    next: found.length > messagesInPart ? messages[0]!.number : null,
+  };
+}
+
+// What has changed after `since`, in the order of the changes. With `more` the next question starts from `version`.
+export async function readChanges(viewerId: string, name: string, since: number) {
+  const { id, version, seenTo } = await findChat(viewerId, name);
+  const found = id
+    ? await prisma.message.findMany({
+        where: { chatId: id, version: { gt: since, lte: version } },
+        select: { ...messageFields, deletedAt: true },
+        orderBy: { version: 'asc' },
+        take: changesInPart + 1,
+      })
+    : [];
+
+  const changed = found.slice(0, changesInPart);
+  const more = found.length > changesInPart;
+  return {
+    version: more ? changed.at(-1)!.version : version,
+    seenTo,
+    messages: changed.flatMap(({ deletedAt, ...message }) => (deletedAt ? [] : toMessage(message, viewerId))),
+    gone: changed.filter(({ deletedAt }) => deletedAt).map((message) => message.id),
+    more,
+  };
+}
 
 // The same `requestId` again gives the message that is already there: the site repeats a request
 // when the answer was lost (ADR-0013).

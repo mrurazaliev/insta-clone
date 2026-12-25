@@ -1,11 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { prisma } from '../src/prisma.js';
+import { uniqueAddress } from './helpers.js';
 import type { Person } from './posts.js';
 
 // Import this file after the storage of the tests has started.
 
 export const send = (person: Person, to: string, text: unknown = 'Hello', changes: object = {}) =>
-  person.post(`/api/chats/with/${to}/messages`, { requestId: randomUUID(), text, ...changes });
+  person
+    .post(`/api/chats/with/${to}/messages`, { requestId: randomUUID(), text, ...changes })
+    // the limit of one address is for the test that is about it
+    .set('X-Forwarded-For', uniqueAddress());
 
 // the chat of two people as it lies in the database
 export const chatOf = (one: Person, two: Person) => {
