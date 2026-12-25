@@ -76,6 +76,7 @@ export const en = {
   'profile.empty': 'No posts yet',
   'profile.noFollowers': 'No followers yet',
   'profile.noFollowing': 'Not following anyone yet',
+  'recommendations.title': 'Recommended for you',
   'create.heading': 'Create new',
   'create.item': 'Post',
   'create.open': 'Create post',

@@ -78,6 +78,7 @@ export const ru: Record<TextKey, string> = {
   'profile.empty': 'Публикаций пока нет',
   'profile.noFollowers': 'Подписчиков пока нет',
   'profile.noFollowing': 'Подписок пока нет',
+  'recommendations.title': 'Рекомендации для вас',
   'create.heading': 'Создать новое',
   'create.item': 'Публикация',
   'create.open': 'Создать публикацию',
