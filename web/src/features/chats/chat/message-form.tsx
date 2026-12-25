@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef } from 'react';
+import { useId, useImperativeHandle, useRef } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { isTooLong } from '@/shared/lib/text-rules';
 import { useLeaveQuestion } from '@/shared/lib/use-leave-question';
@@ -11,15 +11,24 @@ import { WakingMessage } from '@/shared/ui/waking-message';
 import type { Chat, Message } from '../api';
 import { useSendMessage } from './use-send-message';
 
-type Props = { chat: Chat; onSent: (message: Message) => void };
+// `leave` does what it is given, after a question when a text would be lost
+export type LeaveHandle = { leave: (go: () => void) => void };
+
+type Props = {
+  chat: Chat;
+  // the chat stands in a window, and whoever closes it calls `leave`; without it the form holds the page
+  leaveRef?: React.Ref<LeaveHandle>;
+  onSent: (message: Message) => void;
+};
 
 // The field for a new message, under the chat.
-export function MessageForm({ chat, onSent }: Props) {
+export function MessageForm({ chat, leaveRef, onSent }: Props) {
   const t = useT();
   const id = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const { typed, setTyped, text, send, discard, state, waking, error } = useSendMessage(chat.username, chat.messages, onSent);
-  const { isAsking, stay, leave } = useLeaveQuestion(!!text);
+  const { ask, isAsking, stay, leave } = useLeaveQuestion(!!text, { holdsPage: !leaveRef });
+  useImperativeHandle(leaveRef, () => ({ leave: ask }));
   const tooLong = isTooLong(typed);
   const isIdle = state === 'idle';
 

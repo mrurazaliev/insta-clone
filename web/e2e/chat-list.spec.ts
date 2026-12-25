@@ -90,6 +90,18 @@ test('[009-AC14] a first message appears in the empty list', async ({ page, acco
   await expect(rows(page)).toHaveCount(1, soon);
 });
 
+test('[001-AC22] without internet the section still opens, with its message', async ({ page, context }) => {
+  await page.goto('/reels');
+  // the menu has fetched its sections in advance
+  await page.waitForLoadState('networkidle');
+  await context.setOffline(true);
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Messages' }).click();
+
+  await expect(content(page).getByRole('heading', { name: 'Messages' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'No internet connection' })).toBeVisible();
+});
+
 test('[009-AC15] without chats: the text of the empty section', async ({ page }) => {
   await page.goto('/messages');
   await expect(content(page).getByText('Your chats will appear here. Find someone to message.')).toBeVisible();
@@ -124,6 +136,8 @@ test('[009-AC10] what was missed appears after an error of the server and withou
 });
 
 test('[009-AC20] an error of the first part and of the next one, «Try again»', async ({ page }) => {
+  // the news makes the list read itself again, and here the button has to do it
+  await page.route('**/api/chats/news', (route) => route.abort());
   const list = await fakeList(page, Array.from({ length: 25 }, (_, i) => chatWith(`person${i}`)));
   list.fail = true;
   await page.goto('/messages');

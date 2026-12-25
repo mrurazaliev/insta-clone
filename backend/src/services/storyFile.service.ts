@@ -1,23 +1,22 @@
 import { randomUUID } from 'node:crypto';
 import type { StoryKind } from '../generated/prisma/client.js';
+import { deleteUnused } from '../lib/deleteUnused.js';
 import { inTurn } from '../lib/inTurn.js';
 import { lockAccount } from '../lib/lockAccount.js';
 import { rebuildVideo } from '../lib/video/rebuildVideo.js';
 import { recreateWholePhoto } from '../lib/recreatePhoto.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
-import { deleteFile, saveFile } from './file.service.js';
+import { saveFile } from './file.service.js';
 
 const filesPerHour = 60;
 const hour = 60 * 60_000;
-// a window with a Story can stay open for long, but a file must be gone within a day (010-AC47)
-const unusedLifetime = 6 * hour;
 // the site waits 120 seconds for a video
 const videoPatience = 30_000;
 
 // Saves a file that waits for its Story and returns its id. Nobody gets a link to it before that.
 export async function saveStoryFile(ownerId: string, file: Buffer, kind: StoryKind) {
-  const checked = await inTurn(() => (kind === 'video' ? rebuildVideo(file) : recreateWholePhoto(file)));
+  const checked = await inTurn(() => (kind === 'video' ? rebuildVideo(file) : recreateWholePhoto(file).then(({ photo }) => photo)));
 
   // the row comes before the file, so the database knows every file even if we stop halfway (ADR-0013)
   const { id, fileKey } = await lockAccount(ownerId, async (tx) => {
@@ -32,16 +31,11 @@ export async function saveStoryFile(ownerId: string, file: Buffer, kind: StoryKi
   return id;
 }
 
-// Deletes files that never got into a Story. When the storage fails, the rest waits for the next time.
-export async function deleteUnusedStoryFiles() {
-  const unused = { storyId: null, createdAt: { lt: new Date(Date.now() - unusedLifetime) } };
-  // first of all they can no longer join a Story, or it would lose its file
-  await prisma.storyFile.updateMany({ where: unused, data: { ready: false } });
-  const files = await prisma.storyFile.findMany({ where: { ...unused, ready: false }, select: { id: true, fileKey: true } });
-
-  for (const { id, fileKey } of files) {
-    await deleteFile(fileKey);
-    // the row goes last: without it nobody would know about the file
-    await prisma.storyFile.deleteMany({ where: { id } });
-  }
+export function deleteUnusedStoryFiles() {
+  const waiting = (before: Date) => ({ storyId: null, createdAt: { lt: before } });
+  return deleteUnused({
+    close: (before) => prisma.storyFile.updateMany({ where: waiting(before), data: { ready: false } }),
+    findClosed: (before) => prisma.storyFile.findMany({ where: { ...waiting(before), ready: false }, select: { id: true, fileKey: true } }),
+    forget: (id) => prisma.storyFile.deleteMany({ where: { id } }),
+  });
 }

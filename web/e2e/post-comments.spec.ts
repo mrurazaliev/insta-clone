@@ -50,6 +50,8 @@ test.describe('the list', () => {
   });
 
   test('[006-AC13] it waits for a sleeping server', async ({ page }) => {
+    // the question about news every 3 seconds would show an awake server
+    await page.route('**/api/chats/news', (route) => route.abort());
     const { id } = await publish(page.request);
     await page.clock.install();
     await page.goto('/reels');
