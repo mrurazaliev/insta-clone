@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test';
+import type { Page, Request, Route } from '@playwright/test';
 
 export const wakingText = 'The server is waking up. This usually takes about a minute.';
 
@@ -16,6 +16,15 @@ export async function openAsking(page: Page, address: string) {
   const asked = page.waitForRequest('**/api/account', { timeout: 15_000 });
   await page.goto(address);
   await asked;
+}
+
+// The requests that have no answer yet, from now on. An answer that comes while the page waits shows an awake server.
+export function unanswered(page: Page) {
+  const requests = new Set<Request>();
+  page.on('request', (request) => request.url().includes('/api/') && requests.add(request));
+  page.on('requestfinished', (request) => requests.delete(request));
+  page.on('requestfailed', (request) => requests.delete(request));
+  return requests;
 }
 
 // Call it before the time is moved forward: the question about news every 3 seconds would show an awake server.

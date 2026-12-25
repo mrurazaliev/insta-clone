@@ -3,7 +3,7 @@ import { expect, test, webUrl, type Page } from './fixtures';
 import { connectionLost, deleteQuestion, inQuestion, loadError, sendFailed, serverError, tooMany } from './panels';
 import { publish } from './posts';
 import { addComment, alert, askToDelete, comments, commentsLink, fakeComments, field, none, otherPerson, savedComments, section, send } from './reactions';
-import { sleepingServer, wakingText } from './sleeping-server';
+import { sleepingServer, unanswered, wakingText } from './sleeping-server';
 
 const listAddress = '**/api/posts/*/comments*';
 const seconds = 1000;
@@ -55,12 +55,17 @@ test.describe('the list', () => {
     await page.goto('/reels');
     const held: Route[] = [];
     await page.route(listAddress, (route) => void held.push(route));
+    const requests = unanswered(page);
     await page.goto(`/p/${id}`);
     await expect.poll(() => held.length).toBe(1);
+    // the post is here, and nothing but its comments is on the way
+    await expect.poll(() => requests.size).toBe(1);
+    const server = await sleepingServer(page);
 
     await page.clock.fastForward(5 * seconds);
     await expect(section(page).getByText(wakingText)).toBeVisible();
 
+    await server.wake();
     await held[0]!.continue();
     await expect(none(page)).toBeVisible();
   });
@@ -237,8 +242,8 @@ test.describe('writing', () => {
     await expect(none(page)).toBeVisible();
     await field(page).fill('hello');
     // the page has been open so long that the server fell asleep
-    await page.clock.fastForward(16 * 60 * seconds);
     const server = await sleepingServer(page);
+    await page.clock.fastForward(16 * 60 * seconds);
     const sent = () => server.requests.filter((request) => request.startsWith('POST')).length;
     await send(page).click();
     await expect.poll(() => server.count('GET /api/health')).toBe(1);
