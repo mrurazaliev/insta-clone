@@ -1,17 +1,17 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { cutPhoto } from '@/features/posts/create/cut-photo';
-import { readPhoto } from '@/features/posts/create/read-photo';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
+import { centred } from '@/shared/lib/crop';
+import { cutPhoto } from '@/shared/lib/cut-photo';
 import type { TextKey } from '@/shared/lib/i18n';
 import { useT } from '@/shared/lib/i18n/use-t';
-import type { PhotoProblem } from '@/shared/lib/photo-file';
+import { openPhoto, type PhotoProblem } from '@/shared/lib/photo-file';
+import { Avatar } from '@/shared/ui/avatar';
 import { Button } from '@/shared/ui/button';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useChangeAvatarMutation, type Profile } from '../api';
-import { Avatar } from './avatar';
 
 const texts: Record<string, TextKey | undefined> = {
   connection_lost: 'error.connectionLost',
@@ -94,8 +94,8 @@ export function AvatarField({ profile, disabled, busy, onBusy }: Props) {
 
 // The middle square of a photo as a small file (ADR-0012), or why the file does not suit.
 async function cutMiddle(file: File): Promise<Blob | PhotoProblem> {
-  const photo = await readPhoto(file);
+  const photo = await openPhoto(file);
   if (typeof photo === 'string') return photo;
   URL.revokeObjectURL(photo.preview);
-  return cutPhoto(photo, 'square').catch(() => 'broken' as const);
+  return cutPhoto({ ...photo, file, crop: centred }, 'square').catch(() => 'broken' as const);
 }

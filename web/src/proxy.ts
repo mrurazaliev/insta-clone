@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { registerSchema } from '@/features/auth/schema';
 import { sections } from '@/shared/layout/sections';
 import { checkSession } from '@/shared/lib/check-session';
 import { contentPolicy } from '@/shared/lib/content-policy';
+import { usernameSchema } from '@/shared/lib/username';
 
 // pages only for people who are logged in; add here a page that is not a menu section
 const closedPaths = [...sections.map((section) => section.href), '/p', '/stories'];
@@ -15,7 +15,7 @@ const siteFiles = ['/favicon.ico', '/robots.txt', '/sitemap.xml'];
 function isPerson(pathname: string) {
   const [, username, list, ...more] = pathname.split('/');
   if (guestPaths.includes(pathname) || siteFiles.includes(pathname) || more.length > 0) return false;
-  return registerSchema.shape.username.safeParse(username).success && [undefined, 'followers', 'following'].includes(list);
+  return usernameSchema.safeParse(username).success && [undefined, 'followers', 'following'].includes(list);
 }
 
 const isClosed = (pathname: string) =>

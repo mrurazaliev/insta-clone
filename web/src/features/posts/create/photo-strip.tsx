@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/shared/lib/utils';
-import { ratios } from '../rules';
+import { ratios } from '@/shared/lib/photo-shapes';
 import { CroppedPhoto } from './cropped-photo';
 import type { Draft, DraftAction } from './draft';
 import { useDragOrder } from './use-drag-order';

@@ -1,6 +1,6 @@
 import { baseApi } from '@/shared/api/base-api';
 import type { AppDispatch, RootState } from '@/shared/store/store';
-import type { Shape } from './rules';
+import type { Shape } from '@/shared/lib/photo-shapes';
 
 export type Post = {
   id: string;

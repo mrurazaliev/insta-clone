@@ -1,8 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { ratios, type Shape } from '../rules';
-import { move, type Crop } from './crop';
+import { ratios, type Shape } from '@/shared/lib/photo-shapes';
+import { move, type Crop } from '@/shared/lib/crop';
 import { CroppedPhoto } from './cropped-photo';
 import type { Photo } from './draft';
 

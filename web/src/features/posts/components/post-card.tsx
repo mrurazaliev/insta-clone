@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Avatar } from '@/features/profile/components/avatar';
+import { Avatar } from '@/shared/ui/avatar';
 import { useLocale } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import type { Post } from '../api';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { centred } from '@/features/posts/create/crop';
+import { centred } from '@/shared/lib/crop';
 import { emptyDraft, reduceDraft, type Draft, type Photo } from '@/features/posts/create/draft';
 
 const photo = (id: string): Photo => ({ id, name: `${id}.jpg`, file: new File([], `${id}.jpg`), preview: `blob:${id}`, width: 400, height: 300, crop: centred });

@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { Avatar } from '@/shared/ui/avatar';
 import type { Profile } from '../api';
-import { Avatar } from './avatar';
 
 // `children` is the button of the profile: «Edit profile» or «Follow».
 export function ProfileHeader({ profile, children }: { profile: Profile; children: React.ReactNode }) {

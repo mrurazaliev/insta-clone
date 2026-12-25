@@ -34,8 +34,6 @@ export const profileApi = baseApi.injectEndpoints({
     getProfile: build.query<Profile, string | undefined>({
       query: (username) => (username ? address(username) : 'profiles'),
     }),
-    // the same request for an avatar whose link has expired: its failure must not touch the profile on the screen
-    getNewAvatar: build.query<string | null, string>({ query: address, transformResponse: (profile: Profile) => profile.avatar }),
     getGrid: build.infiniteQuery<GridPart, string, string | null>({
       infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
       query: ({ queryArg, pageParam }) =>

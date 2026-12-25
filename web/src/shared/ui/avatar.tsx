@@ -2,9 +2,9 @@
 
 import { UserRound } from 'lucide-react';
 import { useState } from 'react';
+import { avatarApi } from '@/shared/api/avatar-api';
 import { cn } from '@/shared/lib/utils';
 import { useAppDispatch } from '@/shared/store/hooks';
-import { profileApi } from '../api';
 
 type Props = { username: string; link?: string | null; className?: string };
 
@@ -33,7 +33,7 @@ function AvatarPhoto({ username, link }: { username: string; link: string }) {
   const renew = async () => {
     setPhoto({ link: null, isNew: true });
     if (photo.isNew) return;
-    const { data } = await dispatch(profileApi.endpoints.getNewAvatar.initiate(username, { forceRefetch: true, subscribe: false }));
+    const { data } = await dispatch(avatarApi.endpoints.getNewAvatar.initiate(username, { forceRefetch: true, subscribe: false }));
     setPhoto({ link: data ?? null, isNew: true });
   };
 

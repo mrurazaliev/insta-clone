@@ -2,15 +2,15 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo } from 'react';
-import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
+import { Avatar } from '@/shared/ui/avatar';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { useGetPeopleInfiniteQuery, type Side } from '../api';
-import { Avatar } from './avatar';
 
 // The followers of a person, or those the person follows.
 export function PeopleScreen({ username, side }: { username: string; side: Side }) {
