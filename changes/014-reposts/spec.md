@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: M
 branch: work/2026-12-25-014-reposts
 created: 2026-12-25
@@ -86,3 +86,4 @@ created: 2026-12-25
 ## Log
 
 - 2026-12-25 — created. Плагин `aw` не установлен, поэтому `aw:spec-reviewer` документ не проверял.
+- 2026-12-25 18:49 UTC — approved by Habiba on the decision card («Ҳа, утверждаю spec и plan»), with all 6 recommended answers. Code starts after 012 and after the other developer agrees to the changes in shared files.

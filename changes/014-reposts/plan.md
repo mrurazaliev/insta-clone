@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "014"
 spec: changes/014-reposts/spec.md
 created: 2026-12-25
@@ -80,3 +80,4 @@ Tests are written first and seen to fail.
 
 ## Log
 - 2026-12-25 — created as a draft before the approval of the spec.
+- 2026-12-25 18:49 UTC — approved by Habiba on the decision card («Ҳа, утверждаю spec и plan»), with all 6 recommended answers. Code starts after 012 and after the other developer agrees to the changes in shared files.
