@@ -333,8 +333,8 @@ test('[010-AC63] while the server wakes up, the message stands in place of the n
   await page.clock.install();
   await openReady(page);
   await mentionButton(page).click();
-  await page.clock.fastForward(16 * 60_000);
   const server = await sleepingServer(page);
+  await page.clock.fastForward(16 * 60_000);
   await field(page).fill('nobody.has.this');
   await page.clock.fastForward(1_000);
   await expect.poll(() => server.count('GET /api/usernames')).toBe(1);

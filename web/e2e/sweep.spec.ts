@@ -1,5 +1,6 @@
 import { expect, prefer, test, type Locator, type Page } from './fixtures';
 import { lowContrast } from './contrast';
+import { fakeExplore } from './discovery';
 import { tourOfPosts } from './post-tour';
 import { fakeFeed } from './posts';
 import { sections } from './sections';
@@ -27,6 +28,7 @@ test('[001-AC7] no screen scrolls sideways from 360 to 1920 px', async ({ page }
   test.setTimeout(120_000);
   await page.route(account, (route) => route.fulfill({ status: 200, json: answer }));
   await fakeFeed(page, []);
+  await fakeExplore(page, 0);
 
   for (const language of ['en', 'ru']) {
     await setCookie(page, 'locale', language);
@@ -48,6 +50,7 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
   let up = true;
   await page.route(account, (route) => route.fulfill(up ? { status: 200, json: answer } : { status: 503, json: { code: 'service_unavailable' } }));
   const feed = await fakeFeed(page, []);
+  await fakeExplore(page, 0);
   const check = async (screen: string) => expect(await lowContrast(page), screen).toEqual([]);
 
   const checkHovered = async (button: Locator, screen: string) => {

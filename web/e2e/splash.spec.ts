@@ -18,8 +18,18 @@ async function holdScripts(page: Page) {
   };
 }
 
-// a page whose scripts are held never says that it has loaded
-const open = (page: Page, address: string) => page.goto(address, { waitUntil: 'commit' });
+// A page whose scripts are held never says that it has loaded. Until its styles have come nobody sees it,
+// but the test could already measure it.
+async function open(page: Page, address: string) {
+  await page.goto(address, { waitUntil: 'commit' });
+  await waitForStyles(page);
+}
+
+const waitForStyles = (page: Page) =>
+  page.waitForFunction(() => {
+    const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
+    return links.length > 0 && links.every((link) => link.sheet);
+  });
 
 async function expectCovered(page: Page) {
   await expect(splash(page)).toBeVisible();
@@ -43,11 +53,29 @@ test('[021-AC1] [021-AC2] it covers a section until the site has started, after 
 
   release = await holdScripts(page);
   await page.reload({ waitUntil: 'commit' });
+  await waitForStyles(page);
   await expectCovered(page);
   await release();
   await expect(splash(page)).toHaveCount(0, { timeout: 3_000 });
   // neither the content policy nor React has anything to say
   expect(errors).toEqual([]);
+});
+
+test('[021-AC1] nobody sees it before its styles have come', async ({ page }) => {
+  const painted = () => page.evaluate(() => performance.getEntriesByType('paint').length);
+  const held: Route[] = [];
+  await page.route('**/_next/static/**/*.css*', (route) => void held.push(route));
+  await holdScripts(page);
+  await page.goto('/reels', { waitUntil: 'commit' });
+  await expect(splash(page)).toBeAttached();
+  await expect.poll(() => held.length).toBeGreaterThan(0);
+
+  await page.waitForTimeout(1_000);
+  expect(await painted()).toBe(0);
+
+  for (const route of held) await route.continue();
+  await expect.poll(painted).toBeGreaterThan(0);
+  await expectCovered(page);
 });
 
 test.describe('for a guest', () => {

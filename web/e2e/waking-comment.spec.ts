@@ -54,8 +54,8 @@ for (const { name, method, error, window, start, again, before, after } of cases
     await openComments(page);
     await expect(comments(page)).toHaveCount(1);
     await start(page);
-    await page.clock.fastForward(16 * 60 * seconds);
     const server = await sleepingServer(page);
+    await page.clock.fastForward(16 * 60 * seconds);
     await again(page);
     await expect.poll(() => server.count('GET /api/health')).toBe(1);
     const changes = () => server.requests.filter((sent) => sent.startsWith(method)).length;
@@ -107,8 +107,8 @@ test('[010-AC87] a comment that waits for the server is not sent after «Discard
   await openStill(page, username);
   await openComments(page);
   await field(page).fill('new');
-  await page.clock.fastForward(16 * 60 * seconds);
   const server = await sleepingServer(page);
+  await page.clock.fastForward(16 * 60 * seconds);
   await send(page).click();
   await expect.poll(() => server.count('GET /api/health')).toBe(1);
 
