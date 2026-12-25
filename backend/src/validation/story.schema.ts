@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { username } from './auth.schema.js';
 import { time } from './place.js';
+import { text } from './text.js';
 
 export const storyFileSchema = z.object({ kind: z.enum(['photo']) });
 
@@ -18,6 +19,10 @@ export const newStorySchema = z.object({
 });
 
 export type NewStory = z.infer<typeof newStorySchema>;
+
+export const newCommentSchema = z.object({ requestId: z.uuid(), text: text.refine((comment) => comment !== '') });
+
+export type NewComment = z.infer<typeof newCommentSchema>;
 
 // a name that no account can have is answered like one that nobody has (010-AC58)
 export const authorSchema = z.object({ author: z.string() });

@@ -137,8 +137,10 @@ describe('[010-AC82] one sending makes one comment', () => {
 describe('comments are read', () => {
   it('[010-AC78] [010-AC102] from new to old in parts of 20, without repeats and gaps, however many are asked for', async () => {
     const { id } = await savedStory(anna.id);
+    // five at a time
+    const times = [1, 2, 3, 4, 5].map(hoursAgo);
     const saved = [];
-    for (let i = 0; i < 25; i++) saved.push(await savedComment(id, boris.id, hoursAgo(1 + Math.floor(i / 5))));
+    for (let i = 0; i < 25; i++) saved.push(await savedComment(id, boris.id, times[Math.floor(i / 5)]));
 
     const first = (await read(vera, id, '?limit=100&take=100')).body;
     await write(vera, id, 'new');
