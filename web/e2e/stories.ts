@@ -1,5 +1,6 @@
 import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { colourAt } from './colours';
+import type { Picture } from './create-window';
 import { webUrl } from './fixtures';
 import { png } from './pictures';
 
@@ -57,3 +58,40 @@ export async function fakeTray(page: Page, names: string[], isOwn = false) {
 }
 
 export const madeUpNames = (count: number) => Array.from({ length: count }, (_, i) => `author.${i + 1}`);
+
+// The window of a new Story.
+export const storyWindow = (page: Page) => page.getByRole('dialog', { name: 'New story' });
+export const inStoryWindow = (page: Page, name: string) => storyWindow(page).getByRole('button', { name, exact: true });
+// the picture in the frame takes the whole frame, with the empty place around it
+export const framed = (page: Page, name: string) => storyWindow(page).getByRole('img', { name, exact: true });
+
+export async function openStoryWindow(page: Page) {
+  await page.goto('/');
+  await plus(page).click();
+  await storyWindow(page).waitFor();
+}
+
+// chooses files with whatever button the window has for it
+export async function chooseFile(page: Page, file: Picture) {
+  const chooser = page.waitForEvent('filechooser');
+  await storyWindow(page).getByRole('button', { name: /^(Select from device|Another file)$/ }).click();
+  await (await chooser).setFiles(file);
+}
+
+type Saved = { id: string; color: string; createdAt: string; mentions: { username: string }[] };
+
+// The active Stories of an author as the server keeps them, from old to new.
+export async function savedStories(request: APIRequestContext, author: string) {
+  const res = await request.get(`${webUrl}/api/stories?author=${author}`);
+  return res.status() === 404 ? [] : ((await res.json()).stories as Saved[]);
+}
+
+// Shows the saved file of a Story in a tab of its own, to look at its size and colours.
+export async function openSavedPhoto(page: Page, id: string) {
+  const { file } = await (await page.request.get(`${webUrl}/api/stories/${id}/links`)).json();
+  const photo = await (await page.request.get(file)).body();
+  const tab = await page.context().newPage();
+  await tab.setContent(`<img src="data:image/jpeg;base64,${photo.toString('base64')}">`);
+  await expect.poll(() => tab.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  return tab.locator('img');
+}
