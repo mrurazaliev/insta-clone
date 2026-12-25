@@ -53,3 +53,6 @@ The server tests were written before the code and failed first. The browser test
 
 ## Unsure about
 - Why the 13 tests of Stories fail here. For the video ones the window says that the file could not be opened, so Edge is a likely reason; it was not proven.
+
+## Fixed after the review (25 December 2026)
+The number of comments could be wrong by one when a comment was sent or deleted while the next part of the list was on its way. That part is now asked for again. Two more browser tests, `[006-AC7]` and `[006-AC15]` «counted once», failed before the fix (47 instead of 46, 43 instead of 44).
