@@ -3,7 +3,7 @@ import { changeAvatar, findProfile, followAccount, listPeople, unfollowAccount, 
 import { listSchema, profileSchema, usernameSchema } from '../validation/profile.schema.js';
 import { parse } from '../validation/parse.js';
 import { readGrid } from '../services/post.service.js';
-import { feedSchema } from '../validation/post.schema.js';
+import { gridSchema } from '../validation/post.schema.js';
 const usernameOf = (req: Request) => parse(usernameSchema, req.params.username);
 
 export const getMyProfile: RequestHandler = async (req, res) => {
@@ -38,7 +38,7 @@ export const getFollowers = getList('followers');
 export const getFollowing = getList('following');
 
 export const getGrid: RequestHandler = async (req, res) => {
-  const { after } = parse(feedSchema, req.query);
+  const { after } = parse(gridSchema, req.query);
   res.json(await readGrid(usernameOf(req), after));
 };
 
