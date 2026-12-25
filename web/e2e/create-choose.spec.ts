@@ -139,6 +139,10 @@ test('[005-AC6] each file that does not suit is named with its reason, the good 
     'large.png: the photo is over 50 megapixels',
     "broken.png: couldn't open the photo",
   ]);
+  // above the photos: under a long list nobody would see it
+  await expect(createWindow(page).getByRole('alert')).toBeInViewport({ ratio: 1 });
+  const { y } = (await createWindow(page).getByRole('alert').boundingBox())!;
+  expect(y).toBeLessThan((await strip(page).first().boundingBox())!.y);
 
   // the next choice has its own messages
   await choose(page, [small('one more.png')]);

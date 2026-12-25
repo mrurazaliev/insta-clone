@@ -1,16 +1,16 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { choose, createWindow, names, openWindow, picture, strip } from './create-window';
 import { expect, prefer, test, type Locator, type Page } from './fixtures';
 import { blue, green, png, red, yellow } from './pictures';
 
-const file = (name: string, mimeType: string) => ({ name, mimeType, buffer: readFileSync(join(__dirname, 'photos', name)) });
+const file = (name: string, mimeType: string) => ({ name, mimeType, buffer: readFileSync(new URL(`./photos/${name}`, import.meta.url)) });
 // four colours from left to right; a square frame shows the middle: half of it green, half blue
 const striped = (name: string) => picture(name, png(600, 300, [[red, green, blue, yellow]]));
 
 const frame = (page: Page) => createWindow(page).getByRole('group', { name: /\.(png|jpg|webp)$/ });
 const zoom = (page: Page) => createWindow(page).getByRole('slider', { name: 'Zoom' });
-const shape = (page: Page, name: string) => createWindow(page).getByRole('radio', { name });
+const shape = (page: Page, name: string) => createWindow(page).getByRole('radio', { name, exact: true });
+const chooseShape = (page: Page, name: string) => createWindow(page).getByText(name, { exact: true }).click();
 const button = (page: Page, name: string) => createWindow(page).getByRole('button', { name });
 
 // the colour that is really seen at this place, shares of the width and the height
@@ -68,7 +68,7 @@ test('[005-AC9] a shape is for all photos, and each one is in the centre again',
   await drag(page, 0.4);
 
   for (const [name, ratio] of [['4:5', 0.8], ['1.91:1', 1.91]] as const) {
-    await shape(page, name).check({ force: true });
+    await chooseShape(page, name);
 
     for (const n of [0, 1]) {
       await strip(page).nth(n).click();
@@ -217,7 +217,7 @@ test.describe('with a finger', () => {
 
 test('[005-AC14] a step back and forward keeps the photos, the shape, the crop and the order', async ({ page }) => {
   await openWith(page, 'a.png', 'b.png', 'c.png');
-  await shape(page, '4:5').check({ force: true });
+  await chooseShape(page, '4:5');
   await zoom(page).fill('2');
   await drag(page, 0.9);
   await drag(page, 0.9);
@@ -236,7 +236,7 @@ test('[005-AC14] a step back and forward keeps the photos, the shape, the crop a
 test('[005-AC79] a photo of a turned phone stands upright', async ({ page }) => {
   await openWindow(page);
   await choose(page, [file('turned.jpg', 'image/jpeg')]);
-  await shape(page, '1.91:1').check({ force: true });
+  await chooseShape(page, '1.91:1');
 
   // it is wide: red on the left, blue on the right
   await expect.poll(() => edges(frame(page))).toEqual(['pure red', 'pure blue']);

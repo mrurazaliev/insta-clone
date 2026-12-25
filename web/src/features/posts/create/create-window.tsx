@@ -54,12 +54,12 @@ function Steps() {
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+        <FileProblems problems={draft.problems} tooMany={draft.tooMany} />
         {draft.step === 'choose' ? (
           <ChoosePhotos onFiles={addFiles} reading={reading} />
         ) : (
           <ArrangePhotos draft={draft} dispatch={dispatch} onFiles={addFiles} reading={reading} />
         )}
-        <FileProblems problems={draft.problems} tooMany={draft.tooMany} />
       </div>
 
       {!isEmpty && (

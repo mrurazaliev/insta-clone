@@ -1,3 +1,4 @@
+import { centred } from './crop';
 import type { Photo, Reason } from './draft';
 
 // the server checks the same in backend/src/lib/recreatePhoto.ts
@@ -17,7 +18,7 @@ export async function readPhoto(file: File): Promise<Photo | Reason> {
     if (width * height > maxPixels) return 'pixels';
 
     const preview = URL.createObjectURL(await makePreview(image));
-    return { id: crypto.randomUUID(), name: file.name, file, preview, width, height };
+    return { id: crypto.randomUUID(), name: file.name, file, preview, width, height, crop: centred };
   } catch {
     return 'broken';
   }

@@ -1,3 +1,6 @@
+import type { Shape } from '../rules';
+import { centred, type Crop } from './crop';
+
 export type Reason = 'type' | 'weight' | 'pixels' | 'broken';
 // a file that did not suit, by its name
 export type Problem = { file: string; reason: Reason };
@@ -10,10 +13,13 @@ export type Photo = {
   preview: string;
   width: number;
   height: number;
+  crop: Crop;
 };
 
 export type Draft = {
   step: 'choose' | 'arrange';
+  // one for all photos
+  shape: Shape;
   photos: Photo[];
   // the photo that the buttons act on
   selected?: string;
@@ -26,11 +32,14 @@ export type DraftAction =
   | { type: 'added'; photos: Photo[]; problems: Problem[] }
   | { type: 'removed'; id: string }
   | { type: 'selected'; id: string }
+  | { type: 'shaped'; shape: Shape }
+  | { type: 'cropped'; id: string; crop: Crop }
+  | { type: 'moved'; id: string; to: number }
   | { type: 'wentTo'; step: Draft['step'] };
 
 const maxPhotos = 30;
 
-export const emptyDraft: Draft = { step: 'choose', photos: [], selected: undefined, problems: [], tooMany: false };
+export const emptyDraft: Draft = { step: 'choose', shape: 'square', photos: [], selected: undefined, problems: [], tooMany: false };
 
 // Everything that is put together in the window of a new post.
 export function reduceDraft(draft: Draft, action: DraftAction): Draft {
@@ -57,6 +66,20 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
 
     case 'selected':
       return { ...draft, selected: action.id };
+
+    case 'shaped':
+      return { ...draft, shape: action.shape, photos: draft.photos.map((photo) => ({ ...photo, crop: centred })) };
+
+    case 'cropped':
+      return { ...draft, photos: draft.photos.map((photo) => (photo.id === action.id ? { ...photo, crop: action.crop } : photo)) };
+
+    case 'moved': {
+      const from = draft.photos.findIndex((photo) => photo.id === action.id);
+      if (from === -1 || from === action.to || !draft.photos[action.to]) return draft;
+      const photos = [...draft.photos];
+      photos.splice(action.to, 0, ...photos.splice(from, 1));
+      return { ...draft, photos, selected: action.id };
+    }
 
     case 'wentTo':
       return { ...draft, step: action.step, problems: [], tooMany: false };
