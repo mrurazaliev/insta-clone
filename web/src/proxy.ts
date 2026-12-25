@@ -4,7 +4,7 @@ import { checkSession } from '@/shared/lib/check-session';
 import { contentPolicy } from '@/shared/lib/content-policy';
 
 // pages only for people who are logged in; add here a page that is not a menu section
-const closedPaths = [...sections.map((section) => section.href), '/p'];
+const closedPaths = [...sections.map((section) => section.href), '/p', '/stories'];
 const guestPaths = ['/login', '/register'];
 
 const isClosed = (pathname: string) =>

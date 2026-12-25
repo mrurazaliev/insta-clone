@@ -4,15 +4,15 @@ import { useImperativeHandle, useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { cleanText, isTooLong } from '@/shared/lib/text-rules';
 import { useAppDispatch } from '@/shared/store/hooks';
 import { Button } from '@/shared/ui/button';
+import { ChangeError } from '@/shared/ui/change-error';
 import { Confirm } from '@/shared/ui/confirm';
 import { Dialog } from '@/shared/ui/dialog';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { showCaption, useUpdateCaptionMutation, type Post } from '../api';
-import { cleanCaption, isTooLong } from '../rules';
 import { CaptionField } from './caption-field';
-import { ChangeError } from './change-error';
 import type { WindowHandle } from './post-windows';
 
 type Props = {
@@ -37,7 +37,7 @@ export function EditCaption({ ref, post, onClose, onGone }: Props) {
 
   const isSending = state === 'sending';
   const isGone = errorData(error).code === 'not_found';
-  const isChanged = cleanCaption(text) !== post.caption;
+  const isChanged = cleanText(text) !== post.caption;
 
   const tryClose = () => {
     if (isSending) return false;
@@ -59,7 +59,7 @@ export function EditCaption({ ref, post, onClose, onGone }: Props) {
       return;
     }
 
-    const caption = cleanCaption(text);
+    const caption = cleanText(text);
     const result = await run(() => updateCaption({ id: post.id, caption }));
     if (!result) return;
     setError(result.error);
@@ -81,7 +81,7 @@ export function EditCaption({ ref, post, onClose, onGone }: Props) {
             setText(value);
           }}
         />
-        <ChangeError error={error} failed="error.save" />
+        <ChangeError error={error} failed="error.save" gone="post.unavailable" />
         {waking && <WakingMessage className="text-sm" />}
       </div>
       <footer className="flex shrink-0 justify-end border-t p-3">

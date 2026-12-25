@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useLocale } from '@/shared/lib/i18n/use-t';
+import { timeAgo } from '@/shared/lib/time-ago';
 import type { Post } from '../api';
-import { postTime } from '../post-time';
 import { PhotoCarousel, type Near } from './photo-carousel';
 import { PostCaption } from './post-caption';
 import { PostOptions } from './post-options';
@@ -35,7 +35,7 @@ function PostTime({ post }: { post: Post }) {
     // not fetched in advance: a feed has many of them
     <Link href={`/p/${post.id}`} prefetch={false} className="rounded-sm text-xs text-muted-foreground hover:underline">
       <time dateTime={post.createdAt} title={createdAt.toLocaleString(locale)}>
-        {postTime(createdAt, now, locale)}
+        {timeAgo(createdAt, now, locale)}
       </time>
     </Link>
   );

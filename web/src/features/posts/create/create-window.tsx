@@ -1,20 +1,22 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { createContext, useContext, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { createContext, useContext, useImperativeHandle, useRef, useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useBackGuard } from '@/shared/lib/use-back-guard';
+import { useFileDrop } from '@/shared/lib/use-file-drop';
+import { useLeaveWarning } from '@/shared/lib/use-leave-warning';
 import { useAppDispatch } from '@/shared/store/hooks';
 import { Button } from '@/shared/ui/button';
 import { Confirm } from '@/shared/ui/confirm';
 import { Dialog } from '@/shared/ui/dialog';
+import { WindowFooter } from '@/shared/ui/window-footer';
 import { showNewPost, type Post } from '../api';
 import { ArrangePhotos } from './arrange-photos';
 import { ChoosePhotos } from './choose-photos';
 import { FileProblems } from './file-problems';
 import { useDraft } from './use-draft';
 import { usePublish } from './use-publish';
-import { WindowFooter } from './window-footer';
 import { WriteCaption } from './write-caption';
 
 const OpenWindow = createContext(() => {});
@@ -80,27 +82,9 @@ function CreateWindow({ ref, onClose, onPublished }: Props) {
   };
   useImperativeHandle(ref, () => ({ tryClose }));
 
-  // the tab is being closed or reloaded: the browser asks in its own words
-  useEffect(() => {
-    if (!hasContent) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [hasContent]);
-
-  // anywhere on the page: a file dropped beside the window would open instead of the site
-  useEffect(() => {
-    const onDrag = (event: DragEvent) => {
-      if (!event.dataTransfer?.types.includes('Files')) return;
-      event.preventDefault();
-      if (event.type === 'drop' && !isSending && !isUnknown) addFiles([...event.dataTransfer.files]);
-    };
-    document.addEventListener('dragover', onDrag);
-    document.addEventListener('drop', onDrag);
-    return () => {
-      document.removeEventListener('dragover', onDrag);
-      document.removeEventListener('drop', onDrag);
-    };
+  useLeaveWarning(hasContent);
+  useFileDrop((files) => {
+    if (!isSending && !isUnknown) addFiles(files);
   });
 
   const wentTo = (step: typeof draft.step) => () => dispatch({ type: 'wentTo', step });

@@ -1,7 +1,7 @@
+import { drawJpeg, openImage } from '@/shared/lib/photo-file';
 import { ratios, type Shape } from '../rules';
 import { visiblePart } from './crop';
 import type { Photo } from './draft';
-import { drawJpeg, openImage } from './read-photo';
 
 const maxWidth = 1080;
 

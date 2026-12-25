@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
 import { useWaking } from '@/shared/lib/use-waking';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
@@ -10,7 +11,6 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useGetFeedInfiniteQuery } from '../api';
 import { CreateButton } from '../create/create-button';
-import { useFurthestSeen } from '../use-furthest-seen';
 import { PostCard } from './post-card';
 
 // Posts of everybody on Home. The next part is asked for at the third post from the end.

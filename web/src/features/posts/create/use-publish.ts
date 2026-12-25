@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
+import { cleanText } from '@/shared/lib/text-rules';
 import { useCreatePostMutation, useSendPhotoMutation, type Post } from '../api';
-import { cleanCaption } from '../rules';
 import { cutPhoto } from './cut-photo';
 import type { Draft, Photo, Problem } from './draft';
 
@@ -68,7 +68,7 @@ export function usePublish(draft: Draft, onPublished: (post?: Post) => void) {
 
   const createOnce = async (photos: string[]) => {
     setIsCreating(true);
-    const { data, error } = await createPost({ requestId, shape: draft.shape, caption: cleanCaption(draft.caption), photos });
+    const { data, error } = await createPost({ requestId, shape: draft.shape, caption: cleanText(draft.caption), photos });
     setIsCreating(false);
 
     const { code } = errorData(error);

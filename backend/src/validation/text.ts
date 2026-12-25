@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// A caption or a comment. The site has the same rule in web/src/features/posts/rules.ts.
+// A caption or a comment. The site has the same rule in web/src/shared/lib/text-rules.ts.
 export const text = z
   .string()
   .transform((typed) => typed.replaceAll('\r\n', '\n').trim())

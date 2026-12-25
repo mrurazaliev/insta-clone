@@ -1,11 +1,11 @@
-import { dictionaries, fill, type Locale } from '@/shared/lib/i18n';
+import { dictionaries, fill, type Locale } from './i18n';
 
 const minute = 60_000;
 const hour = 60 * minute;
 const day = 24 * hour;
 
-// "just now", "5m", "3h", "6d", and from a week on the date (spec 005, "Time of a post").
-export function postTime(createdAt: Date, now: Date, locale: Locale) {
+// "just now", "5m", "3h", "6d", and from a week on the date (spec 005, "Time of a post"), for Stories and comments too.
+export function timeAgo(createdAt: Date, now: Date, locale: Locale) {
   const texts = dictionaries[locale];
   const age = now.getTime() - createdAt.getTime();
 
