@@ -33,12 +33,17 @@ export const storiesApi = baseApi.injectEndpoints({
     sendStoryPhoto: build.mutation<{ id: string }, Blob>({
       query: (body) => ({ url: 'story-files?kind=photo', method: 'POST', body, timeout: 60_000 }),
     }),
+    // up to 8 names that begin with `start`
+    getUsernames: build.query<string[], { start: string; without: string[] }>({
+      query: ({ start, without }) => ({ url: 'usernames', params: { start, without: without.join(',') } }),
+      transformResponse: ({ usernames }: { usernames: string[] }) => usernames,
+    }),
     // `file` is the id of a sent file; the same `requestId` never makes a second Story (ADR-0013)
     createStory: build.mutation<Story, NewStory>({ query: (body) => ({ url: 'stories', method: 'POST', body }) }),
   }),
 });
 
-export const { useGetTrayInfiniteQuery, useSendStoryPhotoMutation, useCreateStoryMutation } = storiesApi;
+export const { useGetTrayInfiniteQuery, useGetUsernamesQuery, useSendStoryPhotoMutation, useCreateStoryMutation } = storiesApi;
 
 // The ring around «Your story» appears without asking the server (010-AC25).
 export const showOwnRing = () => (dispatch: AppDispatch) => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { Images } from 'lucide-react';
+import { Images, X } from 'lucide-react';
 import { useImperativeHandle, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -15,8 +15,11 @@ import { FilesButton } from '@/shared/ui/files-button';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { WindowFooter } from '@/shared/ui/window-footer';
 import type { Story } from '../api';
-import { StoryFrame, StoryPicture } from '../story-frame';
+import { nameTag, Sticker, StickerLayer, StoryFrame, StoryPicture } from '../story-frame';
 import type { Problem } from './draft';
+import { MentionField } from './mention-field';
+import { MovableSticker } from './sticker';
+import { maxMentions } from './sticker-place';
 import { usePublishStory } from './use-publish-story';
 import { useStoryDraft } from './use-story-draft';
 
@@ -27,10 +30,12 @@ type Props = { ref: React.Ref<StoryWindowHandle>; onClose: () => void; onPublish
 // The window of a new Story: one file in its frame.
 export function StoryWindow({ ref, onClose, onPublished }: Props) {
   const t = useT();
-  const { draft, addFiles, reading } = useStoryDraft();
+  const { draft, dispatch, addFiles, reading } = useStoryDraft();
   const { publish, cancel, clearError, isSending, isUnknown, waking, error } = usePublishStory(draft, onPublished);
   const [isAsking, setIsAsking] = useState(false);
-  const { chosen, several } = draft;
+  const [isMentioning, setIsMentioning] = useState(false);
+  const [added, setAdded] = useState<string>();
+  const { chosen, mentions, several } = draft;
   const hasContent = chosen !== undefined;
   // the Story may exist, so what is in the window cannot be changed any more
   const locked = isSending || isUnknown;
@@ -59,6 +64,12 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
   };
   useFileDrop(choose);
 
+  const pick = (username: string) => {
+    dispatch({ type: 'mentioned', username });
+    setAdded(username);
+    setIsMentioning(false);
+  };
+
   const retry = (
     <Button variant="ghost" onClick={publish} className="text-foreground">
       {t('action.retry')}
@@ -83,16 +94,60 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
 
         {chosen ? (
           <>
+            {/* above the frame: under it the names would be out of the window */}
+            {isMentioning && !locked && (
+              mentions.length < maxMentions ? (
+                <MentionField without={mentions.map(({ username }) => username)} onPick={pick} />
+              ) : (
+                <p role="alert" className="text-center text-sm text-danger">
+                  {t('newStory.tooManyMentions')}
+                </p>
+              )
+            )}
             {/* never so high that the buttons are out of the window */}
             <StoryFrame color={chosen.color} className="mx-auto h-[56dvh] shrink-0 rounded-lg">
               <StoryPicture src={chosen.preview} alt={chosen.file.name} />
+              <StickerLayer>
+                {mentions.map((mention) =>
+                  locked ? (
+                    <Sticker key={mention.username} mention={mention} />
+                  ) : (
+                    <MovableSticker
+                      key={mention.username}
+                      mention={mention}
+                      isNew={mention.username === added}
+                      onMove={(place) => dispatch({ type: 'moved', username: mention.username, place })}
+                    />
+                  ),
+                )}
+              </StickerLayer>
             </StoryFrame>
             {!isUnknown && (
               <div className="flex items-center justify-center gap-2">
                 <FilesButton accept={photoTypes} variant="ghost" onFiles={choose} reading={reading} disabled={isSending}>
                   {t('newStory.another')}
                 </FilesButton>
+                <Button variant="ghost" aria-expanded={isMentioning} disabled={isSending} onClick={() => setIsMentioning(!isMentioning)}>
+                  {t('newStory.mention')}
+                </Button>
               </div>
+            )}
+            {!locked && mentions.length > 0 && (
+              <ul className="flex flex-wrap justify-center gap-2">
+                {mentions.map(({ username }) => (
+                  <li key={username} className="min-w-0">
+                    <Button
+                      variant="ghost"
+                      aria-label={t('newStory.unmention', { username })}
+                      onClick={() => dispatch({ type: 'unmentioned', username })}
+                      className="max-w-full bg-muted"
+                    >
+                      <span className="truncate">{nameTag(username)}</span>
+                      <X aria-hidden className="size-4 shrink-0" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             )}
           </>
         ) : (

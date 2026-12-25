@@ -311,21 +311,22 @@ test('[010-AC63] names that did not load: an error and «Try again», those alre
   await expect(hints(page)).toHaveCount(8);
 });
 
-test('[010-AC63] without internet it is said in place of the names, and they come by themselves', async ({ page, context }) => {
-  await fakeNames(page);
+test('[010-AC63] without internet it is said in place of the names, and they come by themselves', async ({ page, context, playwright }) => {
+  // the real server: a made-up answer would come without internet too
+  const { start } = await makePeople(playwright, ['a', 'b']);
   await openReady(page);
   await mentionButton(page).click();
   await context.setOffline(true);
-  await field(page).fill('per');
+  await field(page).fill(start);
 
   await expect(storyWindow(page).getByText('No internet connection')).toBeVisible();
   await expect(storyWindow(page).getByText(nobody)).toHaveCount(0);
 
   await context.setOffline(false);
-  await expect(hints(page)).toHaveCount(8);
+  await expect(hints(page)).toHaveCount(2);
   await context.setOffline(true);
   await page.waitForTimeout(300);
-  await expect(hints(page)).toHaveCount(8);
+  await expect(hints(page)).toHaveCount(2);
 });
 
 test('[010-AC63] while the server wakes up, the message stands in place of the names', async ({ page }) => {

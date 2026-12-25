@@ -44,5 +44,5 @@ export function useStoryDraft() {
     else dispatch({ type: 'chosen', chosen: result, several });
   };
 
-  return { draft, addFiles, reading };
+  return { draft, dispatch, addFiles, reading };
 }

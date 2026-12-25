@@ -1,5 +1,6 @@
 import type { OpenedPhoto, PhotoProblem } from '@/shared/lib/photo-file';
 import type { Mention } from '../api';
+import { freePlace, maxMentions, type Place } from './sticker-place';
 
 // the file in the frame; the colour is that of the empty place around it
 export type ChosenFile = OpenedPhoto & { file: File; color: string };
@@ -18,7 +19,10 @@ export type Draft = {
 
 export type DraftAction =
   | { type: 'chosen'; chosen: ChosenFile; several: boolean }
-  | { type: 'refused'; problem: Problem; several: boolean };
+  | { type: 'refused'; problem: Problem; several: boolean }
+  | { type: 'mentioned'; username: string }
+  | { type: 'moved'; username: string; place: Place }
+  | { type: 'unmentioned'; username: string };
 
 export const emptyDraft: Draft = { mentions: [], several: false };
 
@@ -31,5 +35,17 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
     // what was in the window stays (010-AC11)
     case 'refused':
       return { ...draft, problem: action.problem, several: action.several };
+
+    case 'mentioned': {
+      const { mentions } = draft;
+      if (mentions.length === maxMentions || mentions.some(({ username }) => username === action.username)) return draft;
+      return { ...draft, mentions: [...mentions, { username: action.username, ...freePlace(mentions) }] };
+    }
+
+    case 'moved':
+      return { ...draft, mentions: draft.mentions.map((mention) => (mention.username === action.username ? { ...mention, ...action.place } : mention)) };
+
+    case 'unmentioned':
+      return { ...draft, mentions: draft.mentions.filter(({ username }) => username !== action.username) };
   }
 }
