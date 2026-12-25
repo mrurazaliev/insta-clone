@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "009"
 spec: changes/009-chats/spec.md
 created: 2026-12-25
