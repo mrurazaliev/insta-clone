@@ -11,6 +11,7 @@ const errors = {
   not_found: [404, 'Not found'],
   taken: [409, 'Already taken'],
   photos_missing: [409, 'Some photos are not waiting for a post'],
+  files_missing: [409, 'Some files are not waiting for a story'],
   too_large: [413, 'Request body is too large'],
   photo_rejected: [422, 'Photo rejected'],
   too_many_attempts: [429, 'Too many attempts'],
