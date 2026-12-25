@@ -1,4 +1,4 @@
-import type { Prisma } from '../generated/prisma/client.js';
+import { Prisma } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
 import { newerThan, olderThan, toPart } from '../lib/parts.js';
 import { ApiError } from '../middlewares/errors.js';
@@ -85,7 +85,7 @@ export async function createComment(authorId: string, postId: string, { requestI
   // one level: an answer to an answer stands under the same comment
   const parentId = answered && (answered.parentId ?? answered.id);
 
-  const { saved, isNew } = await lockAccount(authorId, async (tx) => {
+  const saving = lockAccount(authorId, async (tx) => {
     const earlier = await tx.postComment.findUnique({
       where: { authorId_requestId: { authorId, requestId } },
       select: { ...commentFields(authorId), postId: true },
@@ -97,6 +97,11 @@ export async function createComment(authorId: string, postId: string, { requestI
     }
     const data = { postId: post.id, authorId, requestId, text, parentId };
     return { saved: await tx.postComment.create({ data, select: commentFields(authorId) }), isNew: true };
+  });
+  const { saved, isNew } = await saving.catch((err: unknown) => {
+    // the comment was deleted after it had been found
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') throw new ApiError('comment_not_found');
+    throw err;
   });
   return { comment: await toComment(saved, authorId, post.authorId), isNew };
 }
