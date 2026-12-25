@@ -79,7 +79,8 @@ test('[010-AC23] [010-AC50] stickers stand where the author has put them, at eve
   await publishStory(request, { mentions: [{ username: account!.username, x: 30, y: 25 }, { username: other.username, x: 65, y: 70 }] });
   await publishStory(request, { mentions: [{ username: other.username, x: 50, y: 40 }] });
   await fakeTray(page, [username]);
-  const sticker = (name: string) => viewer(page).getByText(`@${name}`, { exact: true });
+  // the next Story loads behind the open one, with its stickers
+  const sticker = (name: string) => viewer(page).getByText(`@${name}`, { exact: true }).filter({ visible: true });
   // the centre of a sticker and its width, in % of the frame
   const placeOf = async (name: string) => {
     const [frame, own] = [(await openPhoto(page).boundingBox())!, (await sticker(name).boundingBox())!];
