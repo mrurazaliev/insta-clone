@@ -90,6 +90,18 @@ test('[009-AC14] a first message appears in the empty list', async ({ page, acco
   await expect(rows(page)).toHaveCount(1, soon);
 });
 
+test('[001-AC22] without internet the section still opens, with its message', async ({ page, context }) => {
+  await page.goto('/reels');
+  // the menu has fetched its sections in advance
+  await page.waitForLoadState('networkidle');
+  await context.setOffline(true);
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Messages' }).click();
+
+  await expect(content(page).getByRole('heading', { name: 'Messages' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'No internet connection' })).toBeVisible();
+});
+
 test('[009-AC15] without chats: the text of the empty section', async ({ page }) => {
   await page.goto('/messages');
   await expect(content(page).getByText('Your chats will appear here. Find someone to message.')).toBeVisible();

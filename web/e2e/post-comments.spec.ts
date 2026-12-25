@@ -3,7 +3,7 @@ import { expect, test, webUrl, type Page } from './fixtures';
 import { connectionLost, deleteQuestion, inQuestion, loadError, sendFailed, serverError, tooMany } from './panels';
 import { publish } from './posts';
 import { addComment, alert, askToDelete, comments, commentsLink, fakeComments, field, none, otherPerson, savedComments, section, send } from './reactions';
-import { sleepingServer, wakingText, withoutNews } from './sleeping-server';
+import { sleepingServer, wakingText } from './sleeping-server';
 
 const listAddress = '**/api/posts/*/comments*';
 const seconds = 1000;
@@ -50,7 +50,8 @@ test.describe('the list', () => {
   });
 
   test('[006-AC13] it waits for a sleeping server', async ({ page }) => {
-    await withoutNews(page);
+    // the question about news every 3 seconds would show an awake server
+    await page.route('**/api/chats/news', (route) => route.abort());
     const { id } = await publish(page.request);
     await page.clock.install();
     await page.goto('/reels');
