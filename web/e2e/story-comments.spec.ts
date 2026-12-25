@@ -222,6 +222,8 @@ test.describe('writing', () => {
 
     await askToDelete(page, 'hello');
     await inQuestion(page, 'Delete').click();
+    // the question hides the comments behind it until the server has answered
+    await expect(deleteQuestion(page)).toHaveCount(0);
     await expect(comments(page)).toHaveCount(0);
     expect(await savedComments(request, id)).toEqual([]);
   });

@@ -3,6 +3,7 @@ import { lowContrast } from './contrast';
 import { expect, filesUrl, prefer, test, webUrl, type Page } from './fixtures';
 import { png } from './pictures';
 import { fakeFeed, madeUpPosts } from './posts';
+import { fakeTray } from './stories';
 
 const block = (page: Page) => page.getByRole('region', { name: /^(Recommended for you|Рекомендации для вас)$/ });
 const people = (page: Page) => block(page).getByRole('listitem');
@@ -186,9 +187,10 @@ for (const locale of ['en', 'ru'] as const) {
       for (const width of [360, 414, 767, 768, 1024, 1279, 1280, 1920]) {
         await page.setViewportSize({ width, height: 800 });
         await expect(block(page)).toBeVisible();
-        const outside = await page.evaluate(() => {
+        // the row of Stories above it is wider than a phone on purpose: it scrolls in itself
+        const outside = await block(page).evaluate((block) => {
           const page = document.documentElement;
-          const wide = [...document.querySelectorAll('main section *')].filter((element) => element.getBoundingClientRect().right > page.clientWidth + 1);
+          const wide = [block, ...block.querySelectorAll('*')].filter((element) => element.getBoundingClientRect().right > page.clientWidth + 1);
           return [page.scrollWidth - page.clientWidth, wide.length];
         });
         expect(outside, `${theme} ${width}px`).toEqual([0, 0]);
@@ -200,6 +202,8 @@ for (const locale of ['en', 'ru'] as const) {
 
 test('[019-AC8] the keyboard reaches the block before the feed, follows and opens a profile', async ({ page }) => {
   await fakeFeed(page, madeUpPosts(2));
+  // the row of Stories comes first, here with one's own circle only
+  await fakeTray(page, []);
   await page.goto('/');
   const row = people(page).first();
   const link = row.getByRole('link');
@@ -207,6 +211,11 @@ test('[019-AC8] the keyboard reaches the block before the feed, follows and open
   await expect(link).toBeVisible();
 
   await page.getByRole('main').focus();
+  const stories = page.getByRole('region', { name: 'Stories' }).getByRole('button');
+  for (const button of await stories.all()) {
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   await expect(link).toBeFocused();
   await page.keyboard.press('Tab');
