@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { StoryKind } from '../generated/prisma/client.js';
 import { inTurn } from '../lib/inTurn.js';
 import { lockAccount } from '../lib/lockAccount.js';
+import { rebuildVideo } from '../lib/rebuildVideo.js';
 import { recreateWholePhoto } from '../lib/recreatePhoto.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
@@ -11,10 +12,12 @@ const filesPerHour = 60;
 const hour = 60 * 60_000;
 // a window with a Story can stay open for long, but a file must be gone within a day (010-AC47)
 const unusedLifetime = 6 * hour;
+// the site waits 120 seconds for a video
+const videoPatience = 30_000;
 
 // Saves a file that waits for its Story and returns its id. Nobody gets a link to it before that.
 export async function saveStoryFile(ownerId: string, file: Buffer, kind: StoryKind) {
-  const photo = await inTurn(() => recreateWholePhoto(file));
+  const checked = await inTurn(() => (kind === 'video' ? rebuildVideo(file) : recreateWholePhoto(file)));
 
   // the row comes before the file, so the database knows every file even if we stop halfway (ADR-0013)
   const { id, fileKey } = await lockAccount(ownerId, async (tx) => {
@@ -23,7 +26,8 @@ export async function saveStoryFile(ownerId: string, file: Buffer, kind: StoryKi
     return tx.storyFile.create({ data: { ownerId, kind, fileKey: randomUUID() } });
   });
 
-  await saveFile(photo, 'image/jpeg', fileKey);
+  if (kind === 'video') await saveFile(checked, 'video/mp4', fileKey, videoPatience);
+  else await saveFile(checked, 'image/jpeg', fileKey);
   await prisma.storyFile.update({ where: { id }, data: { ready: true } });
   return id;
 }

@@ -36,7 +36,7 @@ describe('[010-AC39] what is not a video MP4 with H.264 and AAC is refused by it
     ['only the first bytes are those of an MP4', () => Buffer.concat([clip.subarray(0, 24), Buffer.alloc(500, 7)])],
     ['a half', () => clip.subarray(0, clip.length / 2)],
     ['without its last byte', () => clip.subarray(0, -1)],
-    ['a damaged middle', () => changed(clip, (copy) => copy.fill(0, copy.length / 2, copy.length / 2 + 2000))],
+    ['a damaged middle', async () => changed(await makeVideo(largest, { pictures: seconds(10) }), (copy) => copy.fill(0, 4000, 6000))],
     ['a piece that no video has', () => makeVideo(clip, { data: withPiece(31, 'something') })],
     ['a piece that ends after its picture', () => makeVideo(clip, { data: (data) => data.subarray(0, -1) })],
     ['a picture without a picture', () => makeVideo(clip, { data: () => withPiece(6, 'text')(new Uint8Array()) })],

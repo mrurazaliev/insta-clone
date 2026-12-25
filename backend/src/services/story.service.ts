@@ -1,4 +1,4 @@
-import type { Prisma } from '../generated/prisma/client.js';
+import type { Prisma, StoryKind } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
@@ -48,9 +48,9 @@ function toStory({ authorId, files, mentions, views, _count, ...story }: SavedSt
   };
 }
 
-// The Story, its file and mentions are saved together or not at all. The same `requestId` again gives
+// The Story, its files and mentions are saved together or not at all. The same `requestId` again gives
 // the Story that is already there: the site repeats a request when the answer was lost (ADR-0013).
-export async function createStory(authorId: string, { requestId, file, color, mentions }: NewStory) {
+export async function createStory(authorId: string, { requestId, file, cover, color, mentions }: NewStory) {
   const { saved, isNew } = await lockAccount(authorId, async (tx) => {
     const earlier = await tx.story.findUnique({ where: { authorId_requestId: { authorId, requestId } }, select: { id: true } });
     if (earlier) {
@@ -65,16 +65,24 @@ export async function createStory(authorId: string, { requestId, file, color, me
     const { id } = await tx.story.create({
       data: { authorId, requestId, color, mentions: { create: await findMentioned(tx, authorId, mentions) } },
     });
-    const { count } = await tx.storyFile.updateMany({
-      where: { id: file, ownerId: authorId, kind: 'photo', ready: true, storyId: null },
-      data: { storyId: id },
-    });
-    if (count === 0) throw new ApiError('files_missing');
+    // a video comes with its first frame, a photo without one
+    await attachFile(tx, { id: file, ownerId: authorId, kind: cover ? 'video' : 'photo' }, { storyId: id });
+    if (cover) await attachFile(tx, { id: cover, ownerId: authorId, kind: 'photo' }, { storyId: id, isCover: true });
 
     return { saved: await tx.story.findUniqueOrThrow({ where: { id }, select: storyFields(authorId) }), isNew: true };
   });
 
   return { story: toStory(saved, authorId), isNew };
+}
+
+// Only a file that is saved and waits for a Story can join one.
+async function attachFile(
+  tx: Prisma.TransactionClient,
+  file: { id: string; ownerId: string; kind: StoryKind },
+  place: { storyId: string; isCover?: boolean },
+) {
+  const { count } = await tx.storyFile.updateMany({ where: { ...file, ready: true, storyId: null }, data: place });
+  if (count === 0) throw new ApiError('files_missing');
 }
 
 // The site offers only names that exist, without the author's own.
