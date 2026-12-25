@@ -12,7 +12,7 @@ export const commentsLink = (page: Page, n: number) => main(page).getByRole('lin
 export const section = (page: Page) => page.getByRole('region', { name: /^Comments: \d+$/ });
 export const comments = (page: Page) => section(page).getByRole('listitem');
 export const field = (page: Page) => section(page).getByRole('textbox', { name: 'Add a comment' });
-export const send = (page: Page) => section(page).getByRole('button', { name: 'Send', exact: true });
+export const send = (page: Page) => section(page).getByRole('button', { name: 'Post', exact: true });
 export const alert = (page: Page) => section(page).getByRole('alert');
 export const none = (page: Page) => section(page).getByText('No comments yet. Write the first one.', { exact: true });
 export const askToDelete = (page: Page, text: string) =>

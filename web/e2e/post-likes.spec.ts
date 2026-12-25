@@ -124,7 +124,7 @@ test('[006-AC5] [006-AC14] the feed and the page of a post show the same, and th
   await unlike(page).click();
   await expect(likes(page, 0)).toBeVisible();
   await section(page).getByRole('textbox').fill('one more');
-  await section(page).getByRole('button', { name: 'Send' }).click();
+  await section(page).getByRole('button', { name: 'Post', exact: true }).click();
   await expect(commentsLink(page, 13)).toBeVisible();
 
   expect(asked).toBe(0);
