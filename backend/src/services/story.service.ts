@@ -5,7 +5,7 @@ import { prisma } from '../prisma.js';
 import { username } from '../validation/auth.schema.js';
 import { isId } from '../validation/parse.js';
 import type { NewStory, PlaceInTray } from '../validation/story.schema.js';
-import { fileLink } from './file.service.js';
+import { deleteFile, fileLink } from './file.service.js';
 
 const storiesPerHour = 20;
 const hour = 60 * 60_000;
@@ -195,4 +195,27 @@ export async function readLinks(viewerId: string, id: string) {
   const file = story.files.find(({ isCover }) => !isCover)!;
   const cover = story.files.find(({ isCover }) => isCover);
   return { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null };
+}
+
+// Everything is erased for good, for a Story that has ended too. Only a row without content stays: it counts for
+// the limit, and a repeated sending finds it and does not publish the Story again.
+export async function eraseStory(authorId: string, id: string) {
+  const own = isId(id) && (await prisma.story.findFirst({ where: { id, authorId }, select: { files: { select: { fileKey: true } } } }));
+  if (!own) {
+    // a Story that this person cannot see is «not found»
+    await findStory(id);
+    throw new ApiError('forbidden');
+  }
+
+  await prisma.$transaction([
+    // goes first: it waits for those who are adding something, and nobody can add anything after it (see onStory)
+    prisma.story.updateMany({ where: { id, deletedAt: null }, data: { deletedAt: new Date(), color: null } }),
+    prisma.storyMention.deleteMany({ where: { storyId: id } }),
+    prisma.storyView.deleteMany({ where: { storyId: id } }),
+    prisma.storyComment.deleteMany({ where: { storyId: id } }),
+    prisma.storyFile.updateMany({ where: { storyId: id }, data: { storyId: null, ready: false } }),
+  ]);
+
+  // nobody waits for the storage: files that it did not delete now are taken by the hourly cleaning
+  for (const { fileKey } of own.files) deleteFile(fileKey).catch(() => {});
 }
