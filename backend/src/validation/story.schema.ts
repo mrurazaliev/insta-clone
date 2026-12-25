@@ -25,6 +25,11 @@ export const newCommentSchema = z.object({ requestId: z.uuid(), text: text.refin
 
 export type NewComment = z.infer<typeof newCommentSchema>;
 
+// `answerTo` is a comment or an answer; one that no comment can have is answered like a deleted one
+export const newPostCommentSchema = newCommentSchema.extend({ answerTo: z.string().optional() });
+
+export type NewPostComment = z.infer<typeof newPostCommentSchema>;
+
 // a name that no account can have is answered like one that nobody has (010-AC58)
 export const authorSchema = z.object({ author: z.string() });
 

@@ -58,6 +58,7 @@ model Account {
   chatPhotos    ChatPhoto[]
   postLikes     PostLike[]
   postComments  PostComment[]
+  commentLikes  PostCommentLike[]
 }
 
 model Session {
@@ -205,17 +206,32 @@ model PostLike {
 }
 
 model PostComment {
-  id        String   @id @default(uuid(7))
+  id        String            @id @default(uuid(7))
   postId    String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post      Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
   authorId  String
-  author    Account  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  author    Account           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   requestId String // one sending makes one comment
   text      String
-  createdAt DateTime @default(now())
+  createdAt DateTime          @default(now())
+  parentId  String? // an answer stands under this comment
+  parent    PostComment?      @relation("answers", fields: [parentId], references: [id], onDelete: Cascade)
+  answers   PostComment[]     @relation("answers")
+  likes     PostCommentLike[]
 
   @@unique([authorId, requestId])
   @@index([postId, createdAt])
+  @@index([parentId, createdAt])
+}
+
+model PostCommentLike {
+  commentId String
+  comment   PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@id([commentId, accountId])
 }
 
 enum MessageKind {

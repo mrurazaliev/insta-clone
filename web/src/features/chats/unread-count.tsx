@@ -1,6 +1,7 @@
 'use client';
 
 import { useT } from '@/shared/lib/i18n/use-t';
+import { cn } from '@/shared/lib/utils';
 import { useLastNews } from './api';
 import { useNews } from './use-news';
 
@@ -10,7 +11,7 @@ export function NewsWatcher() {
 }
 
 // How many chats have new messages, for the menu.
-export function UnreadCount() {
+export function UnreadCount({ className }: { className?: string }) {
   const t = useT();
   const unread = useLastNews().data?.unread;
   if (!unread) return null;
@@ -20,7 +21,10 @@ export function UnreadCount() {
       <span
         aria-hidden
         // over the corner of the icon, which stands in the middle or, with names beside it, at the left
-        className="absolute top-1 left-1/2 min-w-5 rounded-full bg-danger px-1 text-center text-xs leading-5 font-bold text-background xl:left-6"
+        className={cn(
+          'absolute top-1 left-1/2 min-w-5 rounded-full bg-danger px-1 text-center text-xs leading-5 font-bold text-background xl:left-6',
+          className,
+        )}
       >
         {unread > 99 ? '99+' : unread}
       </span>

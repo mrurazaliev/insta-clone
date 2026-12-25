@@ -9,8 +9,10 @@ import accountRouter from './routes/account.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
 import avatarRouter from './routes/avatar.routes.js';
 import { chatRouter } from './routes/chat.routes.js';
+import chatPhotoRouter from './routes/chatPhoto.routes.js';
 import feedRouter from './routes/feed.routes.js';
 import healthRouter from './routes/health.routes.js';
+import messageRouter from './routes/message.routes.js';
 import profileRouter from './routes/profile.routes.js';
 import photoRouter from './routes/photo.routes.js';
 import postRouter from './routes/post.routes.js';
@@ -45,6 +47,7 @@ export function createApp() {
   // the only bodies that are not JSON, so they stand before the parser and ask for login themselves
   app.use('/api/photos', requireAccount, limits.requestsPerAccount, photoRouter);
   app.use('/api/story-files', requireAccount, limits.requestsPerAccount, storyFileRouter);
+  app.use('/api/chat-photos', requireAccount, limits.requestsPerAccount, chatPhotoRouter);
   app.use('/api/avatar', requireAccount, limits.requestsPerAccount, avatarRouter);
   // every other body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
@@ -67,6 +70,7 @@ export function createApp() {
   app.use('/api/usernames', usernameRouter);
   app.use('/api/recommendations', recommendationRouter);
   app.use('/api/chats', chatRouter(limits));
+  app.use('/api/messages', messageRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);

@@ -12,13 +12,15 @@ import { ChangeError } from '@/shared/ui/change-error';
 import { toggleLike } from '../api';
 import { commentsId } from './comments-place';
 
-// The heart and the two numbers under the photos of a post.
-export function PostActions({ post }: { post: Post }) {
+// The heart and the two numbers under the photos of a post. In the feed the comments are a link to the post;
+// where they are open already, `onComment` leads to the field, and the likes have a line of their own.
+export function PostActions({ post, onComment }: { post: Post; onComment?: () => void }) {
   const t = useT();
   const dispatch = useAppDispatch();
   const [error, setError] = useState<unknown>();
   const label = t(post.liked ? 'story.unlike' : 'story.like');
   const comments = t('comment.count', { n: post.comments });
+  const likes = t('story.likes', { n: post.likes });
 
   const press = async () => {
     setError(undefined);
@@ -31,22 +33,31 @@ export function PostActions({ post }: { post: Post }) {
         <Button variant="ghost" size="icon" aria-label={label} title={label} onClick={press}>
           <Heart aria-hidden className={cn('size-6', post.liked && 'fill-danger text-danger')} />
         </Button>
-        <span className="mr-2 tabular-nums">
-          <span aria-hidden>{post.likes}</span>
-          <span className="sr-only">{t('story.likes', { n: post.likes })}</span>
-        </span>
-        {/* not fetched in advance: a feed has many of them */}
-        <Link
-          href={`/p/${post.id}#${commentsId}`}
-          prefetch={false}
-          aria-label={comments}
-          title={comments}
-          className={cn(buttonVariants({ variant: 'ghost' }), 'gap-2 px-2 font-normal tabular-nums')}
-        >
-          <MessageCircle aria-hidden className="size-6" />
-          {post.comments}
-        </Link>
+        {onComment ? (
+          <Button variant="ghost" size="icon" aria-label={comments} title={comments} onClick={onComment}>
+            <MessageCircle aria-hidden className="size-6" />
+          </Button>
+        ) : (
+          <>
+            <span className="mr-2 tabular-nums">
+              <span aria-hidden>{post.likes}</span>
+              <span className="sr-only">{likes}</span>
+            </span>
+            {/* not fetched in advance: a feed has many of them */}
+            <Link
+              href={`/p/${post.id}#${commentsId}`}
+              prefetch={false}
+              aria-label={comments}
+              title={comments}
+              className={cn(buttonVariants({ variant: 'ghost' }), 'gap-2 px-2 font-normal tabular-nums')}
+            >
+              <MessageCircle aria-hidden className="size-6" />
+              {post.comments}
+            </Link>
+          </>
+        )}
       </div>
+      {onComment && <p className="px-2 font-semibold">{likes}</p>}
       <ChangeError error={error} failed="error.send" gone="post.unavailable" />
     </div>
   );
