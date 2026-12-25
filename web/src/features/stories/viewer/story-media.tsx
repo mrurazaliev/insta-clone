@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useWaking } from '@/shared/lib/use-waking';
 import { useAppDispatch } from '@/shared/store/hooks';
@@ -16,31 +17,39 @@ type Props = {
   // false for the next Story, which only loads
   open: boolean;
   onLinks: (id: string, links: Links) => void;
+  // there are no links for this Story any more
+  onGone: (id: string) => void;
   // which Story is open and has loaded, nothing when it is left
   onReady: (id?: string) => void;
 };
 
 // The file of one Story: it asks for the links when it is about to be loaded (ADR-0015).
-export function StoryMedia({ item: { author, story, links }, open, onLinks, onReady }: Props) {
+// They work for 15 minutes: when they have expired, it asks for new ones once (010-AC60).
+export function StoryMedia({ item: { author, story, links }, open, onLinks, onGone, onReady }: Props) {
   const t = useT();
   const dispatch = useAppDispatch();
-  const [step, setStep] = useState<'asking' | 'loading' | 'ready' | 'failed'>(links ? 'loading' : 'asking');
+  const [step, setStep] = useState<'asking' | 'loading' | 'ready' | 'failed' | 'gone'>(links ? 'loading' : 'asking');
+  const [isRenewed, setIsRenewed] = useState(false);
   const waking = useWaking(step === 'asking');
   const { id } = story;
 
   useEffect(() => {
     if (step !== 'asking') return;
     let isLeft = false;
-    void dispatch(storiesApi.endpoints.getLinks.initiate(id, { forceRefetch: true, subscribe: false })).then(({ data, isError }) => {
+    void dispatch(storiesApi.endpoints.getLinks.initiate(id, { forceRefetch: true, subscribe: false })).then(({ data, error }) => {
       if (isLeft) return;
-      if (isError || !data) return setStep('failed');
+      if (errorData(error).code === 'not_found') {
+        setStep('gone');
+        return onGone(id);
+      }
+      if (error || !data) return setStep('failed');
       onLinks(id, data);
       setStep('loading');
     });
     return () => {
       isLeft = true;
     };
-  }, [step, id, dispatch, onLinks]);
+  }, [step, id, dispatch, onLinks, onGone]);
 
   useEffect(() => {
     if (!open || step !== 'ready') return;
@@ -48,20 +57,32 @@ export function StoryMedia({ item: { author, story, links }, open, onLinks, onRe
     return () => onReady();
   }, [open, step, id, onReady]);
 
+  const renew = () => {
+    setIsRenewed(true);
+    setStep('asking');
+  };
+
   return (
     <div hidden={!open} data-state={step} className="absolute inset-0">
       {(step === 'asking' || step === 'loading') && <Skeleton className="absolute inset-0 rounded-none" />}
       {links && (step === 'loading' || step === 'ready') && (
-        <StoryPicture src={links.file} alt={t('story.photo', { username: author })} onLoad={() => setStep('ready')} onError={() => setStep('failed')} />
+        <StoryPicture
+          src={links.file}
+          alt={t('story.photo', { username: author })}
+          onLoad={() => setStep('ready')}
+          onError={() => (isRenewed ? setStep('failed') : renew())}
+        />
       )}
       {waking && <WakingMessage className="absolute inset-0 flex items-center px-4" />}
-      {step === 'failed' && (
+      {(step === 'failed' || step === 'gone') && (
         // a press beside the button still turns over
         <div role="alert" className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background px-4 text-center text-sm">
-          <p>{t('story.failed')}</p>
-          <Button onClick={() => setStep('asking')} className="pointer-events-auto">
-            {t('action.retry')}
-          </Button>
+          <p>{t(step === 'gone' ? 'story.unavailable' : 'story.failed')}</p>
+          {step === 'failed' && (
+            <Button onClick={renew} className="pointer-events-auto">
+              {t('action.retry')}
+            </Button>
+          )}
         </div>
       )}
     </div>

@@ -39,6 +39,7 @@ export const storiesApi = baseApi.injectEndpoints({
     // the viewer keeps them itself; an answer from before would show what is already watched
     getStories: build.query<AuthorStories, string>({ query: (author) => `stories?author=${encodeURIComponent(author)}`, keepUnusedDataFor: 0 }),
     getLinks: build.query<Links, string>({ query: (id) => `stories/${id}/links`, keepUnusedDataFor: 0 }),
+    recordView: build.mutation<null, string>({ query: (id) => ({ url: `stories/${id}/view`, method: 'PUT' }) }),
     sendStoryPhoto: build.mutation<{ id: string }, Blob>({
       query: (body) => ({ url: 'story-files?kind=photo', method: 'POST', body, timeout: 60_000 }),
     }),
@@ -52,15 +53,23 @@ export const { useGetTrayInfiniteQuery, useGetStoriesQuery, useSendStoryPhotoMut
 // An author can come again with the next part, when they deleted their newest Story meanwhile.
 export const authorsIn = (parts: TrayPart[]) => [...new Set(parts.flatMap((part) => part.authors))];
 
-// The ring around «Your story» appears without asking the server (010-AC25).
-export const showOwnRing = () => (dispatch: AppDispatch) => {
-  const apply = () =>
-    dispatch(
-      storiesApi.util.updateQueryData('getTray', undefined, ({ pages }) => {
-        if (pages[0]) pages[0].own = true;
-      }),
-    );
+// These change the row on this tab without asking the server.
+
+const changeTray = (change: (parts: TrayPart[]) => void) => (dispatch: AppDispatch) => {
+  const apply = () => dispatch(storiesApi.util.updateQueryData('getTray', undefined, ({ pages }) => change(pages)));
   apply();
-  // a row that is on its way was read before the Story appeared
+  // a row that is on its way was read before the change
   void dispatch(storiesApi.util.getRunningQueryThunk('getTray', undefined))?.then(apply);
 };
+
+// the ring around «Your story» (010-AC25)
+export const showOwnRing = () =>
+  changeTray((parts) => {
+    if (parts[0]) parts[0].own = true;
+  });
+
+// nobody else changes their place (010-AC3)
+export const hideAuthors = (names: string[]) =>
+  changeTray((parts) => {
+    for (const part of parts) part.authors = part.authors.filter((author) => !names.includes(author));
+  });
