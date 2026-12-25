@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: L
 branch: work/2026-12-24-005-posts-and-feed
 created: 2026-12-24

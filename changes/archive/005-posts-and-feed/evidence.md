@@ -1,5 +1,5 @@
 ---
-status: review
+status: done
 change: "005"
 ---
 
@@ -32,7 +32,7 @@ change: "005"
 | 005-AC22 | ✅ | tests `[005-AC22]` in backend/test/createPost.test.ts, web/e2e/create-errors.spec.ts; screenshot [005-AC71](evidence/005-AC71.png) |
 | 005-AC23 | ✅ | tests `[005-AC23]` in backend/test/createPost.test.ts |
 | 005-AC24 | ✅ | tests `[005-AC24]` in backend/test/photos.test.ts, backend/test/unusedPhotos.test.ts |
-| 005-AC25 | ⚠️ | tests `[005-AC25]` in web/e2e/create-leave.spec.ts. The tests go back with `history.back()`; the real button of the browser and of a phone was not pressed; screenshot [005-AC25](evidence/005-AC25.png) |
+| 005-AC25 | ✅ | tests `[005-AC25]` in web/e2e/create-leave.spec.ts. The tests go back with `history.back()`; the real button was pressed by the user on the published site, see "Walk on the published site"; screenshot [005-AC25](evidence/005-AC25.png) |
 | 005-AC26 | ✅ | tests `[005-AC26]` in web/e2e/create-leave.spec.ts |
 | 005-AC27 | ✅ | tests `[005-AC27]` in backend/test/photos.test.ts, backend/test/recreatePhoto.test.ts |
 | 005-AC28 | ✅ | tests `[005-AC28]` in backend/test/photos.test.ts, backend/test/recreatePhoto.test.ts, web/e2e/photo-upload.spec.ts |
@@ -66,7 +66,7 @@ change: "005"
 | 005-AC56 | ✅ | tests `[005-AC56]` in web/e2e/edit-post.spec.ts; screenshot [005-AC56](evidence/005-AC56.png) |
 | 005-AC57 | ✅ | tests `[005-AC57]` in web/e2e/edit-post.spec.ts; screenshot [005-AC57](evidence/005-AC57.png) |
 | 005-AC58 | ✅ | tests `[005-AC58]` in web/e2e/edit-post.spec.ts; screenshot [005-AC58](evidence/005-AC58.png) |
-| 005-AC59 | ⚠️ | tests `[005-AC59]` in web/e2e/edit-post.spec.ts. The tests go back with `history.back()`; the real button of the browser and of a phone was not pressed; screenshot [005-AC59](evidence/005-AC59.png). Review: the window no longer closes when the feed or the page is asked for again, tests added. |
+| 005-AC59 | ✅ | tests `[005-AC59]` in web/e2e/edit-post.spec.ts. The tests go back with `history.back()`; the real button was pressed by the user on the published site, see "Walk on the published site"; screenshot [005-AC59](evidence/005-AC59.png). Review: the window no longer closes when the feed or the page is asked for again, tests added. |
 | 005-AC60 | ✅ | tests `[005-AC60]` in web/e2e/delete-post.spec.ts; walk: [picture](evidence/walk-phone-6-delete.png); screenshot [005-AC60](evidence/005-AC60.png) |
 | 005-AC61 | ✅ | tests `[005-AC61]` in web/e2e/delete-post.spec.ts; screenshot [005-AC61](evidence/005-AC61.png) |
 | 005-AC62 | ✅ | tests `[005-AC62]` in backend/test/changePost.test.ts |
@@ -91,7 +91,7 @@ change: "005"
 | 005-AC81 | ✅ | tests `[005-AC81]` in web/e2e/post.spec.ts |
 | 005-AC82 | ✅ | tests `[005-AC82]` in backend/test/changePost.test.ts |
 | 005-AC83 | ✅ | tests `[005-AC83]` in backend/test/changePost.test.ts, backend/test/unusedPhotos.test.ts |
-| 005-AC84 | ⚠️ | tests `[005-AC84]` in web/e2e/create-leave.spec.ts. The tests go back with `history.back()`; the real button of the browser and of a phone was not pressed |
+| 005-AC84 | ✅ | tests `[005-AC84]` in web/e2e/create-leave.spec.ts. The tests go back with `history.back()`; the real button was pressed by the user on the published site, see "Walk on the published site" |
 | 005-AC85 | ✅ | tests `[005-AC85]` in web/e2e/waking-post.spec.ts |
 | 005-AC86 | ✅ | tests `[005-AC86]` in web/e2e/waking-create.spec.ts |
 | 005-AC87 | ✅ | tests `[005-AC87]` in backend/test/unusedPhotos.test.ts, web/e2e/create-errors.spec.ts |
@@ -109,6 +109,14 @@ On 2026-12-25, by a script in Chromium on this computer: the production build, t
 5. The post was deleted, Home opened, the other account saw «Post unavailable».
 
 No error was written to the console of the browser.
+
+## Walk on the published site
+By the user on 2026-12-25, https://insta-clone-site.onrender.com, the real storage in Neon.
+
+- «Back» on a computer, 005-AC25 and 005-AC59, before the merge: «Проверил, слей PR», later «Только компьютер» to the question about the phone.
+- «Back» on a phone, by written steps: with chosen photos (005-AC25), while a post with 10–15 photos is being sent (005-AC84), with a changed caption (005-AC59), then the post is deleted. The answer: «Проверил, всё работает».
+- Render's log of that time (UTC): a post with 5 photos at 06:42, a post with 11 photos sent in 25 seconds at 06:46, a post deleted at 06:49. Every answer was 201 or 204, no errors or warnings. The log does not say from which device.
+- Memory of the server: 91 MB before, 196 MB at most, the limit is 537 MB (points of two minutes, a shorter peak can be missed).
 
 ## Screenshots
 `verify.screenshots` is `playwright`. A temporary script took them on the production build, mostly at 390 px; it is not committed. Criteria without a picture are about what a picture cannot show (requests, order, keyboard, the warning of the tab, the server); their tests are named in the table.
@@ -141,11 +149,8 @@ Optional, not fixed:
 - ↔ tests of 001–003 changed because Home shows posts now (plan.md, Log); `files.spec.ts` no longer opens Home.
 
 ## Not done
-- 005-AC25, 005-AC59, 005-AC84: the real «Back» button, on a computer and on a phone. Chrome may skip steps that a page added without a click
-- the live check after the merge (plan, "After the merge"): three photos from a phone and from a computer, the memory on Render
 - `npm --prefix web run e2e:live` was changed and not run
 
 ## Unsure about
-- Safari and Firefox, a real phone and a finger on the order of photos were not tried
-- the real storage: the tests and the walk used the storage of the tests
+- Safari and Firefox were not tried on purpose, nor was a finger on the order of photos; which browser the phone has is not known
 - with more than 4–6 browsers at once some browser tests fail on this computer
