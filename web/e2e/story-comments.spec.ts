@@ -166,6 +166,30 @@ test.describe('writing', () => {
     await expect(count(page, 2)).toBeVisible();
   });
 
+  test('[010-AC80] the number is right when a comment is sent while the next part loads', async ({ page }) => {
+    await fakeStories(page, { boris: 1 });
+    const server = await fakeComments(page, 25);
+    const held: Route[] = [];
+    // the server has counted the comments before the new one came
+    await page.route('**/api/stories/*/comments?after=20', (route) => (held.length === 0 ? void held.push(route) : route.fallback()));
+    await page.route('**/api/stories/*/comments', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 201, json: server.add('new') }) : route.fallback()));
+    await openStill(page, 'boris');
+    await openComments(page);
+    await expect(comments(page)).toHaveCount(20);
+    await comments(page).last().scrollIntoViewIfNeeded();
+    await expect.poll(() => held.length).toBe(1);
+
+    const old = { count: 25, comments: server.all.slice(20), next: null };
+    await field(page).fill('new');
+    await send(page).click();
+    await expect(commentsPanel(page)).toHaveAccessibleName('Comments: 26');
+    await held[0]!.fulfill({ json: old });
+
+    await expect(comments(page)).toHaveCount(26);
+    await expect(commentsPanel(page)).toHaveAccessibleName('Comments: 26');
+    await expect(comments(page).filter({ hasText: /new$/ })).toHaveCount(1);
+  });
+
   test('[010-AC80] a comment sent while the list could not be loaded is seen too', async ({ page, playwright }) => {
     const { username } = await newAuthor(playwright);
     let fails = true;
@@ -388,6 +412,28 @@ test.describe('unsent text', () => {
     });
   }
 
+  test('[010-AC87] Escape in the first moments after the comments open does not close the viewer', async ({ page }) => {
+    await fakeStories(page, { boris: 1 });
+    await fakeComments(page, 1);
+    await openStill(page, 'boris');
+    // presses the button and, so many steps later, Escape: faster than any hand
+    const openAndEscape = (steps: number) =>
+      count(page, 0).or(count(page, 1)).evaluate(async (button: HTMLElement, steps) => {
+        button.click();
+        for (let i = 0; i < steps; i++) await (i < 5 ? Promise.resolve() : new Promise((resolve) => setTimeout(resolve)));
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      }, steps);
+
+    for (const steps of [1, 3, 5, 6, 7, 9]) {
+      await openAndEscape(steps);
+      await page.waitForTimeout(150);
+      await expect(page.locator('[data-bar]'), `${steps} steps`).toHaveCount(1);
+      if (await commentsPanel(page).count()) await page.keyboard.press('Escape');
+      await expect(commentsPanel(page)).toHaveCount(0);
+      await expect(viewer(page)).toBeVisible();
+    }
+  });
+
   test('[010-AC53] with the comments, the field or a question open the Story stands still', async ({ page }) => {
     await fakeStories(page, { boris: 2 });
     await fakeComments(page, 1);
@@ -547,7 +593,6 @@ function countSent(page: Page) {
 
 // Answers for the comments as the server does, with so many of them. The test can make it fail.
 async function fakeComments(page: Page, total: number) {
-  const server = { asked: [] as string[], fails: false };
   const all = Array.from({ length: total }, (_, i) => ({
     id: `comment-${i + 1}`,
     author: 'vera',
@@ -555,12 +600,18 @@ async function fakeComments(page: Page, total: number) {
     createdAt: new Date().toISOString(),
     mayDelete: true,
   }));
+  const add = (text: string) => {
+    const comment = { ...all[0]!, id: text, text };
+    all.unshift(comment);
+    return comment;
+  };
+  const server = { asked: [] as string[], fails: false, all, add };
   await page.route('**/api/stories/*/comments*', async (route) => {
     const after = new URL(route.request().url()).searchParams.get('after') ?? '';
     server.asked.push(after);
     if (server.fails) return serverError(route);
     const end = Number(after) + 20;
-    await route.fulfill({ json: { count: total, comments: all.slice(Number(after), end), next: end < total ? String(end) : null } });
+    await route.fulfill({ json: { count: all.length, comments: all.slice(Number(after), end), next: end < all.length ? String(end) : null } });
   });
   return server;
 }
