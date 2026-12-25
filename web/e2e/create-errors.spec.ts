@@ -43,7 +43,7 @@ async function expectOnePost(page: Page) {
   await expect(createWindow(page)).toHaveCount(0);
   await expect(page).toHaveURL('/');
   await expect(posts(page)).toHaveCount(1);
-  await expect(posts(page).getByRole('img', { includeHidden: true })).not.toHaveCount(0);
+  await expect(posts(page).getByRole('img', { name: /^Photo 1 of / })).toBeVisible();
   await page.reload();
   await expect(posts(page)).toHaveCount(1);
   await expect(posts(page)).toContainText(text);
@@ -330,5 +330,5 @@ test('[005-AC20] a photo added after a failure is sent with the others', async (
 
   await expectOnePost(page);
   expect(sent.photos).toBe(4);
-  await expect(posts(page).getByRole('img', { includeHidden: true }).first()).toHaveAccessibleName(/^Photo 1 of 4/);
+  await expect(posts(page).getByRole('img', { name: /^Photo 1 of 4 / })).toBeVisible();
 });

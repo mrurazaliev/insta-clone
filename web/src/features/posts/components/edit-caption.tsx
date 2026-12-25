@@ -52,13 +52,13 @@ export function EditCaption({ ref, post, onClose, onGone }: Props) {
 
   const save = async () => {
     if (!isChanged) return onClose();
+    setError(undefined);
     if (isTooLong(text)) {
       setTooLong(true);
       field.current?.focus();
       return;
     }
 
-    setError(undefined);
     const caption = cleanCaption(text);
     const result = await run(() => updateCaption({ id: post.id, caption }));
     if (!result) return;

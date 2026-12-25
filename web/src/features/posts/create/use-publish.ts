@@ -93,7 +93,6 @@ export function usePublish(draft: Draft, onPublished: (post?: Post) => void) {
   };
 
   const publish = async () => {
-    clearErrors();
     setSentCount(0);
     const result = await run<{ post?: Post; error?: unknown; refused?: Problem }>(send);
     // cancelled, or another sending is still running

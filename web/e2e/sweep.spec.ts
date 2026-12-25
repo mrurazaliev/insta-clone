@@ -1,5 +1,6 @@
 import { expect, prefer, test, type Locator, type Page } from './fixtures';
 import { lowContrast } from './contrast';
+import { tourOfPosts } from './post-tour';
 import { fakeFeed } from './posts';
 import { sections } from './sections';
 
@@ -161,3 +162,41 @@ test('[001-AC16] the menu «More» with its error is readable in both themes', a
     expect(await lowContrast(page), theme).toEqual([]);
   }
 });
+
+for (const language of ['en', 'ru'] as const) {
+  test(`[005-AC69] posts and their windows fit into 360 to 1920 px (${language})`, async ({ page }) => {
+    test.setTimeout(90_000);
+
+    await tourOfPosts(page, language, async (screen) => {
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 800 });
+        // the page itself, and every button of the window or the page can be reached
+        const problems = await page.evaluate(() => {
+          const page = document.documentElement;
+          const window = [...document.querySelectorAll('[role=dialog], [role=alertdialog], [role=menu]')].at(-1);
+          const wide = [...(window ?? document.querySelector('main')!).querySelectorAll('*')].filter((element) => {
+            const { left, right, width } = element.getBoundingClientRect();
+            // a photo is wider than its frame on purpose, and a list of photos can be scrolled
+            return width > 1 && element.tagName !== 'IMG' && !element.closest('ul, ol') && (left < -1 || right > page.clientWidth + 1);
+          });
+          return [page.scrollWidth - page.clientWidth, ...wide.map((element) => element.outerHTML.slice(0, 120))];
+        });
+        expect(problems, `${screen} ${width}px`).toEqual([0]);
+      }
+    });
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`[001-AC16] posts and their windows are readable (${theme})`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await setCookie(page, 'theme', theme);
+
+    await tourOfPosts(page, 'en', async (screen) => {
+      for (const width of [360, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await lowContrast(page), `${screen} ${width}px`).toEqual([]);
+      }
+    });
+  });
+}

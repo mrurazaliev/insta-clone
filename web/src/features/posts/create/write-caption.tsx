@@ -29,6 +29,7 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
   const [tooLong, setTooLong] = useState(false);
 
   const share = () => {
+    clearErrors();
     if (isTooLong(draft.caption)) {
       setTooLong(true);
       field.current?.focus();
