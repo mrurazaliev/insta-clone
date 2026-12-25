@@ -6,11 +6,17 @@ import { useRef } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { buttonVariants } from './button';
 
-type Props = { open: boolean; onClose: () => void; title: string; children: React.ReactNode };
+type Props = {
+  title: string;
+  onClose: () => void;
+  // something is being sent: the cross does not work
+  locked?: boolean;
+  children: React.ReactNode;
+};
 
-// A window above the page, on a phone it takes the whole screen. The focus stays inside.
+// A window above the page, open while it is rendered. On a phone it takes the whole screen. The focus stays inside.
 // A click beside it does not close it: too easy to lose what was done.
-export function Dialog({ open, onClose, title, children }: Props) {
+export function Dialog({ title, onClose, locked, children }: Props) {
   const t = useT();
   const opener = useRef<Element>(null);
 
@@ -23,7 +29,7 @@ export function Dialog({ open, onClose, title, children }: Props) {
   };
 
   return (
-    <Primitive.Root open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+    <Primitive.Root open onOpenChange={(isOpen) => !isOpen && onClose()}>
       <Primitive.Portal>
         <Primitive.Overlay className="fixed inset-0 z-40 bg-black/60" />
         <Primitive.Content
@@ -38,6 +44,7 @@ export function Dialog({ open, onClose, title, children }: Props) {
           <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b pr-2 pl-4">
             <Primitive.Title className="truncate font-semibold">{title}</Primitive.Title>
             <Primitive.Close
+              disabled={locked}
               aria-label={t('action.close')}
               title={t('action.close')}
               className={buttonVariants({ variant: 'ghost', size: 'icon' })}

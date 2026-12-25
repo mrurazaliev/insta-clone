@@ -17,12 +17,13 @@ export type Photo = {
 };
 
 export type Draft = {
-  step: 'choose' | 'arrange';
+  step: 'choose' | 'arrange' | 'caption';
   // one for all photos
   shape: Shape;
   photos: Photo[];
   // the photo that the buttons act on
   selected?: string;
+  caption: string;
   // about the last choice of files
   problems: Problem[];
   tooMany: boolean;
@@ -35,11 +36,20 @@ export type DraftAction =
   | { type: 'shaped'; shape: Shape }
   | { type: 'cropped'; id: string; crop: Crop }
   | { type: 'moved'; id: string; to: number }
+  | { type: 'wrote'; caption: string }
   | { type: 'wentTo'; step: Draft['step'] };
 
 const maxPhotos = 30;
 
-export const emptyDraft: Draft = { step: 'choose', shape: 'square', photos: [], selected: undefined, problems: [], tooMany: false };
+export const emptyDraft: Draft = {
+  step: 'choose',
+  shape: 'square',
+  photos: [],
+  selected: undefined,
+  caption: '',
+  problems: [],
+  tooMany: false,
+};
 
 // Everything that is put together in the window of a new post.
 export function reduceDraft(draft: Draft, action: DraftAction): Draft {
@@ -60,7 +70,7 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
     case 'removed': {
       const index = draft.photos.findIndex((photo) => photo.id === action.id);
       const photos = draft.photos.filter((photo) => photo.id !== action.id);
-      if (photos.length === 0) return emptyDraft;
+      if (photos.length === 0) return { ...emptyDraft, caption: draft.caption };
       return { ...draft, photos, selected: (photos[index] ?? photos.at(-1))?.id, problems: [], tooMany: false };
     }
 
@@ -80,6 +90,9 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
       photos.splice(action.to, 0, ...photos.splice(from, 1));
       return { ...draft, photos, selected: action.id };
     }
+
+    case 'wrote':
+      return { ...draft, caption: action.caption };
 
     case 'wentTo':
       return { ...draft, step: action.step, problems: [], tooMany: false };
