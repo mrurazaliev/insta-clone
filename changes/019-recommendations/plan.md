@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "019"
 spec: changes/019-recommendations/spec.md
 created: 2026-12-25

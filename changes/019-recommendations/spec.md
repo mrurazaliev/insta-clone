@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: S
 branch: work/2026-12-25-019-recommendations
 created: 2026-12-25
