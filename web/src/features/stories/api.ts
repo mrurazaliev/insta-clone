@@ -1,5 +1,5 @@
 import { baseApi } from '@/shared/api/base-api';
-import type { AppDispatch } from '@/shared/store/store';
+import type { AppDispatch, RootState } from '@/shared/store/store';
 
 // a person named on the frame, and where the centre of the sticker is, in % of the frame
 export type Mention = { username: string; x: number; y: number };
@@ -29,6 +29,11 @@ export type Links = { file: string; cover: string | null };
 
 // one part of those who have seen a Story, from the last to the first; the numbers are of all of them
 export type ViewersPart = { views: number; likes: number; viewers: { username: string; liked: boolean }[]; next: string | null };
+
+export type Comment = { id: string; author: string; text: string; createdAt: string; mayDelete: boolean };
+
+// one part of the comments, from new to old; `count` is of all of them
+export type CommentsPart = { count: number; comments: Comment[]; next: string | null };
 
 // `cover` is the first frame of a video
 type NewStory = Pick<Story, 'color' | 'mentions'> & { requestId: string; file: string; cover?: string };
@@ -68,6 +73,19 @@ export const storiesApi = baseApi.injectEndpoints({
       query: ({ queryArg, pageParam }) => partOf(`stories/${queryArg}/viewers`, pageParam),
       keepUnusedDataFor: 0,
     }),
+    getComments: build.infiniteQuery<CommentsPart, string, string | null>({
+      infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
+      query: ({ queryArg, pageParam }) => partOf(`stories/${queryArg}/comments`, pageParam),
+      keepUnusedDataFor: 0,
+    }),
+    // the same `requestId` never makes a second comment
+    createComment: build.mutation<Comment, { storyId: string; requestId: string; text: string }>({
+      query: ({ storyId, ...body }) => ({ url: `stories/${storyId}/comments`, method: 'POST', body }),
+    }),
+    // a comment that is already deleted is no error
+    deleteComment: build.mutation<null, { storyId: string; id: string }>({
+      query: ({ storyId, id }) => ({ url: `stories/${storyId}/comments/${id}`, method: 'DELETE' }),
+    }),
   }),
 });
 
@@ -80,6 +98,9 @@ export const {
   useCreateStoryMutation,
   useSaveLikeMutation,
   useGetViewersInfiniteQuery,
+  useGetCommentsInfiniteQuery,
+  useCreateCommentMutation,
+  useDeleteCommentMutation,
 } = storiesApi;
 
 // An author can come again with the next part, when they deleted their newest Story meanwhile.
@@ -104,4 +125,38 @@ export const showOwnRing = () =>
 export const hideAuthors = (names: string[]) =>
   changeTray((parts) => {
     for (const part of parts) part.authors = part.authors.filter((author) => !names.includes(author));
+  });
+
+// These change the open list of comments without asking the server. Done twice, they change it once.
+
+const changeComments = (storyId: string, change: (parts: CommentsPart[]) => void) => (dispatch: AppDispatch) => {
+  const apply = () => dispatch(storiesApi.util.updateQueryData('getComments', storyId, ({ pages }) => change(pages)));
+  apply();
+  // a part that is on its way will come back with the old list
+  void dispatch(storiesApi.util.getRunningQueryThunk('getComments', storyId))?.then(apply);
+};
+
+const isIn = (parts: CommentsPart[], id: string) => parts.some((part) => part.comments.some((comment) => comment.id === id));
+
+export const showNewComment = (storyId: string, comment: Comment) => (dispatch: AppDispatch, getState: () => RootState) => {
+  dispatch(
+    changeComments(storyId, (parts) => {
+      if (isIn(parts, comment.id)) return;
+      parts[0]?.comments.unshift(comment);
+      for (const part of parts) part.count += 1;
+    }),
+  );
+  // a list that could not be loaded has no place for the comment: ask for it again
+  if (!storiesApi.endpoints.getComments.select(storyId)(getState()).data) {
+    void dispatch(storiesApi.endpoints.getComments.initiate(storyId, { subscribe: false, forceRefetch: true }));
+  }
+};
+
+export const hideComment = (storyId: string, id: string) =>
+  changeComments(storyId, (parts) => {
+    if (!isIn(parts, id)) return;
+    for (const part of parts) {
+      part.comments = part.comments.filter((comment) => comment.id !== id);
+      part.count -= 1;
+    }
   });

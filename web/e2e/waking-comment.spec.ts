@@ -72,6 +72,8 @@ for (const { name, method, error, window, start, again, before, after } of cases
 
     await server.wake();
 
+    // behind a question the list would look empty
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await expect(comments(page)).toHaveCount(after.length);
     expect(changes()).toBe(1);
     expect(await saved()).toEqual(after);
@@ -93,6 +95,8 @@ for (const { name, method, error, window, start, again, before, after } of cases
     expect(await saved()).toEqual(before);
 
     await again(page);
+    // behind a question the list would look empty
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await expect(comments(page)).toHaveCount(after.length);
     expect(await saved()).toEqual(after);
   });
