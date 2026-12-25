@@ -88,13 +88,13 @@ for (const [name, fail] of [
 test('[001-AC21] «Try again» loads the section without reloading the page', async ({ page }) => {
   let response: typeof ok | typeof unavailable = unavailable;
   await page.route(account, (route) => route.fulfill(response));
-  await page.goto('/messages');
+  await page.goto(empty[4].path);
   await expect(content(page).getByText(loadError)).toBeVisible();
   await page.evaluate(() => Object.assign(window, { notReloaded: true }));
 
   response = ok;
   await content(page).getByRole('button', { name: 'Try again' }).click();
 
-  await expect(content(page).getByText(empty[3].en[0])).toBeVisible();
+  await expect(content(page).getByText(empty[4].en[0])).toBeVisible();
   expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
 });

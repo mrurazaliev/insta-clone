@@ -83,10 +83,10 @@ test('[002-AC73] without the check the last language and theme of the browser ar
 test('[002-AC69] too many requests is said in the section, the person stays logged in', async ({ page }) => {
   await page.route('**/api/account', (route) => route.fulfill({ status: 429, json: { code: 'too_many_requests' } }));
 
-  await page.goto('/messages');
+  await page.goto('/notifications');
 
   await expect(content(page).getByText('Too many requests. Try again later.')).toBeVisible();
   await expect(content(page).getByRole('button', { name: 'Try again' })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Explore' })).toBeVisible();
-  await expect(page).toHaveURL('/messages');
+  await expect(page).toHaveURL('/notifications');
 });

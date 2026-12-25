@@ -1,5 +1,5 @@
-import { SectionScreen } from '@/shared/ui/section-screen';
+import { ChatsScreen } from '@/features/chats/list/chats-screen';
 
 export default function MessagesPage() {
-  return <SectionScreen section="messages" />;
+  return <ChatsScreen />;
 }
