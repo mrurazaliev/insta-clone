@@ -1,5 +1,5 @@
 import { baseApi } from '@/shared/api/base-api';
-import type { AppDispatch } from '@/shared/store/store';
+import type { AppDispatch, RootState } from '@/shared/store/store';
 import type { Shape } from './rules';
 
 export type Post = {
@@ -65,12 +65,19 @@ const removeFrom = (pages: FeedPart[], id: string) => {
   for (const part of pages) part.posts = part.posts.filter((post) => post.id !== id);
 };
 
-export const showNewPost = (post: Post) =>
-  changeFeed((pages) => {
-    // a repeated sending gives a post that can already be there
-    removeFrom(pages, post.id);
-    pages[0]?.posts.unshift(post);
-  });
+export const showNewPost = (post: Post) => (dispatch: AppDispatch, getState: () => RootState) => {
+  dispatch(
+    changeFeed((pages) => {
+      // a repeated sending gives a post that can already be there
+      removeFrom(pages, post.id);
+      pages[0]?.posts.unshift(post);
+    }),
+  );
+  // Home that could not be loaded has no list to put the post into: ask for it again (005-AC80)
+  if (!postsApi.endpoints.getFeed.select()(getState()).data) {
+    void dispatch(postsApi.endpoints.getFeed.initiate(undefined, { subscribe: false, forceRefetch: true }));
+  }
+};
 
 export const hidePost = (id: string) => changeFeed((pages) => removeFrom(pages, id));
 

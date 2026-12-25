@@ -7,7 +7,7 @@ import { Confirm } from '@/shared/ui/confirm';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useDeletePostMutation } from '../api';
 import { ChangeError } from './change-error';
-import type { WindowHandle } from './post-options';
+import type { WindowHandle } from './post-windows';
 
 type Props = { ref: React.Ref<WindowHandle>; id: string; onClose: () => void; onGone: () => void };
 

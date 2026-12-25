@@ -38,9 +38,10 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
     void publish();
   };
 
-  const canRepeat = errorData(error).code !== 'too_many_requests';
+  // while the post may exist, the repeat is the only way on
+  const canRepeat = isUnknown || errorData(error).code !== 'too_many_requests';
   const retry = (
-    <Button variant="ghost" onClick={share} className="text-foreground">
+    <Button variant="ghost" disabled={reading} onClick={share} className="text-foreground">
       {t('action.retry')}
     </Button>
   );

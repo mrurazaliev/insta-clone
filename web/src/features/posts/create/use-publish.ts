@@ -6,8 +6,9 @@ import { cleanCaption } from '../rules';
 import { cutPhoto } from './cut-photo';
 import type { Draft, Photo, Problem } from './draft';
 
-// these answers come after the server has looked for the post, so there is none
-const noPost = ['photos_missing', 'too_many_requests'];
+// This answer comes after the server has looked for the post, so there is none.
+// «Too many requests» says nothing: the general limiter answers before anything is looked for.
+const noPost = ['photos_missing'];
 
 // Sends the draft: first the photos one by one, then the post once (ADR-0013).
 // `onPublished` gets no post when it was published by a lost request and deleted since.

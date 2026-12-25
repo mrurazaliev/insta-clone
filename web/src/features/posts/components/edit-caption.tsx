@@ -13,7 +13,7 @@ import { showCaption, useUpdateCaptionMutation, type Post } from '../api';
 import { cleanCaption, isTooLong } from '../rules';
 import { CaptionField } from './caption-field';
 import { ChangeError } from './change-error';
-import type { WindowHandle } from './post-options';
+import type { WindowHandle } from './post-windows';
 
 type Props = {
   ref: React.Ref<WindowHandle>;
