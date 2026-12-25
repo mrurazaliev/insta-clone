@@ -64,3 +64,25 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* The opening screen goes after 5 seconds, if the scripts have not taken it away before. */
+.splash {
+  animation: splash-over 5s step-end forwards;
+}
+
+/* what loads behind it is not said twice */
+body:has(.splash) main [role='status'] {
+  animation: splash-behind 5s step-end;
+}
+
+@keyframes splash-over {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes splash-behind {
+  from {
+    visibility: hidden;
+  }
+}
