@@ -1,6 +1,6 @@
 import { expect, filesUrl, test, type Page } from './fixtures';
 import { fakeFeed } from './posts';
-import { bars, chooseFile, expectOpen, fakeStories, inStoryWindow, inViewer, openFromRow, openStoryWindow, own, storyWindow, viewer } from './stories';
+import { bars, chooseFile, expectOpen, fakeStories, fakeTray, inStoryWindow, inViewer, openFromRow, openStoryWindow, own, storyWindow, viewer } from './stories';
 import { clip, lasting } from './videos';
 
 const video = (page: Page) => viewer(page).locator('video:visible');
@@ -174,13 +174,13 @@ const expired = { status: 403, body: 'expired' };
 test('[010-AC60] an expired link of a video is changed for a new one; when that fails too, it is said', async ({ page }) => {
   const server = await fakeVideos(page, { boris: 1 }, [30]);
   let refused = 0;
-  let allowed = 2;
-  await page.route(`${filesUrl}/files/boris-1`, (route) => (refused < allowed ? ((refused += 1), route.fulfill(expired)) : route.fallback()));
+  let refusals = 2;
+  await page.route(`${filesUrl}/files/boris-1`, (route) => (refused < refusals ? ((refused += 1), route.fulfill(expired)) : route.fallback()));
   await openFromRow(page, 'boris');
 
   await expect(viewer(page).getByRole('alert')).toContainText("Couldn't load the story");
   expect(server.links).toEqual(['boris-1', 'boris-1']);
-  allowed = 3;
+  refusals = 0;
   await inViewer(page, 'Try again').click();
   await isPlaying(page);
 });
@@ -200,6 +200,10 @@ test('[010-AC61] going on after a long pause, when the link of a watched video h
 
 test('[010-AC50] [010-AC54] a published video is watched from the storage, with its cover', async ({ page }) => {
   await fakeFeed(page, []);
+  // it answers for the storage too, and here the real one has to
+  await page.unroute(`${filesUrl}/**`);
+  // nobody comes after one's own Story
+  await fakeTray(page, [], true);
   await openStoryWindow(page);
   await chooseFile(page, clip('wide.mp4'));
   await inStoryWindow(page, 'Share').click();
