@@ -62,6 +62,7 @@ export const en = {
   'error.logout': "Couldn't log out. Try again.",
   'menu.more': 'More',
   'menu.logout': 'Log out',
+  'profile.posts': 'Posts',
 };
 
 export type TextKey = keyof typeof en;

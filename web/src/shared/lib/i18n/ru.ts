@@ -64,4 +64,5 @@ export const ru: Record<TextKey, string> = {
   'error.logout': 'Не удалось выйти. Попробуйте ещё раз.',
   'menu.more': 'Ещё',
   'menu.logout': 'Выйти',
+  'profile.posts': 'Публикации',
 };

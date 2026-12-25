@@ -1,5 +1,5 @@
-import { SectionScreen } from '@/shared/ui/section-screen';
+import { MyProfile } from '@/features/profile/components/my-profile';
 
 export default function ProfilePage() {
-  return <SectionScreen section="profile" />;
+  return <MyProfile />;
 }

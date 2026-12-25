@@ -87,3 +87,11 @@ it('[004-AC14] an answer has no email and no service fields', async () => {
     expect(Object.keys(answer.body).sort()).toEqual(['bio', 'name', 'username']);
   }
 });
+it('[004-AC1] my own profile opens without a username, only after login', async () => {
+  const { body, cookie } = await signUp(app);
+
+  const res = await request(app).get('/api/profiles').set('Cookie', cookie);
+
+  expect(res.body).toEqual({ username: body.username, name: '', bio: '' });
+  expect((await request(app).get('/api/profiles')).status).toBe(401);
+});
