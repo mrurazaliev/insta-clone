@@ -1,4 +1,5 @@
 import { expect, prefer, test, type Page } from './fixtures';
+import { fakeExplore } from './discovery';
 import { openAsking } from './sleeping-server';
 
 // spec 001, "Sections and texts"; Home shows posts since 005 (feed.spec.ts)
@@ -44,6 +45,8 @@ test('[001-AC17] while the answer is awaited, a placeholder is shown, not the em
 });
 
 test('[001-AC18] with a real server and no data, each section shows its text and button', async ({ page }) => {
+  // other tests publish posts, and Explore shows them since 007
+  await fakeExplore(page, 0);
   for (const language of ['en', 'ru'] as const) {
     await prefer(page.request, { locale: language });
 
@@ -58,6 +61,7 @@ test('[001-AC18] with a real server and no data, each section shows its text and
 });
 
 test('[001-AC19] the button of an empty screen opens the section from the table', async ({ page }) => {
+  await fakeExplore(page, 0);
   await page.route(account, (route) => route.fulfill(ok));
 
   for (const section of empty) {

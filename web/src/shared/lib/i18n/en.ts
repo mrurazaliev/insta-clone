@@ -172,6 +172,8 @@ export const en = {
   'comment.long': 'No more than 2,200 characters',
   'comment.delete': 'Delete comment',
   'comment.deleteQuestion': 'Delete comment?',
+  'search.nobody': 'Nobody found. Check the spelling.',
+  'search.more': 'These are the first {n} people. Type more to find the others.',
 };
 
 export type TextKey = keyof typeof en;

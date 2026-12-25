@@ -174,4 +174,6 @@ export const ru: Record<TextKey, string> = {
   'comment.long': 'Не больше 2200 знаков',
   'comment.delete': 'Удалить комментарий',
   'comment.deleteQuestion': 'Удалить комментарий?',
+  'search.nobody': 'Никого не нашли. Проверьте, нет ли ошибки.',
+  'search.more': 'Здесь первые люди, всего {n}. Уточните запрос, чтобы найти остальных.',
 };

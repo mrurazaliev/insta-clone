@@ -77,11 +77,14 @@ export async function createPost(authorId: string, { requestId, photos, ...data 
 
 const newestFirst = [{ createdAt: 'desc' }, { id: 'desc' }] satisfies Prisma.PostOrderByWithRelationInput[];
 
+// my posts and those of people I follow: they come first in the feed, and all the others are in Explore (R-068)
+export const byMeOrFollowed = (viewerId: string): Prisma.PostWhereInput => ({
+  author: { OR: [{ id: viewerId }, { followers: { some: { followerId: viewerId } } }] },
+});
+
 // First the posts of people the viewer follows and the viewer's own, then the rest (004-AC24).
 export async function readFeed(viewerId: string, after: PlaceOnHome) {
-  const mine: Prisma.PostWhereInput = {
-    author: { OR: [{ id: viewerId }, { followers: { some: { followerId: viewerId } } }] },
-  };
+  const mine = byMeOrFollowed(viewerId);
   const readGroup = (where: Prisma.PostWhereInput, from: Place, take: number) =>
     prisma.post.findMany({ where: { AND: [available, where, olderThan(from)] }, select: postFields, orderBy: newestFirst, take });
 
@@ -99,13 +102,14 @@ export async function readFeed(viewerId: string, after: PlaceOnHome) {
   return { posts: await Promise.all(shown.map((post) => toPost(post, viewerId))), next: next && `${group}_${next}` };
 }
 
-// The posts of one person for the grid of the profile: the small first photo and how many there are.
-export async function readGrid(username: string, after: Place) {
+// One part of a grid, of the posts that suit `where`: the small first photo and how many there are.
+export async function readGridPart(where: Prisma.PostWhereInput, after: Place) {
   const found = await prisma.post.findMany({
-    where: { AND: [available, olderThan(after), { author: { username } }] },
+    where: { AND: [available, olderThan(after), where] },
     select: {
       id: true,
       createdAt: true,
+      author: { select: { username: true } },
       photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
       _count: { select: { photos: true } },
     },
@@ -115,9 +119,15 @@ export async function readGrid(username: string, after: Place) {
 
   const { shown, next } = toPart(found, postsInGrid, ({ id }) => id);
   const posts = await Promise.all(
-    shown.map(async ({ id, photos, _count }) => ({ id, photo: await fileLink(photos[0]!.smallKey), photos: _count.photos })),
+    shown.map(async ({ id, author, photos, _count }) => ({ id, author: author.username, photo: await fileLink(photos[0]!.smallKey), photos: _count.photos })),
   );
   return { posts, next };
+}
+
+// the grid of a profile, where everybody knows the author
+export async function readGrid(username: string, after: Place) {
+  const { posts, next } = await readGridPart({ author: { username } }, after);
+  return { posts: posts.map(({ id, photo, photos }) => ({ id, photo, photos })), next };
 }
 
 export async function readPost(viewerId: string, id: string) {
