@@ -173,6 +173,10 @@ Text, the first part that can be published:
 - [ ] T5 — Site: reading a chat: opening, older messages, new ones by themselves, the place is kept, what is on the screen is read · AC: 009-AC2, 009-AC3, 009-AC4, 009-AC8, 009-AC9, 009-AC10, 009-AC11, 009-AC13, 009-AC20, 009-AC40, 009-AC41, 009-AC46 · files: web/src/app/(main)/messages/[username]/page.tsx, web/src/features/chats/merge-changes.ts, web/src/features/chats/merge-changes.test.ts, web/src/features/chats/chat/chat-screen.tsx, web/src/features/chats/chat/messages.tsx, web/src/features/chats/chat/message-view.tsx, web/src/features/chats/chat/use-chat-changes.ts, web/src/features/chats/chat/use-scroll-place.ts, web/src/features/chats/chat/use-read-mark.ts, web/src/shared/lib/use-tab-hidden.ts, web/e2e/chat-read.spec.ts, web/e2e/waking-chats.spec.ts
 - [ ] T6 — Site: sending a text: the field, every error, a lost answer, a sleeping server, leaving with unsent text · AC: 009-AC5, 009-AC6, 009-AC16, 009-AC17, 009-AC18, 009-AC19, 009-AC21, 009-AC22 · files: web/src/features/chats/chat/message-form.tsx, web/src/features/chats/chat/use-send-message.ts, web/src/shared/lib/use-leave-question.ts, web/e2e/chat-send.spec.ts, web/e2e/chat-leave.spec.ts, web/e2e/waking-chats.spec.ts
 
+Starting a chat and the small window (CR-009), done before T7:
+- [ ] T17 — «New message», server and site: a search of people by username and name with a photo, one of them is chosen, «Chat» opens the chat; the button on the page «Messages» · AC: 009-AC45, 009-AC68, 009-AC69, 009-AC70, 009-AC71 · files: backend/src/routes/chat.routes.ts, backend/src/controllers/chat.controller.ts, backend/src/services/chat.service.ts, backend/src/validation/chat.schema.ts, backend/test/findPeople.test.ts, web/src/features/chats/api.ts, web/src/features/chats/new/new-message.tsx, web/src/features/chats/new/person-search.tsx, web/src/app/(main)/messages/page.tsx, web/e2e/new-message.spec.ts
+- [ ] T18 — Site: the small window of chats over every section on wide screens: the list, a chat and «New message» in it, to the full page, closing · AC: 009-AC72, 009-AC73, 009-AC74, 009-AC75 · files: web/src/features/chats/window/chat-window.tsx, web/src/app/(main)/layout.tsx, web/e2e/chat-window.spec.ts
+
 Photos, reactions, deleting, «Seen»:
 - [ ] T7 — Server: photos: created anew, waiting for a message, 60 an hour, one cleaning for them and for the files of Stories · AC: 009-AC22, 009-AC23, 009-AC24, 009-AC25, 009-AC26, 009-AC27, 009-AC28, 009-AC42 · files: backend/src/app.ts, backend/src/server.ts, backend/src/lib/recreatePhoto.ts, backend/src/lib/deleteUnused.ts, backend/src/routes/chatPhoto.routes.ts, backend/src/routes/message.routes.ts, backend/src/controllers/chatPhoto.controller.ts, backend/src/controllers/message.controller.ts, backend/src/services/chatPhoto.service.ts, backend/src/services/storyFile.service.ts, backend/src/services/message.service.ts, backend/test/chatPhotos.test.ts
 - [ ] T8 — Site: choosing a photo, showing it before sending, sending, an expired link · AC: 009-AC16, 009-AC19, 009-AC21, 009-AC23, 009-AC24, 009-AC26, 009-AC27, 009-AC51 · files: web/src/features/chats/chat/chosen-photo.tsx, web/src/features/chats/chat/chat-picture.tsx, web/src/features/chats/chat/message-form.tsx, web/src/features/chats/chat/use-send-message.ts, web/e2e/chat-photo.spec.ts
@@ -263,6 +267,14 @@ The end:
 | 009-AC65 | T13, T14 | integration test `[009-AC65]`: `attachment_gone`, nothing saved; e2e test: the text stays, no «Try again» |
 | 009-AC66 | T14 | e2e test `[009-AC66]`: the words instead of the frame, no file is asked for |
 | 009-AC67 | T13, T14 | integration test `[009-AC67]`: the writer before and after watching, the author; e2e test: «Story unavailable» |
+| 009-AC68 | T17 | integration test `[009-AC68]`: by the beginning of the username and by the name, without oneself; e2e test: photo, name and username in the results |
+| 009-AC69 | T17 | e2e test `[009-AC69]`: the button is off until one is chosen, another choice replaces it, the chat opens; nothing is created |
+| 009-AC70 | T17 | e2e test `[009-AC70]`: nobody found |
+| 009-AC71 | T17 | e2e test `[009-AC71]`: loading, an error with «Try again» |
+| 009-AC72 | T18 | e2e test `[009-AC72]`: opened and closed in several sections, the page stays |
+| 009-AC73 | T18 | e2e test `[009-AC73]`: the list, a chat and a new one inside, then the full page |
+| 009-AC74 | T18 | e2e test `[009-AC74]`: the text when there are no chats |
+| 009-AC75 | T18 | e2e test `[009-AC75]`: not on a phone, not on the page «Messages» |
 
 ## Risks
 - Time: the deadline is the evening of 26 December, and this is as big as 010. The order of the tasks is the order of worth; T1–T6 are a chat that can be published. What is not ready moves to the next release by a decision of the author.
@@ -280,4 +292,5 @@ The end:
 - 2026-12-25 — the lead passed on the author's answer to this: it stays so.
 - 2026-12-25 — the feature branch with 004 is merged in, so T12 and T15 no longer wait. The record of the approval was discarded by the hook; the author approved the plan again.
 - 2026-12-25 — T1: the red commit was made while another session had the tests, so it was not seen failing. One test in it was wrong (a missing text became the usual one) and changed afterwards. The server test of 009-AC4 needs the reading of a chat, so it is in T2.
+- 2026-12-25 — the author approved this plan once more and an addition to it (CR-009): T17 and T18 stand after T6 and before T7. The search of people is made once, T12 uses it.
 - 2026-12-25 — T2: the helper that sends a message got its own address after the red commit: 180 messages a minute from one address stopped the tests themselves.
