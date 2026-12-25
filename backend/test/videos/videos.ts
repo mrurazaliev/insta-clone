@@ -57,6 +57,9 @@ type Changes = {
   subtitles?: string;
   secondPicture?: boolean;
   onlySound?: boolean;
+  // bytes glued to the decoder settings, where a sender can hide a title or a place
+  videoTail?: string;
+  audioTail?: string;
 };
 
 // A video put together from the pictures and the sound of another one.
@@ -85,6 +88,7 @@ export async function makeVideo(file: Buffer, changes: Changes = {}) {
     return picture;
   });
   const decoderConfig = { ...(await pictures.track.getDecoderConfig())!, ...changes.header };
+  if (changes.videoTail) decoderConfig.description = Buffer.concat([Buffer.from(decoderConfig.description ?? []), Buffer.from(changes.videoTail)]);
   for (const source of picturesTo) {
     for (const [i, picture] of (shown ?? pictures.packets).entries()) {
       const data = i === 0 && changes.data ? changes.data(picture.data) : picture.data;
@@ -93,7 +97,9 @@ export async function makeVideo(file: Buffer, changes: Changes = {}) {
   }
 
   if (sound) {
-    const config = { decoderConfig: (await sound.track.getDecoderConfig())! };
+    const decoderConfig = { ...(await sound.track.getDecoderConfig())! };
+    if (changes.audioTail) decoderConfig.description = Buffer.concat([Buffer.from(decoderConfig.description ?? []), Buffer.from(changes.audioTail)]);
+    const config = { decoderConfig };
     const pieces = changes.sound?.map((timestamp) => sound.packets[0]!.clone({ timestamp })) ?? sound.packets;
     for (const piece of pieces) await soundTo.add(piece, config);
   }
@@ -118,6 +124,16 @@ export function sayingItLasts(file: Buffer, units: number) {
   const changed = Buffer.from(file);
   for (let at = changed.indexOf('mdhd'); at !== -1; at = changed.indexOf('mdhd', at + 1)) changed.writeUInt32BE(units, at + 20);
   return changed;
+}
+
+// too-wide.mp4 is 722 px because 7 pairs of colour points are cut from 736. One more pair makes 720 px shown, 736 unpacked.
+export function cropToShown720(file: Buffer) {
+  const copy = Buffer.from(file);
+  const sps = Buffer.from('67640c20ac18d0170143c4737010d01078442350', 'hex');
+  const at = copy.indexOf(sps);
+  if (at < 0) throw new Error('SPS not found');
+  copy[at + 11] = 0xf3;
+  return copy;
 }
 
 // The file weighs exactly this much, thanks to an empty box at its end.

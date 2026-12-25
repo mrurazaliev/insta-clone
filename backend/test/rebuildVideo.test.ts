@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { rebuildVideo } from '../src/lib/rebuildVideo.js';
-import { clip, largest, makeVideo, ofWeight, openVideo, sayingItLasts, tooTall, tooWide, vp9, webm, withPiece } from './videos/videos.js';
+import { readSettings } from '../src/lib/h264.js';
+import { clip, cropToShown720, largest, makeVideo, ofWeight, openVideo, sayingItLasts, tooTall, tooWide, vp9, webm, withPiece } from './videos/videos.js';
 
 const megabyte = 1024 * 1024;
 
@@ -68,6 +69,15 @@ describe('[010-AC40] a video that is too large is refused', () => {
   it('a video is measured the way it is shown', async () => {
     expect(await answer(await makeVideo(largest, { rotation: 180 }))).toBe('accepted');
     expect(await answer(await makeVideo(largest, { rotation: 90 }))).toBe('size');
+  });
+
+  it('720 px stay accepted when the decoder unpacks 16 px more', async () => {
+    const file = await makeVideo(cropToShown720(tooWide), { header: { codedWidth: 720, codedHeight: 1280 } });
+    const { pictures } = await openVideo(file);
+    const size = readSettings((await pictures.track.getDecoderConfig())!.description as Uint8Array).size;
+
+    expect(size).toMatchObject({ width: 720, height: 1280, unpackedWidth: 736, unpackedHeight: 1280 });
+    expect(await answer(file)).toBe('accepted');
   });
 
   it('60.9 seconds are accepted, 61 are not', async () => {
@@ -145,5 +155,19 @@ describe('[010-AC42] an accepted video is put together anew', () => {
     const { input } = await openVideo(rebuilt);
     expect((await input.getTracks()).map((track) => track.type)).toEqual(['video', 'audio']);
     expect((await openVideo(rebuilt)).pictures.packets).toHaveLength(10);
+  });
+
+  it('extra bytes after the picture settings stay behind', async () => {
+    const file = await makeVideo(clip, { videoTail: 'SecretAvcC' });
+    expect(file.includes('SecretAvcC')).toBe(true);
+
+    expect((await rebuildVideo(file)).includes('SecretAvcC')).toBe(false);
+  });
+
+  it('extra bytes after the sound settings stay behind', async () => {
+    const file = await makeVideo(clip, { audioTail: 'SecretAac' });
+    expect(file.includes('SecretAac')).toBe(true);
+
+    expect((await rebuildVideo(file)).includes('SecretAac')).toBe(false);
   });
 });
