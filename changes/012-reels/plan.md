@@ -109,3 +109,4 @@ Tests are written first and seen to fail. If time runs out, T1–T5 already give
 ## Log
 - 2026-12-25 — created as a draft before the approval of the spec.
 - 2026-12-25 18:46 UTC — approved by Habiba on the decision card («Ҳа, утверждаю spec, plan и CR-011»), with all 7 recommended answers. Code starts after 007 is finished and the other developer agrees to the changes in shared files.
+- 2026-12-25 18:47 UTC — the brief of the other developer agrees with the spec. The order of work follows it, nothing is left out: first the window with the caption and the first frame as the cover, sending and the Reels page (T1–T5), then the feed, the profile, likes and comments (T6), then choosing the cover and switching the sound off (012-AC3, 012-AC4 of T3), then T7. `features/posts` may be changed freely; for `schema.prisma`, `app.ts`, `server.ts`, `post.service.ts` and `features/stories` the list was sent and waits for an answer.
