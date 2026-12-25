@@ -1,5 +1,6 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { useId, useRef, useState, type RefObject } from 'react';
 import { useChange } from '@/shared/api/use-change';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -12,21 +13,38 @@ import { Confirm } from '@/shared/ui/confirm';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useCreatePostCommentMutation, type Comment } from '../api';
 
-type Props = { postId: string; field: RefObject<HTMLTextAreaElement | null>; onSent: (comment: Comment) => void };
+type Props = {
+  postId: string;
+  field: RefObject<HTMLTextAreaElement | null>;
+  // the comment that is being answered
+  answered?: Comment;
+  onCancelAnswer: () => void;
+  onSent: (comment: Comment) => void;
+};
+
+const mention = (comment?: Comment) => (comment ? `@${comment.author} ` : '');
+const withoutMention = (text: string, comment?: Comment) => (text.startsWith(mention(comment)) ? text.slice(mention(comment).length) : text);
 
 // The field for a new comment. The text stays in it until the server has saved it.
-export function CommentForm({ postId, field, onSent }: Props) {
+export function CommentForm({ postId, field, answered, onCancelAnswer, onSent }: Props) {
   const t = useT();
   const id = useId();
   const [createComment] = useCreatePostCommentMutation();
   const { run, state, waking } = useChange();
-  // by text: when an answer was lost, the same text again does not make a second comment (006-AC9)
+  // by text and the comment it answers: when an answer was lost, the same text again does not make a second comment (006-AC9)
   const requestIds = useRef(new Map<string, string>());
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<unknown>();
 
+  // another one is answered now: the text begins with that name, the rest stays
+  const [mentioned, setMentioned] = useState(answered);
+  if (answered !== mentioned) {
+    setMentioned(answered);
+    setTyped(mention(answered) + withoutMention(typed, mentioned));
+  }
+
   const text = cleanText(typed);
-  const { isAsking, stay, leave } = useLeaveQuestion(!!text);
+  const { isAsking, stay, leave } = useLeaveQuestion(!!cleanText(withoutMention(typed, answered)));
   const tooLong = isTooLong(typed);
   const isIdle = state === 'idle';
   const maySend = !!text && !tooLong && isIdle;
@@ -34,15 +52,17 @@ export function CommentForm({ postId, field, onSent }: Props) {
   const send = async () => {
     if (!maySend) return;
     setError(undefined);
-    const requestId = requestIds.current.get(text) ?? crypto.randomUUID();
-    requestIds.current.set(text, requestId);
+    const answerTo = answered?.id;
+    const sending = `${answerTo} ${text}`;
+    const requestId = requestIds.current.get(sending) ?? crypto.randomUUID();
+    requestIds.current.set(sending, requestId);
 
-    const result = await run(() => createComment({ postId, requestId, text }));
+    const result = await run(() => createComment({ postId, requestId, text, answerTo }));
     if (!result) return;
     setError(result.error);
     if (!result.data) return;
     // the same words sent once more are another comment
-    requestIds.current.delete(text);
+    requestIds.current.delete(sending);
     setTyped('');
     field.current?.focus();
     onSent(result.data);
@@ -50,6 +70,14 @@ export function CommentForm({ postId, field, onSent }: Props) {
 
   return (
     <div className="sticky bottom-(--below-field,0px) flex shrink-0 flex-col gap-2 border-t bg-background px-3 py-2 md:static md:order-2">
+      {answered && (
+        <div className="flex items-center justify-between gap-2 pl-2 text-sm text-muted-foreground">
+          <span className="truncate">{t('comment.answering', { name: answered.author })}</span>
+          <Button variant="ghost" size="icon" disabled={!isIdle} aria-label={t('comment.cancelAnswer')} title={t('comment.cancelAnswer')} onClick={onCancelAnswer}>
+            <X aria-hidden className="size-4" />
+          </Button>
+        </div>
+      )}
       <div className="flex items-end gap-2">
         <textarea
           ref={field}

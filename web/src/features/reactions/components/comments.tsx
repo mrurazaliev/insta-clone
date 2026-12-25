@@ -12,7 +12,8 @@ import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
 import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
-import { hideComment, showNewComment, useGetPostCommentsInfiniteQuery } from '../api';
+import { hideComment, showNewComment, useGetPostCommentsInfiniteQuery, type Comment } from '../api';
+import { Answers } from './answers';
 import { CommentForm } from './comment-form';
 import { CommentItem } from './comment-item';
 import { commentsId } from './comments-place';
@@ -43,19 +44,18 @@ export function Comments({ post: { id: postId, comments: known }, field, caption
   const { list, furthest } = useFurthestSeen<HTMLUListElement>(comments);
   const section = useRef<HTMLElement>(null);
   // the comment that the person is asked about
-  const [chosenId, setChosenId] = useState<string>();
+  const [chosen, setChosen] = useState<Comment>();
   // one's own comment that was just sent
   const [sentId, setSentId] = useState<string>();
+  // the comment or the answer that is being answered
+  const [answered, setAnswered] = useState<Comment>();
+  // the comments whose answers are shown
+  const [unfolded, setUnfolded] = useState<string[]>([]);
 
   const wantsMore = hasNextPage && furthest >= comments.length - 3 && !isFetching && !isError;
   useEffect(() => {
     if (wantsMore) void fetchNextPage();
   }, [wantsMore, fetchNextPage]);
-
-  // it is the first one, and the list can be scrolled far down
-  useEffect(() => {
-    if (sentId) list.current?.firstElementChild?.scrollIntoView({ block: 'nearest' });
-  }, [list, sentId]);
 
   // the list knows a newer number than the post
   useEffect(() => {
@@ -65,6 +65,18 @@ export function Comments({ post: { id: postId, comments: known }, field, caption
   useEffect(() => {
     if (window.location.hash === `#${commentsId}`) field.current?.focus();
   }, [field]);
+
+  const itemOf = (comment: Comment) => ({
+    postId,
+    comment,
+    isNew: comment.id === sentId,
+    onAnswer: () => {
+      setAnswered(comment);
+      field.current?.focus();
+    },
+    onDelete: () => setChosen(comment),
+  });
+  const toggle = (id: string) => setUnfolded((ids) => (ids.includes(id) ? ids.filter((one) => one !== id) : [...ids, id]));
 
   return (
     <section
@@ -89,7 +101,13 @@ export function Comments({ post: { id: postId, comments: known }, field, caption
                 {comments.length === 0 && !hasNextPage && <p className="px-3 py-10 text-center text-sm">{t('comment.none')}</p>}
                 <ul ref={list}>
                   {comments.map((comment) => (
-                    <CommentItem key={comment.id} postId={postId} comment={comment} onDelete={() => setChosenId(comment.id)} />
+                    <CommentItem {...itemOf(comment)} key={comment.id}>
+                      {comment.answers > 0 && (
+                        <Answers postId={postId} comment={comment} isOpen={unfolded.includes(comment.id)} onToggle={() => toggle(comment.id)}>
+                          {(answer) => <CommentItem {...itemOf(answer)} key={answer.id} />}
+                        </Answers>
+                      )}
+                    </CommentItem>
                   ))}
                 </ul>
                 <ListEnd request={request} />
@@ -101,19 +119,26 @@ export function Comments({ post: { id: postId, comments: known }, field, caption
       <CommentForm
         postId={postId}
         field={field}
+        answered={answered}
+        onCancelAnswer={() => setAnswered(undefined)}
         onSent={(comment) => {
           dispatch(showNewComment(postId, comment));
           setSentId(comment.id);
+          setAnswered(undefined);
+          const { parentId } = comment;
+          if (parentId) setUnfolded((ids) => [...ids.filter((id) => id !== parentId), parentId]);
         }}
       />
-      {chosenId && (
+      {chosen && (
         <DeleteComment
           postId={postId}
-          id={chosenId}
-          onClose={() => setChosenId(undefined)}
+          comment={chosen}
+          onClose={() => setChosen(undefined)}
           onGone={() => {
-            setChosenId(undefined);
-            dispatch(hideComment(postId, chosenId));
+            setChosen(undefined);
+            dispatch(hideComment(postId, chosen));
+            // nobody is answered any more; what is written stays
+            if (answered && [answered.id, answered.parentId].includes(chosen.id)) setAnswered(undefined);
             // the button that asked is gone; the question lets the focus out once it has closed
             setTimeout(() => section.current?.focus({ preventScroll: true }));
           }}

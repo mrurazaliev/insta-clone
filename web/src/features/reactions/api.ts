@@ -14,10 +14,16 @@ export type Comment = {
   // by the person who looks
   liked: boolean;
   mayDelete: boolean;
+  // the comment that this one answers
+  parentId: string | null;
+  // how many there are
+  answers: number;
 };
 
 // one part of the comments, from new to old; `count` is of all of them
 type CommentsPart = { count: number; comments: Comment[]; next: string | null };
+
+type AnswersPart = { comments: Comment[]; next: string | null };
 
 type Likes = Pick<Post, 'likes' | 'liked'>;
 type Saved = { data?: Likes; error?: unknown };
@@ -39,8 +45,15 @@ export const reactionsApi = baseApi.injectEndpoints({
       query: ({ queryArg, pageParam }) => `${addressOf(queryArg)}/comments${pageParam ? `?after=${encodeURIComponent(pageParam)}` : ''}`,
       keepUnusedDataFor: 0,
     }),
+    // from old to new
+    getPostCommentAnswers: build.infiniteQuery<AnswersPart, { postId: string; id: string }, string | null>({
+      infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
+      query: ({ queryArg: { postId, id }, pageParam }) =>
+        `${addressOf(postId)}/comments/${id}/answers${pageParam ? `?after=${encodeURIComponent(pageParam)}` : ''}`,
+      keepUnusedDataFor: 0,
+    }),
     // the same `requestId` never makes a second comment (ADR-0013)
-    createPostComment: build.mutation<Comment, { postId: string; requestId: string; text: string }>({
+    createPostComment: build.mutation<Comment, { postId: string; requestId: string; text: string; answerTo?: string }>({
       query: ({ postId, ...body }) => ({ url: `${addressOf(postId)}/comments`, method: 'POST', body }),
     }),
     // a comment that is already deleted is no error
@@ -50,7 +63,12 @@ export const reactionsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetPostCommentsInfiniteQuery, useCreatePostCommentMutation, useDeletePostCommentMutation } = reactionsApi;
+export const {
+  useGetPostCommentsInfiniteQuery,
+  useGetPostCommentAnswersInfiniteQuery,
+  useCreatePostCommentMutation,
+  useDeletePostCommentMutation,
+} = reactionsApi;
 
 // the last wish about each post or comment whose like is being saved: all places that show it share it
 const wishes = new Map<string, boolean>();
@@ -89,7 +107,7 @@ export const toggleCommentLike = (postId: string, comment: Comment) => (dispatch
   changeLike(
     comment.id,
     comment,
-    ({ liked, likes }) => dispatch(changeComment(postId, comment.id, { liked, likes })),
+    ({ liked, likes }) => dispatch(changeComment(postId, comment, { liked, likes })),
     (liked) => dispatch(reactionsApi.endpoints.savePostCommentLike.initiate({ postId, id: comment.id, liked })),
   );
 
@@ -113,22 +131,55 @@ const changeComments = (postId: string, change: (parts: CommentsPart[]) => void)
   void dispatch(reactionsApi.util.getRunningQueryThunk('getPostComments', postId))?.then(() => apply(loaded));
 };
 
-const isIn = (parts: CommentsPart[], id: string) => parts.some((part) => part.comments.some((comment) => comment.id === id));
+const isIn = (parts: { comments: Comment[] }[], id: string) => parts.some((part) => part.comments.some((comment) => comment.id === id));
 
-const changeComment = (postId: string, id: string, change: Partial<Comment>) => (dispatch: AppDispatch) => {
-  const apply = () =>
-    dispatch(
-      reactionsApi.util.updateQueryData('getPostComments', postId, ({ pages }) => {
-        const comment = pages.flatMap((part) => part.comments).find((one) => one.id === id);
-        if (comment) Object.assign(comment, change);
-      }),
-    );
+// The same for the answers to one comment, if they are loaded.
+const changeAnswers = (postId: string, id: string, change: (parts: AnswersPart[]) => void) => (dispatch: AppDispatch) => {
+  const place = { postId, id };
+  const apply = () => dispatch(reactionsApi.util.updateQueryData('getPostCommentAnswers', place, ({ pages }) => change(pages)));
   apply();
   // a part that is on its way brings the old list with it
-  void dispatch(reactionsApi.util.getRunningQueryThunk('getPostComments', postId))?.then(apply);
+  void dispatch(reactionsApi.util.getRunningQueryThunk('getPostCommentAnswers', place))?.then(apply);
+};
+
+// a comment stands in the list of the post, an answer in that of its comment
+const changeComment = (postId: string, { id, parentId }: Comment, change: Partial<Comment>) => (dispatch: AppDispatch) => {
+  const apply = (parts: { comments: Comment[] }[]) => {
+    const comment = parts.flatMap((part) => part.comments).find((one) => one.id === id);
+    if (comment) Object.assign(comment, change);
+  };
+  if (parentId) return dispatch(changeAnswers(postId, parentId, apply));
+
+  const applyToList = () => dispatch(reactionsApi.util.updateQueryData('getPostComments', postId, ({ pages }) => apply(pages)));
+  applyToList();
+  void dispatch(reactionsApi.util.getRunningQueryThunk('getPostComments', postId))?.then(applyToList);
+};
+
+// One answer more or less: the new numbers are counted once, so setting them twice changes nothing.
+const countAnswers = (postId: string, parentId: string, by: number) => (dispatch: AppDispatch, getState: () => RootState) => {
+  const parts = reactionsApi.endpoints.getPostComments.select(postId)(getState()).data?.pages ?? [];
+  const count = (parts.at(-1)?.count ?? 0) + by;
+  const answers = (parts.flatMap((part) => part.comments).find(({ id }) => id === parentId)?.answers ?? 0) + by;
+  dispatch(
+    changeComments(postId, (list) => {
+      for (const part of list) {
+        part.count = count;
+        for (const comment of part.comments) if (comment.id === parentId) comment.answers = answers;
+      }
+    }),
+  );
 };
 
 export const showNewComment = (postId: string, comment: Comment) => (dispatch: AppDispatch, getState: () => RootState) => {
+  if (comment.parentId) {
+    dispatch(countAnswers(postId, comment.parentId, 1));
+    dispatch(
+      changeAnswers(postId, comment.parentId, (parts) => {
+        if (!isIn(parts, comment.id)) parts.at(-1)?.comments.push(comment);
+      }),
+    );
+    return;
+  }
   dispatch(
     changeComments(postId, (parts) => {
       if (isIn(parts, comment.id)) return;
@@ -142,11 +193,24 @@ export const showNewComment = (postId: string, comment: Comment) => (dispatch: A
   }
 };
 
-export const hideComment = (postId: string, id: string) =>
-  changeComments(postId, (parts) => {
-    if (!isIn(parts, id)) return;
-    for (const part of parts) {
-      part.comments = part.comments.filter((comment) => comment.id !== id);
-      part.count -= 1;
-    }
-  });
+// The answers to a comment go with it.
+export const hideComment = (postId: string, { id, parentId, answers }: Comment) => (dispatch: AppDispatch) => {
+  if (parentId) {
+    dispatch(countAnswers(postId, parentId, -1));
+    dispatch(
+      changeAnswers(postId, parentId, (parts) => {
+        for (const part of parts) part.comments = part.comments.filter((answer) => answer.id !== id);
+      }),
+    );
+    return;
+  }
+  dispatch(
+    changeComments(postId, (parts) => {
+      if (!isIn(parts, id)) return;
+      for (const part of parts) {
+        part.comments = part.comments.filter((comment) => comment.id !== id);
+        part.count -= 1 + answers;
+      }
+    }),
+  );
+};
