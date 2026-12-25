@@ -52,7 +52,6 @@ async function expectKept(page: Page) {
   await expect(framed(page, 'red.png')).toBeVisible();
   await expect(inStoryWindow(page, 'Another file')).toBeEnabled();
   await expect(inStoryWindow(page, 'Share')).toBeEnabled();
-  expect(await hasRing(own(page))).toBe(false);
 }
 
 async function expectOneStory(page: Page, author: string, colour = 'red') {

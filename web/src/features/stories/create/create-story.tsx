@@ -3,7 +3,7 @@
 import { createContext, useContext, useRef, useState } from 'react';
 import { useBackGuard } from '@/shared/lib/use-back-guard';
 import { useAppDispatch } from '@/shared/store/hooks';
-import { showOwnRing } from '../api';
+import { showOwnRing, type Story } from '../api';
 import { StoryWindow, type StoryWindowHandle } from './story-window';
 
 const OpenWindow = createContext(() => {});
@@ -32,8 +32,8 @@ export function CreateStoryProvider({ children }: { children: React.ReactNode })
     void leave();
   };
 
-  const onPublished = () => {
-    dispatch(showOwnRing());
+  const onPublished = (story?: Story) => {
+    if (story) dispatch(showOwnRing());
     close();
   };
 

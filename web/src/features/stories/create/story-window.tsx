@@ -2,15 +2,19 @@
 
 import { Images } from 'lucide-react';
 import { useImperativeHandle, useState } from 'react';
+import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { photoTypes } from '@/shared/lib/photo-file';
 import { useFileDrop } from '@/shared/lib/use-file-drop';
 import { useLeaveWarning } from '@/shared/lib/use-leave-warning';
 import { Button } from '@/shared/ui/button';
+import { ChangeError } from '@/shared/ui/change-error';
 import { Confirm } from '@/shared/ui/confirm';
 import { Dialog } from '@/shared/ui/dialog';
 import { FilesButton } from '@/shared/ui/files-button';
+import { WakingMessage } from '@/shared/ui/waking-message';
 import { WindowFooter } from '@/shared/ui/window-footer';
+import type { Story } from '../api';
 import { StoryFrame, StoryPicture } from '../story-frame';
 import type { Problem } from './draft';
 import { usePublishStory } from './use-publish-story';
@@ -18,16 +22,25 @@ import { useStoryDraft } from './use-story-draft';
 
 // `tryClose` says whether the window may close now, and asks the person when something would be lost
 export type StoryWindowHandle = { tryClose: () => boolean };
-type Props = { ref: React.Ref<StoryWindowHandle>; onClose: () => void; onPublished: () => void };
+type Props = { ref: React.Ref<StoryWindowHandle>; onClose: () => void; onPublished: (story?: Story) => void };
 
 // The window of a new Story: one file in its frame.
 export function StoryWindow({ ref, onClose, onPublished }: Props) {
   const t = useT();
   const { draft, addFiles, reading } = useStoryDraft();
-  const { publish, isSending } = usePublishStory(draft, onPublished);
+  const { publish, cancel, clearError, isSending, isUnknown, waking, error } = usePublishStory(draft, onPublished);
   const [isAsking, setIsAsking] = useState(false);
-  const { chosen, problem, several } = draft;
+  const { chosen, several } = draft;
   const hasContent = chosen !== undefined;
+  // the Story may exist, so what is in the window cannot be changed any more
+  const locked = isSending || isUnknown;
+
+  const { code, reason } = errorData(error);
+  // the server looks at the file too, and its word is the last one
+  const refused = chosen && code === 'photo_rejected' && reason ? { file: chosen.file.name, reason } : undefined;
+  const problem = refused ?? (error || locked ? undefined : draft.problem);
+  // while the Story may exist, the repeat is the only way on
+  const canRepeat = isUnknown || code !== 'too_many_requests';
 
   const tryClose = () => {
     if (isSending) return false;
@@ -37,19 +50,36 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
   useImperativeHandle(ref, () => ({ tryClose }));
 
   useLeaveWarning(hasContent);
-  useFileDrop((files) => {
-    if (!isSending) void addFiles(files);
-  });
+
+  const choose = (files: File[]) => {
+    if (locked || files.length === 0) return;
+    // the message is about what was in the window before
+    clearError();
+    void addFiles(files);
+  };
+  useFileDrop(choose);
+
+  const retry = (
+    <Button variant="ghost" onClick={publish} className="text-foreground">
+      {t('action.retry')}
+    </Button>
+  );
 
   return (
     <Dialog title={t('newStory.title')} locked={isSending} onClose={() => tryClose() && onClose()}>
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
         {problem && <FileProblem problem={problem} />}
-        {several && (
+        {several && !locked && (
           <p role="status" className="text-center text-sm">
             {t('newStory.oneFile')}
           </p>
         )}
+        <ChangeError error={refused ? undefined : error} failed="error.send">
+          {canRepeat && retry}
+        </ChangeError>
+        {/* the repeat was cancelled, but the Story may exist */}
+        {isUnknown && !isSending && !error && <div className="text-center">{retry}</div>}
+        {waking && <WakingMessage className="text-sm" />}
 
         {chosen ? (
           <>
@@ -57,34 +87,43 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
             <StoryFrame color={chosen.color} className="mx-auto h-[56dvh] shrink-0 rounded-lg">
               <StoryPicture src={chosen.preview} alt={chosen.file.name} />
             </StoryFrame>
-            <div className="flex items-center justify-center gap-2">
-              <FilesButton accept={photoTypes} variant="ghost" onFiles={addFiles} reading={reading} disabled={isSending}>
-                {t('newStory.another')}
-              </FilesButton>
-            </div>
+            {!isUnknown && (
+              <div className="flex items-center justify-center gap-2">
+                <FilesButton accept={photoTypes} variant="ghost" onFiles={choose} reading={reading} disabled={isSending}>
+                  {t('newStory.another')}
+                </FilesButton>
+              </div>
+            )}
           </>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
             <Images aria-hidden className="size-16 stroke-1" />
             <p className="text-lg">{t('newStory.drop')}</p>
-            <FilesButton accept={photoTypes} onFiles={addFiles} reading={reading}>
+            <FilesButton accept={photoTypes} onFiles={choose} reading={reading}>
               {t('create.select')}
             </FilesButton>
           </div>
         )}
       </div>
 
-      {chosen && (
+      {isSending && (
         <WindowFooter>
-          {isSending ? (
-            <p role="status" className="ml-auto py-2 text-sm">
-              {t('newStory.sending')}
-            </p>
-          ) : (
-            <Button className="ml-auto" disabled={reading} onClick={publish}>
-              {t('create.share')}
+          {/* not in the place of «Share»: a double click would cancel at once */}
+          {cancel && (
+            <Button variant="ghost" onClick={cancel}>
+              {t('action.cancel')}
             </Button>
           )}
+          <p role="status" className="ml-auto py-2 text-sm">
+            {t('newStory.sending')}
+          </p>
+        </WindowFooter>
+      )}
+      {chosen && !locked && (
+        <WindowFooter>
+          <Button className="ml-auto" disabled={reading} onClick={publish}>
+            {t('create.share')}
+          </Button>
         </WindowFooter>
       )}
 

@@ -4,6 +4,7 @@ import { expect, test, type Page } from './fixtures';
 import { deleteQuestion, editWindow, field, options, posts, save } from './own-post';
 import { png } from './pictures';
 import { onlyPostsOf } from './posts';
+import { fakeTray } from './stories';
 
 // Presses Tab until the element has the focus. The focus must not leave the window meanwhile.
 async function tabTo(page: Page, target: Locator, window?: Locator) {
@@ -17,6 +18,8 @@ async function tabTo(page: Page, target: Locator, window?: Locator) {
 
 test('[005-AC70] a post is created, edited and deleted with the keyboard only', async ({ page, account }) => {
   await onlyPostsOf(page, account!.username);
+  // the Stories of the other tests would stand between the menu and the post
+  await fakeTray(page, []);
   await page.goto('/explore');
   const main = page.getByRole('main');
 
