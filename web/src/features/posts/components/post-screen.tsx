@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Comments } from '@/features/reactions/components/comments';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { buttonVariants } from '@/shared/ui/button';
@@ -30,6 +31,7 @@ export function PostScreen({ id }: { id: string }) {
       {(post) => (
         <div className="md:py-6">
           <PostCard post={post} near="seen" />
+          <Comments post={post} />
         </div>
       )}
     </LoadState>
