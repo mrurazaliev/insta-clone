@@ -27,7 +27,12 @@ export type AuthorStories = { author: string; own: boolean; stories: Story[] };
 // They work for 15 minutes; `cover` is `null` for a photo.
 export type Links = { file: string; cover: string | null };
 
+// one part of those who have seen a Story, from the last to the first; the numbers are of all of them
+export type ViewersPart = { views: number; likes: number; viewers: { username: string; liked: boolean }[]; next: string | null };
+
 type NewStory = Pick<Story, 'color' | 'mentions'> & { requestId: string; file: string };
+
+const partOf = (address: string, after: string | null) => (after ? `${address}?after=${encodeURIComponent(after)}` : address);
 
 export const storiesApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -44,10 +49,26 @@ export const storiesApi = baseApi.injectEndpoints({
     }),
     // `file` is the id of a sent file; the same `requestId` never makes a second Story (ADR-0013)
     createStory: build.mutation<Story, NewStory>({ query: (body) => ({ url: 'stories', method: 'POST', body }) }),
+    saveLike: build.mutation<null, { id: string; liked: boolean }>({
+      query: ({ id, liked }) => ({ url: `stories/${id}/like`, method: liked ? 'PUT' : 'DELETE' }),
+    }),
+    // asked for anew each time the list is opened
+    getViewers: build.infiniteQuery<ViewersPart, string, string | null>({
+      infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
+      query: ({ queryArg, pageParam }) => partOf(`stories/${queryArg}/viewers`, pageParam),
+      keepUnusedDataFor: 0,
+    }),
   }),
 });
 
-export const { useGetTrayInfiniteQuery, useGetStoriesQuery, useSendStoryPhotoMutation, useCreateStoryMutation } = storiesApi;
+export const {
+  useGetTrayInfiniteQuery,
+  useGetStoriesQuery,
+  useSendStoryPhotoMutation,
+  useCreateStoryMutation,
+  useSaveLikeMutation,
+  useGetViewersInfiniteQuery,
+} = storiesApi;
 
 // An author can come again with the next part, when they deleted their newest Story meanwhile.
 export const authorsIn = (parts: TrayPart[]) => [...new Set(parts.flatMap((part) => part.authors))];

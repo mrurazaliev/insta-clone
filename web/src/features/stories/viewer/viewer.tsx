@@ -12,14 +12,18 @@ import { Button, buttonVariants } from '@/shared/ui/button';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
-import { authorsIn, useGetStoriesQuery, useGetTrayInfiniteQuery, type Links } from '../api';
+import { authorsIn, useGetStoriesQuery, useGetTrayInfiniteQuery, type Links, type Story } from '../api';
 import { StoryFrame } from '../story-frame';
 import { Bars } from './bars';
+import { LikeButton, useLikes } from './like-button';
 import { StoryMedia } from './story-media';
 import { useTabHidden } from './use-progress';
 import { nextAuthor, reduceViewer, startViewing, stepOf } from './viewer-state';
+import { ViewersList } from './viewers-list';
 
 type Direction = 'next' | 'previous';
+
+type Counts = Pick<Partial<Story>, 'views'>;
 
 type Props = {
   author: string;
@@ -40,12 +44,17 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
   // the Story whose file has loaded and is on the screen
   const [readyId, setReadyId] = useState<string>();
   const tabHidden = useTabHidden();
+  const { likeOf, toggleLike } = useLikes();
+  const [panel, setPanel] = useState<'viewers'>();
+  // by Story, when they are newer than those it came with
+  const [counts, setCounts] = useState<Record<string, Counts>>({});
 
   const { items, open, turn, asked } = state;
   const item = step.kind === 'story' ? step.item : undefined;
+  const story = item && { ...item.story, ...counts[item.story.id] };
   const ofAuthor = items.filter((other) => other.author === item?.author);
   // the reasons to stand still (plan 010, D7)
-  const running = item?.story.id === readyId && !held && !paused && !tabHidden;
+  const running = item?.story.id === readyId && !held && !paused && !panel && !tabHidden;
 
   const isOver = step.kind === 'end';
   const close = useEffectEvent(onClose);
@@ -58,6 +67,8 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
     dispatch({ type: direction });
   };
   const onLinks = useCallback((id: string, links: Links) => dispatch({ type: 'links', id, links }), [dispatch]);
+
+  const setCount = (id: string, count: Counts) => setCounts((all) => ({ ...all, [id]: { ...all[id], ...count } }));
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowLeft') go('previous');
@@ -74,7 +85,8 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
           aria-describedby={undefined}
           {...focus}
           onKeyDown={onKeyDown}
-          className="fixed inset-0 z-50 flex justify-center bg-background text-foreground outline-none"
+          // not higher: the shade of a panel lies on it
+          className="fixed inset-0 z-40 flex justify-center bg-background text-foreground outline-none"
         >
           <Primitive.Title className="sr-only">{t('tray.author', { username: item?.author ?? asked })}</Primitive.Title>
           {/* as wide as the frame can be, so that all of it is seen with what stands above and below it */}
@@ -136,11 +148,26 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
                 </>
               )}
             </div>
+
+            {story && (
+              <footer className="relative flex h-16 shrink-0 items-center px-1">
+                {item.own && (
+                  <Button variant="ghost" onClick={() => setPanel('viewers')}>
+                    {t('story.seen', { n: story.views ?? 0 })}
+                  </Button>
+                )}
+                {!item.own && <LikeButton {...likeOf(story)} onToggle={() => toggleLike(story)} />}
+              </footer>
+            )}
           </div>
           {/* the one of the page is behind the viewer */}
           <OfflineBanner />
         </Primitive.Content>
       </Primitive.Portal>
+      {/* beside the viewer and not in it, so that its arrow keys do not turn over */}
+      {story && panel === 'viewers' && (
+        <ViewersList story={story} onCount={(views) => setCount(story.id, { views })} onClose={() => setPanel(undefined)} />
+      )}
     </Primitive.Root>
   );
 }
