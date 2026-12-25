@@ -102,7 +102,8 @@ Tests are written first and seen to fail. If time runs out, T1–T5 already give
 ## Risks
 - Many tests of the other developer open `/reels` as an empty section (`waking-section`, `offline`, `create-choose`, `files`, `guest`). They will need an empty answer of the server; what they check must not become weaker.
 - `post.service.ts`, `post-card.tsx`, `posts/api.ts` and `choose-photos.tsx` belong to the other developer: his agreement comes before the code.
-- The date of the migration must be later than all others, also those of the chats: chosen when T1 starts.
+- Chats will change `post.service.ts`, `photo.service.ts`, `post-card.tsx` and `(main)/layout.tsx` too: our lines there stay few and in one block. Whoever merges second runs all tests.
+- Tests of Story videos fail on this computer (Edge 159, Intel Iris Xe) and pass on the other one (AMD Radeon). The cause must be known before the code of Reels.
 - Safari, Firefox and real phones were not tried with prepared videos (ADR-0014).
 - There is one day left. T1–T6 are the feature, T7 is the last thing to be made shorter.
 
@@ -110,3 +111,4 @@ Tests are written first and seen to fail. If time runs out, T1–T5 already give
 - 2026-12-25 — created as a draft before the approval of the spec.
 - 2026-12-25 18:46 UTC — approved by Habiba on the decision card («Ҳа, утверждаю spec, plan и CR-011»), with all 7 recommended answers. Code starts after 007 is finished and the other developer agrees to the changes in shared files.
 - 2026-12-25 18:47 UTC — the brief of the other developer agrees with the spec. The order of work follows it, nothing is left out: first the window with the caption and the first frame as the cover, sending and the Reels page (T1–T5), then the feed, the profile, likes and comments (T6), then choosing the cover and switching the sound off (012-AC3, 012-AC4 of T3), then T7. `features/posts` may be changed freely; for `schema.prisma`, `app.ts`, `server.ts`, `post.service.ts` and `features/stories` the list was sent and waits for an answer.
+- 2026-12-25 18:50 UTC — the other developer agreed to the list of shared files. The migration is `20261226120000_reels`. `photos` of a Reel keeps the cover, so a Reel in a chat is a picture at once. `prepare-video.ts` gets one optional parameter, nothing changes for Stories.
