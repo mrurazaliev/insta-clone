@@ -15,9 +15,6 @@ export type ChatInList = {
 // one part of the list, the chat with the newest message first
 export type ChatsPart = { chats: ChatInList[]; next: string | null };
 
-// someone to write to
-export type Person = { username: string; name: string; avatar: string | null };
-
 export type Message = {
   id: string;
   // its place in the chat
@@ -48,10 +45,6 @@ export const chatsApi = baseApi.injectEndpoints({
       infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
       query: ({ pageParam }) => (pageParam ? `chats?after=${encodeURIComponent(pageParam)}` : 'chats'),
     }),
-    getPeople: build.query<Person[], string>({
-      query: (text) => ({ url: 'chats/people', params: { text } }),
-      transformResponse: ({ people }: { people: Person[] }) => people,
-    }),
     // The open chat lives here: older parts and changes are put into it (use-chat.ts).
     getChat: build.query<Chat, string>({ query: chatWith, keepUnusedDataFor: 0 }),
     getOlder: build.query<Chat, { username: string; before: number }>({
@@ -72,7 +65,7 @@ export const chatsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetChatsInfiniteQuery, useGetChatQuery, useGetPeopleQuery, useMarkReadMutation, useSendMessageMutation } = chatsApi;
+export const { useGetChatsInfiniteQuery, useGetChatQuery, useMarkReadMutation, useSendMessageMutation } = chatsApi;
 
 // what the last answer said, without asking
 export const useLastNews = () => chatsApi.endpoints.getNews.useQueryState();

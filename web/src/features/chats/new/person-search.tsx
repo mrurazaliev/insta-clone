@@ -2,6 +2,8 @@
 
 import { Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useGetAccountQuery } from '@/shared/api/account-api';
+import { useSearchPeopleQuery, type Person } from '@/shared/api/search-api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useWaking } from '@/shared/lib/use-waking';
 import { cn } from '@/shared/lib/utils';
@@ -10,10 +12,10 @@ import { LoadError } from '@/shared/ui/load-error';
 import { Spinner } from '@/shared/ui/spinner';
 import { TextField } from '@/shared/ui/text-field';
 import { WakingMessage } from '@/shared/ui/waking-message';
-import { useGetPeopleQuery } from '../api';
 
 // not every letter that is typed quickly is a request
 const pause = 200;
+const longest = 64;
 
 type Props = {
   picked: string | null;
@@ -26,7 +28,7 @@ export function PersonSearch({ picked, onPick }: Props) {
   const t = useT();
   const [typed, setTyped] = useState('');
   // people are used to «@» before a username
-  const text = typed.trim().replace(/^@/, '');
+  const text = typed.trim().replace(/^@/, '').trim();
   const [asked, setAsked] = useState('');
 
   useEffect(() => {
@@ -43,6 +45,7 @@ export function PersonSearch({ picked, onPick }: Props) {
           setTyped(event.target.value);
           onPick(null);
         }}
+        maxLength={longest}
         autoFocus
         autoComplete="off"
         autoCapitalize="none"
@@ -55,14 +58,23 @@ export function PersonSearch({ picked, onPick }: Props) {
   );
 }
 
+// The common search also finds oneself and the middle of a username, and here they are not wanted (009-AC68).
+function suits({ username, name }: Person, text: string) {
+  const part = text.toLowerCase();
+  return username.startsWith(part) || name.toLowerCase().includes(part);
+}
+
 function Found({ text, picked, onPick }: Props & { text: string }) {
   const t = useT();
-  const { currentData: people, error, isError, isFetching, refetch } = useGetPeopleQuery(text);
+  const { currentData, error, isError, isFetching, refetch } = useSearchPeopleQuery(text);
+  const me = useGetAccountQuery().data?.username;
   const waking = useWaking(isFetching);
 
   if (isError && !isFetching) return <LoadError error={error} onRetry={refetch} className="min-h-0 py-4" />;
   if (waking) return <WakingMessage className="py-4 text-sm" />;
-  if (!people) return <Spinner className="mx-auto my-4" />;
+  if (!currentData || !me) return <Spinner className="mx-auto my-4" />;
+
+  const people = currentData.people.filter((person) => person.username !== me && suits(person, text));
   if (people.length === 0) {
     return (
       <p role="status" className="py-4 text-center text-sm text-muted-foreground">

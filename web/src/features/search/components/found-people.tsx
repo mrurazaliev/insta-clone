@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchPeopleQuery } from '@/shared/api/search-api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { Avatar } from '@/shared/ui/avatar';
 import { LoadState } from '@/shared/ui/load-state';
-import { useSearchPeopleQuery } from '../api';
 
 export function FoundPeople({ text }: { text: string }) {
   const t = useT();

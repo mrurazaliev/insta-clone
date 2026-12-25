@@ -9,7 +9,7 @@ const dialog = (page: Page) => page.getByRole('dialog', { name: 'New message' })
 const to = (page: Page) => dialog(page).getByRole('textbox', { name: 'To:' });
 const people = (page: Page) => dialog(page).getByRole('listitem');
 const chat = (page: Page) => dialog(page).getByRole('button', { name: 'Chat', exact: true });
-const search = '**/api/chats/people?*';
+const search = '**/api/search?*';
 
 const person = (username: string, name = '') => ({ username, name, avatar: null });
 
@@ -34,9 +34,28 @@ test('[009-AC68] people are found by the username and by the name, with a photo'
   await expect(dialog(page).getByText('No results')).toBeVisible();
 });
 
+test('[009-AC68] the middle of a username is not its beginning', async ({ page, browser }) => {
+  const boris = await newPerson(browser);
+  await page.goto('/messages');
+  await openNew(page);
+  await to(page).fill(boris.username);
+  await expect(people(page)).toHaveCount(1);
+  await to(page).fill(boris.username.slice(1));
+  await expect(dialog(page).getByText('No results')).toBeVisible();
+});
+
+test('[009-AC45] the search tells the username, the name and a link to the photo, and nothing else', async ({ page, browser }) => {
+  const boris = await newPerson(browser);
+  await page.goto('/messages');
+  await openNew(page);
+  const answer = page.waitForResponse(search);
+  await to(page).fill(boris.username);
+  expect(await (await answer).json()).toEqual({ people: [{ username: boris.username, name: '', avatar: null }], more: false });
+});
+
 test('[009-AC69] one is chosen, another takes the place, and the chat opens', async ({ page, browser }) => {
   const boris = await newPerson(browser);
-  await page.route(search, (route) => route.fulfill({ json: { people: [person('anna', 'Anna'), person(boris.username)] } }));
+  await page.route(search, (route) => route.fulfill({ json: { people: [person('anna', 'Anna'), person(boris.username, 'Barbara')], more: false } }));
   await page.goto('/messages');
   await openNew(page);
   await expect(chat(page)).toBeDisabled();
@@ -87,7 +106,7 @@ test('[009-AC71] the search is shown, an error has «Try again», the text stays
   await expect(to(page)).toHaveValue('anna');
 
   await page.unroute(search);
-  await page.route(search, (route) => route.fulfill({ json: { people: [person('anna')] } }));
+  await page.route(search, (route) => route.fulfill({ json: { people: [person('anna')], more: false } }));
   await again.click();
   await expect(people(page)).toHaveCount(1);
   await expect(to(page)).toHaveValue('anna');
@@ -118,7 +137,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`[009-AC68] the window can be read and fits, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.route(search, (route) =>
-      route.fulfill({ json: { people: [person('a'.repeat(30), 'W'.repeat(64)), ...Array.from({ length: 19 }, (_, i) => person(`anna${i}`, 'Anna'))] } }),
+      route.fulfill({ json: { people: [person('a'.repeat(30), 'W'.repeat(64)), ...Array.from({ length: 19 }, (_, i) => person(`anna${i}`, 'Anna'))], more: false } }),
     );
     for (const width of [360, 1920]) {
       await page.setViewportSize({ width, height: 640 });
