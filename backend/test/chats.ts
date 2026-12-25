@@ -17,3 +17,18 @@ export const chatOf = (one: Person, two: Person) => {
 };
 
 export const textsOf = async (one: Person, two: Person) => (await chatOf(one, two))?.messages.map(({ text }) => text) ?? [];
+
+export const readChat = (person: Person, name: string, query = '') => person.get(`/api/chats/with/${name}${query}`);
+export const changes = (person: Person, name: string, since: unknown) => person.get(`/api/chats/with/${name}/changes?since=${since}`);
+export const listChats = (person: Person, query = '') => person.get(`/api/chats${query}`);
+export const news = async (person: Person) => (await person.get('/api/chats/news')).body as { unread: number; mark: number };
+export const markRead = (person: Person, name: string, to: unknown) => person.put(`/api/chats/with/${name}/read`, { to });
+
+// Deleting through the site comes later; this is what it leaves in the database.
+export async function emptyMessage(id: string) {
+  const { chatId } = await prisma.message.findUniqueOrThrow({ where: { id } });
+  const { version } = await prisma.chat.update({ where: { id: chatId }, data: { version: { increment: 1 } } });
+  await prisma.message.update({ where: { id }, data: { text: null, deletedAt: new Date(), version } });
+  const last = await prisma.message.findFirst({ where: { chatId, deletedAt: null }, orderBy: { number: 'desc' } });
+  await prisma.chat.update({ where: { id: chatId }, data: { lastAt: last?.createdAt ?? null } });
+}
