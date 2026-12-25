@@ -1,5 +1,5 @@
-import { MyProfile } from '@/features/profile/components/my-profile';
+import { ProfileScreen } from '@/features/profile/components/profile-screen';
 
 export default function ProfilePage() {
-  return <MyProfile />;
+  return <ProfileScreen />;
 }

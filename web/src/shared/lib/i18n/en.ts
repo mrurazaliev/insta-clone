@@ -115,6 +115,11 @@ export const en = {
   'time.minutes': '{n}m',
   'time.hours': '{n}h',
   'time.days': '{n}d',
+    'profile.followers': 'Followers',
+  'profile.following': 'Following',
+  'profile.follow': 'Follow',
+  'profile.unfollow': 'Unfollow',
+  'profile.empty': 'No posts yet',
 };
 
 export type TextKey = keyof typeof en;

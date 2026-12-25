@@ -117,4 +117,9 @@ export const ru: Record<TextKey, string> = {
   'time.minutes': '{n} мин.',
   'time.hours': '{n} ч.',
   'time.days': '{n} дн.',
+    'profile.followers': 'Подписчики',
+  'profile.following': 'Подписки',
+  'profile.follow': 'Подписаться',
+  'profile.unfollow': 'Отписаться',
+  'profile.empty': 'Публикаций пока нет',
 };
