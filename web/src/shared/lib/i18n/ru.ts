@@ -122,4 +122,6 @@ export const ru: Record<TextKey, string> = {
   'profile.follow': 'Подписаться',
   'profile.unfollow': 'Отписаться',
   'profile.empty': 'Публикаций пока нет',
+    'profile.noFollowers': 'Подписчиков пока нет',
+  'profile.noFollowing': 'Подписок пока нет',
 };

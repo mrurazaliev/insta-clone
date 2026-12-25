@@ -17,6 +17,9 @@ export type Profile = {
 export type GridPost = { id: string; photo: string; photos: number };
 type GridPart = { posts: GridPost[]; next: string | null };
 
+
+export type Side = 'followers' | 'following';
+type PeoplePart = { people: { username: string; name: string }[]; next: string | null };
 const address = (username: string) => `profiles/${encodeURIComponent(username)}`;
 
 // my own profile is asked for without a username on /profile
@@ -32,6 +35,11 @@ export const profileApi = baseApi.injectEndpoints({
       infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
       query: ({ queryArg, pageParam }) =>
         `${address(queryArg)}/posts${pageParam ? `?after=${encodeURIComponent(pageParam)}` : ''}`,
+    }),
+        getPeople: build.infiniteQuery<PeoplePart, { username: string; side: Side }, string | null>({
+      infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
+      query: ({ queryArg: { username, side }, pageParam }) =>
+        `${address(username)}/${side}${pageParam ? `?after=${encodeURIComponent(pageParam)}` : ''}`,
     }),
     updateProfile: build.mutation<Profile, ProfileValues>({
       query: (body) => ({ url: 'profiles', method: 'PATCH', body }),
@@ -55,4 +63,10 @@ export const profileApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetProfileQuery, useGetGridInfiniteQuery, useUpdateProfileMutation, useFollowMutation } = profileApi;
+export const {
+  useGetProfileQuery,
+  useGetGridInfiniteQuery,
+  useGetPeopleInfiniteQuery,
+  useUpdateProfileMutation,
+  useFollowMutation,
+} = profileApi;

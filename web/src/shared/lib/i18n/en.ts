@@ -120,6 +120,8 @@ export const en = {
   'profile.follow': 'Follow',
   'profile.unfollow': 'Unfollow',
   'profile.empty': 'No posts yet',
+    'profile.noFollowers': 'No followers yet',
+  'profile.noFollowing': 'Not following anyone yet',
 };
 
 export type TextKey = keyof typeof en;
