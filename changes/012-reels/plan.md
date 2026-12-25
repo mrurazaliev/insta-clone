@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "012"
 spec: changes/012-reels/spec.md
 created: 2026-12-25
@@ -108,3 +108,4 @@ Tests are written first and seen to fail. If time runs out, T1–T5 already give
 
 ## Log
 - 2026-12-25 — created as a draft before the approval of the spec.
+- 2026-12-25 18:46 UTC — approved by Habiba on the decision card («Ҳа, утверждаю spec, plan и CR-011»), with all 7 recommended answers. Code starts after 007 is finished and the other developer agrees to the changes in shared files.

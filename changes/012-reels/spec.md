@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: L
 branch: work/2026-12-25-012-reels
 created: 2026-12-25
@@ -107,3 +107,4 @@ Reels — та же публикация, что и пост: у них общи
 ## Log
 
 - 2026-12-25 — created. Плагин `aw` не установлен, поэтому `aw:spec-reviewer` документ не проверял.
+- 2026-12-25 18:46 UTC — approved by Habiba on the decision card («Ҳа, утверждаю spec, plan и CR-011»), with all 7 recommended answers. Code starts after 007 is finished and the other developer agrees to the changes in shared files.
