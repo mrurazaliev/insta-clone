@@ -65,6 +65,7 @@ export async function tourOfStories(page: Page, account: string, language: Langu
 
   // the viewer of another person's Story
   await page.route('**/api/stories/*/like', serverError);
+  await page.route('**/api/stories/*/comments/*', serverError);
   await page.route('**/api/stories/*/comments*', (route) => {
     if (route.request().method() !== 'GET') return serverError(route);
     const comments = [longComment, 'ok'].map((text, i) => ({ id: `c${i}`, author: longName, text, createdAt: new Date().toISOString(), mayDelete: true }));

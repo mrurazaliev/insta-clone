@@ -166,11 +166,10 @@ test.describe('writing', () => {
     await expect(count(page, 2)).toBeVisible();
   });
 
-  test('[010-AC80] the number is right when a comment is sent while the next part loads', async ({ page }) => {
+  for (const counted of ['before', 'after']) test(`[010-AC80] the number is right when the next part was counted ${counted} a comment that is sent meanwhile`, async ({ page }) => {
     await fakeStories(page, { boris: 1 });
     const server = await fakeComments(page, 25);
     const held: Route[] = [];
-    // the server has counted the comments before the new one came
     await page.route('**/api/stories/*/comments?after=20', (route) => (held.length === 0 ? void held.push(route) : route.fallback()));
     await page.route('**/api/stories/*/comments', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 201, json: server.add('new') }) : route.fallback()));
     await openStill(page, 'boris');
@@ -179,11 +178,11 @@ test.describe('writing', () => {
     await comments(page).last().scrollIntoViewIfNeeded();
     await expect.poll(() => held.length).toBe(1);
 
-    const old = { count: 25, comments: server.all.slice(20), next: null };
+    const part = { count: counted === 'before' ? 25 : 26, comments: server.all.slice(20), next: null };
     await field(page).fill('new');
     await send(page).click();
     await expect(commentsPanel(page)).toHaveAccessibleName('Comments: 26');
-    await held[0]!.fulfill({ json: old });
+    await held[0]!.fulfill({ json: part });
 
     await expect(comments(page)).toHaveCount(26);
     await expect(commentsPanel(page)).toHaveAccessibleName('Comments: 26');
