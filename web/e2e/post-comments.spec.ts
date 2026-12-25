@@ -100,7 +100,8 @@ test.describe('the list', () => {
     await page.goto(`/p/${id}`);
 
     for (const text of texts) await expect(section(page).getByText(text, { exact: true })).toBeVisible();
-    await expect(comments(page).getByRole('paragraph').locator('*')).toHaveCount(0);
+    await expect(comments(page).locator('.whitespace-pre-wrap')).toHaveCount(texts.length);
+    await expect(comments(page).locator('.whitespace-pre-wrap *')).toHaveCount(0);
     expect(await page.evaluate(() => 'hacked' in window)).toBe(false);
   });
 });
