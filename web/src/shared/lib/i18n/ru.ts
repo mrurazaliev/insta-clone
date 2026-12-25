@@ -170,6 +170,8 @@ export const ru: Record<TextKey, string> = {
   'comment.count': 'Комментарии: {n}',
   'comment.field': 'Добавьте комментарий',
   'comment.send': 'Отправить',
+  'comment.placeholder': 'Добавьте комментарий…',
+  'comment.publish': 'Опубликовать',
   'comment.none': 'Комментариев пока нет. Напишите первый.',
   'comment.long': 'Не больше 2200 знаков',
   'comment.delete': 'Удалить комментарий',

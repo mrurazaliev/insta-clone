@@ -1,23 +1,19 @@
 'use client';
 
-import { Trash2 } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { showReactions, type Post } from '@/features/posts/api';
 import { errorData } from '@/shared/api/api-error';
-import { useLocale, useT } from '@/shared/lib/i18n/use-t';
-import { timeAgo } from '@/shared/lib/time-ago';
+import { useT } from '@/shared/lib/i18n/use-t';
 import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
 import { useWaking } from '@/shared/lib/use-waking';
 import { useAppDispatch } from '@/shared/store/hooks';
-import { Avatar } from '@/shared/ui/avatar';
-import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
 import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
-import { hideComment, showNewComment, useGetPostCommentsInfiniteQuery, type Comment } from '../api';
+import { hideComment, showNewComment, useGetPostCommentsInfiniteQuery } from '../api';
 import { CommentForm } from './comment-form';
+import { CommentItem } from './comment-item';
 import { commentsId } from './comments-place';
 import { DeleteComment } from './delete-comment';
 
@@ -35,11 +31,18 @@ export function Comments({ post: { id: postId, comments: known } }: { post: Post
   const section = useRef<HTMLElement>(null);
   // the comment that the person is asked about
   const [chosenId, setChosenId] = useState<string>();
+  // one's own comment that was just sent
+  const [sentId, setSentId] = useState<string>();
 
   const wantsMore = hasNextPage && furthest >= comments.length - 3 && !isFetching && !isError;
   useEffect(() => {
     if (wantsMore) void fetchNextPage();
   }, [wantsMore, fetchNextPage]);
+
+  // it is the first one, and the list can be scrolled far down
+  useEffect(() => {
+    if (sentId) list.current?.firstElementChild?.scrollIntoView({ block: 'nearest' });
+  }, [list, sentId]);
 
   // the list knows a newer number than the post
   useEffect(() => {
@@ -64,7 +67,13 @@ export function Comments({ post: { id: postId, comments: known } }: { post: Post
       <h2 id={`${commentsId}-title`} className="px-3 pt-3 text-sm font-semibold">
         {t('comment.count', { n: count ?? known })}
       </h2>
-      <CommentForm postId={postId} onSent={(comment) => dispatch(showNewComment(postId, comment))} />
+      <CommentForm
+        postId={postId}
+        onSent={(comment) => {
+          dispatch(showNewComment(postId, comment));
+          setSentId(comment.id);
+        }}
+      />
       {!data && isGone(error) ? (
         <p className="px-3 py-10 text-center text-sm">{t('post.unavailable')}</p>
       ) : (
@@ -97,36 +106,6 @@ export function Comments({ post: { id: postId, comments: known } }: { post: Post
         />
       )}
     </section>
-  );
-}
-
-function CommentItem({ comment, onDelete }: { comment: Comment; onDelete: () => void }) {
-  const { author, authorAvatar, text, createdAt, mayDelete } = comment;
-  const t = useT();
-  const [locale] = useLocale();
-  const [now] = useState(() => new Date());
-  const date = new Date(createdAt);
-
-  return (
-    <li className="flex items-start gap-1 py-2 pr-1 pl-3 text-sm">
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <Link href={`/${author}`} prefetch={false} className="flex min-w-0 items-center gap-2 rounded-sm font-semibold hover:underline">
-            <Avatar username={author} link={authorAvatar} className="size-8" />
-            <span className="truncate">{author}</span>
-          </Link>
-          <time dateTime={createdAt} title={date.toLocaleString(locale)} className="shrink-0 text-xs text-muted-foreground">
-            {timeAgo(date, now, locale)}
-          </time>
-        </div>
-        <p className="pl-10 wrap-anywhere whitespace-pre-wrap">{text}</p>
-      </div>
-      {mayDelete && (
-        <Button variant="ghost" size="icon" aria-label={t('comment.delete')} title={t('comment.delete')} onClick={onDelete} className="shrink-0">
-          <Trash2 aria-hidden className="size-4" />
-        </Button>
-      )}
-    </li>
   );
 }
 

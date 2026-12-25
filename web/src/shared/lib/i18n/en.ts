@@ -168,6 +168,8 @@ export const en = {
   'comment.count': 'Comments: {n}',
   'comment.field': 'Add a comment',
   'comment.send': 'Send',
+  'comment.placeholder': 'Add a comment…',
+  'comment.publish': 'Post',
   'comment.none': 'No comments yet. Write the first one.',
   'comment.long': 'No more than 2,200 characters',
   'comment.delete': 'Delete comment',

@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import { useChange } from '@/shared/api/use-change';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { sendOnEnter } from '@/shared/lib/send-on-enter';
 import { cleanText, isTooLong } from '@/shared/lib/text-rules';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
@@ -24,8 +25,10 @@ export function CommentForm({ postId, onSent }: { postId: string; onSent: (comme
   const text = cleanText(typed);
   const tooLong = isTooLong(typed);
   const isIdle = state === 'idle';
+  const maySend = !!text && !tooLong && isIdle;
 
   const send = async () => {
+    if (!maySend) return;
     setError(undefined);
     const requestId = requestIds.current.get(text) ?? crypto.randomUUID();
     requestIds.current.set(text, requestId);
@@ -42,29 +45,31 @@ export function CommentForm({ postId, onSent }: { postId: string; onSent: (comme
   };
 
   return (
-    <div className="flex flex-col gap-2 p-3">
-      <label htmlFor={id} className="text-sm text-muted-foreground">
-        {t('comment.field')}
-      </label>
+    <div className="flex flex-col gap-2 border-t px-3 py-2">
       <div className="flex items-end gap-2">
         <textarea
           ref={field}
-          id={id}
-          rows={2}
+          aria-label={t('comment.field')}
+          placeholder={t('comment.placeholder')}
+          rows={1}
+          enterKeyHint="send"
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
+          onKeyDown={(event) => sendOnEnter(event, send)}
           readOnly={!isIdle}
           aria-invalid={tooLong}
           aria-describedby={`${id}-error`}
-          className="min-w-0 flex-1 resize-none rounded-lg border bg-muted px-3 py-2 text-base outline-none read-only:opacity-60 focus-visible:ring-2 focus-visible:ring-ring"
+          className="field-sizing-content max-h-28 min-w-0 flex-1 resize-none rounded-lg bg-transparent px-2 py-1.5 text-base outline-none placeholder:text-muted-foreground read-only:opacity-60 focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <Button disabled={!text || tooLong || !isIdle} onClick={send}>
-          {t('comment.send')}
+        <Button variant="ghost" disabled={!maySend} onClick={send} className="px-2">
+          {t('comment.publish')}
         </Button>
       </div>
-      <p id={`${id}-error`} className="text-sm text-danger">
-        {tooLong && t('comment.long')}
-      </p>
+      {tooLong && (
+        <p id={`${id}-error`} className="text-sm text-danger">
+          {t('comment.long')}
+        </p>
+      )}
       <ChangeError error={error} failed="error.send" gone="post.unavailable" />
       {waking && <WakingMessage className="text-sm" />}
     </div>
