@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "023"
 spec: changes/023-comments-look/spec.md
 created: 2026-12-26
@@ -66,3 +66,4 @@ None: no new requests, no data, no packages.
 
 ## Log
 - 2026-12-26 — created.
+- 2026-12-26 — approved: автор в чате, «Утверждаю 023 и 024».

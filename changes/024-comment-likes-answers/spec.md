@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: M
 branch: work/2026-12-26-023-comments-look
 created: 2026-12-26
@@ -70,3 +70,4 @@ created: 2026-12-26
 ## Log
 
 - 2026-12-26 — created. Отдельно от 023: той не нужен сервер, и её можно сдать саму по себе.
+- 2026-12-26 — approved: автор в чате, «Утверждаю 023 и 024».

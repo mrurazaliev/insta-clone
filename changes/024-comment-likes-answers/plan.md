@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "024"
 spec: changes/024-comment-likes-answers/spec.md
 created: 2026-12-26
@@ -60,3 +60,4 @@ Modify: own block of `backend/prisma/schema.prisma`; `postComment.service.ts`, `
 
 ## Log
 - 2026-12-26 — created.
+- 2026-12-26 — approved: автор в чате, «Утверждаю 023 и 024».
