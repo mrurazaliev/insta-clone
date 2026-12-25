@@ -119,6 +119,80 @@ it('[005-AC68] every text about posts is in both languages, word for word', () =
   }
 });
 
+// spec 010, "Texts": those of other features are there too
+const storyTexts = {
+  'tray.own': ['Your story', 'Ваша Story'],
+  'tray.create': ['Create story', 'Создать Story'],
+  'tray.author': ["{username}'s stories", 'Stories автора {username}'],
+  'tray.label': ['Stories', 'Stories'],
+  'tray.failed': ["Couldn't load stories", 'Не удалось загрузить Stories'],
+  'newStory.title': ['New story', 'Новая Story'],
+  'newStory.drop': ['Drag a photo or video here', 'Перетащите сюда фото или видео'],
+  'create.select': ['Select from device', 'Выбрать на устройстве'],
+  'newStory.another': ['Another file', 'Другой файл'],
+  'newStory.mention': ['Mention', 'Упомянуть'],
+  'newStory.unmention': ['Remove @{username}', 'Убрать @{username}'],
+  'create.share': ['Share', 'Опубликовать'],
+  'auth.username': ['Username', 'Имя пользователя'],
+  'newStory.nobody': ['No such username', 'Такого имени нет'],
+  'newStory.tooManyMentions': ['No more than 10 mentions', 'Не больше 10 упоминаний'],
+  'newStory.type': [
+    '{file}: JPEG, PNG, WebP photos and MP4, MOV, WebM videos work',
+    '{file}: подойдут фото JPEG, PNG, WebP и видео MP4, MOV, WebM',
+  ],
+  'newStory.weight': ['{file}: the photo is over 10 MB', '{file}: фото больше 10 МБ'],
+  'newStory.pixels': ['{file}: the photo is over 50 megapixels', '{file}: фото больше 50 мегапикселей'],
+  'newStory.videoWeight': ['{file}: the video is over 200 MB', '{file}: видео больше 200 МБ'],
+  'newStory.videoLength': ['{file}: the video is longer than 60 seconds', '{file}: видео длиннее 60 секунд'],
+  'newStory.broken': ["{file}: couldn't open the file", '{file}: не удалось открыть'],
+  'newStory.oneFile': ['A story has one photo or video. We took the first one.', 'В одной Story одно фото или видео. Мы взяли первое.'],
+  'newStory.noVideo': [
+    "This browser can't prepare videos. Update it or choose a photo.",
+    'Этот браузер не может подготовить видео. Обновите его или выберите фото.',
+  ],
+  'newStory.noSound': [
+    "This browser can't prepare the sound. The story will have no sound.",
+    'Этот браузер не может подготовить звук. Story будет без звука.',
+  ],
+  'newStory.preparing': ['Preparing video… {n}%', 'Готовим видео… {n}%'],
+  'newStory.notPrepared': [
+    "Couldn't prepare the video. Try again or choose another one.",
+    'Не удалось подготовить видео. Попробуйте ещё раз или выберите другое.',
+  ],
+  'newStory.sending': ['Sharing…', 'Публикуем…'],
+  'story.previous': ['Previous', 'Предыдущая'],
+  'story.next': ['Next', 'Следующая'],
+  'story.pause': ['Pause', 'Пауза'],
+  'story.play': ['Play', 'Продолжить'],
+  'story.unmute': ['Unmute', 'Включить звук'],
+  'story.mute': ['Mute', 'Выключить звук'],
+  'action.close': ['Close', 'Закрыть'],
+  'story.like': ['Like', 'Нравится'],
+  'story.unlike': ['Unlike', 'Больше не нравится'],
+  'story.seen': ['Seen by {n}', 'Посмотрели: {n}'],
+  'story.likes': ['Likes: {n}', 'Нравится: {n}'],
+  'story.noViews': ['No views yet', 'Пока никто не посмотрел'],
+  'story.options': ['Story options', 'Действия со Story'],
+  'story.deleteQuestion': ["Delete story? You can't undo this.", 'Удалить Story? Вернуть её будет нельзя.'],
+  'story.unavailable': ['Story unavailable', 'Story недоступна'],
+  'story.failed': ["Couldn't load the story", 'Не удалось загрузить Story'],
+  'story.photo': ['Photo by {username}', 'Фото автора {username}'],
+  'story.video': ['Video by {username}', 'Видео автора {username}'],
+  'comment.count': ['Comments: {n}', 'Комментарии: {n}'],
+  'comment.field': ['Add a comment', 'Добавьте комментарий'],
+  'comment.send': ['Send', 'Отправить'],
+  'comment.none': ['No comments yet. Write the first one.', 'Комментариев пока нет. Напишите первый.'],
+  'comment.long': ['No more than 2,200 characters', 'Не больше 2200 знаков'],
+  'comment.delete': ['Delete comment', 'Удалить комментарий'],
+  'comment.deleteQuestion': ['Delete comment?', 'Удалить комментарий?'],
+} as const;
+
+it('[010-AC103] every text about Stories is in both languages, word for word', () => {
+  for (const [key, [english, russian]] of Object.entries(storyTexts)) {
+    expect([en[key as keyof typeof en], ru[key as keyof typeof ru]], key).toEqual([english, russian]);
+  }
+});
+
 it('[003-AC35] no text says the name of the original', () => {
   for (const text of [...Object.values(en), ...Object.values(ru)]) expect(text).not.toMatch(/instagram|инстаграм/i);
 });
