@@ -1,6 +1,6 @@
 import type { Route } from '@playwright/test';
 import { expect, test, webUrl, type Page } from './fixtures';
-import { choose, countChanges, deleteQuestion, openOwn, options, places, posts } from './own-post';
+import { choose, countChanges, deleteQuestion, emptyFeed, openOwn, options, places, posts } from './own-post';
 import { fakeFeed, madeUpPosts, publish } from './posts';
 
 const notDeleted = "Couldn't delete. Try again.";
@@ -57,6 +57,7 @@ test('[005-AC61] from its own page the person gets to Home', async ({ page, acco
   await press(page, 'Delete');
 
   await expect(page).toHaveURL('/');
+  await expect(emptyFeed(page)).toBeVisible();
   await expect(posts(page)).toHaveCount(0);
   await expect(page.getByRole('main')).toBeFocused();
   // not to a page that no longer exists
@@ -161,6 +162,7 @@ for (const place of places) {
 
     await expect(deleteQuestion(page)).toHaveCount(0);
     await expect(page).toHaveURL('/');
+    await expect(emptyFeed(page)).toBeVisible();
     await expect(posts(page)).toHaveCount(0);
   });
 }

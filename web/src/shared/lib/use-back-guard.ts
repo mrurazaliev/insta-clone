@@ -14,9 +14,11 @@ export function useBackGuard(onBack: () => boolean) {
   useEffect(() => {
     const onPopState = () => {
       if (!entered.current) return;
-      if (latest.current()) entered.current = false;
+      entered.current = false;
+      if (latest.current()) return;
       // the window stays: put its step back
-      else window.history.pushState(null, '');
+      entered.current = true;
+      window.history.pushState(null, '');
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);

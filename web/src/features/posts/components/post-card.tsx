@@ -7,12 +7,16 @@ import type { Post } from '../api';
 import { postTime } from '../post-time';
 import { PhotoCarousel, type Near } from './photo-carousel';
 import { PostCaption } from './post-caption';
+import { PostOptions } from './post-options';
 
 // `folded` keeps only two lines of a long caption.
 export function PostCard({ post, near, folded }: { post: Post; near: Near; folded?: boolean }) {
   return (
     <article className="mx-auto w-full max-w-[470px]">
-      <h2 className="truncate px-3 py-3 text-sm font-semibold">{post.author}</h2>
+      <header className="flex h-12 items-center justify-between gap-2 pr-1 pl-3">
+        <h2 className="truncate text-sm font-semibold">{post.author}</h2>
+        {post.own && <PostOptions post={post} />}
+      </header>
       <PhotoCarousel post={post} near={near} />
       <div className="flex flex-col items-start gap-1 px-3 py-3 text-sm">
         {post.caption && <PostCaption text={post.caption} folded={folded} />}

@@ -30,7 +30,8 @@ export function Feed() {
   return (
     <LoadState request={{ ...feed, isError: isError && !data }}>
       {() =>
-        posts.length === 0 ? (
+        // all shown posts can be deleted while the next part is on its way
+        posts.length === 0 && !hasNextPage ? (
           <Message text={t('empty.home.text')}>
             <CreateButton />
           </Message>

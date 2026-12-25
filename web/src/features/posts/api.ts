@@ -35,19 +35,49 @@ export const postsApi = baseApi.injectEndpoints({
     }),
     // `photos` are the ids of sent photos; the same `requestId` never makes a second post (ADR-0013)
     createPost: build.mutation<Post, NewPost>({ query: (body) => ({ url: 'posts', method: 'POST', body }) }),
+    updateCaption: build.mutation<Post, { id: string; caption: string }>({
+      query: ({ id, caption }) => ({ url: postAddress(id), method: 'PATCH', body: { caption } }),
+    }),
+    // a post that is already deleted is no error
+    deletePost: build.mutation<null, string>({ query: (id) => ({ url: postAddress(id), method: 'DELETE' }) }),
   }),
 });
 
-export const { useGetFeedInfiniteQuery, useGetPostQuery, useSendPhotoMutation, useCreatePostMutation } = postsApi;
+export const {
+  useGetFeedInfiniteQuery,
+  useGetPostQuery,
+  useSendPhotoMutation,
+  useCreatePostMutation,
+  useUpdateCaptionMutation,
+  useDeletePostMutation,
+} = postsApi;
 
-// These change the lists of posts on this tab without asking the server. A feature with a list of posts adds it here.
+// These change the posts shown on this tab without asking the server. A feature with a list of posts adds it here.
 
-export const showNewPost = (post: Post) => (dispatch: AppDispatch) => {
-  dispatch(
-    postsApi.util.updateQueryData('getFeed', undefined, ({ pages }) => {
-      // a repeated sending gives a post that can already be there
-      for (const part of pages) part.posts = part.posts.filter(({ id }) => id !== post.id);
-      pages[0]?.posts.unshift(post);
-    }),
-  );
+const changeFeed = (change: (pages: FeedPart[]) => void) => (dispatch: AppDispatch) => {
+  const apply = () => dispatch(postsApi.util.updateQueryData('getFeed', undefined, ({ pages }) => change(pages)));
+  apply();
+  // a part of the feed that is on its way will come back with the old list
+  void dispatch(postsApi.util.getRunningQueryThunk('getFeed', undefined))?.then(apply);
+};
+
+const removeFrom = (pages: FeedPart[], id: string) => {
+  for (const part of pages) part.posts = part.posts.filter((post) => post.id !== id);
+};
+
+export const showNewPost = (post: Post) =>
+  changeFeed((pages) => {
+    // a repeated sending gives a post that can already be there
+    removeFrom(pages, post.id);
+    pages[0]?.posts.unshift(post);
+  });
+
+export const hidePost = (id: string) => changeFeed((pages) => removeFrom(pages, id));
+
+export const showCaption = (id: string, caption: string) => (dispatch: AppDispatch) => {
+  const change = (post?: Post) => {
+    if (post) post.caption = caption;
+  };
+  dispatch(changeFeed((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
+  dispatch(postsApi.util.updateQueryData('getPost', id, change));
 };

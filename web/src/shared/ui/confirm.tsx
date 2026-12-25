@@ -13,12 +13,14 @@ type Props = {
   onCancel: () => void;
   // it is being done: another answer is not possible
   locked?: boolean;
+  // it was agreed to but has not begun: only «Cancel» is possible
+  waiting?: boolean;
   // what is happening, or an error
   children?: React.ReactNode;
 };
 
 // A question above everything else, open while it is rendered. Escape is «Cancel».
-export function Confirm({ question, action, onConfirm, onCancel, locked, children }: Props) {
+export function Confirm({ question, action, onConfirm, onCancel, locked, waiting, children }: Props) {
   const t = useT();
   const focus = useReturnFocus();
 
@@ -39,7 +41,7 @@ export function Confirm({ question, action, onConfirm, onCancel, locked, childre
                 {t('action.cancel')}
               </Button>
             </Primitive.Cancel>
-            <Button onClick={onConfirm} disabled={locked}>
+            <Button onClick={onConfirm} disabled={locked || waiting}>
               {action}
             </Button>
           </div>

@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { onlyPostsOf, publish } from './posts';
 
 export const posts = (page: Page) => page.getByRole('main').getByRole('article');
+export const emptyFeed = (page: Page) => page.getByText(/Share the first one/);
 export const options = (page: Page) => page.getByRole('button', { name: 'Post options' });
 export const editWindow = (page: Page) => page.getByRole('dialog', { name: 'Edit caption' });
 export const field = (page: Page) => editWindow(page).getByRole('textbox', { name: 'Caption' });

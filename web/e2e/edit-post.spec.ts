@@ -1,6 +1,6 @@
 import type { Route } from '@playwright/test';
 import { createAccount, expect, prefer, test, visitorAddress, webUrl, type Page } from './fixtures';
-import { choose, countChanges, discard, editWindow, field, openOwn, options, places, posts, save } from './own-post';
+import { choose, countChanges, discard, editWindow, emptyFeed, field, openOwn, options, places, posts, save } from './own-post';
 import { publish } from './posts';
 
 const notSaved = "Couldn't save. Try again.";
@@ -190,6 +190,7 @@ for (const place of places) {
     // there is nothing to lose any more
     await expect(editWindow(page)).toHaveCount(0);
     await expect(page).toHaveURL('/');
+    await expect(emptyFeed(page)).toBeVisible();
     await expect(posts(page)).toHaveCount(0);
   });
 }
