@@ -16,6 +16,7 @@ import postRouter from './routes/post.routes.js';
 import { reactionRouter } from './routes/reaction.routes.js';
 import exploreRouter from './routes/explore.routes.js';
 import searchRouter from './routes/search.routes.js';
+import reelFileRouter from './routes/reelFile.routes.js';
 import { storyRouter } from './routes/story.routes.js';
 import storyFileRouter from './routes/storyFile.routes.js';
 import trayRouter from './routes/tray.routes.js';
@@ -44,6 +45,7 @@ export function createApp() {
   app.use('/api/photos', requireAccount, limits.requestsPerAccount, photoRouter);
   app.use('/api/story-files', requireAccount, limits.requestsPerAccount, storyFileRouter);
   app.use('/api/avatar', requireAccount, limits.requestsPerAccount, avatarRouter);
+  app.use('/api/reel-files', requireAccount, limits.requestsPerAccount, reelFileRouter);
   // every other body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
 

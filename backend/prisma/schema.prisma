@@ -52,6 +52,7 @@ model Account {
   comments     StoryComment[]
   postLikes    PostLike[]
   postComments PostComment[]
+  reelFiles    ReelFile[]
 }
 
 model Session {
@@ -88,6 +89,10 @@ model Post {
   photos    Photo[]
   likes     PostLike[]
   comments  PostComment[]
+
+  // a Reel is a post with a video (012)
+  kind      PostKind   @default(photo)
+  reelFiles ReelFile[]
 
   @@unique([authorId, requestId])
   @@index([createdAt, id])
@@ -208,4 +213,28 @@ model PostComment {
 
   @@unique([authorId, requestId])
   @@index([postId, createdAt])
+}
+
+enum PostKind {
+  photo
+  video
+}
+
+// The video of a Reel and its cover. They are sent before the Reel, like photos before a post (ADR-0013).
+model ReelFile {
+  id        String   @id @default(uuid(7))
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id])
+  kind      PostKind // the photo is the cover
+  fileKey   String
+  smallKey  String? // of a cover, up to 480 px wide, for grids
+  hasSound  Boolean  @default(false) // of a video
+  ready     Boolean  @default(false) // everything is saved
+  createdAt DateTime @default(now())
+  postId    String?
+  post      Post?    @relation(fields: [postId], references: [id])
+
+  @@unique([postId, kind])
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
 }
