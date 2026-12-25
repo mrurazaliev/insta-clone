@@ -30,6 +30,9 @@ import { ViewersList } from './viewers-list';
 
 type Direction = 'next' | 'previous';
 
+// White on a shade that is dark enough for a white photo. Presses beside its buttons reach the frame under it.
+const overFrame = 'pointer-events-none absolute inset-x-0 z-10 from-black/70 via-black/60 via-45% to-transparent px-1 text-white scheme-dark';
+
 type Counts = Pick<Partial<Story>, 'views' | 'comments'>;
 
 type Props = {
@@ -136,9 +139,12 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
           className="fixed inset-0 z-40 flex justify-center bg-background text-foreground outline-none"
         >
           <Primitive.Title className="sr-only">{t('tray.author', { username: item?.author ?? asked })}</Primitive.Title>
-          {/* as wide as the frame can be, so that all of it is seen with what stands above and below it */}
-          <div className="flex w-[min(100vw,calc((100dvh-8rem)*9/16))] flex-col md:w-[min(calc(100vw-8rem),calc((100dvh-8rem)*9/16))]">
-            <header className="flex h-16 shrink-0 flex-col justify-end px-1">
+          {/* As high as the screen. What the frame, always 9:16, leaves free has the colour of the Story. */}
+          <div
+            style={{ backgroundColor: item?.story.color }}
+            className="relative flex h-dvh w-full items-center justify-center md:w-[min(calc(100vw-8rem),calc(100dvh*9/16))]"
+          >
+            <header className={cn(overFrame, 'top-0 bg-linear-to-b pt-2 pb-16')}>
               {item && (
                 <Bars
                   total={ofAuthor.length}
@@ -150,7 +156,8 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
                   onEnd={() => go('next')}
                 />
               )}
-              <div className="flex h-14 items-center gap-2 pl-2 text-sm">
+              {/* the cross of a phone stands at the end of this row */}
+              <div className="flex h-14 items-center gap-2 pr-10 pl-2 text-sm md:pr-0">
                 {item && (
                   <>
                     <Avatar username={item.author} link={item.authorAvatar} letter className="size-8 font-semibold" />
@@ -158,7 +165,7 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
                     <StoryTime key={item.story.id} createdAt={item.story.createdAt} />
                   </>
                 )}
-                <div className="ml-auto flex shrink-0">
+                <div className="pointer-events-auto ml-auto flex shrink-0">
                   {item?.story.kind === 'video' && (
                     <IconButton label={t(muted ? 'story.unmute' : 'story.mute')} onClick={toggleMuted}>
                       {muted ? <VolumeX aria-hidden className="size-5" /> : <Volume2 aria-hidden className="size-5" />}
@@ -170,52 +177,62 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
                     </IconButton>
                   )}
                   {item?.own && <StoryOptions id={item.story.id} onBusy={setBusy} onDeleted={onDeleted} />}
-                  <IconButton label={t('action.close')} onClick={onClose}>
-                    <X aria-hidden className="size-5" />
-                  </IconButton>
                 </div>
               </div>
             </header>
+            <IconButton
+              label={t('action.close')}
+              onClick={onClose}
+              className="absolute top-4.5 right-1 z-10 max-md:scheme-dark max-md:text-white md:fixed md:right-4"
+            >
+              <X aria-hidden className="size-5" />
+            </IconButton>
 
-            <div className="relative">
-              {item ? (
-                <StoryFrame color={item.story.color} className="md:rounded-lg">
+            {item ? (
+              <>
+                <StoryFrame color={item.story.color} className="w-[min(100%,calc(100dvh*9/16))] text-foreground scheme-dark">
                   {/* the next one of the same author loads behind the open one (010-AC62) */}
                   {items.slice(open, open + 2).map((near) => (
                     <StoryMedia key={near.story.id} item={near} open={near === item} onLinks={onLinks} onGone={onGone} onReady={setReady} />
                   ))}
-                  <PressArea onHold={setHeld} onPress={go} />
                 </StoryFrame>
-              ) : step.kind === 'unavailable' ? (
-                <Message text={t('story.unavailable')}>
-                  {isPage && <Button onClick={onClose}>{t('action.home')}</Button>}
-                </Message>
-              ) : (
-                <LoadState request={request}>{() => null}</LoadState>
-              )}
-              {items.length > 0 && (
-                <>
-                  <SideButton label={t('story.previous')} onClick={() => go('previous')} className="left-2 md:-left-12">
-                    <ChevronLeft aria-hidden className="size-5" />
-                  </SideButton>
-                  <SideButton label={t('story.next')} onClick={() => go('next')} className="right-2 md:-right-12">
-                    <ChevronRight aria-hidden className="size-5" />
-                  </SideButton>
-                </>
-              )}
-            </div>
+                <PressArea onHold={setHeld} onPress={go} />
+              </>
+            ) : (
+              <div className="flex size-full items-center justify-center bg-background text-foreground scheme-dark">
+                {step.kind === 'unavailable' ? (
+                  <Message text={t('story.unavailable')}>
+                    {isPage && <Button onClick={onClose}>{t('action.home')}</Button>}
+                  </Message>
+                ) : (
+                  <LoadState request={request}>{() => null}</LoadState>
+                )}
+              </div>
+            )}
+            {items.length > 0 && (
+              <>
+                <SideButton label={t('story.previous')} onClick={() => go('previous')} className="left-2 md:-left-12">
+                  <ChevronLeft aria-hidden className="size-5" />
+                </SideButton>
+                <SideButton label={t('story.next')} onClick={() => go('next')} className="right-2 md:-right-12">
+                  <ChevronRight aria-hidden className="size-5" />
+                </SideButton>
+              </>
+            )}
 
             {story && (
-              <footer className="relative flex h-16 shrink-0 items-center px-1">
-                {item.own && (
-                  <Button variant="ghost" onClick={() => setPanel('viewers')}>
-                    {t('story.seen', { n: story.views ?? 0 })}
+              <footer className={cn(overFrame, 'bottom-0 bg-linear-to-t pt-16')}>
+                <div className="relative flex h-16 items-center px-1 [&_button]:pointer-events-auto">
+                  {item.own && (
+                    <Button variant="ghost" onClick={() => setPanel('viewers')}>
+                      {t('story.seen', { n: story.views ?? 0 })}
+                    </Button>
+                  )}
+                  <Button variant="ghost" onClick={() => setPanel('comments')}>
+                    {t('comment.count', { n: story.comments })}
                   </Button>
-                )}
-                <Button variant="ghost" onClick={() => setPanel('comments')}>
-                  {t('comment.count', { n: story.comments })}
-                </Button>
-                {!item.own && <LikeButton {...likeOf(story)} onToggle={() => toggleLike(story)} />}
+                  {!item.own && <LikeButton {...likeOf(story)} onToggle={() => toggleLike(story)} />}
+                </div>
               </footer>
             )}
           </div>
@@ -281,7 +298,7 @@ function StoryTime({ createdAt }: { createdAt: string }) {
   const date = new Date(createdAt);
 
   return (
-    <time dateTime={createdAt} title={date.toLocaleString(locale)} className="shrink-0 text-muted-foreground">
+    <time dateTime={createdAt} title={date.toLocaleString(locale)} className="shrink-0">
       {timeAgo(date, now, locale)}
     </time>
   );
@@ -290,7 +307,7 @@ function StoryTime({ createdAt }: { createdAt: string }) {
 // a longer press holds the Story and does not turn over
 const shortPress = 300;
 
-// The whole frame: a press on its left part leads back, on its right part on.
+// The whole screen of a phone, the frame elsewhere: a press on its left part leads back, on its right part on.
 function PressArea({ onHold, onPress }: { onHold: (held: boolean) => void; onPress: (direction: Direction) => void }) {
   const pressedAt = useRef(0);
 

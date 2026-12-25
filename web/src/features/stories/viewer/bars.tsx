@@ -37,7 +37,7 @@ const PhotoBar = ({ running, onEnd }: Time) => <Bar share={useProgress(running, 
 const VideoBar = ({ running, video, onEnd }: Time) => <Bar share={useVideoProgress(video, running, onEnd)} />;
 
 const Bar = ({ share }: { share: number }) => (
-  <span data-bar className="h-0.5 min-w-0 flex-1 overflow-hidden rounded-full bg-foreground/30">
-    <span className="block h-full bg-foreground" style={{ width: `${share * 100}%` }} />
+  <span data-bar className="h-0.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/40">
+    <span className="block h-full bg-white" style={{ width: `${share * 100}%` }} />
   </span>
 );

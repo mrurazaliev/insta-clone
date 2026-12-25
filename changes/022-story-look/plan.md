@@ -38,7 +38,7 @@ Site: `shared/ui/avatar.tsx`, `app/(main)/page.tsx`, `features/stories/api.ts`, 
 - [x] T1 — The server gives links to avatars in the row, the Stories, the comments and the viewers · AC: 022-AC7 · files: backend services and tests above
 - [x] T2 — Avatars or letters in the row, the viewer, the comments and the list of viewers · AC: 022-AC5, 022-AC6 · files: shared/ui/avatar.tsx, features/stories/api.ts, tray/, viewer/, e2e helpers, e2e/story-look.spec.ts
 - [x] T3 — The row stands above the feed · AC: 022-AC8 · files: app/(main)/page.tsx, tray/tray.tsx, e2e/story-look.spec.ts
-- [ ] T4 — The frame in full height, everything over it, readable on any photo · AC: 022-AC1, 022-AC2, 022-AC3, 022-AC4, 022-AC9 · files: viewer/, e2e/story-look.spec.ts
+- [x] T4 — The frame in full height, everything over it, readable on any photo · AC: 022-AC1, 022-AC2, 022-AC3, 022-AC4, 022-AC9 · files: viewer/, e2e/story-look.spec.ts
 
 ## Coverage matrix
 
@@ -61,3 +61,6 @@ After T4: the whole browser run, screenshots for the user.
 ## Log
 
 - 2026-12-26 — created.
+- 2026-12-26 — T1: tests of 010 on the server (tray, readStories, storyComments, storyViews) know the new shape of the answers; what they check is the same. Three files broke off with the Windows crash 0xC0000409 and passed when run alone (60 tests). `files.test.ts` needs the keys of the storage and was not run here.
+- 2026-12-26 — T2: two tests of 010 in `e2e/story-likes.spec.ts` expect the first letter before a name in the list of viewers. The letter is hidden from screen readers.
+- 2026-12-26 — whole browser run before the join with 33866a4: 622 passed, 10 failed. Two were the letter above and pass now. Eight are not in the files of 022: seven are corrected in 33866a4 by the word of the lead, `[002-AC8] /register` met the loading screen, which has the same name. They are run again after the join.
