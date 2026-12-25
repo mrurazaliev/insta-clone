@@ -8,7 +8,7 @@ import type { Profile } from '../api';
 export function ProfileHeader({ profile, children }: { profile: Profile; children: React.ReactNode }) {
   const t = useT();
   const numbers = [
-    { label: t('profile.posts'), value: 0 },
+    { label: t('profile.posts'), value: profile.posts },
     { label: t('profile.followers'), value: profile.followers },
     { label: t('profile.following'), value: profile.following },
   ];

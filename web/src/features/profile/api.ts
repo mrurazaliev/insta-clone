@@ -5,12 +5,17 @@ export type Profile = {
   username: string;
   name: string;
   bio: string;
+  posts: number;
   followers: number;
   following: number;
   // whether I follow this person
   followed: boolean;
   mine: boolean;
 };
+
+// the link to the small first photo works for 15 minutes, `photos` is how many there are
+export type GridPost = { id: string; photo: string; photos: number };
+type GridPart = { posts: GridPost[]; next: string | null };
 
 const address = (username: string) => `profiles/${encodeURIComponent(username)}`;
 
@@ -22,6 +27,11 @@ export const profileApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getProfile: build.query<Profile, string | undefined>({
       query: (username) => (username ? address(username) : 'profiles'),
+    }),
+    getGrid: build.infiniteQuery<GridPart, string, string | null>({
+      infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
+      query: ({ queryArg, pageParam }) =>
+        `${address(queryArg)}/posts${pageParam ? `?after=${encodeURIComponent(pageParam)}` : ''}`,
     }),
     updateProfile: build.mutation<Profile, ProfileValues>({
       query: (body) => ({ url: 'profiles', method: 'PATCH', body }),
@@ -45,4 +55,4 @@ export const profileApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetProfileQuery, useUpdateProfileMutation, useFollowMutation } = profileApi;
+export const { useGetProfileQuery, useGetGridInfiniteQuery, useUpdateProfileMutation, useFollowMutation } = profileApi;
