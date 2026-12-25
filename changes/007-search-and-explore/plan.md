@@ -37,9 +37,9 @@ Refusals: `bad_request` (empty or longer than 64), `login_required`, `too_many_r
 ## Tasks
 - [x] T1 — Server: search · AC: 007-AC1, 007-AC2, 007-AC3, 007-AC13, 007-AC14 · files: backend/src/services/search.service.ts, backend/src/controllers/search.controller.ts, backend/src/routes/search.routes.ts, backend/src/validation/search.schema.ts, backend/src/app.ts, backend/test/search.test.ts
 - [x] T2 — Server: Explore · AC: 007-AC8, 007-AC9, 007-AC10, 007-AC13, 007-AC14 · files: backend/src/controllers/explore.controller.ts, backend/src/routes/explore.routes.ts, backend/src/services/post.service.ts, backend/src/app.ts, backend/test/explore.test.ts
-- [ ] T3 — Site: the search page · AC: 007-AC1, 007-AC2, 007-AC4, 007-AC5, 007-AC6, 007-AC7 · files: web/src/features/search/api.ts, web/src/features/search/components/search-screen.tsx, web/src/app/(main)/search/page.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/search.spec.ts
-- [ ] T4 — Site: the Explore page · AC: 007-AC8, 007-AC9, 007-AC10, 007-AC11, 007-AC12 · files: web/src/features/explore/api.ts, web/src/features/explore/components/explore-screen.tsx, web/src/app/(main)/explore/page.tsx, web/e2e/explore.spec.ts, web/e2e/section.spec.ts, web/e2e/waking-section.spec.ts
-- [ ] T5 — Both languages and themes, widths, keyboard · AC: 007-AC15 · files: web/e2e/search-look.spec.ts
+- [x] T3 — Site: the search page · AC: 007-AC1, 007-AC2, 007-AC4, 007-AC5, 007-AC6, 007-AC7 · files: web/src/features/search/api.ts, web/src/features/search/components/search-screen.tsx, web/src/features/search/components/found-people.tsx, web/src/app/(main)/search/page.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/discovery.ts, web/e2e/search.spec.ts
+- [x] T4 — Site: the Explore page · AC: 007-AC8, 007-AC9, 007-AC10, 007-AC11, 007-AC12 · files: web/src/features/explore/api.ts, web/src/features/explore/components/explore-screen.tsx, web/src/app/(main)/explore/page.tsx, web/e2e/discovery.ts, web/e2e/explore.spec.ts, web/e2e/section.spec.ts, web/e2e/waking-section.spec.ts
+- [x] T5 — Both languages and themes, widths, keyboard · AC: 007-AC15 · files: web/e2e/search-look.spec.ts
 
 Tests are written first and seen to fail. After T5: all checks, screenshots, `evidence.md`, the delta to `specs/`, the text of the pull request.
 

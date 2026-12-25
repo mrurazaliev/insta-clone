@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { fakeExplore } from './discovery';
 import { sections } from './sections';
 import { openAsking, sleepingServer, wakingText, type Sleep } from './sleeping-server';
 
@@ -147,6 +148,8 @@ test('[003-AC15] «Try again» starts the wait anew', async ({ page }) => {
 });
 
 test('[003-AC20] [003-AC41] without internet «No internet» is said, and the section loads by itself when it returns', async ({ page, context }) => {
+  // an answer without posts, once the server is awake
+  await fakeExplore(page, 0);
   const server = await sleepingServer(page);
   await openAsking(page, '/explore');
   await page.clock.fastForward(5 * seconds);
