@@ -1,9 +1,11 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
+import { olderThan, toPart } from '../lib/parts.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import { isId } from '../validation/parse.js';
-import type { NewPost, PlaceInFeed } from '../validation/post.schema.js';
+import type { Place } from '../validation/place.js';
+import type { NewPost } from '../validation/post.schema.js';
 import { fileLink } from './file.service.js';
 
 const postsPerHour = 20;
@@ -66,26 +68,17 @@ export async function createPost(authorId: string, { requestId, photos, ...data 
   return { post: await toPost(saved, authorId), isNew };
 }
 
-// Posts from the newest to the oldest. The next part starts after the last post that was shown,
-// so posts that appear or disappear meanwhile change nothing in it.
-export async function readFeed(viewerId: string, after: PlaceInFeed) {
-  const older: Prisma.PostWhereInput = after
-    ? { OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }] }
-    : {};
+// Posts from the newest to the oldest.
+export async function readFeed(viewerId: string, after: Place) {
   const found = await prisma.post.findMany({
-    where: { AND: [available, older] },
+    where: { AND: [available, olderThan(after)] },
     select: postFields,
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    // one more shows whether there is a next part
     take: postsInPart + 1,
   });
 
-  const shown = found.slice(0, postsInPart);
-  const last = shown.at(-1);
-  return {
-    posts: await Promise.all(shown.map((post) => toPost(post, viewerId))),
-    next: last && found.length > postsInPart ? `${last.createdAt.toISOString()}_${last.id}` : null,
-  };
+  const { shown, next } = toPart(found, postsInPart, ({ id }) => id);
+  return { posts: await Promise.all(shown.map((post) => toPost(post, viewerId))), next };
 }
 
 export async function readPost(viewerId: string, id: string) {

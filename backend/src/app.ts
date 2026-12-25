@@ -11,7 +11,7 @@ import feedRouter from './routes/feed.routes.js';
 import healthRouter from './routes/health.routes.js';
 import photoRouter from './routes/photo.routes.js';
 import postRouter from './routes/post.routes.js';
-import storyRouter from './routes/story.routes.js';
+import { storyRouter } from './routes/story.routes.js';
 import storyFileRouter from './routes/storyFile.routes.js';
 import trayRouter from './routes/tray.routes.js';
 
@@ -49,7 +49,7 @@ export function createApp() {
   app.use('/api/account', accountRouter);
   app.use('/api/feed', feedRouter);
   app.use('/api/posts', postRouter);
-  app.use('/api/stories', storyRouter);
+  app.use('/api/stories', storyRouter(limits));
   app.use('/api/tray', trayRouter);
 
   // These two must come AFTER all routes

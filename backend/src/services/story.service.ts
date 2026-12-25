@@ -155,6 +155,33 @@ export async function readStories(viewerId: string, author: string) {
   return { author: account.username, own, stories: stories.map((story) => toStory(story, viewerId)) };
 }
 
+// A Story that can still be liked and discussed, whether the person has seen it or not (010-AC68).
+const oneStory = (id: string) =>
+  ({ where: { AND: [available(), { id }] }, select: { id: true, authorId: true } }) satisfies Prisma.StoryFindFirstArgs;
+
+export async function findStory(id: string) {
+  const story = isId(id) && (await prisma.story.findFirst(oneStory(id)));
+  if (!story) throw new ApiError('not_found');
+  return story;
+}
+
+// What a person adds to a Story. Deleting the Story waits for it, or it finds the Story gone:
+// nothing can be left behind a deleted one (010-AC92).
+export function onStory<T>(
+  personId: string,
+  id: string,
+  work: (tx: Prisma.TransactionClient, story: { id: string; authorId: string }) => Promise<T>,
+) {
+  if (!isId(id)) throw new ApiError('not_found');
+
+  return lockAccount(personId, async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM "Story" WHERE id = ${id} FOR SHARE`;
+    const story = await tx.story.findFirst(oneStory(id));
+    if (!story) throw new ApiError('not_found');
+    return work(tx, story);
+  });
+}
+
 // Links to the files of one Story for 15 minutes. A Story that was seen gets no new ones (ADR-0015).
 export async function readLinks(viewerId: string, id: string) {
   const story =

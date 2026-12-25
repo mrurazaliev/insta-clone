@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { username } from './auth.schema.js';
+import { time } from './place.js';
 
 export const storyFileSchema = z.object({ kind: z.enum(['photo']) });
 
@@ -20,8 +21,6 @@ export type NewStory = z.infer<typeof newStorySchema>;
 
 // a name that no account can have is answered like one that nobody has (010-AC58)
 export const authorSchema = z.object({ author: z.string() });
-
-const time = z.iso.datetime().transform((text) => new Date(text));
 
 // A place in the row, as `next` gives it: when the first part was read, then the time and the author
 // of the last circle that was shown.
