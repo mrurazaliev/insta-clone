@@ -103,6 +103,7 @@ const postTexts = {
   'post.photo': ['Photo {n} of {total} by {username}', 'Фото {n} из {total}, автор {username}'],
   'post.photoFailed': ["Couldn't load the photo", 'Не удалось загрузить фото'],
   'feed.end': ["You're all caught up", 'Вы посмотрели все публикации'],
+  'empty.home.text': ['New posts will show up here. Share the first one.', 'Здесь появятся новые публикации. Выложите первую.'],
   'action.cancel': ['Cancel', 'Отмена'],
   'action.discard': ['Discard', 'Сбросить'],
   'action.delete': ['Delete', 'Удалить'],

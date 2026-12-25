@@ -1,10 +1,14 @@
 import { expect, prefer, test, type Locator, type Page } from './fixtures';
 import { lowContrast } from './contrast';
+import { fakeFeed } from './posts';
 import { sections } from './sections';
 
 const account = '**/api/account';
 const answer = { username: 'anna', locale: 'en', theme: 'device' };
+const emptyHome = /^(New posts will show up here|Здесь появятся новые публикации)/;
 const widths = [360, 414, 767, 768, 1024, 1279, 1280, 1920];
+
+const button = (page: Page) => page.getByRole('main').getByRole('link');
 
 async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
   await prefer(page.request, { [name]: value });
@@ -13,12 +17,13 @@ async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
 async function openSection(page: Page, path: string) {
   await page.goto(path);
   // the empty screen is the one with the most text
-  await expect(page.getByRole('main').getByRole('link')).toBeVisible();
+  await expect(path === '/' ? page.getByText(emptyHome) : button(page)).toBeVisible();
 }
 
 test('[001-AC7] no screen scrolls sideways from 360 to 1920 px', async ({ page }) => {
   test.setTimeout(120_000);
   await page.route(account, (route) => route.fulfill({ status: 200, json: answer }));
+  await fakeFeed(page, []);
 
   for (const language of ['en', 'ru']) {
     await setCookie(page, 'locale', language);
@@ -39,6 +44,7 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
   test.setTimeout(120_000);
   let up = true;
   await page.route(account, (route) => route.fulfill(up ? { status: 200, json: answer } : { status: 503, json: { code: 'service_unavailable' } }));
+  const feed = await fakeFeed(page, []);
   const check = async (screen: string) => expect(await lowContrast(page), screen).toEqual([]);
 
   const checkHovered = async (button: Locator, screen: string) => {
@@ -62,11 +68,12 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
     for (const width of [360, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       up = true;
+      feed.fails = false;
 
       for (const section of sections) {
         await openSection(page, section.path);
         await check(`${section.path} ${theme} ${width}`);
-        await checkHovered(page.getByRole('main').getByRole('link'), `hovered button of ${section.path} ${theme} ${width}`);
+        if (section.path !== '/') await checkHovered(button(page), `hovered button of ${section.path} ${theme} ${width}`);
       }
 
       await page.getByRole('button', { name: 'More' }).click();
@@ -82,6 +89,7 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
       await page.context().setOffline(false);
 
       up = false;
+      feed.fails = true;
       await page.goto('/');
       await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
       await check(`load error ${theme} ${width}`);
@@ -143,7 +151,7 @@ test('[001-AC16] the menu «More» with its error is readable in both themes', a
 
   for (const theme of ['light', 'dark']) {
     await setCookie(page, 'theme', theme);
-    await openSection(page, '/');
+    await openSection(page, '/reels');
     await page.getByRole('button', { name: 'More' }).click();
     await page.getByRole('menuitem', { name: 'Log out' }).click();
     await expect(page.getByRole('alert').filter({ hasText: "Couldn't log out" })).toBeVisible();

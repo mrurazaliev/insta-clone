@@ -1,5 +1,5 @@
-import type { APIRequestContext } from '@playwright/test';
-import { webUrl } from './fixtures';
+import type { APIRequestContext, Page } from '@playwright/test';
+import { filesUrl, webUrl } from './fixtures';
 import { png } from './pictures';
 
 type Shape = 'square' | 'portrait' | 'landscape';
@@ -28,3 +28,51 @@ export async function publish(request: APIRequestContext, { caption = 'a quiet e
   if (res.status() !== 201) throw new Error(`a post was answered ${res.status()}`);
   return (await res.json()) as Post;
 }
+
+const day = 24 * 60 * 60_000;
+
+// A post that only the page knows: for tests that need a feed of their own.
+export const madeUpPost = (n: number, changes: Partial<Post> = {}): Post => ({
+  id: `post-${n}`,
+  author: 'anna',
+  own: false,
+  shape: 'portrait',
+  caption: `caption ${n}`,
+  createdAt: new Date(Date.now() - day).toISOString(),
+  photos: [`${filesUrl}/files/photo-${n}`],
+  ...changes,
+});
+
+export const madeUpPosts = (count: number) => Array.from({ length: count }, (_, i) => madeUpPost(i + 1));
+
+// Answers for the feed as the server does, from this list of posts, and for the storage. The test can change the list.
+export async function fakeFeed(page: Page, posts: Post[]) {
+  const feed = {
+    posts,
+    // the places the page has asked for: '' is the beginning
+    asked: [] as string[],
+    // the photos it has asked for, in order
+    photos: [] as string[],
+    fails: false,
+  };
+
+  await page.route('**/api/feed*', async (route) => {
+    const after = new URL(route.request().url()).searchParams.get('after') ?? '';
+    feed.asked.push(after);
+    if (feed.fails) return route.fulfill({ status: 500, json: { code: 'server_error' } });
+    // a deleted post keeps its place, as its time does on the server
+    const start = after ? Number(after) : Infinity;
+    const older = feed.posts.filter((post) => place(post) < start);
+    const part = older.slice(0, 10);
+    await route.fulfill({ json: { posts: part, next: older.length > 10 ? String(place(part.at(-1)!)) : null } });
+  });
+  await page.route(`${filesUrl}/**`, async (route) => {
+    feed.photos.push(new URL(route.request().url()).pathname.replace('/files/', ''));
+    await route.fulfill({ contentType: 'image/png', body: png(8, 10) });
+  });
+
+  return feed;
+}
+
+// post-1 is the newest
+const place = (post: Post) => 1000 - Number(post.id.replace('post-', ''));

@@ -86,9 +86,9 @@ test('[003-AC3] [003-AC37] a person stays logged in after the browser was closed
   // a closed browser keeps only the cookies that have a date
   const later = await browser.newContext({ storageState: { cookies: cookies.filter((cookie) => cookie.expires > 0), origins: [] } });
   const again = await later.newPage();
-  await again.goto(siteUrl);
-  await expect(again.getByText('Posts from people you follow will appear here.')).toBeVisible();
-  await expect(again).toHaveURL(`${siteUrl}/`);
+  await again.goto(`${siteUrl}/reels`);
+  await expect(again.getByText('Short videos will appear here.')).toBeVisible();
+  await expect(again).toHaveURL(`${siteUrl}/reels`);
   await later.close();
 });
 
