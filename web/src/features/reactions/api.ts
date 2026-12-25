@@ -10,6 +10,9 @@ export type Comment = {
   authorAvatar: string | null;
   text: string;
   createdAt: string;
+  likes: number;
+  // by the person who looks
+  liked: boolean;
   mayDelete: boolean;
 };
 
@@ -17,6 +20,7 @@ export type Comment = {
 type CommentsPart = { count: number; comments: Comment[]; next: string | null };
 
 type Likes = Pick<Post, 'likes' | 'liked'>;
+type Saved = { data?: Likes; error?: unknown };
 
 const addressOf = (postId: string) => `posts/${encodeURIComponent(postId)}`;
 
@@ -25,6 +29,9 @@ export const reactionsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     savePostLike: build.mutation<Likes, { id: string; liked: boolean }>({
       query: ({ id, liked }) => ({ url: `${addressOf(id)}/like`, method: liked ? 'PUT' : 'DELETE' }),
+    }),
+    savePostCommentLike: build.mutation<Likes, { postId: string; id: string; liked: boolean }>({
+      query: ({ postId, id, liked }) => ({ url: `${addressOf(postId)}/comments/${id}/like`, method: liked ? 'PUT' : 'DELETE' }),
     }),
     // asked for anew each time the page of a post is opened
     getPostComments: build.infiniteQuery<CommentsPart, string, string | null>({
@@ -45,32 +52,46 @@ export const reactionsApi = baseApi.injectEndpoints({
 
 export const { useGetPostCommentsInfiniteQuery, useCreatePostCommentMutation, useDeletePostCommentMutation } = reactionsApi;
 
-// the last wish about each post whose like is being saved: the feed and the page of the post share it
+// the last wish about each post or comment whose like is being saved: all places that show it share it
 const wishes = new Map<string, boolean>();
 
-// The heart changes at once. Requests about one post go one after another, so the last wish wins on the server too.
+// The heart changes at once. Requests about one thing go one after another, so the last wish wins on the server too.
 // Comes back with the error when the like was not saved.
-export const toggleLike =
-  ({ id, liked, likes }: Post) =>
-  async (dispatch: AppDispatch) => {
-    dispatch(showReactions(id, { liked: !liked, likes: likes + (liked ? -1 : 1) }));
+async function changeLike(id: string, { liked, likes }: Likes, show: (now: Likes) => void, save: (liked: boolean) => Promise<Saved>) {
+  show({ liked: !liked, likes: likes + (liked ? -1 : 1) });
 
-    const isSaving = wishes.has(id);
-    wishes.set(id, !liked);
-    if (isSaving) return;
+  const isSaving = wishes.has(id);
+  wishes.set(id, !liked);
+  if (isSaving) return;
 
-    let saved: Likes = { liked, likes };
-    let problem: unknown;
-    while (!problem && wishes.get(id) !== saved.liked) {
-      const { data, error } = await dispatch(reactionsApi.endpoints.savePostLike.initiate({ id, liked: !saved.liked }));
-      if (data) saved = data;
-      else problem = error;
-    }
-    wishes.delete(id);
-    // the numbers of the server: others like the post too
-    dispatch(showReactions(id, saved));
-    return problem;
-  };
+  let saved: Likes = { liked, likes };
+  let problem: unknown;
+  while (!problem && wishes.get(id) !== saved.liked) {
+    const { data, error } = await save(!saved.liked);
+    if (data) saved = data;
+    else problem = error;
+  }
+  wishes.delete(id);
+  // the numbers of the server: others like it too
+  show(saved);
+  return problem;
+}
+
+export const toggleLike = (post: Post) => (dispatch: AppDispatch) =>
+  changeLike(
+    post.id,
+    post,
+    ({ liked, likes }) => dispatch(showReactions(post.id, { liked, likes })),
+    (liked) => dispatch(reactionsApi.endpoints.savePostLike.initiate({ id: post.id, liked })),
+  );
+
+export const toggleCommentLike = (postId: string, comment: Comment) => (dispatch: AppDispatch) =>
+  changeLike(
+    comment.id,
+    comment,
+    ({ liked, likes }) => dispatch(changeComment(postId, comment.id, { liked, likes })),
+    (liked) => dispatch(reactionsApi.endpoints.savePostCommentLike.initiate({ postId, id: comment.id, liked })),
+  );
 
 // These change the open list of comments without asking the server. Done twice, they change it once.
 
@@ -93,6 +114,19 @@ const changeComments = (postId: string, change: (parts: CommentsPart[]) => void)
 };
 
 const isIn = (parts: CommentsPart[], id: string) => parts.some((part) => part.comments.some((comment) => comment.id === id));
+
+const changeComment = (postId: string, id: string, change: Partial<Comment>) => (dispatch: AppDispatch) => {
+  const apply = () =>
+    dispatch(
+      reactionsApi.util.updateQueryData('getPostComments', postId, ({ pages }) => {
+        const comment = pages.flatMap((part) => part.comments).find((one) => one.id === id);
+        if (comment) Object.assign(comment, change);
+      }),
+    );
+  apply();
+  // a part that is on its way brings the old list with it
+  void dispatch(reactionsApi.util.getRunningQueryThunk('getPostComments', postId))?.then(apply);
+};
 
 export const showNewComment = (postId: string, comment: Comment) => (dispatch: AppDispatch, getState: () => RootState) => {
   dispatch(

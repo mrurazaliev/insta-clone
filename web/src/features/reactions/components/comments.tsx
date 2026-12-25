@@ -89,7 +89,7 @@ export function Comments({ post: { id: postId, comments: known }, field, caption
                 {comments.length === 0 && !hasNextPage && <p className="px-3 py-10 text-center text-sm">{t('comment.none')}</p>}
                 <ul ref={list}>
                   {comments.map((comment) => (
-                    <CommentItem key={comment.id} comment={comment} onDelete={() => setChosenId(comment.id)} />
+                    <CommentItem key={comment.id} postId={postId} comment={comment} onDelete={() => setChosenId(comment.id)} />
                   ))}
                 </ul>
                 <ListEnd request={request} />
