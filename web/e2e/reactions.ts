@@ -9,6 +9,9 @@ export const unlike = (page: Page) => main(page).getByRole('button', { name: 'Un
 export const likes = (page: Page, n: number) => main(page).getByText(`Likes: ${n}`, { exact: true });
 export const commentsLink = (page: Page, n: number) => main(page).getByRole('link', { name: `Comments: ${n}`, exact: true });
 
+// in an open post the number stands on a button that leads to the field
+export const commentsButton = (page: Page, n: number) => main(page).getByRole('button', { name: `Comments: ${n}`, exact: true });
+
 export const section = (page: Page) => page.getByRole('region', { name: /^Comments: \d+$/ });
 export const comments = (page: Page) => section(page).getByRole('listitem');
 export const field = (page: Page) => section(page).getByRole('textbox', { name: 'Add a comment' });

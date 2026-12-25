@@ -2,7 +2,7 @@ import type { Route } from '@playwright/test';
 import { expect, test, webUrl } from './fixtures';
 import { connectionLost, sendFailed, serverError, tooMany } from './panels';
 import { onlyPostsOf, publish } from './posts';
-import { commentsLink, addComment, like, likes, main, otherPerson, savedPost, section, unlike } from './reactions';
+import { commentsButton, commentsLink, field, addComment, like, likes, main, otherPerson, savedPost, section, unlike } from './reactions';
 
 const likeAddress = '**/api/posts/*/like';
 
@@ -118,14 +118,15 @@ test('[006-AC5] [006-AC14] the feed and the page of a post show the same, and th
 
   await expect(page).toHaveURL(`/p/${id}#comments`);
   await expect(section(page)).toBeInViewport();
-  await expect(section(page)).toBeFocused();
+  // the cursor is in the field (023-AC11)
+  await expect(field(page)).toBeFocused();
   await expect.poll(async () => (await section(page).boundingBox())!.y).toBeLessThan(200);
   await expect(unlike(page)).toBeVisible();
   await unlike(page).click();
   await expect(likes(page, 0)).toBeVisible();
   await section(page).getByRole('textbox').fill('one more');
   await section(page).getByRole('button', { name: 'Post', exact: true }).click();
-  await expect(commentsLink(page, 13)).toBeVisible();
+  await expect(commentsButton(page, 13)).toBeVisible();
 
   expect(asked).toBe(0);
   await page.goBack();

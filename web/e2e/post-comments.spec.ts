@@ -2,7 +2,7 @@ import type { Route } from '@playwright/test';
 import { expect, test, webUrl, type Page } from './fixtures';
 import { connectionLost, deleteQuestion, inQuestion, loadError, sendFailed, serverError, tooMany } from './panels';
 import { publish } from './posts';
-import { addComment, alert, askToDelete, comments, commentsLink, fakeComments, field, none, otherPerson, savedComments, section, send } from './reactions';
+import { addComment, alert, askToDelete, comments, commentsButton, fakeComments, field, none, otherPerson, savedComments, section, send } from './reactions';
 import { sleepingServer, unanswered, wakingText } from './sleeping-server';
 
 const listAddress = '**/api/posts/*/comments*';
@@ -120,7 +120,7 @@ test.describe('writing', () => {
     await expect(field(page)).toHaveValue('');
     await expect(field(page)).toBeFocused();
     await expect(section(page)).toHaveAccessibleName('Comments: 2');
-    await expect(commentsLink(page, 2)).toBeVisible();
+    await expect(commentsButton(page, 2)).toBeVisible();
     expect(await savedComments(other.request, id)).toEqual(['what a colour\nreally', 'from the author']);
   });
 
@@ -294,7 +294,7 @@ test.describe('deleting', () => {
     await expect(comments(page)).toHaveCount(1);
     await expect(section(page)).toHaveAccessibleName('Comments: 1');
     await expect(section(page)).toBeFocused();
-    await expect(commentsLink(page, 1)).toBeVisible();
+    await expect(commentsButton(page, 1)).toBeVisible();
     expect(await savedComments(other.request, id)).toEqual(['foreign']);
   });
 

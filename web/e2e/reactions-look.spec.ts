@@ -58,11 +58,12 @@ test('[006-AC21] everything works from the keyboard', async ({ page }) => {
   await expect(comments(page)).toHaveCount(1);
   await expect(field(page)).toBeFocused();
 
-  // the button is off while the field is empty, so the author and the bin come next
-  await page.keyboard.press('Tab');
+  // the comments stand before the field
+  await page.keyboard.press('Shift+Tab');
+  await expect(comments(page).getByRole('button', { name: 'Delete comment' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
   await expect(comments(page).getByRole('link')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(comments(page).getByRole('button', { name: 'Delete comment' })).toBeFocused();
   await page.keyboard.press('Enter');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).focus();
   await page.keyboard.press('Enter');
