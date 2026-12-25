@@ -196,6 +196,12 @@ for (const language of ['en', 'ru'] as const) {
     test.setTimeout(120_000);
     await tourOfStories(page, account!.username, language, async (screen) => {
       await expectToFit(page, screen);
+      if (screen === 'window' || screen === 'viewer') {
+        for (const width of [360, 767]) {
+          await page.setViewportSize({ width, height: 800 });
+          await expect.poll(() => page.getByRole('dialog').boundingBox(), `${screen} ${width}px`).toEqual({ x: 0, y: 0, width, height: 800 });
+        }
+      }
       if (!screen.startsWith('viewer')) return;
       for (const [width, height] of [[360, 640], [768, 1024], [1280, 720], [1920, 1080]] as const) {
         await page.setViewportSize({ width, height });
