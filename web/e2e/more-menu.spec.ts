@@ -23,7 +23,8 @@ test('[002-AC35] under 768 px the top bar has the name, notifications and «More
     await expect(top.getByText('Insta Clone')).toBeVisible();
     await expect(top.getByRole('link', { name: 'Notifications' })).toBeVisible();
     await expect(top.getByRole('button', { name: 'More' })).toBeVisible();
-    await expect(top.getByRole('button')).toHaveCount(1);
+    // the other one is «Create post», since 005
+    await expect(top.getByRole('button')).toHaveCount(2);
   }
 });
 
