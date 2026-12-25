@@ -16,6 +16,7 @@ import postRouter from './routes/post.routes.js';
 import { reactionRouter } from './routes/reaction.routes.js';
 import exploreRouter from './routes/explore.routes.js';
 import searchRouter from './routes/search.routes.js';
+import reelRouter from './routes/reel.routes.js';
 import reelFileRouter from './routes/reelFile.routes.js';
 import { storyRouter } from './routes/story.routes.js';
 import storyFileRouter from './routes/storyFile.routes.js';
@@ -62,6 +63,7 @@ export function createApp() {
   app.use('/api/posts', reactionRouter(limits));
   app.use('/api/explore', exploreRouter);
   app.use('/api/search', searchRouter);
+  app.use('/api/reels', reelRouter);
   app.use('/api/stories', storyRouter(limits));
   app.use('/api/tray', trayRouter);
   app.use('/api/usernames', usernameRouter);
