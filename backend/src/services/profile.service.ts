@@ -1,5 +1,6 @@
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
+import { available } from './post.service.js';
 import type { ProfileInput } from '../validation/profile.schema.js';
 
 // The profile as the viewer sees it, with nothing private in it (R-054).
@@ -11,7 +12,7 @@ export async function findProfile(username: string, viewerId: string) {
       username: true,
       name: true,
       bio: true,
-      _count: { select: { followers: true, following: true } },
+      _count: { select: { posts: { where: available }, followers: true, following: true } },
       followers: { where: { followerId: viewerId }, select: { id: true } },
     },
   });

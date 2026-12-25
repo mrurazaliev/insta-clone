@@ -2,7 +2,8 @@ import type { Request, RequestHandler } from 'express';
 import { findProfile, followAccount, listPeople, unfollowAccount, updateProfile } from '../services/profile.service.js';
 import { listSchema, profileSchema, usernameSchema } from '../validation/profile.schema.js';
 import { parse } from '../validation/parse.js';
-
+import { readGrid } from '../services/post.service.js';
+import { feedSchema } from '../validation/post.schema.js';
 const usernameOf = (req: Request) => parse(usernameSchema, req.params.username);
 
 export const getMyProfile: RequestHandler = async (req, res) => {
@@ -35,3 +36,8 @@ const getList =
 
 export const getFollowers = getList('followers');
 export const getFollowing = getList('following');
+
+export const getGrid: RequestHandler = async (req, res) => {
+  const { after } = parse(feedSchema, req.query);
+  res.json(await readGrid(usernameOf(req), after));
+};

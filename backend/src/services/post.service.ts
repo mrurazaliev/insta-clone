@@ -7,10 +7,13 @@ import { fileLink } from './file.service.js';
 
 const postsPerHour = 20;
 const hour = 60 * 60_000;
+
 const postsInPart = 10;
+const postsInGrid = 12;
 
 // Which posts a person may see: the only place that decides it. Closed accounts (008) will add their rule here.
-const available = { deletedAt: null } satisfies Prisma.PostWhereInput;
+export const available = { deletedAt: null } satisfies Prisma.PostWhereInput;
+
 
 const postFields = {
   id: true,
@@ -65,26 +68,51 @@ export async function createPost(authorId: string, { requestId, photos, ...data 
   return { post: await toPost(saved, authorId), isNew };
 }
 
-// Posts from the newest to the oldest. The next part starts after the last post that was shown,
+// Posts go from the newest to the oldest. The next part starts after the last post that was shown,
 // so posts that appear or disappear meanwhile change nothing in it.
+const newestFirst = [{ createdAt: 'desc' }, { id: 'desc' }] satisfies Prisma.PostOrderByWithRelationInput[];
+
+const olderThan = (after: PlaceInFeed): Prisma.PostWhereInput =>
+  after ? { OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }] } : {};
+
+// `found` has one post more than a part when there is a next one
+function cutPart<T extends { id: string; createdAt: Date }>(found: T[], size: number) {
+  const shown = found.slice(0, size);
+  const last = shown.at(-1);
+  return { shown, next: last && found.length > size ? `${last.createdAt.toISOString()}_${last.id}` : null };
+}
+
 export async function readFeed(viewerId: string, after: PlaceInFeed) {
-  const older: Prisma.PostWhereInput = after
-    ? { OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }] }
-    : {};
   const found = await prisma.post.findMany({
-    where: { AND: [available, older] },
+    where: { AND: [available, olderThan(after)] },
     select: postFields,
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    // one more shows whether there is a next part
+    orderBy: newestFirst,
     take: postsInPart + 1,
   });
 
-  const shown = found.slice(0, postsInPart);
-  const last = shown.at(-1);
-  return {
-    posts: await Promise.all(shown.map((post) => toPost(post, viewerId))),
-    next: last && found.length > postsInPart ? `${last.createdAt.toISOString()}_${last.id}` : null,
-  };
+  const { shown, next } = cutPart(found, postsInPart);
+  return { posts: await Promise.all(shown.map((post) => toPost(post, viewerId))), next };
+}
+
+// The posts of one person for the grid of the profile: the small first photo and how many there are.
+export async function readGrid(username: string, after: PlaceInFeed) {
+  const found = await prisma.post.findMany({
+    where: { AND: [available, olderThan(after), { author: { username } }] },
+    select: {
+      id: true,
+      createdAt: true,
+      photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
+      _count: { select: { photos: true } },
+    },
+    orderBy: newestFirst,
+    take: postsInGrid + 1,
+  });
+
+  const { shown, next } = cutPart(found, postsInGrid);
+  const posts = await Promise.all(
+    shown.map(async ({ id, photos, _count }) => ({ id, photo: await fileLink(photos[0]!.smallKey), photos: _count.photos })),
+  );
+  return { posts, next };
 }
 
 export async function readPost(viewerId: string, id: string) {
