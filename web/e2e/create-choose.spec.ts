@@ -16,7 +16,7 @@ test('[005-AC1] from 1280 px «Create new» and «Post» stand above «More»', 
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/reels');
 
-      const title = (await page.getByText(heading, { exact: true }).boundingBox())!;
+      const title = (await page.getByText(heading, { exact: true }).filter({ visible: true }).boundingBox())!;
       const button = page.getByRole('button', { name: item, exact: true });
       await expect(button.getByText(item, { exact: true })).toBeVisible();
       await expect(button.locator('svg')).toBeVisible();
@@ -41,7 +41,7 @@ test('[005-AC2] from 768 to 1279 px it is an icon with a name and a hint', async
     expect(place.x).toBeLessThan(30);
     expect(place.width).toBeLessThan(60);
     expect(place.y + place.height).toBeLessThanOrEqual((await more(page).boundingBox())!.y);
-    await expect(page.getByText('Create new', { exact: true })).toBeHidden();
+    await expect(page.getByText('Create new', { exact: true }).filter({ visible: true })).toHaveCount(0);
     expect((await button.getByText('Create post').boundingBox())!.width).toBeLessThanOrEqual(1);
   }
 });
@@ -56,7 +56,7 @@ test('[005-AC3] under 768 px the icon is in the top bar', async ({ page }) => {
     await expect(button).toBeVisible();
     await expect(button).toHaveAttribute('title', 'Create post');
     await expect(top.getByRole('link', { name: 'Notifications' })).toBeVisible();
-    await expect(top.getByRole('button', { name: 'More' })).toBeVisible();
+    await expect(top.getByRole('button', { name: 'More', exact: true })).toBeVisible();
     // the hidden column has the same button
     await expect(page.getByRole('button', { name: 'Create post', exact: true })).toHaveCount(1);
   }

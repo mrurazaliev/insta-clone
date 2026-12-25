@@ -96,6 +96,7 @@ export const en = {
   'post.photo': 'Photo {n} of {total} by {username}',
   'post.photoFailed': "Couldn't load the photo",
   'feed.end': "You're all caught up",
+  'action.close': 'Close',
   'action.cancel': 'Cancel',
   'action.discard': 'Discard',
   'action.delete': 'Delete',

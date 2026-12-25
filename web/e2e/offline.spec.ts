@@ -95,7 +95,7 @@ test('[005-AC77] a change that is being sent when the internet disappears ends a
   });
   await page.goto('/reels');
   await expect(content(page).getByRole('link')).toBeVisible();
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitemradio', { name: 'Dark' }).click();
   await expect.poll(() => sent).toBe(1);
 

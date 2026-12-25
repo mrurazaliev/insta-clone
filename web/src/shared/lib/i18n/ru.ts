@@ -98,6 +98,7 @@ export const ru: Record<TextKey, string> = {
   'post.photo': 'Фото {n} из {total}, автор {username}',
   'post.photoFailed': 'Не удалось загрузить фото',
   'feed.end': 'Вы посмотрели все публикации',
+  'action.close': 'Закрыть',
   'action.cancel': 'Отмена',
   'action.discard': 'Сбросить',
   'action.delete': 'Удалить',

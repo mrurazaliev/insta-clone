@@ -9,6 +9,7 @@ import { Message } from '@/shared/ui/message';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useGetFeedInfiniteQuery } from '../api';
+import { CreateButton } from '../create/create-button';
 import { useFurthestSeen } from '../use-furthest-seen';
 import { PostCard } from './post-card';
 
@@ -30,7 +31,9 @@ export function Feed() {
     <LoadState request={{ ...feed, isError: isError && !data }}>
       {() =>
         posts.length === 0 ? (
-          <Message text={t('empty.home.text')} />
+          <Message text={t('empty.home.text')}>
+            <CreateButton />
+          </Message>
         ) : (
           <div className="mx-auto max-w-[470px] md:py-6">
             <div ref={list} className="flex flex-col divide-y">

@@ -76,7 +76,7 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
         if (section.path !== '/') await checkHovered(button(page), `hovered button of ${section.path} ${theme} ${width}`);
       }
 
-      await page.getByRole('button', { name: 'More' }).click();
+      await page.getByRole('button', { name: 'More', exact: true }).click();
       await expect(page.getByRole('menu')).toBeVisible();
       // wait for the menu to finish appearing
       await page.waitForTimeout(300);
@@ -152,7 +152,7 @@ test('[001-AC16] the menu «More» with its error is readable in both themes', a
   for (const theme of ['light', 'dark']) {
     await setCookie(page, 'theme', theme);
     await openSection(page, '/reels');
-    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Log out' }).click();
     await expect(page.getByRole('alert').filter({ hasText: "Couldn't log out" })).toBeVisible();
     // wait for the menu to finish appearing

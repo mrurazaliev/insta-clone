@@ -22,7 +22,7 @@ test('[002-AC35] under 768 px the top bar has the name, notifications and «More
 
     await expect(top.getByText('Insta Clone')).toBeVisible();
     await expect(top.getByRole('link', { name: 'Notifications' })).toBeVisible();
-    await expect(top.getByRole('button', { name: 'More' })).toBeVisible();
+    await expect(top.getByRole('button', { name: 'More', exact: true })).toBeVisible();
     // the other one is «Create post», since 005
     await expect(top.getByRole('button')).toHaveCount(2);
   }
@@ -135,7 +135,7 @@ test('[002-AC34] the message stays when a theme chosen before is saved after it'
     saved += 1;
   });
   await page.goto('/reels');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitemradio', { name: 'Dark' }).click();
   await page.getByRole('menuitemradio', { name: 'Light' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();

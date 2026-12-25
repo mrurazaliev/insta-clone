@@ -72,7 +72,7 @@ test.describe('a person who is logged in', () => {
         await page.goto('/reels');
 
         // the menu stays open, the failure is said in it
-        await page.getByRole('button', { name: 'More' }).click();
+        await page.getByRole('button', { name: 'More', exact: true }).click();
         await page.getByRole('menuitemradio', { name: choice, exact: true }).click();
 
         await expect(page.getByRole('alert').filter({ hasText: saveFailed })).toBeVisible();
@@ -94,7 +94,7 @@ test.describe('a person who is logged in', () => {
       answered += 1;
     });
     await page.goto('/reels');
-    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitemradio', { name: 'Dark' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark', { timeout: 500 });
     await page.getByRole('menuitemradio', { name: 'Light' }).click();
