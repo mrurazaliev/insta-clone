@@ -44,7 +44,7 @@ export function CommentForm({ postId, field, answered, onCancelAnswer, onSent }:
   }
 
   const text = cleanText(typed);
-  const { isAsking, stay, leave } = useLeaveQuestion(!!cleanText(withoutMention(typed, answered)));
+  const { isAsking, stay, leave } = useLeaveQuestion(!!cleanText(withoutMention(typed, answered)), { holdsPage: true });
   const tooLong = isTooLong(typed);
   const isIdle = state === 'idle';
   const maySend = !!text && !tooLong && isIdle;
