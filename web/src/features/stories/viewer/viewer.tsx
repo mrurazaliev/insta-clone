@@ -8,16 +8,18 @@ import { OfflineBanner } from '@/shared/layout/offline-banner';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import { cn } from '@/shared/lib/utils';
+import { useAppDispatch } from '@/shared/store/hooks';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
-import { authorsIn, useGetStoriesQuery, useGetTrayInfiniteQuery, type Links } from '../api';
+import { authorsIn, hideAuthors, useGetStoriesQuery, useGetTrayInfiniteQuery, type Links } from '../api';
 import { StoryFrame } from '../story-frame';
 import { Bars } from './bars';
 import { StoryMedia } from './story-media';
 import { useTabHidden } from './use-progress';
-import { nextAuthor, reduceViewer, startViewing, stepOf } from './viewer-state';
+import { useRecordViews } from './use-record-views';
+import { nextAuthor, reduceViewer, startViewing, stepOf, watchedAuthors } from './viewer-state';
 
 type Direction = 'next' | 'previous';
 
@@ -45,7 +47,8 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
   const item = step.kind === 'story' ? step.item : undefined;
   const ofAuthor = items.filter((other) => other.author === item?.author);
   // the reasons to stand still (plan 010, D7)
-  const running = item?.story.id === readyId && !held && !paused && !tabHidden;
+  const isShown = item !== undefined && item.story.id === readyId && !tabHidden;
+  const running = isShown && !held && !paused;
 
   const isOver = step.kind === 'end';
   const close = useEffectEvent(onClose);
@@ -53,11 +56,22 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
     if (isOver) close();
   }, [isOver]);
 
+  const recordView = useRecordViews();
+  const onShown = useEffectEvent(() => {
+    if (!item || item.seen) return;
+    dispatch({ type: 'shown', id: item.story.id });
+    if (!item.own) void recordView(item.story.id);
+  });
+  useEffect(() => {
+    if (isShown) onShown();
+  }, [isShown, item?.story.id]);
+
   const go = (direction: Direction) => {
     setHeld(false);
     dispatch({ type: direction });
   };
   const onLinks = useCallback((id: string, links: Links) => dispatch({ type: 'links', id, links }), [dispatch]);
+  const onGone = useCallback((id: string) => dispatch({ type: 'gone', id }), [dispatch]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowLeft') go('previous');
@@ -114,7 +128,7 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
                 <StoryFrame color={item.story.color} className="md:rounded-lg">
                   {/* the next one of the same author loads behind the open one (010-AC62) */}
                   {items.slice(open, open + 2).map((near) => (
-                    <StoryMedia key={near.story.id} item={near} open={near === item} onLinks={onLinks} onReady={setReadyId} />
+                    <StoryMedia key={near.story.id} item={near} open={near === item} onLinks={onLinks} onGone={onGone} onReady={setReadyId} />
                   ))}
                   <PressArea onHold={setHeld} onPress={go} />
                 </StoryFrame>
@@ -149,6 +163,14 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
 function useViewing(author: string, fromRow: boolean) {
   const [state, dispatch] = useReducer(reduceViewer, author, startViewing);
   const { asked, answered } = state;
+
+  // The row loses watched authors when the viewer closes, in whatever way (010-AC3).
+  const change = useAppDispatch();
+  const latest = useRef(state);
+  useEffect(() => {
+    latest.current = state;
+  });
+  useEffect(() => () => void change(hideAuthors(watchedAuthors(latest.current))), [change]);
 
   // the row is read as it is: asked for again, it would change under the hand
   const tray = useGetTrayInfiniteQuery(undefined, { skip: !fromRow, refetchOnMountOrArgChange: false, refetchOnReconnect: false });

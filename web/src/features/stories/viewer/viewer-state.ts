@@ -1,7 +1,7 @@
 import type { Links, Story } from '../api';
 
-// a Story of this viewing and whose it is; its links are kept for coming back to it
-export type Shown = { author: string; own: boolean; story: Story; links?: Links };
+// a Story of this viewing and whose it is; its links are kept for coming back to it, and `seen` says that it was shown
+export type Shown = { author: string; own: boolean; story: Story; links?: Links; seen?: boolean };
 
 // the authors of the row that are known now; a link to one author has none
 export type Row = { authors: string[]; more: boolean };
@@ -15,6 +15,8 @@ export type ViewerState = {
   // the last author who was asked for, and whether the answer has come
   asked: string;
   answered: boolean;
+  // everybody whose Stories have come, also when there was nothing to show
+  authors: string[];
   // grows with every step, so a Story that is opened again starts from the beginning
   turn: number;
 };
@@ -23,6 +25,8 @@ export type Action =
   | { type: 'came'; author: string; own: boolean; stories: Story[] }
   | { type: 'ask'; author: string }
   | { type: 'links'; id: string; links: Links }
+  // `gone` when the server gives no link: it ended, was deleted, or was watched before
+  | { type: 'shown' | 'gone'; id: string }
   | { type: 'next' | 'previous' };
 
 export type Step =
@@ -32,20 +36,34 @@ export type Step =
   | { kind: 'loading' | 'row' }
   | { kind: 'unavailable' | 'end' };
 
-export const startViewing = (author: string): ViewerState => ({ items: [], open: 0, asked: author, answered: false, turn: 0 });
+export const startViewing = (author: string): ViewerState => ({ items: [], open: 0, asked: author, answered: false, authors: [], turn: 0 });
 
 export function reduceViewer(state: ViewerState, action: Action): ViewerState {
   const { items, open, turn } = state;
+  const change = (id: string, part: Partial<Shown>) => items.map((item) => (item.story.id === id ? { ...item, ...part } : item));
 
   switch (action.type) {
     case 'came': {
       const { author, own, stories } = action;
-      return { ...state, answered: true, items: [...items, ...stories.map((story) => ({ author, own, story }))] };
+      return {
+        ...state,
+        answered: true,
+        authors: [...state.authors, author],
+        items: [...items, ...stories.map((story) => ({ author, own, story }))],
+      };
     }
     case 'ask':
       return { ...state, asked: action.author, answered: false };
     case 'links':
-      return { ...state, items: items.map((item) => (item.story.id === action.id ? { ...item, links: action.links } : item)) };
+      return { ...state, items: change(action.id, { links: action.links }) };
+    case 'shown':
+      return { ...state, items: change(action.id, { seen: true }) };
+    case 'gone': {
+      const place = items.findIndex(({ story }) => story.id === action.id);
+      // one that was seen stays in its place and says that it is unavailable (010-AC61)
+      if (place === -1 || items[place]!.seen) return state;
+      return { ...state, items: items.toSpliced(place, 1), open: place < open ? open - 1 : open };
+    }
     case 'next':
       return { ...state, open: Math.min(open + 1, items.length), turn: turn + 1 };
     case 'previous':
@@ -67,3 +85,7 @@ export function stepOf({ items, open, asked, answered }: ViewerState, row: Row):
   if (author) return { kind: 'ask', author };
   return { kind: row.more ? 'row' : 'end' };
 }
+
+// The authors who have nothing more to show to this person.
+export const watchedAuthors = ({ authors, items }: ViewerState) =>
+  authors.filter((author) => items.every((item) => item.author !== author || item.seen));
