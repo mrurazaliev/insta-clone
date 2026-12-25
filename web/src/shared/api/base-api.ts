@@ -28,31 +28,41 @@ async function sendOnce(args: string | FetchArgs, api: BaseQueryApi, extra: Extr
   return result;
 }
 
-// Repeats a request that changes nothing while the server is waking up (ADR-0011).
-// The wait ends at once when the internet is lost or the request is cancelled.
-async function sendUntilAnswered(args: string | FetchArgs, api: BaseQueryApi, extra: Extra, deadline: () => number) {
+// `work` has to end at once when the internet is lost or the request is cancelled: `stop` says so.
+async function whileOnline<T>(api: BaseQueryApi, work: (stop: AbortController) => Promise<T>) {
   const stop = new AbortController();
   const end = () => stop.abort();
-  const request = typeof args === 'string' ? { url: args } : args;
 
   api.signal.addEventListener('abort', end);
   window.addEventListener('offline', end);
-  api.dispatch(waitStarted(Date.now()));
   try {
-    return await untilAnswered({
-      ask: async (timeout) => {
-        const result = await sendOnce({ ...request, timeout }, { ...api, signal: stop.signal }, extra);
-        if (!navigator.onLine) end();
-        return result;
-      },
-      isAnswer,
-      deadline,
-      signal: stop.signal,
-    });
+    return await work(stop);
   } finally {
-    api.dispatch(waitEnded());
     window.removeEventListener('offline', end);
     api.signal.removeEventListener('abort', end);
+  }
+}
+
+// Repeats a request that changes nothing while the server is waking up (ADR-0011).
+async function sendUntilAnswered(args: string | FetchArgs, api: BaseQueryApi, extra: Extra, deadline: () => number) {
+  const request = typeof args === 'string' ? { url: args } : args;
+
+  api.dispatch(waitStarted(Date.now()));
+  try {
+    return await whileOnline(api, (stop) =>
+      untilAnswered({
+        ask: async (timeout) => {
+          const result = await sendOnce({ ...request, timeout }, { ...api, signal: stop.signal }, extra);
+          if (!navigator.onLine) stop.abort();
+          return result;
+        },
+        isAnswer,
+        deadline,
+        signal: stop.signal,
+      }),
+    );
+  } finally {
+    api.dispatch(waitEnded());
   }
 }
 
@@ -62,8 +72,12 @@ function read(args: string | FetchArgs, api: BaseQueryApi, extra: Extra) {
   return sendUntilAnswered(args, api, extra, () => Math.max(start, serverState(api).openedAt) + patience);
 }
 
+// our own code, the server never sends it
+const connectionLost = { status: 'CUSTOM_ERROR', error: 'Offline', data: { code: 'connection_lost' } } as const;
+
 // Comes back without an error when the server is ready for a change, or says why it is not.
 export async function wakeServer(api: BaseQueryApi, extra: Extra): Promise<FetchBaseQueryError | undefined> {
+  if (!navigator.onLine) return connectionLost;
   if (isAwake(serverState(api))) return;
 
   const deadline = Date.now() + patience;
@@ -71,15 +85,17 @@ export async function wakeServer(api: BaseQueryApi, extra: Extra): Promise<Fetch
   // the person has left the form or made another choice
   if (api.signal.aborted) return { status: 'CUSTOM_ERROR', error: 'Cancelled' };
   if (isAnswer(result)) return;
-  // our own code, the server never sends it
-  if (!navigator.onLine) return { status: 'CUSTOM_ERROR', error: 'Offline', data: { code: 'connection_lost' } };
+  if (!navigator.onLine) return connectionLost;
   return result.error;
 }
 
 // A change is sent once and never repeated: only the wait before it is.
 async function change(args: string | FetchArgs, api: BaseQueryApi, extra: Extra) {
   const error = await wakeServer(api, extra);
-  return error ? { error } : sendOnce(args, api, extra);
+  if (error) return { error };
+
+  const result = await whileOnline(api, (stop) => sendOnce(args, { ...api, signal: stop.signal }, extra));
+  return !isAnswer(result) && !navigator.onLine ? { error: connectionLost } : result;
 }
 
 // here a session that ended, or never was, is an ordinary thing (002-AC66, 003-AC13)

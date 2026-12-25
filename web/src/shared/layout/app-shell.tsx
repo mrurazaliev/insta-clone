@@ -15,7 +15,8 @@ const bottomSections = sections.filter((section) => section.id !== 'notification
 const notifications = sections.filter((section) => section.id === 'notifications');
 
 // The layout changes by CSS only: below md (768 px), md, and xl (1280 px).
-export function AppShell({ children }: { children: React.ReactNode }) {
+// `createItem` comes from the layout: `shared` does not know the features.
+export function AppShell({ createItem, children }: { createItem: React.ReactNode; children: React.ReactNode }) {
   const t = useT();
   const path = usePathname();
   const dispatch = useAppDispatch();
@@ -39,6 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background px-3 md:hidden">
         <Wordmark />
         <div className="flex items-center">
+          {createItem}
           {notifications.map((section) => (
             <NavLink key={section.id} section={section} className="p-2" />
           ))}
@@ -56,10 +58,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <NavLink key={section.id} section={section} className="xl:justify-start" />
           ))}
         </nav>
-        <MoreMenu className="xl:justify-start" />
+        <div className="flex flex-col gap-1">
+          {createItem}
+          <MoreMenu className="xl:justify-start" />
+        </div>
       </div>
 
-      <main className="flex-1 pb-14 md:pb-0">{children}</main>
+      {/* a window that closed can put the focus here (dialog.tsx) */}
+      <main tabIndex={-1} className="flex-1 pb-14 outline-none md:pb-0">{children}</main>
 
       <nav
         aria-label={t('nav.label')}

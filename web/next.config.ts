@@ -11,8 +11,14 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: root,
   // the browser talks only to the site, so login cookies stay first-party (ADR-0001)
   rewrites: async () => [{ source: '/api/:path*', destination: `${backend}/api/:path*` }],
-  // a menu click without internet waits, instead of showing the browser's error page
-  experimental: { useOffline: true },
+  experimental: {
+    // a menu click without internet waits, instead of showing the browser's error page
+    useOffline: true,
+    // a photo of 10 MB has to get through, and a heavier one has to get its answer from the server (ADR-0012)
+    proxyClientMaxBodySize: '11mb',
+    // the browser waits 60 seconds for the answer about a photo
+    proxyTimeout: 70_000,
+  },
 };
 
 export default nextConfig;

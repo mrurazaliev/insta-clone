@@ -1,9 +1,8 @@
 import { expect, prefer, test, type Page } from './fixtures';
 import { openAsking } from './sleeping-server';
 
-// spec 001, "Sections and texts"
+// spec 001, "Sections and texts"; Home shows posts since 005 (feed.spec.ts)
 const empty = [
-  { path: '/', en: ['Posts from people you follow will appear here. Find people you know and follow them.', 'Find people'], ru: ['Здесь появятся публикации людей, на которых вы подпишетесь. Найдите знакомых и подпишитесь на них.', 'Найти людей'], to: '/search' },
   { path: '/search', en: ['People you find will appear here. Meanwhile, take a look at new posts.', 'Open Explore'], ru: ['Здесь появятся люди, которых вы найдёте. Пока посмотрите новые публикации.', 'Открыть Интересное'], to: '/explore' },
   { path: '/explore', en: ['New posts from public accounts will appear here. Meanwhile, watch short videos.', 'Open Reels'], ru: ['Здесь появятся новые посты открытых аккаунтов. Пока посмотрите короткие видео.', 'Открыть Reels'], to: '/reels' },
   { path: '/reels', en: ['Short videos will appear here. Meanwhile, take a look at new posts.', 'Open Explore'], ru: ['Здесь появятся короткие видео. Пока посмотрите новые посты.', 'Открыть Интересное'], to: '/explore' },
@@ -28,7 +27,7 @@ test('[001-AC17] while the answer is awaited, a placeholder is shown, not the em
     await route.fulfill(ok);
   });
 
-  await page.goto('/');
+  await page.goto(empty[0].path);
 
   await expect(skeleton(page)).toBeVisible();
   await expect(content(page).getByText(empty[0].en[0])).toBeHidden();
@@ -96,6 +95,6 @@ test('[001-AC21] «Try again» loads the section without reloading the page', as
   response = ok;
   await content(page).getByRole('button', { name: 'Try again' }).click();
 
-  await expect(content(page).getByText(empty[4].en[0])).toBeVisible();
+  await expect(content(page).getByText(empty[3].en[0])).toBeVisible();
   expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
 });

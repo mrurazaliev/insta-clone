@@ -56,7 +56,7 @@ async function openOldPage(page: Page) {
   await expect(page.getByRole('main').getByRole('link')).toBeVisible();
   server.fallAsleep();
   await page.clock.fastForward(20 * 60 * seconds);
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   return server;
 }
 

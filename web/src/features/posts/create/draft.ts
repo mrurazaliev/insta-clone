@@ -1,0 +1,101 @@
+import type { Shape } from '../rules';
+import { centred, type Crop } from './crop';
+
+// the server gives the same reasons
+export type Reason = 'type' | 'weight' | 'pixels' | 'broken';
+// a file that did not suit, by its name
+export type Problem = { file: string; reason: Reason };
+
+export type Photo = {
+  id: string;
+  name: string;
+  file: File;
+  // address of a smaller still copy, for the window only
+  preview: string;
+  width: number;
+  height: number;
+  crop: Crop;
+};
+
+export type Draft = {
+  step: 'choose' | 'arrange' | 'caption';
+  // one for all photos
+  shape: Shape;
+  photos: Photo[];
+  // the photo that the buttons act on
+  selected?: string;
+  caption: string;
+  // about the last choice of files
+  problems: Problem[];
+  tooMany: boolean;
+};
+
+export type DraftAction =
+  | { type: 'added'; photos: Photo[]; problems: Problem[] }
+  | { type: 'removed'; id: string }
+  | { type: 'selected'; id: string }
+  | { type: 'shaped'; shape: Shape }
+  | { type: 'cropped'; id: string; crop: Crop }
+  | { type: 'moved'; id: string; to: number }
+  | { type: 'wrote'; caption: string }
+  | { type: 'wentTo'; step: Draft['step'] };
+
+const maxPhotos = 30;
+
+export const emptyDraft: Draft = {
+  step: 'choose',
+  shape: 'square',
+  photos: [],
+  selected: undefined,
+  caption: '',
+  problems: [],
+  tooMany: false,
+};
+
+// Everything that is put together in the window of a new post.
+export function reduceDraft(draft: Draft, action: DraftAction): Draft {
+  switch (action.type) {
+    case 'added': {
+      const all = [...draft.photos, ...action.photos];
+      const photos = all.slice(0, maxPhotos);
+      return {
+        ...draft,
+        step: photos.length > 0 ? 'arrange' : 'choose',
+        photos,
+        selected: draft.selected ?? photos[0]?.id,
+        problems: action.problems,
+        tooMany: all.length > maxPhotos,
+      };
+    }
+
+    case 'removed': {
+      const index = draft.photos.findIndex((photo) => photo.id === action.id);
+      const photos = draft.photos.filter((photo) => photo.id !== action.id);
+      if (photos.length === 0) return { ...emptyDraft, caption: draft.caption };
+      return { ...draft, photos, selected: (photos[index] ?? photos.at(-1))?.id, problems: [], tooMany: false };
+    }
+
+    case 'selected':
+      return { ...draft, selected: action.id };
+
+    case 'shaped':
+      return { ...draft, shape: action.shape, photos: draft.photos.map((photo) => ({ ...photo, crop: centred })) };
+
+    case 'cropped':
+      return { ...draft, photos: draft.photos.map((photo) => (photo.id === action.id ? { ...photo, crop: action.crop } : photo)) };
+
+    case 'moved': {
+      const from = draft.photos.findIndex((photo) => photo.id === action.id);
+      if (from === -1 || from === action.to || !draft.photos[action.to]) return draft;
+      const photos = [...draft.photos];
+      photos.splice(action.to, 0, ...photos.splice(from, 1));
+      return { ...draft, photos, selected: action.id };
+    }
+
+    case 'wrote':
+      return { ...draft, caption: action.caption };
+
+    case 'wentTo':
+      return { ...draft, step: action.step, problems: [], tooMany: false };
+  }
+}

@@ -7,8 +7,8 @@ export const webUrl = 'http://localhost:3100';
 export const password = 'correct horse';
 // the same as in playwright.config.ts
 export const siteKey = 'the-key-of-the-test-site';
-// nobody is there: tests answer instead of the storage
-export const filesUrl = 'https://files.test';
+// the storage of the tests, in the memory of the test server (backend/test/e2eServer.ts)
+export const filesUrl = 'http://127.0.0.1:4102';
 
 export const uniqueName = () => 'e' + randomBytes(6).toString('hex');
 // believed by the test server only (TRUST_PROXY=1), so every test has its own limits

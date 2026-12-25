@@ -35,7 +35,8 @@ const link = (name: string) => `${filesUrl}/files/${name}?X-Amz-Signature=abc`;
 
 test('[003-AC31] a photo and a video from our storage are shown', async ({ page }) => {
   const asked = await fakeAddresses(page);
-  await page.goto('/');
+  // not Home: its posts have photos of their own
+  await page.goto('/reels');
 
   expect(await show(page, 'img', link('photo.png'))).toBe(true);
   expect(await show(page, 'video', link('video.webm'))).toBe(true);
@@ -49,7 +50,8 @@ for (const [name, address] of [
 ] as const) {
   test(`[003-AC32] a photo and a video from ${name} are not even asked for`, async ({ page }) => {
     const asked = await fakeAddresses(page);
-    await page.goto('/');
+    // not Home: its posts have photos of their own
+  await page.goto('/reels');
 
     expect(await show(page, 'img', `${address}/photo.png`)).toBe(false);
     expect(await show(page, 'video', `${address}/video.webm`)).toBe(false);

@@ -10,6 +10,9 @@ export function makeStore(preferences: Preferences) {
     reducer: { preferences: preferencesReducer, server: serverReducer, [baseApi.reducerPath]: baseApi.reducer },
     preloadedState: { preferences },
     middleware: (getDefault) => getDefault().concat(baseApi.middleware),
+    // by default the page learns about new data a frame later: a window that closes in the same moment
+    // would return the focus to a button that is about to disappear (005-AC70)
+    enhancers: (getDefault) => getDefault({ autoBatch: { type: 'tick' } }),
   });
 
   // lets the queries know when the internet returns
