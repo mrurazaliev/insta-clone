@@ -9,7 +9,7 @@ import { Avatar } from '@/shared/ui/avatar';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
-import { Skeleton } from '@/shared/ui/skeleton';
+import { Spinner } from '@/shared/ui/spinner';
 import { useGetPeopleInfiniteQuery, type Side } from '../api';
 
 // The followers of a person, or those the person follows.
@@ -58,7 +58,7 @@ export function PeopleScreen({ username, side }: { username: string; side: Side 
               </li>
             ))}
           </ul>
-          {isFetchingNextPage && <Skeleton className="h-11 w-full" />}
+          {isFetchingNextPage && <Spinner className="mx-auto my-1.5" />}
           {isError && !isFetching && (
             <LoadError error={error} onRetry={isFetchNextPageError ? fetchNextPage : refetch} className="min-h-0 py-6" />
           )}

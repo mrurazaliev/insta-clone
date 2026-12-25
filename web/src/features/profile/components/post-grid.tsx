@@ -6,7 +6,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
-import { Skeleton } from '@/shared/ui/skeleton';
+import { Spinner } from '@/shared/ui/spinner';
 import { useGetGridInfiniteQuery, type Profile } from '../api';
 import { GridPhoto } from './grid-photo';
 
@@ -41,7 +41,7 @@ export function PostGrid({ profile: { username, mine } }: { profile: Profile }) 
                 <GridPhoto key={post.id} post={post} username={username} renew={refetch} />
               ))}
             </div>
-            {isFetchingNextPage && <Skeleton className="mt-1 h-32 w-full" />}
+            {isFetchingNextPage && <Spinner className="mx-auto mt-13 mb-12" />}
             {isError && !isFetching && (
               <LoadError error={error} onRetry={isFetchNextPageError ? fetchNextPage : refetch} className="min-h-0 py-10" />
             )}

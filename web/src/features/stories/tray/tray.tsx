@@ -6,7 +6,7 @@ import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
 import { Button } from '@/shared/ui/button';
-import { Skeleton } from '@/shared/ui/skeleton';
+import { Spinner } from '@/shared/ui/spinner';
 import { authorsIn, storiesApi, useGetTrayInfiniteQuery, type TrayPart } from '../api';
 import { useOpenStoryWindow } from '../create/create-story';
 import { useOpenStories } from '../viewer/viewer-provider';
@@ -23,7 +23,7 @@ export function Tray() {
 
   return (
     <section aria-label={t('tray.label')} aria-busy={!data && !failed} className="mx-auto h-28 max-w-[630px]">
-      {data ? <Circles parts={data.pages} tray={tray} /> : failed ? <TrayError onRetry={tray.refetch} /> : <Placeholder />}
+      {data ? <Circles parts={data.pages} tray={tray} /> : failed ? <TrayError onRetry={tray.refetch} /> : <TraySpinner />}
     </section>
   );
 }
@@ -67,8 +67,8 @@ function Circles({ parts, tray }: Props) {
         </li>
       ))}
       {isFetchingNextPage && (
-        <li className="shrink-0">
-          <CirclePlaceholder />
+        <li className="w-19 shrink-0">
+          <TraySpinner />
         </li>
       )}
       {isError && !isFetching && (
@@ -98,17 +98,9 @@ function TrayError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-const Placeholder = () => (
-  <div className="flex h-full items-center gap-2 overflow-hidden px-3">
-    {Array.from({ length: 8 }, (_, index) => (
-      <CirclePlaceholder key={index} />
-    ))}
-  </div>
-);
-
-const CirclePlaceholder = () => (
-  <div className="flex w-19 shrink-0 flex-col items-center gap-1">
-    <Skeleton className="m-[3px] size-16 rounded-full" />
-    <Skeleton className="h-4 w-12" />
+// silent: the row itself says that it is busy
+const TraySpinner = () => (
+  <div aria-hidden className="flex h-full items-center justify-center">
+    <Spinner />
   </div>
 );

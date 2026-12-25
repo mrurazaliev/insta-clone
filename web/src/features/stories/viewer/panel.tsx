@@ -12,7 +12,7 @@ import { buttonVariants } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
-import { Skeleton } from '@/shared/ui/skeleton';
+import { Spinner } from '@/shared/ui/spinner';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
 import { WakingMessage } from '@/shared/ui/waking-message';
 
@@ -116,8 +116,8 @@ function ListEnd({ request }: { request: Request }) {
 
   if (isFetchingNextPage) {
     return (
-      <div role="status" aria-label={t('loading')} className="p-4">
-        <Skeleton className="h-4 w-1/3" />
+      <div className="p-4">
+        <Spinner className="mx-auto size-5" />
       </div>
     );
   }

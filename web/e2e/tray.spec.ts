@@ -169,6 +169,7 @@ test('[010-AC9] a placeholder of the same height stands there while the row load
   await expect(posts(page)).toHaveCount(1);
 
   await expect(tray(page)).toHaveAttribute('aria-busy', 'true');
+  await expect(tray(page).locator('line')).toHaveCount(12);
   const height = await heightOf(page);
   const { y } = (await posts(page).boundingBox())!;
   expect(height).toBeGreaterThan(60);
