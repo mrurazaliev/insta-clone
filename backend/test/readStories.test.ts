@@ -158,6 +158,12 @@ it('[010-AC59] [010-AC96] a Story that ended, was deleted or never was gets no l
   }
 });
 
+it('[010-AC47] a file that waits for its Story gets no link by its id, for its owner too', async () => {
+  const { id } = await waitingFile(anna.id);
+
+  for (const person of [anna, boris]) expect((await links(id, person)).status).toBe(404);
+});
+
 it('[010-AC97] a Story that ended is kept whole for the archive', async () => {
   const { id, file } = await savedStory(anna.id, { createdAt: hoursAgo(48) });
   await prisma.storyFile.update({ where: { id: file.id }, data: { createdAt: hoursAgo(48) } });

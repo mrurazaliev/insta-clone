@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { setTimeout } from 'node:timers/promises';
 import request from 'supertest';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,6 +36,9 @@ beforeEach(async () => {
 
 const sendFile = (body: Buffer | string, kind = 'photo') =>
   request(app).post(`/api/story-files?kind=${kind}`).set({ Cookie: cookie, 'Content-Type': 'image/jpeg' }).send(body);
+
+const createStory = (file: string) =>
+  request(app).post('/api/stories').set('Cookie', cookie).send({ requestId: randomUUID(), file, color: '#102030', mentions: [] });
 
 const savedFiles = () => prisma.storyFile.findMany({ where: { ownerId } });
 
@@ -323,6 +327,36 @@ describe('[010-AC47] a file without a Story', () => {
     await deleteUnusedStoryFiles();
 
     expect(await leftOf(file)).toEqual([1, true]);
+  });
+
+  it('[010-AC48] a Story sent during the cleaning either has its file or learns that it is gone', async () => {
+    // the Story is sent a little later each time, so that they meet at different steps
+    for (let delay = 0; delay < 20; delay++) {
+      const file = await oldFile();
+      const [res] = await Promise.all([
+        createStory(file.id),
+        setTimeout(delay).then(deleteUnusedStoryFiles),
+      ]);
+
+      expect([[201, 1, true], [409, 0, false]]).toContainEqual([res.status, ...(await leftOf(file))]);
+      await deleteStories();
+    }
+  });
+
+  it('stays when a Story is taking it at the moment of the cleaning', async () => {
+    const [file, { id: storyId }] = [await oldFile(), await savedStory(ownerId)];
+    let cleaning: Promise<void>;
+
+    await prisma.$transaction(async (tx) => {
+      await tx.storyFile.update({ where: { id: file.id }, data: { storyId, isCover: true } });
+      cleaning = deleteUnusedStoryFiles();
+      // the cleaning has reached the file and waits for the Story
+      await setTimeout(200);
+    });
+    await cleaning!;
+
+    expect(await leftOf(file)).toEqual([1, true]);
+    expect(await prisma.storyFile.findUnique({ where: { id: file.id } })).toMatchObject({ storyId, ready: true });
   });
 
   it('is deleted when the server starts, too', async () => {
