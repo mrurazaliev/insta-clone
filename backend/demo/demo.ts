@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createLimits } from '../src/middlewares/limits.js';
 import { prisma } from '../src/prisma.js';
@@ -5,7 +6,11 @@ import { createAccount } from '../src/services/auth.service.js';
 import { savePhoto } from '../src/services/photo.service.js';
 import { createPost } from '../src/services/post.service.js';
 import { changeAvatar, followAccount, updateProfile } from '../src/services/profile.service.js';
-import { password, people, type DemoPerson, type DemoPost } from './people.js';
+import { createStory } from '../src/services/story.service.js';
+import { createComment } from '../src/services/storyComment.service.js';
+import { saveStoryFile } from '../src/services/storyFile.service.js';
+import { addLike, addView } from '../src/services/storyView.service.js';
+import { password, people, type DemoPerson, type DemoPost, type DemoStory } from './people.js';
 
 const day = 24 * 60 * 60_000;
 const readPicture = (name: string) => readFile(new URL(`pictures/${name}`, import.meta.url));
@@ -20,11 +25,20 @@ export async function addDemoData() {
 
   const ids = new Map<string, string>();
   for (const person of people) ids.set(person.username, await addPerson(person));
+  const idOf = (username: string) => ids.get(username)!;
 
-  for (const { username, follows, posts } of people) {
-    const id = ids.get(username)!;
+  for (const { username, follows, posts, stories } of people) {
+    const id = idOf(username);
     for (const followed of follows) await followAccount(followed, id);
     for (const post of posts) await addPost(id, post);
+
+    for (const story of stories) {
+      const { id: storyId, requestId } = await addStory(id, story);
+      for (const viewer of story.seenBy) await addView(idOf(viewer), storyId);
+      for (const viewer of story.likedBy) await addLike(idOf(viewer), storyId);
+      // nobody comments on a Story twice here, so its own requestId is enough
+      for (const { author, text } of story.comments) await createComment(idOf(author), storyId, { requestId, text });
+    }
   }
 }
 
@@ -65,5 +79,23 @@ async function addPost(authorId: string, { picture, shape, daysAgo, caption }: D
   await prisma.post.updateMany({ where: { ...where, createdAt: { gt: createdAt } }, data: { createdAt } });
 }
 
-// One picture makes one post: post-0070.jpg → 00000000-0000-4000-8000-000000000070.
-const requestIdOf = (picture: string) => `00000000-0000-4000-8000-${picture.replace(/\D/g, '').padStart(12, '0')}`;
+// A Story lives for 24 hours, then the next run adds a fresh one. The end of its requestId tells which picture it is.
+async function addStory(authorId: string, { picture, video, color, mention }: DemoStory) {
+  const shown = await prisma.story.findFirst({
+    where: { authorId, requestId: { endsWith: numberOf(picture) }, deletedAt: null, createdAt: { gt: new Date(Date.now() - day) } },
+    select: { id: true, requestId: true },
+  });
+  if (shown) return shown;
+
+  const photo = await saveStoryFile(authorId, await readPicture(picture), 'photo');
+  const files = video ? { file: await saveStoryFile(authorId, await readPicture(video), 'video'), cover: photo } : { file: photo };
+  const requestId = randomUUID().slice(0, -12) + numberOf(picture);
+  const mentions = mention ? [{ username: mention, x: 50, y: 75 }] : [];
+  const { story } = await createStory(authorId, { requestId, ...files, color, mentions });
+  return { id: story.id, requestId };
+}
+
+// post-0070.jpg → 000000000070, the last part of a UUID
+const numberOf = (picture: string) => picture.replace(/\D/g, '').padStart(12, '0');
+// one picture makes one post
+const requestIdOf = (picture: string) => `00000000-0000-4000-8000-${numberOf(picture)}`;

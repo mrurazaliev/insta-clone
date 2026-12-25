@@ -9,6 +9,7 @@ export type DemoPost = { picture: string; shape: Shape; daysAgo: number; caption
 
 export type DemoStory = {
   picture: string;
+  video?: string; // then the picture is its first frame
   color: string; // behind the picture
   mention?: string;
   seenBy: string[];
@@ -88,7 +89,16 @@ export const people: DemoPerson[] = [
       { picture: 'post-0080.jpg', shape: 'landscape', daysAgo: 16, caption: 'Нашёл троих' },
       { picture: 'post-0081.jpg', shape: 'square', daysAgo: 35, caption: 'Зелёный коридор' },
     ],
-    stories: [],
+    stories: [
+      {
+        picture: 'story-0104.jpg',
+        video: 'story-0104.mp4',
+        color: '#e6dcae',
+        seenBy: ['lena.dorogi', 'mark_outside'],
+        likedBy: ['lena.dorogi'],
+        comments: [{ author: 'lena.dorogi', text: 'И как, ловит?' }],
+      },
+    ],
   },
   {
     username: 'coastline.ada',

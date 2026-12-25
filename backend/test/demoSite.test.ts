@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { people, password } from '../demo/people.js';
 import { login, newAccount, register } from './helpers.js';
 import { startStorage } from './storage.js';
@@ -127,6 +127,7 @@ describe('after one run', () => {
 
   it('[020-AC6] a day later a run adds fresh Stories, the old ones stay for the archive', async () => {
     const old = await readAllStories();
+    expect(old).toHaveLength(12);
     await prisma.story.updateMany({ where: { author: demoPeople }, data: { createdAt: new Date(Date.now() - day - 1000) } });
 
     await addDemoData();
@@ -139,6 +140,7 @@ describe('after one run', () => {
 });
 
 it('[020-AC7] a run after an interrupted one adds what is missing', async () => {
+  onTestFinished(removePeople);
   const broken = addDemoData().catch((err: Error) => err);
   // the avatars and a part of the posts
   await vi.waitFor(() => expect(storage.files.size).toBeGreaterThan(20), { timeout: patience, interval: 20 });
@@ -153,10 +155,10 @@ it('[020-AC7] a run after an interrupted one adds what is missing', async () => 
   const { accounts, posts, stories } = await readAll();
   expect([accounts.length, posts.length, stories.length]).toEqual([12, 31, 12]);
   expect(posts.every(({ createdAt }) => createdAt.getTime() < Date.now() - day + patience)).toBe(true);
-  await removePeople();
 }, patience);
 
 it('[020-AC8] a taken name stops the run before anything is added', async () => {
+  onTestFinished(removePeople);
   const taken = usernames.at(-1)!;
   await register(app, newAccount({ username: taken }));
 
@@ -164,5 +166,4 @@ it('[020-AC8] a taken name stops the run before anything is added', async () => 
 
   expect(await prisma.account.count({ where: demoPeople })).toBe(1);
   expect(storage.files.size).toBe(0);
-  await removePeople();
 }, patience);
