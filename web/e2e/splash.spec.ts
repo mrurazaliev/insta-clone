@@ -1,0 +1,178 @@
+import { expect, prefer, test, type Page, type Route } from './fixtures';
+import { sleepingServer, wakingText } from './sleeping-server';
+
+const white = 'rgb(255, 255, 255)';
+const black = 'rgb(0, 0, 0)';
+
+// the opening screen over the whole page
+const splash = (page: Page) => page.getByRole('status', { name: 'Loading' }).filter({ hasText: 'Insta Clone' });
+
+// The scripts of the site stay on their way until release() is called.
+async function holdScripts(page: Page) {
+  const held: Route[] = [];
+  const hold = (route: Route) => void held.push(route);
+  await page.route('**/_next/static/**/*.js*', hold);
+  return async () => {
+    await page.unroute('**/_next/static/**/*.js*', hold);
+    for (const route of held.splice(0)) await route.continue();
+  };
+}
+
+// a page whose scripts are held never says that it has loaded
+const open = (page: Page, address: string) => page.goto(address, { waitUntil: 'commit' });
+
+async function expectCovered(page: Page) {
+  await expect(splash(page)).toBeVisible();
+  const { width, height } = page.viewportSize()!;
+  expect(await splash(page).boundingBox()).toEqual({ x: 0, y: 0, width, height });
+  // whatever is under the point, the opening screen is above it
+  const onTop = await splash(page).evaluate((screen) => screen.contains(document.elementFromPoint(20, 20)));
+  expect(onTop).toBe(true);
+}
+
+test('[020-AC1] [020-AC2] it covers a section until the site has started, after a reload too', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  let release = await holdScripts(page);
+  await open(page, '/reels');
+  await expectCovered(page);
+  await release();
+  await expect(splash(page)).toHaveCount(0, { timeout: 3_000 });
+
+  release = await holdScripts(page);
+  await page.reload({ waitUntil: 'commit' });
+  await expectCovered(page);
+  await release();
+  await expect(splash(page)).toHaveCount(0, { timeout: 3_000 });
+  // neither the content policy nor React has anything to say
+  expect(errors).toEqual([]);
+});
+
+test.describe('for a guest', () => {
+  test.use({ guest: true });
+
+  test('[020-AC1] it covers the login page', async ({ page }) => {
+    const release = await holdScripts(page);
+    await open(page, '/login');
+    await expectCovered(page);
+    await release();
+    await expect(splash(page)).toHaveCount(0, { timeout: 3_000 });
+  });
+});
+
+test('[020-AC3] it does not wait for a sleeping server', async ({ page }) => {
+  await page.clock.install();
+  await sleepingServer(page);
+  await page.goto('/reels');
+
+  await expect(splash(page)).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('status', { name: 'Loading' })).toBeVisible();
+  await page.clock.fastForward(5_000);
+  await expect(page.getByRole('main').getByText(wakingText)).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
+  await expect(page).toHaveURL('/explore');
+});
+
+test('[020-AC1] [020-AC4] it does not come back while sections change', async ({ page }) => {
+  const release = await holdScripts(page);
+  await open(page, '/');
+  await expect(splash(page)).toBeVisible();
+  await release();
+  await expect(splash(page)).toHaveCount(0);
+  await page.evaluate(() => {
+    const seen = { splash: 0 };
+    const look = () => document.querySelectorAll('[role="status"]').forEach((status) => status.textContent?.includes('Insta Clone') && seen.splash++);
+    new MutationObserver(look).observe(document.body, { childList: true, subtree: true });
+    Object.assign(window, { seen });
+  });
+
+  for (const [name, address] of [['Explore', '/explore'], ['Reels', '/reels'], ['Home', '/']] as const) {
+    await page.getByRole('navigation').getByRole('link', { name }).click();
+    await expect(page).toHaveURL(address);
+  }
+
+  expect(await page.evaluate(() => (window as unknown as { seen: object }).seen)).toEqual({ splash: 0 });
+});
+
+test('[020-AC5] when the scripts do not load, it goes after 5 seconds', async ({ page }) => {
+  await page.route('**/_next/static/**/*.js*', (route) => route.abort());
+  await open(page, '/reels');
+  await expect(splash(page)).toBeVisible();
+  await page.waitForTimeout(3_000);
+  await expect(splash(page)).toBeVisible();
+  await expect(splash(page)).toBeHidden({ timeout: 4_000 });
+  // what the server sent can be seen and pressed
+  await expect(page.getByRole('main').getByRole('status', { name: 'Loading' })).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click({ trial: true });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ guest: true, javaScriptEnabled: false });
+
+  test('[020-AC5] it goes after 5 seconds', async ({ page }) => {
+    await page.goto('/login');
+    await expect(splash(page)).toBeVisible();
+    await expect(splash(page)).toBeHidden({ timeout: 7_000 });
+    await page.getByRole('button', { name: 'Log in' }).click({ trial: true });
+  });
+});
+
+test('[020-AC6] it has the chosen theme from the first paint', async ({ page }) => {
+  await holdScripts(page);
+  for (const [theme, device, colour] of [
+    ['light', 'dark', white],
+    ['dark', 'light', black],
+    ['device', 'light', white],
+    ['device', 'dark', black],
+  ] as const) {
+    await prefer(page.request, { theme });
+    await page.emulateMedia({ colorScheme: device });
+    await open(page, '/');
+    await expect(splash(page)).toHaveCSS('background-color', colour);
+  }
+});
+
+test('[020-AC7] from 360 to 1920 px the icon is in the middle and the name below', async ({ page }) => {
+  await holdScripts(page);
+  for (const [width, height] of [[360, 640], [768, 1024], [1280, 720], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, '/');
+    await expect(splash(page)).toBeVisible();
+
+    const icon = (await splash(page).locator('svg').boundingBox())!;
+    expect(icon.width).toBe(80);
+    expect(Math.abs(icon.x + icon.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+    expect(Math.abs(icon.y + icon.height / 2 - height / 2)).toBeLessThanOrEqual(1);
+    const name = (await splash(page).getByText('Insta Clone', { exact: true }).boundingBox())!;
+    expect(Math.abs(name.x + name.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+    expect(name.y).toBeGreaterThan(height * 0.8);
+    expect(name.y + name.height).toBeLessThanOrEqual(height);
+    expect(await splash(page).evaluate((screen) => screen.scrollHeight <= screen.clientHeight && screen.scrollWidth <= screen.clientWidth)).toBe(true);
+  }
+});
+
+test('[020-AC8] a screen reader hears one «Loading», and the focus is free', async ({ page }) => {
+  await holdScripts(page);
+  await open(page, '/reels');
+  await expect(splash(page)).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(1);
+
+  await page.keyboard.press('Tab');
+  const focused = await page.evaluate(() => document.activeElement?.closest('nav, header, main') !== null);
+  expect(focused).toBe(true);
+});
+
+test('[020-AC9] for those who asked for less motion nothing moves', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await holdScripts(page);
+  await open(page, '/reels');
+  await expect(splash(page)).toBeVisible();
+  const moving = await splash(page).evaluate((screen) =>
+    [screen, ...screen.querySelectorAll('*')].flatMap((part) => part.getAnimations()).map((animation) => (animation.effect as KeyframeEffect).getKeyframes().flatMap(Object.keys)),
+  );
+  // the screen may only stop being visible, in one step
+  for (const keys of moving) expect(keys.filter((key) => !['offset', 'computedOffset', 'easing', 'composite'].includes(key))).toEqual(['visibility', 'visibility']);
+  await expect(splash(page)).toHaveCSS('transition-duration', '0s');
+});
