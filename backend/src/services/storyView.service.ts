@@ -3,6 +3,7 @@ import { toPart } from '../lib/parts.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import type { Place } from '../validation/place.js';
+import { avatarLink } from './file.service.js';
 import { findStory, onStory } from './story.service.js';
 
 const viewersInPart = 20;
@@ -49,12 +50,17 @@ export async function readViewers(authorId: string, storyId: string, after: Plac
     prisma.storyView.count({ where: { storyId, likedAt: { not: null } } }),
     prisma.storyView.findMany({
       where: { AND: [{ storyId }, older] },
-      select: { viewerId: true, viewer: { select: { username: true } }, createdAt: true, likedAt: true },
+      select: { viewerId: true, viewer: { select: { username: true, avatarKey: true } }, createdAt: true, likedAt: true },
       orderBy: [{ createdAt: 'desc' }, { viewerId: 'desc' }],
       take: viewersInPart + 1,
     }),
   ]);
 
   const { shown, next } = toPart(found, viewersInPart, ({ viewerId }) => viewerId);
-  return { views, likes, viewers: shown.map(({ viewer, likedAt }) => ({ username: viewer.username, liked: likedAt !== null })), next };
+  const viewers = shown.map(async ({ viewer, likedAt }) => ({
+    username: viewer.username,
+    avatar: await avatarLink(viewer.avatarKey),
+    liked: likedAt !== null,
+  }));
+  return { views, likes, viewers: await Promise.all(viewers), next };
 }

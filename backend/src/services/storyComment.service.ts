@@ -5,6 +5,7 @@ import { prisma } from '../prisma.js';
 import { isId } from '../validation/parse.js';
 import type { Place } from '../validation/place.js';
 import type { NewComment } from '../validation/story.schema.js';
+import { avatarLink } from './file.service.js';
 import { findStory, onStory } from './story.service.js';
 
 const commentsInPart = 20;
@@ -12,7 +13,7 @@ const commentsInPart = 20;
 const commentFields = {
   id: true,
   authorId: true,
-  author: { select: { username: true } },
+  author: { select: { username: true, avatarKey: true } },
   text: true,
   createdAt: true,
 } satisfies Prisma.StoryCommentSelect;
@@ -20,9 +21,10 @@ const commentFields = {
 type SavedComment = Prisma.StoryCommentGetPayload<{ select: typeof commentFields }>;
 
 // The one shape of a comment in an answer. It can be deleted by its author and by the author of the Story (R-021).
-const toComment = ({ authorId, author, ...comment }: SavedComment, viewerId: string, storyAuthorId: string) => ({
+const toComment = async ({ authorId, author, ...comment }: SavedComment, viewerId: string, storyAuthorId: string) => ({
   ...comment,
   author: author.username,
+  authorAvatar: await avatarLink(author.avatarKey),
   mayDelete: viewerId === authorId || viewerId === storyAuthorId,
 });
 
@@ -41,7 +43,7 @@ export async function readComments(viewerId: string, storyId: string, after: Pla
   ]);
 
   const { shown, next } = toPart(found, commentsInPart, ({ id }) => id);
-  return { count, comments: shown.map((comment) => toComment(comment, viewerId, story.authorId)), next };
+  return { count, comments: await Promise.all(shown.map((comment) => toComment(comment, viewerId, story.authorId))), next };
 }
 
 // The same `requestId` again gives the comment that is already there: the site repeats a request
@@ -55,11 +57,11 @@ export function createComment(authorId: string, id: string, { requestId, text }:
     if (earlier) {
       const { storyId, ...saved } = earlier;
       if (storyId !== story.id) throw new ApiError('bad_request');
-      return { comment: toComment(saved, authorId, story.authorId), isNew: false };
+      return { comment: await toComment(saved, authorId, story.authorId), isNew: false };
     }
 
     const saved = await tx.storyComment.create({ data: { storyId: story.id, authorId, requestId, text }, select: commentFields });
-    return { comment: toComment(saved, authorId, story.authorId), isNew: true };
+    return { comment: await toComment(saved, authorId, story.authorId), isNew: true };
   });
 }
 
