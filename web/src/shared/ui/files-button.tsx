@@ -1,8 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { useT } from '@/shared/lib/i18n/use-t';
 import { Button, type ButtonProps } from './button';
+import { Spinner } from './spinner';
 
 type Props = ButtonProps & {
   // types of files that the dialog offers
@@ -15,7 +15,6 @@ type Props = ButtonProps & {
 
 // A button that opens the choice of files of the device.
 export function FilesButton({ accept, multiple, onFiles, reading, children, ...props }: Props) {
-  const t = useT();
   const input = useRef<HTMLInputElement>(null);
 
   return (
@@ -35,7 +34,7 @@ export function FilesButton({ accept, multiple, onFiles, reading, children, ...p
       <Button {...props} aria-busy={reading} onClick={() => input.current?.click()}>
         {children}
       </Button>
-      {reading && <span role="status" aria-label={t('loading')} className="size-5 animate-spin rounded-full border-2 border-muted border-t-primary" />}
+      {reading && <Spinner className="size-5" />}
     </>
   );
 }

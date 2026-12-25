@@ -5,7 +5,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { useOnline } from '@/shared/lib/use-online';
 import { useWaking } from '@/shared/lib/use-waking';
 import { LoadError } from '@/shared/ui/load-error';
-import { Skeleton } from '@/shared/ui/skeleton';
+import { Spinner } from '@/shared/ui/spinner';
 import { TextField } from '@/shared/ui/text-field';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useGetUsernamesQuery } from '../api';
@@ -94,9 +94,7 @@ function Hints({ start, asked, without, onPick }: Props & { start: string; asked
         )
       ) : (
         names.length === 0 && (
-          <div role="status" aria-label={t('loading')} className="py-2">
-            <Skeleton className="h-5 w-1/2" />
-          </div>
+          <Spinner className="mx-auto my-2 size-5" />
         )
       )}
     </>

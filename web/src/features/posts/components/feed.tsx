@@ -7,7 +7,7 @@ import { useWaking } from '@/shared/lib/use-waking';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
-import { Skeleton } from '@/shared/ui/skeleton';
+import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useGetFeedInfiniteQuery } from '../api';
 import { CreateButton } from '../create/create-button';
@@ -60,9 +60,8 @@ function FeedEnd({ feed }: { feed: ReturnType<typeof useGetFeedInfiniteQuery> })
 
   if (isFetchingNextPage) {
     return (
-      <div role="status" aria-label={t('loading')} className="flex flex-col gap-4 p-3">
-        <Skeleton className="h-4 w-1/3" />
-        <Skeleton className="h-64 w-full" />
+      <div className="flex h-80 items-center justify-center">
+        <Spinner />
       </div>
     );
   }
