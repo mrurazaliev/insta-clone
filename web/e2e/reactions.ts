@@ -54,6 +54,8 @@ export async function fakeComments(page: Page, total: number, text = 'comment') 
     createdAt: new Date().toISOString(),
     likes: 0,
     liked: false,
+    parentId: null,
+    answers: 0,
     mayDelete: true,
   });
   const all = Array.from({ length: total }, (_, i) => made(`comment-${i + 1}`, `${text} ${i + 1}`, i ? 'vera' : 'v'.repeat(30)));
