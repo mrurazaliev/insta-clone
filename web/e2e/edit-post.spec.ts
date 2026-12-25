@@ -1,7 +1,7 @@
 import type { Route } from '@playwright/test';
 import { createAccount, expect, prefer, test, visitorAddress, webUrl, type Page } from './fixtures';
 import { choose, countChanges, discard, editWindow, emptyFeed, field, openOwn, options, places, posts, save } from './own-post';
-import { publish } from './posts';
+import { fakeFeed, madeUpPost, madeUpPosts, publish } from './posts';
 
 const notSaved = "Couldn't save. Try again.";
 const connectionLost = "Connection lost. Try again when you're back online.";
@@ -194,3 +194,38 @@ for (const place of places) {
     await expect(posts(page)).toHaveCount(0);
   });
 }
+
+test('[005-AC59] [005-AC77] the window stays when newer posts push its post out of the feed', async ({ page, context }) => {
+  const feed = await fakeFeed(page, madeUpPosts(10).map((post) => ({ ...post, own: true })));
+  await page.goto('/');
+  await options(page).nth(9).click();
+  await page.getByRole('menuitem', { name: 'Edit caption' }).click();
+  await field(page).fill('a new caption');
+
+  await context.setOffline(true);
+  feed.posts = [madeUpPost(0), ...feed.posts];
+  const asked = feed.asked.length;
+  await context.setOffline(false);
+  await expect.poll(() => feed.asked.length).toBeGreaterThan(asked);
+  await page.waitForTimeout(500);
+
+  await expect(field(page)).toHaveValue('a new caption');
+});
+
+test('[005-AC59] [005-AC77] the window stays when the page of the post cannot be asked for again', async ({ page, context, account }) => {
+  const { id } = await openOwn(page, account!.username, 'page');
+  await choose(page, 'Edit caption');
+  await field(page).fill('a new caption');
+  let asked = 0;
+  await page.route(`**/api/posts/${id}`, (route) => {
+    asked += 1;
+    return route.fulfill({ status: 500, json: { code: 'server_error' } });
+  });
+
+  await context.setOffline(true);
+  await context.setOffline(false);
+  await expect.poll(() => asked).toBeGreaterThan(0);
+  await page.waitForTimeout(500);
+
+  await expect(field(page)).toHaveValue('a new caption');
+});

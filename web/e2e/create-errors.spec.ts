@@ -332,3 +332,34 @@ test('[005-AC20] a photo added after a failure is sent with the others', async (
   expect(sent.photos).toBe(4);
   await expect(posts(page).getByRole('img', { name: /^Photo 1 of 4 / })).toBeVisible();
 });
+
+test('[005-AC71] too many requests do not say whether the post exists', async ({ page }) => {
+  await loseAnswer(page);
+  await openReady(page);
+  await share(page);
+  await expect(alert(page)).toContainText(sendFailed);
+  const limited = (route: Route) => route.fulfill({ status: 429, json: { code: 'too_many_requests' } });
+  await page.route(postsUrl, limited);
+
+  await tryAgain(page);
+
+  await expect(alert(page)).toContainText(tooMany);
+  await expect(caption(page)).not.toBeEditable();
+  await page.unroute(postsUrl, limited);
+  await tryAgain(page);
+  await expectOnePost(page);
+});
+
+test('[005-AC15] «Try again» waits for a photo that is still being read', async ({ page }) => {
+  await page.route(postsUrl, (route) => route.fulfill({ status: 500, json: { code: 'server_error' } }));
+  await openReady(page);
+  await share(page);
+  await expect(alert(page)).toContainText(sendFailed);
+  // a photo that takes long to read
+  await page.evaluate(() => void (Blob.prototype.arrayBuffer = () => new Promise(() => {})));
+
+  await drop(page, [picture('more.png', png(50, 50))]);
+
+  await expect(inWindow(page, 'Share')).toBeDisabled();
+  await expect(inWindow(page, 'Try again')).toBeDisabled();
+});

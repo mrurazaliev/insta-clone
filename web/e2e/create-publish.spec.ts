@@ -248,3 +248,16 @@ test('[005-AC15] nothing of the original file reaches the server', async ({ page
   // the PNG was cut and became a JPEG
   expect(sent).toEqual([{ type: 'image/jpeg', start: 'ffd8ff' }]);
 });
+
+test('[005-AC80] after Home could not be loaded, the new post is still shown', async ({ page }) => {
+  let fails = true;
+  await page.route('**/api/feed*', (route) => (fails ? route.fulfill({ status: 500, json: { code: 'server_error' } }) : route.fallback()));
+  await openCaption(page, [redOne], '/');
+  await caption(page).fill('after the error');
+  fails = false;
+
+  await share(page);
+
+  await expectPublished(page);
+  await expect(posts(page).first()).toContainText('after the error');
+});
