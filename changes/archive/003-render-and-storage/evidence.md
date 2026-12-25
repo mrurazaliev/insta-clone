@@ -1,5 +1,5 @@
 ---
-status: review
+status: done
 change: "003"
 ---
 
@@ -12,7 +12,7 @@ change: "003"
 | 003-AC2 | ✅ | live test `[003-AC2]` |
 | 003-AC3 | ✅ | live test `[003-AC3]` |
 | 003-AC4 | ✅ | test `[003-AC4]` in backend/test/files.test.ts (passed again on 2026-12-24); walk: a session opened before the update d7c335d answered 200 with the same account after it |
-| 003-AC5 | ✅ | walk: the push of d7c335d was published by itself, both services; Render's log shows `prisma migrate deploy`. From this branch; `main` is checked after the merge |
+| 003-AC5 | ✅ | walk: the push of d7c335d was published by itself, both services; Render's log shows `prisma migrate deploy`. From this branch. Again from `main` on 2026-12-25: the merge of PR #6 (4d5ada8) published both services by itself, Render's log shows the migration `20261224193000_posts` applied |
 | 003-AC6 | ✅ | walk of T12: a version that does not build and one that does not start; the site and the server kept answering both times (below). A failed update of the tables was not tried on the published database |
 | 003-AC7 | ✅ | test `[003-AC7]` in backend/test/settings.test.ts; walk: Render's log says `The server cannot start without these settings: MISSING_ON_PURPOSE`, the process ended with 1 |
 | 003-AC8 | ✅ | live test `[003-AC8]` |
@@ -136,8 +136,7 @@ Optional, not done, for the user to decide:
 - ↔ The live tests of T11 have no red commit: they check the published site, not new code.
 
 ## Not done
-- The two fixes of the review are not published yet: they go out with the next push.
-- After the merge: 003-AC5 once more, from `main`.
+- Nothing. The two fixes of the review were published with the merge of PR #5, 003-AC5 was seen from `main` on 2026-12-25.
 
 ## Unsure about
 - People behind one public address share the limits of login (002, ADR-0007). Seen in the walk: login was closed for the phone too, registration was not, it has its own limit.

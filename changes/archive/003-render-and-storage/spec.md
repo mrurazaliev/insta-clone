@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: L
 branch: work/2026-12-24-003-render-and-storage
 created: 2026-12-24
