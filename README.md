@@ -42,6 +42,8 @@ npm --prefix backend run dev
 npm --prefix web install
 ```
 
+Создайте файл `web/.env.local` (он тоже не попадает в репозиторий) с одной строкой: `FILES_ENDPOINT` с тем же значением, что у `AWS_ENDPOINT_URL_S3` в `backend/.env`. Без неё сайт работает, но браузер не показывает ни одного фото и видео.
+
 ```powershell
 npm --prefix web run dev
 ```
