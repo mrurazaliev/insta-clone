@@ -23,7 +23,7 @@ export function PostView({ post, className }: { post: Post; className?: string }
       style={{ '--ratio': ratios[post.shape] } as React.CSSProperties}
       className={cn(
         // as wide as the photo in full height and the column beside it
-        'mx-auto w-full bg-background [--side:20rem] md:grid md:h-(--height) md:w-[min(100%,calc(var(--height)*var(--ratio)+var(--side)))] lg:[--side:24rem]',
+        'mx-auto w-full bg-background [--side:20rem] md:grid md:h-(--height) md:w-[min(var(--width,100%),calc(var(--height)*var(--ratio)+var(--side)))] lg:[--side:24rem]',
         'md:grid-cols-[minmax(0,1fr)_var(--side)] md:grid-rows-[auto_minmax(0,1fr)] md:overflow-hidden md:rounded-xl md:border',
         className,
       )}

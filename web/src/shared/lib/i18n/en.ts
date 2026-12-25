@@ -104,6 +104,7 @@ export const en = {
   'post.caption': 'Caption',
   'post.captionLong': 'No more than 2,200 characters',
   'post.discard': "Discard changes? If you leave, they won't be saved.",
+  'post.window': 'Post',
   'post.options': 'Post options',
   'post.edit': 'Edit caption',
   'post.save': 'Save',

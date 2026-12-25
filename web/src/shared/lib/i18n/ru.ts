@@ -106,6 +106,7 @@ export const ru: Record<TextKey, string> = {
   'post.caption': 'Подпись',
   'post.captionLong': 'Не больше 2200 знаков',
   'post.discard': 'Сбросить изменения? Если уйти, они не сохранятся.',
+  'post.window': 'Публикация',
   'post.options': 'Действия с публикацией',
   'post.edit': 'Изменить подпись',
   'post.save': 'Сохранить',

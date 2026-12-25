@@ -6,7 +6,7 @@ import { CreateStoryProvider } from '@/features/stories/create/create-story';
 import { ViewerProvider } from '@/features/stories/viewer/viewer-provider';
 import { AppShell } from '@/shared/layout/app-shell';
 
-export default function MainLayout({ children }: LayoutProps<'/'>) {
+export default function MainLayout({ children, window }: LayoutProps<'/'>) {
   return (
     <CreateWindowProvider>
       <PostWindowsProvider>
@@ -16,6 +16,7 @@ export default function MainLayout({ children }: LayoutProps<'/'>) {
             <AppShell createItem={<CreateMenuItem />} newChats={<UnreadCount />}>
               {children}
             </AppShell>
+            {window}
           </ViewerProvider>
         </CreateStoryProvider>
       </PostWindowsProvider>
