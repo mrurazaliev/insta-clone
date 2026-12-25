@@ -88,7 +88,7 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
           rows={2}
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
-          onKeyDown={(event) => sendOnEnter(event, submit)}
+          onKeyDown={(event) => sendOnEnter(event, () => event.currentTarget.form?.requestSubmit())}
           enterKeyHint="send"
           readOnly={!isIdle}
           aria-invalid={tooLong}
