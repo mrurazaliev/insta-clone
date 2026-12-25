@@ -296,3 +296,4 @@ Video, last:
 - 2026-12-25 — T17: a video without a cover, a photo with one and a cover that is not a waiting photo are all `files_missing`, as with any other file that does not fit.
 - 2026-12-25 — for T18: a video may be stored turned, the limit of 720 × 1280 px is for how it is shown. The server refuses as `broken` a file in fragments (its header does not say how long it lasts) and a track with more than 10,000 packets; a minute at 30 frames a second has about 1,800. It also leaves out the remarks inside the pictures (SEI), since anything can be written there.
 - 2026-12-25 — T17 measured on this computer: 9 MB with 1,800 pictures took about 115 ms and 20–25 MB more memory; other requests waited at most 14 ms.
+- 2026-12-25 — the test of 010-AC39 about a damaged middle was corrected after its red commit: it counted half of an odd number of bytes. Now it damages pictures for certain, not the sound, where damage is not noticed.
