@@ -32,7 +32,7 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 
 ## Tasks
 
-- [ ] T1 — Where the script may run: refuses a foreign database, a foreign storage, the published server · AC: 019-AC9 · files: backend/demo/checkPlace.ts, backend/test/demo.test.ts, backend/tsconfig.json
+- [x] T1 — Where the script may run: refuses a foreign database, a foreign storage, the published server · AC: 019-AC9 · files: backend/demo/checkPlace.ts, backend/test/demo.test.ts, backend/tsconfig.json
 - [ ] T2 — People with profiles, avatars and follows; posts with dates; a second and an interrupted run · AC: 019-AC1, 019-AC2, 019-AC4, 019-AC5, 019-AC7, 019-AC8 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts
 - [ ] T3 — Stories with a mention, views, likes, comments, and a short video if Chromium can make one from a picture; the command and README · AC: 019-AC3, 019-AC5, 019-AC6 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts, backend/package.json, README.md
 
