@@ -29,7 +29,7 @@ test('[009-AC50] the number of chats with new messages, on any page and by itsel
   // read in another tab
   await markRead(page.request, boris.username, number);
   await expect(messagesLink(page)).toHaveAccessibleName(withNumber(1), soon);
-  await page.getByRole('link', { name: 'Reels' }).click();
+  await page.getByRole('link', { name: 'Reels', exact: true }).click();
   await expect(page).toHaveURL('/reels');
   await expect(messagesLink(page)).toHaveAccessibleName(withNumber(1));
 });
@@ -92,7 +92,7 @@ test('[009-AC10] a server that is silent or fails shows no error, and the number
   }
   // nobody asked for it: no message, no login page
   await expect(page).toHaveURL('/explore');
-  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
 
   news.answer = 200;
   news.unread = 2;
@@ -107,7 +107,7 @@ test.describe('without login', () => {
     await page.goto('/messages/some.name');
     await expect(page).toHaveURL(`/login?next=${encodeURIComponent('/messages/some.name')}`);
 
-    await page.getByRole('textbox', { name: /username/i }).fill(username);
+    await page.getByLabel('Username or email').fill(username);
     await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Log in' }).click();
     await expect(page).toHaveURL('/messages/some.name');

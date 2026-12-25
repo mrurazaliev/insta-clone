@@ -154,8 +154,8 @@ for (const wakes of [true, false]) {
     await page.clock.install();
     const [id] = await openOwn(page, 1);
     await ask(page);
-    await page.clock.fastForward(16 * 60 * seconds);
     const server = await sleepingServer(page);
+    await page.clock.fastForward(16 * 60 * seconds);
     await press(page, 'Delete');
     await expect.poll(() => server.count('GET /api/health')).toBe(1);
     await page.clock.fastForward((wakes ? 5 : 91) * seconds);

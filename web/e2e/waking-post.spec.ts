@@ -39,8 +39,8 @@ for (const { name, method, error, window, start, again, done } of cases) {
   async function begin(page: Page, author: string) {
     const { id } = await openOwn(page, author);
     await start(page);
-    await page.clock.fastForward(16 * 60 * seconds);
     const server = await sleepingServer(page);
+    await page.clock.fastForward(16 * 60 * seconds);
     await again(page).click();
     await expect.poll(() => server.count('GET /api/health')).toBe(1);
     return { server, changes: () => server.count(`${method} /api/posts/${id}`) };
