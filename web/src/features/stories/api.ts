@@ -21,7 +21,8 @@ export type Story = {
 // `own` says that the person has active Stories; the authors are those with Stories not seen yet
 export type TrayPart = { own: boolean; authors: string[]; next: string | null };
 
-type NewStory = Pick<Story, 'color' | 'mentions'> & { requestId: string; file: string };
+// `cover` is the first frame of a video
+type NewStory = Pick<Story, 'color' | 'mentions'> & { requestId: string; file: string; cover?: string };
 
 export const storiesApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -33,6 +34,9 @@ export const storiesApi = baseApi.injectEndpoints({
     sendStoryPhoto: build.mutation<{ id: string }, Blob>({
       query: (body) => ({ url: 'story-files?kind=photo', method: 'POST', body, timeout: 60_000 }),
     }),
+    sendStoryVideo: build.mutation<{ id: string }, Blob>({
+      query: (body) => ({ url: 'story-files?kind=video', method: 'POST', body, timeout: 120_000 }),
+    }),
     // up to 8 names that begin with `start`
     getUsernames: build.query<string[], { start: string; without: string[] }>({
       query: ({ start, without }) => ({ url: 'usernames', params: { start, without: without.join(',') } }),
@@ -43,7 +47,7 @@ export const storiesApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetTrayInfiniteQuery, useGetUsernamesQuery, useSendStoryPhotoMutation, useCreateStoryMutation } = storiesApi;
+export const { useGetTrayInfiniteQuery, useGetUsernamesQuery, useSendStoryPhotoMutation, useSendStoryVideoMutation, useCreateStoryMutation } = storiesApi;
 
 // The ring around «Your story» appears without asking the server (010-AC25).
 export const showOwnRing = () => (dispatch: AppDispatch) => {

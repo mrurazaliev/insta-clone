@@ -75,7 +75,8 @@ for (const [how, name] of [['chosen', 'wide.mp4'], ['dropped', 'wide.webm']] as 
     await expect.poll(() => edges(video(page))).toEqual(['red', 'blue']);
     const colour = (await colourAt(video(page), 0.5, 0.1)).split(',').map(Number);
     expect(Math.abs(colour[0]! - 130) + Math.abs(colour[1]! - 60) + Math.abs(colour[2]! - 130)).toBeLessThan(40);
-    expect(await video(page).evaluate((element: HTMLVideoElement) => element.muted && !element.paused)).toBe(true);
+    // it starts by itself, without sound
+    await expect.poll(() => video(page).evaluate((element: HTMLVideoElement) => element.muted && !element.paused && element.currentTime > 0)).toBe(true);
   });
 }
 

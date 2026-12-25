@@ -1,6 +1,11 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { emptyDraft, reduceDraft } from './draft';
+import { emptyDraft, reduceDraft, type ChosenFile } from './draft';
 import { readFile } from './read-file';
+
+function release({ preview, video }: ChosenFile) {
+  URL.revokeObjectURL(preview);
+  if (video) URL.revokeObjectURL(video.url);
+}
 
 // The draft of the open window. It is gone when the window closes.
 export function useStoryDraft() {
@@ -8,13 +13,13 @@ export function useStoryDraft() {
   const [reading, setReading] = useState(false);
   // the number of the last choice of a file: only that one counts
   const last = useRef(0);
-  const preview = draft.chosen?.preview;
+  const { chosen } = draft;
 
   useEffect(
     () => () => {
-      if (preview) URL.revokeObjectURL(preview);
+      if (chosen) release(chosen);
     },
-    [preview],
+    [chosen],
   );
 
   // the window was closed while a file was being read
@@ -34,7 +39,7 @@ export function useStoryDraft() {
     setReading(true);
     const result = await readFile(file);
     if (choice !== last.current) {
-      if (typeof result !== 'string') URL.revokeObjectURL(result.preview);
+      if (typeof result !== 'string') release(result);
       return;
     }
     setReading(false);

@@ -2,11 +2,23 @@ import type { OpenedPhoto, PhotoProblem } from '@/shared/lib/photo-file';
 import type { Mention } from '../api';
 import { freePlace, maxMentions, type Place } from './sticker-place';
 
+// a video in the frame; its preview is the first frame
+export type ChosenVideo = {
+  // address of the file itself
+  url: string;
+  // the first frame, it is sent with the video
+  cover: Blob;
+  // it has sound, but this browser cannot prepare it
+  losesSound: boolean;
+};
+
 // the file in the frame; the colour is that of the empty place around it
-export type ChosenFile = OpenedPhoto & { file: File; color: string };
+export type ChosenFile = OpenedPhoto & { file: File; color: string; video?: ChosenVideo };
+
+export type FileProblem = PhotoProblem | 'videoWeight' | 'videoLength' | 'noVideo';
 
 // a file that did not suit, by its name
-export type Problem = { file: string; reason: PhotoProblem };
+export type Problem = { file: string; reason: FileProblem };
 
 export type Draft = {
   chosen?: ChosenFile;

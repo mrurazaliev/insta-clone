@@ -16,22 +16,30 @@ import { WakingMessage } from '@/shared/ui/waking-message';
 import { WindowFooter } from '@/shared/ui/window-footer';
 import type { Story } from '../api';
 import { nameTag, Sticker, StickerLayer, StoryFrame, StoryPicture } from '../story-frame';
-import type { Problem } from './draft';
+import type { FileProblem as Reason, Problem } from './draft';
 import { MentionField } from './mention-field';
 import { MovableSticker } from './sticker';
 import { maxMentions } from './sticker-place';
-import { usePublishStory } from './use-publish-story';
+import { videoTypes } from './read-file';
+import { notPrepared, usePublishStory } from './use-publish-story';
 import { useStoryDraft } from './use-story-draft';
 
 // `tryClose` says whether the window may close now, and asks the person when something would be lost
 export type StoryWindowHandle = { tryClose: () => boolean };
 type Props = { ref: React.Ref<StoryWindowHandle>; onClose: () => void; onPublished: (story?: Story) => void };
 
+const fileTypes = `${photoTypes},${videoTypes}`;
+
+const isRefused = (code?: string) => code === 'photo_rejected' || code === 'video_rejected';
+
+// The server looks at the prepared video and not at the chosen file, so its other reasons say nothing to the author.
+const reasonForVideo = (reason: string): Reason => (reason === 'length' ? 'videoLength' : 'broken');
+
 // The window of a new Story: one file in its frame.
 export function StoryWindow({ ref, onClose, onPublished }: Props) {
   const t = useT();
   const { draft, dispatch, addFiles, reading } = useStoryDraft();
-  const { publish, cancel, clearError, isSending, isUnknown, waking, error } = usePublishStory(draft, onPublished);
+  const { publish, cancel, clearError, isSending, isUnknown, waking, percent, error } = usePublishStory(draft, onPublished);
   const [isAsking, setIsAsking] = useState(false);
   const [isMentioning, setIsMentioning] = useState(false);
   const [added, setAdded] = useState<string>();
@@ -42,7 +50,7 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
 
   const { code, reason } = errorData(error);
   // the server looks at the file too, and its word is the last one
-  const refused = chosen && code === 'photo_rejected' && reason ? { file: chosen.file.name, reason } : undefined;
+  const refused = chosen && isRefused(code) && reason ? { file: chosen.file.name, reason: chosen.video ? reasonForVideo(reason) : reason } : undefined;
   const problem = refused ?? (error || locked ? undefined : draft.problem);
   // while the Story may exist, the repeat is the only way on
   const canRepeat = isUnknown || code !== 'too_many_requests';
@@ -85,11 +93,16 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
             {t('newStory.oneFile')}
           </p>
         )}
-        <ChangeError error={refused ? undefined : error} failed="error.send">
+        <ChangeError error={refused ? undefined : error} failed={code === notPrepared ? 'newStory.notPrepared' : 'error.send'}>
           {canRepeat && retry}
         </ChangeError>
         {/* the repeat was cancelled, but the Story may exist */}
         {isUnknown && !isSending && !error && <div className="text-center">{retry}</div>}
+        {chosen?.video?.losesSound && (
+          <p role="status" className="text-center text-sm">
+            {t('newStory.noSound')}
+          </p>
+        )}
         {waking && <WakingMessage className="text-sm" />}
 
         {chosen ? (
@@ -106,7 +119,21 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
             )}
             {/* never so high that the buttons are out of the window */}
             <StoryFrame color={chosen.color} className="mx-auto h-[56dvh] shrink-0 rounded-lg">
-              <StoryPicture src={chosen.preview} alt={chosen.file.name} />
+              {chosen.video && !locked ? (
+                <video
+                  src={chosen.video.url}
+                  poster={chosen.preview}
+                  aria-label={chosen.file.name}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="absolute inset-0 size-full object-contain"
+                />
+              ) : (
+                // a playing video would slow the preparing down
+                <StoryPicture src={chosen.preview} alt={chosen.file.name} />
+              )}
               <StickerLayer>
                 {mentions.map((mention) =>
                   locked ? (
@@ -124,7 +151,7 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
             </StoryFrame>
             {!isUnknown && (
               <div className="flex items-center justify-center gap-2">
-                <FilesButton accept={photoTypes} variant="ghost" onFiles={choose} reading={reading} disabled={isSending}>
+                <FilesButton accept={fileTypes} variant="ghost" onFiles={choose} reading={reading} disabled={isSending}>
                   {t('newStory.another')}
                 </FilesButton>
                 <Button variant="ghost" aria-expanded={isMentioning} disabled={isSending} onClick={() => setIsMentioning(!isMentioning)}>
@@ -154,7 +181,7 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
           <div className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
             <Images aria-hidden className="size-16 stroke-1" />
             <p className="text-lg">{t('newStory.drop')}</p>
-            <FilesButton accept={photoTypes} onFiles={choose} reading={reading}>
+            <FilesButton accept={fileTypes} onFiles={choose} reading={reading}>
               {t('create.select')}
             </FilesButton>
           </div>
@@ -169,8 +196,9 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
               {t('action.cancel')}
             </Button>
           )}
-          <p role="status" className="ml-auto py-2 text-sm">
-            {t('newStory.sending')}
+          {/* a screen reader does not read every percent aloud */}
+          <p role="status" aria-live={percent === undefined ? 'polite' : 'off'} className="ml-auto py-2 text-sm">
+            {percent === undefined ? t('newStory.sending') : t('newStory.preparing', { n: percent })}
           </p>
         </WindowFooter>
       )}
