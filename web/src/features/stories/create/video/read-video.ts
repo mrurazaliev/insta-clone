@@ -1,6 +1,6 @@
 import { BlobSource, CanvasSink, Input, MP4, QTFF, WEBM } from 'mediabunny';
 import { drawJpeg, type OpenedPhoto } from '@/shared/lib/photo-file';
-import type { ChosenVideo, FileProblem } from './draft';
+import type { ChosenVideo, FileProblem } from '../draft';
 import { canMakeSound, canMakeVideo, preparedSize, timesOf } from './video-rules';
 
 const maxWeight = 200 * 1024 * 1024;

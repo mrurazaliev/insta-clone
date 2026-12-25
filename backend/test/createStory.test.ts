@@ -185,6 +185,17 @@ describe('[010-AC43] a wrong request past the window makes no Story', () => {
   });
 });
 
+it('[010-AC43] two Stories sent at once with the same file: only one gets it', async () => {
+  const body = await goodBody();
+
+  const answers = await Promise.all([body, { ...body, requestId: randomUUID() }].map((sent) => anna.post('/api/stories', sent)));
+
+  expect(answers.map((res) => res.status).sort()).toEqual([201, 409]);
+  expect(answers.find((res) => res.status === 409)!.body.code).toBe('files_missing');
+  const stories = await storiesOf(anna.id);
+  expect(stories.map(({ files }) => files.map(({ id }) => id))).toEqual([[body.file]]);
+});
+
 it('[010-AC48] the window learns that its file is gone', async () => {
   const res = await anna.post('/api/stories', await goodBody({ file: randomUUID() }));
 

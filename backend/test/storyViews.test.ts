@@ -198,11 +198,17 @@ describe('[010-AC96] a Story that ended, was deleted or never was', () => {
     expect(await prisma.storyView.count()).toBe(0);
   });
 
-  it('its viewers are not shown, to its author too', async () => {
-    const { id } = await savedStory(anna.id, { createdAt: hoursAgo(24) });
-    await watch(id, boris.id);
+  it('[010-AC71] its viewers are not shown, to its author too', async () => {
+    const ended = await savedStory(anna.id, { createdAt: hoursAgo(24) });
+    const deleted = await savedStory(anna.id, { deletedAt: new Date(), color: null });
+    for (const { id } of [ended, deleted]) await watch(id, boris.id);
 
-    expect((await viewers(anna, id)).status).toBe(404);
+    for (const id of [ended.id, deleted.id, randomUUID()]) {
+      for (const person of [anna, boris]) {
+        const res = await viewers(person, id);
+        expect([res.status, res.body.code]).toEqual([404, 'not_found']);
+      }
+    }
   });
 });
 

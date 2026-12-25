@@ -9,7 +9,7 @@ import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { storiesApi, type Links } from '../api';
-import { StoryPicture } from '../story-frame';
+import { Sticker, StickerLayer, StoryPicture } from '../story-frame';
 import type { Shown } from './viewer-state';
 
 type Props = {
@@ -72,6 +72,13 @@ export function StoryMedia({ item: { author, story, links }, open, onLinks, onGo
           onLoad={() => setStep('ready')}
           onError={() => (isRenewed ? setStep('failed') : renew())}
         />
+      )}
+      {step === 'ready' && (
+        <StickerLayer>
+          {story.mentions.map((mention) => (
+            <Sticker key={mention.username} mention={mention} />
+          ))}
+        </StickerLayer>
       )}
       {waking && <WakingMessage className="absolute inset-0 flex items-center px-4" />}
       {(step === 'failed' || step === 'gone') && (
