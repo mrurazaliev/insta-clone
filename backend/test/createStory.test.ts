@@ -114,6 +114,54 @@ describe('[010-AC43] a wrong request past the window makes no Story', () => {
     expect(await storiesOf(anna.id)).toEqual([]);
   });
 
+  it.each<[string, () => Promise<object>]>([
+    ['a video without its first frame', async () => ({ file: (await waitingFile(anna.id, { kind: 'video' })).id })],
+    ['a photo with a first frame', async () => ({ cover: (await waitingFile(anna.id)).id })],
+    ['a video as its own first frame', async () => {
+      const { id } = await waitingFile(anna.id, { kind: 'video' });
+      return { file: id, cover: id };
+    }],
+    ['a video as a first frame', async () => ({
+      file: (await waitingFile(anna.id, { kind: 'video' })).id,
+      cover: (await waitingFile(anna.id, { kind: 'video' })).id,
+    })],
+    ['a first frame of somebody else', async () => ({
+      file: (await waitingFile(anna.id, { kind: 'video' })).id,
+      cover: (await waitingFile(boris.id)).id,
+    })],
+    ['a first frame that was not saved', async () => ({
+      file: (await waitingFile(anna.id, { kind: 'video' })).id,
+      cover: (await waitingFile(anna.id, { ready: false })).id,
+    })],
+  ])('%s', async (_name, files) => {
+    const body = await goodBody(await files());
+
+    const res = await anna.post('/api/stories', body);
+
+    expect([res.status, res.body.code]).toEqual([409, 'files_missing']);
+    expect(await storiesOf(anna.id)).toEqual([]);
+    // the file still waits: a request with the right files can use it
+    expect(await prisma.storyFile.findUnique({ where: { id: body.file } })).toMatchObject({ storyId: null, isCover: false });
+  });
+
+  it('something else instead of a first frame', async () => {
+    const res = await anna.post('/api/stories', await goodBody({ cover: 'cover.jpg' }));
+
+    expect([res.status, res.body.code]).toEqual([400, 'bad_request']);
+    expect(await storiesOf(anna.id)).toEqual([]);
+  });
+
+  it('a video with its first frame is accepted', async () => {
+    const video = await waitingFile(anna.id, { kind: 'video' });
+    const cover = await waitingFile(anna.id);
+
+    const res = await anna.post('/api/stories', await goodBody({ file: video.id, cover: cover.id }));
+
+    expect([res.status, res.body.kind]).toEqual([201, 'video']);
+    const [story] = await storiesOf(anna.id);
+    expect(new Map(story!.files.map(({ id, isCover }) => [id, isCover]))).toEqual(new Map([[video.id, false], [cover.id, true]]));
+  });
+
   it('10 mentions are accepted', async () => {
     const mentions = await Promise.all(Array.from({ length: 10 }, async () => at((await newPerson(app)).username)));
 

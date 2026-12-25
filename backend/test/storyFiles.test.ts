@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAccount, signUp } from './helpers.js';
 import { startStorage } from './storage.js';
+import { clip, largest, makeVideo, ofWeight, openVideo, tooWide, webm } from './videos/videos.js';
 
 const storage = await startStorage();
 const { createApp } = await import('../src/app.js');
@@ -56,7 +57,7 @@ it('[010-AC99] a guest cannot send a file', async () => {
   expect([storage.files.size, await prisma.storyFile.count()]).toEqual([0, 0]);
 });
 
-describe('[010-AC39] what is not a photo is refused and not saved', () => {
+describe('[010-AC39] what is not a photo or a video is refused and not saved', () => {
   it.each([
     ['a GIF', 'type', () => picture(9, 9).gif().toBuffer()],
     ['an SVG', 'type', async () => '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'],
@@ -67,6 +68,24 @@ describe('[010-AC39] what is not a photo is refused and not saved', () => {
     const res = await sendFile(await make());
 
     expect([res.status, res.body]).toEqual([422, { code: 'photo_rejected', message: 'Photo rejected', reason }]);
+    await expectNothingSaved();
+  });
+
+  it.each([
+    ['a WebM', 'type', async () => webm],
+    ['a photo', 'type', async () => jpeg],
+    ['a video that was cut off', 'broken', async () => clip.subarray(0, clip.length / 2)],
+  ])('%s that is called a video', async (_name, reason, make) => {
+    const res = await sendFile(await make(), 'video');
+
+    expect([res.status, res.body]).toEqual([422, { code: 'video_rejected', message: 'Video rejected', reason }]);
+    await expectNothingSaved();
+  });
+
+  it('a video that is called a photo', async () => {
+    const res = await sendFile(clip);
+
+    expect([res.status, res.body.code, res.body.reason]).toEqual([422, 'photo_rejected', 'type']);
     await expectNothingSaved();
   });
 
@@ -99,6 +118,56 @@ describe('[010-AC40] a photo that is too large is refused, the rest works as usu
     await expectNothingSaved();
     expect((await sendFile(allowed)).status).toBe(201);
   });
+});
+
+describe('[010-AC40] a video that is too large is refused, the rest works as usual', () => {
+  it('10 MB are accepted, one byte more is not', async () => {
+    const heavy = await sendFile(ofWeight(clip, 10 * megabyte + 1), 'video');
+
+    expect([heavy.status, heavy.body.code, heavy.body.reason]).toEqual([422, 'video_rejected', 'weight']);
+    await expectNothingSaved();
+    expect((await sendFile(ofWeight(clip, 10 * megabyte), 'video')).status).toBe(201);
+  });
+
+  it('more than 720 × 1280 px', async () => {
+    const res = await sendFile(tooWide, 'video');
+
+    expect([res.status, res.body.reason]).toEqual([422, 'size']);
+    await expectNothingSaved();
+  });
+
+  it('a second too long, and another request is answered meanwhile', async () => {
+    const long = await makeVideo(largest, { pictures: Array.from({ length: 61 }, () => 1) });
+
+    const [res, account] = await Promise.all([sendFile(long, 'video'), getAccount(app, cookie)]);
+
+    expect([res.status, res.body.reason, account.status]).toEqual([422, 'length', 200]);
+    await expectNothingSaved();
+  });
+
+  it('a heavy file gets more time to reach the storage', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+
+    await sendFile(jpeg);
+    await sendFile(clip, 'video');
+
+    expect(timeout.mock.calls.flat().filter((wait) => wait >= 8_000)).toEqual([8_000, 30_000]);
+    timeout.mockRestore();
+  });
+});
+
+it('[010-AC42] a video is saved put together anew, without its title', async () => {
+  const sent = await makeVideo(clip, { tags: { title: 'SecretTitle' } });
+  expect(sent.includes('SecretTitle')).toBe(true);
+
+  const res = await sendFile(sent, 'video');
+
+  expect(res.status).toBe(201);
+  const [saved] = await savedFiles();
+  expect(saved).toMatchObject({ kind: 'video', ready: true, storyId: null });
+  const { body, type, cacheControl } = storage.files.get(saved!.fileKey)!;
+  expect([type, cacheControl, body.includes('SecretTitle')]).toEqual(['video/mp4', 'private, max-age=900', false]);
+  expect((await openVideo(body)).pictures.packets).toHaveLength(10);
 });
 
 describe('[010-AC41] an accepted photo is created anew', () => {
@@ -215,6 +284,23 @@ describe('[010-AC47] a file without a Story', () => {
     await deleteUnusedStoryFiles();
 
     expect([await leftOf(old), await leftOf(broken), await leftOf(fresh)]).toEqual([[0, false], [0, false], [1, true]]);
+  });
+
+  it('a video and its cover are deleted too, whether they waited or were let go by a Story', async () => {
+    const files = [await oldFile({ kind: 'video' }), await oldFile(), await oldFile({ ready: false, isCover: true })];
+
+    await deleteUnusedStoryFiles();
+
+    expect(await Promise.all(files.map(leftOf))).toEqual([[0, false], [0, false], [0, false]]);
+  });
+
+  it('a video in a Story keeps its cover', async () => {
+    const { id: storyId } = await savedStory(ownerId, { createdAt: hoursAgo(48) });
+    const cover = await oldFile({ storyId, isCover: true });
+
+    await deleteUnusedStoryFiles();
+
+    expect(await leftOf(cover)).toEqual([1, true]);
   });
 
   it('waits for the next time when the storage is down', async () => {

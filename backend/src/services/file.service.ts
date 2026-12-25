@@ -14,7 +14,8 @@ const linkLifetime = 15 * 60; // seconds
 const patience = 8_000;
 
 // Returns the key: keep it in the database. A key can also be chosen and written there beforehand.
-export async function saveFile(body: Buffer, contentType: string, key: string = randomUUID()) {
+// A heavy file may take longer than `patience`, if whoever sends it waits that long.
+export async function saveFile(body: Buffer, contentType: string, key: string = randomUUID(), wait = patience) {
   const command = new PutObjectCommand({
     Bucket,
     Key: key,
@@ -23,7 +24,7 @@ export async function saveFile(body: Buffer, contentType: string, key: string = 
     // as long as a link works
     CacheControl: `private, max-age=${linkLifetime}`,
   });
-  await orUnavailable(storage.send(command, { abortSignal: AbortSignal.timeout(patience) }));
+  await orUnavailable(storage.send(command, { abortSignal: AbortSignal.timeout(wait) }));
   return key;
 }
 

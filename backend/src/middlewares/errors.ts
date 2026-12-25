@@ -14,6 +14,7 @@ const errors = {
   files_missing: [409, 'Some files are not waiting for a story'],
   too_large: [413, 'Request body is too large'],
   photo_rejected: [422, 'Photo rejected'],
+  video_rejected: [422, 'Video rejected'],
   too_many_attempts: [429, 'Too many attempts'],
   too_many_requests: [429, 'Too many requests'],
   server_error: [500, 'Internal server error'],
