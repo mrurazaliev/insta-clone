@@ -26,7 +26,7 @@ for (const [language, t] of Object.entries({ en, ru })) {
       // an error in the field and one from the server
       const field = list.getByRole('textbox', { name: t['comment.field'] });
       await field.fill('hello');
-      await list.getByRole('button', { name: t['comment.send'] }).click();
+      await list.getByRole('button', { name: t['comment.publish'], exact: true }).click();
       await expect(list.getByRole('alert')).toHaveText(t['error.send']);
       await field.fill('a'.repeat(2201));
       await expect(list.getByText(t['comment.long'])).toBeVisible();

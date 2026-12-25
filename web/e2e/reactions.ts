@@ -3,7 +3,8 @@ import { createAccount, visitorAddress, webUrl, type Page } from './fixtures';
 import { serverError } from './panels';
 
 // Likes and comments under a post.
-export const main = (page: Page) => page.getByRole('main');
+// While a post is open in a window, the page below is hidden from everyone.
+export const main = (page: Page) => page.getByRole('main').or(page.getByRole('dialog', { name: 'Post', exact: true }));
 export const like = (page: Page) => main(page).getByRole('button', { name: 'Like', exact: true });
 export const unlike = (page: Page) => main(page).getByRole('button', { name: 'Unlike', exact: true });
 export const likes = (page: Page, n: number) => main(page).getByText(`Likes: ${n}`, { exact: true });
