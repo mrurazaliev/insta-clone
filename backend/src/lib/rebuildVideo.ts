@@ -116,86 +116,16 @@ function checkSizes(sizes: Size[], turned: boolean) {
   }
 }
 
-// AudioSpecificConfig (ISO 14496-3): keep only the bits a player needs, the rest can hide a title or a place.
+// Our site always writes AAC-LC in two bytes. Anything else can hide a title or a place.
 function cleanSoundSettings(description: Uint8Array) {
-  const { bit, bits, at } = readSoundBits(description);
-  const objectType = soundObjectType(bits);
-  soundSampleRate(bits);
-  const channels = bits(4);
-  let coreType = objectType;
-  if (objectType === 5 || objectType === 29) {
-    soundSampleRate(bits);
-    coreType = soundObjectType(bits);
+  if (description.length < 2) throw new VideoRejected('broken');
+  const [first, second] = description;
+  const sampleRate = ((first! & 7) << 1) | (second! >> 7);
+  const channels = (second! >> 3) & 15;
+  if (first! >> 3 !== 2 || sampleRate > 12 || (channels !== 1 && channels !== 2) || (second! & 7) !== 0) {
+    throw new VideoRejected('broken');
   }
-  bits(1); // frame length
-  if (bit()) bits(14);
-  const extension = bit();
-  if (channels === 0) skipProgramConfig(bit, bits, at);
-  if (extension) {
-    if (coreType === 22) bits(5 + 11);
-    if ([17, 19, 20, 23].includes(coreType)) bits(3);
-    bit();
-  }
-  let end = at();
-  if (objectType !== 5 && objectType !== 29) end = soundExtensionEnd(description, end);
-  return Buffer.from(description.subarray(0, Math.ceil(end / 8)));
-}
-
-function soundObjectType(bits: (count: number) => number) {
-  const type = bits(5);
-  return type === 31 ? 32 + bits(6) : type;
-}
-
-function soundSampleRate(bits: (count: number) => number) {
-  if (bits(4) === 15) bits(24);
-}
-
-function skipProgramConfig(bit: () => number, bits: (count: number) => number, at: () => number) {
-  bits(4 + 2 + 4);
-  const front = bits(4);
-  const side = bits(4);
-  const back = bits(4);
-  const lfe = bits(2);
-  const assoc = bits(3);
-  const cc = bits(4);
-  if (bit()) bits(4);
-  if (bit()) bits(4);
-  if (bit()) bits(3);
-  bits((front + side + back + cc) * 5 + (lfe + assoc) * 4);
-  bits((8 - (at() % 8)) % 8);
-  bits(bits(8) * 8);
-}
-
-function soundExtensionEnd(description: Uint8Array, start: number) {
-  let at = start;
-  const bits = (count: number) => {
-    let value = 0;
-    while (count-- > 0) {
-      if (at >= description.length * 8) throw new Error('The sound settings end too early');
-      value = value * 2 + ((description[at >> 3]! >> (7 - (at++ % 8))) & 1);
-    }
-    return value;
-  };
-  if (description.length * 8 - at <= 15 || bits(11) !== 0x2b7) return start;
-  if (soundObjectType(bits) === 5 && bits(1)) {
-    soundSampleRate(bits);
-    if (description.length * 8 - at > 11 && bits(11) === 0x548) bits(1);
-  }
-  return at;
-}
-
-function readSoundBits(piece: Uint8Array, start = 0) {
-  let at = start;
-  const bit = () => {
-    if (at >= piece.length * 8) throw new Error('The sound settings end too early');
-    return (piece[at >> 3]! >> (7 - (at++ % 8))) & 1;
-  };
-  const bits = (count: number) => {
-    let value = 0;
-    while (count-- > 0) value = value * 2 + bit();
-    return value;
-  };
-  return { bit, bits, at: () => at };
+  return Buffer.from(description.subarray(0, 2));
 }
 
 // All packets of a track. How long it lasts is counted from them and has to be what the header says:
