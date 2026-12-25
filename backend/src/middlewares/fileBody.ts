@@ -8,20 +8,20 @@ const read = express.raw({ limit: maxPhotoWeight, type: () => true, inflate: fal
 const maxInWork = 8;
 let inWork = 0;
 
-// Gives the photo of the request to `handle`. When too many are in work already, it is not even read.
-export function withPhoto(handle: (photo: Buffer, req: Request, res: Response) => Promise<void>): RequestHandler {
+// Gives the file of the request to `handle`. When too many are in work already, it is not even read.
+export function withFile(handle: (file: Buffer, req: Request, res: Response) => Promise<void>): RequestHandler {
   return async (req, res) => {
     if (inWork >= maxInWork) throw new ApiError('service_unavailable');
     inWork++;
     try {
-      await handle(await readPhoto(req, res), req, res);
+      await handle(await readFile(req, res), req, res);
     } finally {
       inWork--;
     }
   };
 }
 
-function readPhoto(req: Request, res: Response) {
+function readFile(req: Request, res: Response) {
   return new Promise<Buffer>((resolve, reject) => {
     read(req, res, (err?: { status?: number }) => {
       if (err) return reject(err.status === 413 ? new PhotoRejected('weight') : err);

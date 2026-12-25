@@ -24,17 +24,27 @@ enum Shape {
   landscape
 }
 
+enum StoryKind {
+  photo
+  video
+}
+
 model Account {
-  id           String    @id @default(uuid(7))
-  email        String    @unique // lower case
-  username     String    @unique // lower case
+  id           String         @id @default(uuid(7))
+  email        String         @unique // lower case
+  username     String         @unique // lower case
   passwordHash String
   locale       Locale
   theme        Theme
-  createdAt    DateTime  @default(now())
+  createdAt    DateTime       @default(now())
   sessions     Session[]
   posts        Post[]
   photos       Photo[]
+  stories      Story[]
+  storyFiles   StoryFile[]
+  mentions     StoryMention[]
+  storyViews   StoryView[]
+  comments     StoryComment[]
 }
 
 model Session {
@@ -78,4 +88,77 @@ model Photo {
   @@unique([postId, position])
   @@index([ownerId, createdAt])
   @@index([createdAt])
+}
+
+model Story {
+  id        String         @id @default(uuid(7))
+  authorId  String
+  author    Account        @relation(fields: [authorId], references: [id])
+  requestId String // one sending makes one Story (ADR-0013)
+  color     String? // behind the picture, '#rrggbb'; empty when deleted
+  createdAt DateTime       @default(now()) // shown for 24 hours, then kept for the archive
+  deletedAt DateTime? // erased for good, the row stays only for the limit
+  files     StoryFile[]
+  mentions  StoryMention[]
+  views     StoryView[]
+  comments  StoryComment[]
+
+  @@unique([authorId, requestId])
+  @@index([createdAt])
+  @@index([authorId, createdAt])
+}
+
+model StoryFile {
+  id        String    @id @default(uuid(7))
+  ownerId   String
+  owner     Account   @relation(fields: [ownerId], references: [id])
+  kind      StoryKind
+  fileKey   String
+  ready     Boolean   @default(false) // the file is saved
+  createdAt DateTime  @default(now())
+  storyId   String?
+  story     Story?    @relation(fields: [storyId], references: [id])
+  isCover   Boolean   @default(false) // the first frame of a video
+
+  @@unique([storyId, isCover])
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
+}
+
+model StoryMention {
+  storyId   String
+  story     Story   @relation(fields: [storyId], references: [id])
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id])
+  x         Float // the centre of the sticker, 0–100 % of the frame
+  y         Float
+
+  @@id([storyId, accountId])
+}
+
+// One person watches a Story once, and it is gone for them (ADR-0015).
+model StoryView {
+  storyId   String
+  story     Story     @relation(fields: [storyId], references: [id])
+  viewerId  String
+  viewer    Account   @relation(fields: [viewerId], references: [id])
+  createdAt DateTime  @default(now())
+  likedAt   DateTime?
+
+  @@id([storyId, viewerId])
+  @@index([storyId, createdAt])
+}
+
+model StoryComment {
+  id        String   @id @default(uuid(7))
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id])
+  authorId  String
+  author    Account  @relation(fields: [authorId], references: [id])
+  requestId String // one sending makes one comment
+  text      String
+  createdAt DateTime @default(now())
+
+  @@unique([authorId, requestId])
+  @@index([storyId, createdAt])
 }

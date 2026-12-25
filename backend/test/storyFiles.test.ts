@@ -45,8 +45,8 @@ async function expectNothingSaved() {
 // the photo in the storage after it was sent
 async function recreated(file: Buffer) {
   expect((await sendFile(file)).status).toBe(201);
-  const [{ fileKey }] = (await savedFiles()) as [{ fileKey: string }];
-  return storage.files.get(fileKey)!;
+  const [saved] = await savedFiles();
+  return storage.files.get(saved!.fileKey)!;
 }
 
 it('[010-AC99] a guest cannot send a file', async () => {

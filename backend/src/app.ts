@@ -11,6 +11,7 @@ import feedRouter from './routes/feed.routes.js';
 import healthRouter from './routes/health.routes.js';
 import photoRouter from './routes/photo.routes.js';
 import postRouter from './routes/post.routes.js';
+import storyFileRouter from './routes/storyFile.routes.js';
 
 export function createApp() {
   const app = express();
@@ -31,8 +32,9 @@ export function createApp() {
   app.use('/api/health', healthRouter);
   app.use(limits.requestsPerAddress);
   app.use(sameSite);
-  // the only body that is not JSON, so it stands before the parser and asks for login itself
+  // the only bodies that are not JSON, so they stand before the parser and ask for login themselves
   app.use('/api/photos', requireAccount, limits.requestsPerAccount, photoRouter);
+  app.use('/api/story-files', requireAccount, limits.requestsPerAccount, storyFileRouter);
   // every other body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
 

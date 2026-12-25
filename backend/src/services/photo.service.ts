@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { Shape } from '../generated/prisma/client.js';
+import { inTurn } from '../lib/inTurn.js';
 import { lockAccount } from '../lib/lockAccount.js';
 import { recreatePhoto } from '../lib/recreatePhoto.js';
 import { ApiError } from '../middlewares/errors.js';
-import { logger } from '../middlewares/logger.js';
 import { prisma } from '../prisma.js';
 import { deleteFile, saveFile } from './file.service.js';
 
@@ -40,20 +40,4 @@ export async function deleteUnusedPhotos() {
     // the row goes last: without it nobody would know about the files
     await prisma.photo.deleteMany({ where: { id } });
   }
-}
-
-// The free server sleeps when nobody comes, so it cleans when it starts too, not only every hour.
-export function keepDeletingUnusedPhotos() {
-  const run = () => deleteUnusedPhotos().catch((err) => logger.error(err, 'Unused photos were not deleted'));
-  void run();
-  setInterval(run, hour);
-}
-
-// A large photo takes up to half of the server's memory, so they are recreated one by one (ADR-0012).
-let last: Promise<unknown> = Promise.resolve();
-
-function inTurn<T>(work: () => Promise<T>) {
-  const result = last.then(work);
-  last = result.catch(() => {});
-  return result;
 }
