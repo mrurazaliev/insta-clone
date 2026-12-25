@@ -79,7 +79,7 @@ test('[005-AC75] while the server wakes up there is a placeholder, and the error
   await page.clock.fastForward(80_000);
   await page.waitForTimeout(500);
   await expect(page.getByText(failed)).toHaveCount(0);
-  await expect(page.getByTestId('photo-place')).toBeVisible();
+  await expect(page.locator('[data-state="renewing"]')).toBeVisible();
 
   await page.clock.fastForward(10_000);
   await expect(page.getByText(failed)).toBeVisible();

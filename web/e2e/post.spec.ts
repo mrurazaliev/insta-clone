@@ -17,7 +17,7 @@ async function expectOpen(page: Page, n: number, total: number) {
     if (i === n) await expect(photo(page, i, total)).toBeInViewport({ ratio: 0.9 });
     else await expect(photo(page, i, total)).not.toBeInViewport();
   }
-  const dots = page.getByTestId('dots').locator('span');
+  const dots = page.locator('[data-open]');
   await expect(dots).toHaveCount(total);
   for (let i = 1; i <= total; i++) await expect(dots.nth(i - 1)).toHaveAttribute('data-open', String(i === n));
 }
@@ -37,7 +37,7 @@ test('[005-AC37] [005-AC53] another person opens a post by its link: author, pho
   await expect(time).toHaveAttribute('href', `/p/${post.id}`);
   // one photo needs neither buttons nor dots
   await expect(content(page).getByRole('button')).toHaveCount(0);
-  await expect(page.getByTestId('dots')).toHaveCount(0);
+  await expect(page.locator('[data-open]')).toHaveCount(0);
 });
 
 test('[005-AC16] a post without a caption has no empty line', async ({ page }) => {
@@ -171,7 +171,7 @@ test('[005-AC54] no post, a deleted one and a wrong address look the same', asyn
     await page.goto(`/p/${address}`);
 
     await expect(content(page).getByText('Post unavailable', { exact: true })).toBeVisible();
-    expect(await content(page).innerText()).toBe('Post unavailable\nGo to Home');
+    expect((await content(page).innerText()).split(/\n+/)).toEqual(['Post unavailable', 'Go to Home']);
   }
 
   await content(page).getByRole('link', { name: 'Go to Home' }).click();
