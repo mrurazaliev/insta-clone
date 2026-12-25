@@ -59,7 +59,8 @@ describe('a text is sent', () => {
     ['not a text', 5],
     ['missing', undefined],
   ])('[009-AC6] refused when it is %s', async (_name, text) => {
-    const res = await send(anna, boris.username, text);
+    // in the changes, because a missing text would become the usual one
+    const res = await send(anna, boris.username, '', { text });
 
     expect([res.status, res.body.code]).toEqual([400, 'bad_request']);
     expect(await chatOf(anna, boris)).toBeNull();

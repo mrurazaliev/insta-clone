@@ -30,26 +30,32 @@ enum StoryKind {
 }
 
 model Account {
-  id           String         @id @default(uuid(7))
-  email        String         @unique // lower case
-  username     String         @unique // lower case
-  name         String         @default("") // up to 64 characters
-  bio          String         @default("") // up to 150 characters
-  avatarKey    String? // the file in the storage
-  passwordHash String
-  locale       Locale
-  theme        Theme
-  createdAt    DateTime       @default(now())
-  sessions     Session[]
-  following    Follow[]       @relation("follower")
-  followers    Follow[]       @relation("followed")
-  posts        Post[]
-  photos       Photo[]
-  stories      Story[]
-  storyFiles   StoryFile[]
-  mentions     StoryMention[]
-  storyViews   StoryView[]
-  comments     StoryComment[]
+  id            String         @id @default(uuid(7))
+  email         String         @unique // lower case
+  username      String         @unique // lower case
+  name          String         @default("") // up to 64 characters
+  bio           String         @default("") // up to 150 characters
+  avatarKey     String? // the file in the storage
+  passwordHash  String
+  locale        Locale
+  theme         Theme
+  createdAt     DateTime       @default(now())
+  sessions      Session[]
+  following     Follow[]       @relation("follower")
+  followers     Follow[]       @relation("followed")
+  posts         Post[]
+  photos        Photo[]
+  stories       Story[]
+  storyFiles    StoryFile[]
+  mentions      StoryMention[]
+  storyViews    StoryView[]
+  comments      StoryComment[]
+  chatsAsFirst  Chat[]         @relation("first")
+  chatsAsSecond Chat[]         @relation("second")
+  chats         ChatMember[]
+  messages      Message[]
+  reactions     Reaction[]
+  chatPhotos    ChatPhoto[]
 }
 
 model Session {
@@ -84,6 +90,7 @@ model Post {
   createdAt DateTime  @default(now())
   deletedAt DateTime? // hidden, but kept for the archive
   photos    Photo[]
+  messages  Message[]
 
   @@unique([authorId, requestId])
   @@index([createdAt, id])
@@ -120,6 +127,7 @@ model Story {
   mentions  StoryMention[]
   views     StoryView[]
   comments  StoryComment[]
+  messages  Message[]
 
   @@unique([authorId, requestId])
   @@index([createdAt])
@@ -179,4 +187,92 @@ model StoryComment {
 
   @@unique([authorId, requestId])
   @@index([storyId, createdAt])
+}
+
+enum MessageKind {
+  text
+  photo
+  post
+  story
+  mention
+}
+
+// Two people have one chat, whoever wrote first.
+model Chat {
+  id          String       @id @default(uuid(7))
+  firstId     String // the smaller id of the two
+  first       Account      @relation("first", fields: [firstId], references: [id])
+  secondId    String
+  second      Account      @relation("second", fields: [secondId], references: [id])
+  startedById String? // counts for the limit of new chats; empty when a mention started it
+  createdAt   DateTime     @default(now())
+  version     Int          @default(0) // grows with every change (ADR-0016)
+  lastAt      DateTime? // of the last message that is left; empty: the chat is not in the lists
+  members     ChatMember[]
+  messages    Message[]
+
+  @@unique([firstId, secondId])
+  @@index([startedById, createdAt])
+}
+
+model ChatMember {
+  chatId    String
+  chat      Chat    @relation(fields: [chatId], references: [id])
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id])
+  readTo    Int     @default(0) // the number of the last message that was read
+
+  @@id([chatId, accountId])
+  @@index([accountId])
+}
+
+model Message {
+  id        String      @id @default(uuid(7))
+  chatId    String
+  chat      Chat        @relation(fields: [chatId], references: [id])
+  authorId  String
+  author    Account     @relation(fields: [authorId], references: [id])
+  requestId String // one sending makes one message
+  kind      MessageKind
+  text      String?
+  postId    String?
+  post      Post?       @relation(fields: [postId], references: [id])
+  storyId   String?
+  story     Story?      @relation(fields: [storyId], references: [id])
+  number    Int // its place in the chat
+  version   Int // the number of its last change
+  createdAt DateTime
+  deletedAt DateTime? // emptied; the row stays, so that the other tab learns about it
+  reactions Reaction[]
+  photo     ChatPhoto?
+
+  @@unique([authorId, requestId])
+  @@unique([chatId, number])
+  @@index([chatId, version])
+}
+
+model Reaction {
+  messageId String
+  message   Message @relation(fields: [messageId], references: [id])
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id])
+  emoji     String
+
+  @@id([messageId, accountId])
+}
+
+model ChatPhoto {
+  id        String   @id @default(uuid(7))
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id])
+  fileKey   String
+  width     Int
+  height    Int
+  ready     Boolean  @default(false) // the file is saved
+  createdAt DateTime @default(now())
+  messageId String?  @unique
+  message   Message? @relation(fields: [messageId], references: [id])
+
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
 }
