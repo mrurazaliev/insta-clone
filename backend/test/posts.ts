@@ -14,7 +14,7 @@ export async function newPerson(app: Express) {
   const send = (method: 'get' | 'post' | 'patch' | 'delete') => (path: string, data?: object) =>
     request(app)[method](path).set('Cookie', cookie).send(data);
 
-  return { id, username: body.username, get: send('get'), post: send('post'), patch: send('patch'), delete: send('delete') };
+  return { id, username: body.username, cookie, get: send('get'), post: send('post'), patch: send('patch'), delete: send('delete') };
 }
 
 export type Person = Awaited<ReturnType<typeof newPerson>>;
