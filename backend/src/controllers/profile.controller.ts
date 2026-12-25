@@ -1,17 +1,27 @@
-import type { RequestHandler } from 'express';
-import { findProfile, updateProfile } from '../services/profile.service.js';
+import type { Request, RequestHandler } from 'express';
+import { findProfile, followAccount, unfollowAccount, updateProfile } from '../services/profile.service.js';
 import { parse } from '../validation/parse.js';
 import { profileSchema, usernameSchema } from '../validation/profile.schema.js';
 
+const usernameOf = (req: Request) => parse(usernameSchema, req.params.username);
+
 export const getMyProfile: RequestHandler = async (req, res) => {
-  res.json(await findProfile(req.account!.username));
+  res.json(await findProfile(req.account!.username, req.account!.id));
 };
 
 export const getProfile: RequestHandler = async (req, res) => {
-  res.json(await findProfile(parse(usernameSchema, req.params.username)));
+  res.json(await findProfile(usernameOf(req), req.account!.id));
 };
 
-// whose profile is changed comes from the session, never from the request (R-055)
+// who changes a profile or follows comes from the session, never from the request (R-055)
 export const patchProfile: RequestHandler = async (req, res) => {
   res.json(await updateProfile(req.account!.id, parse(profileSchema, req.body)));
+};
+
+export const putFollow: RequestHandler = async (req, res) => {
+  res.json(await followAccount(usernameOf(req), req.account!.id));
+};
+
+export const deleteFollow: RequestHandler = async (req, res) => {
+  res.json(await unfollowAccount(usernameOf(req), req.account!.id));
 };
