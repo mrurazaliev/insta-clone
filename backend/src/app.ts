@@ -13,6 +13,7 @@ import healthRouter from './routes/health.routes.js';
 import profileRouter from './routes/profile.routes.js';
 import photoRouter from './routes/photo.routes.js';
 import postRouter from './routes/post.routes.js';
+import recommendationRouter from './routes/recommendation.routes.js';
 
 export function createApp() {
   const app = express();
@@ -49,6 +50,7 @@ export function createApp() {
   app.use('/api/profiles', profileRouter);
   app.use('/api/feed', feedRouter);
   app.use('/api/posts', postRouter);
+  app.use('/api/recommendations', recommendationRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);

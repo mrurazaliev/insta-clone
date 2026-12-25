@@ -41,6 +41,6 @@ function AvatarPhoto({ username, link }: { username: string; link: string }) {
 
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a private link that changes: Next.js cannot prepare it
-    <img src={photo.link} alt="" draggable={false} onError={() => void renew()} className="absolute inset-0 size-full object-cover" />
+    <img loading="lazy" src={photo.link} alt="" draggable={false} onError={() => void renew()} className="absolute inset-0 size-full object-cover" />
   );
 }
