@@ -71,7 +71,14 @@ export function CommentForm({ ref, storyId, onSent, onDiscard }: Props) {
       <label htmlFor={id} className="text-sm text-muted-foreground">
         {t('comment.field')}
       </label>
-      <div className="flex items-end gap-2">
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+        className="flex items-end gap-2"
+      >
         <textarea
           ref={field}
           id={id}
@@ -79,16 +86,16 @@ export function CommentForm({ ref, storyId, onSent, onDiscard }: Props) {
           enterKeyHint="send"
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
-          onKeyDown={(event) => sendOnEnter(event, send)}
+          onKeyDown={sendOnEnter}
           readOnly={!isIdle}
           aria-invalid={tooLong}
           aria-describedby={`${id}-error`}
           className="min-w-0 flex-1 resize-none rounded-lg border bg-muted px-3 py-2 text-base outline-none read-only:opacity-60 focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <Button disabled={!maySend} onClick={send}>
+        <Button type="submit" disabled={!maySend}>
           {t('comment.send')}
         </Button>
-      </div>
+      </form>
       <p id={`${id}-error`} className="text-sm text-danger">
         {tooLong && t('comment.long')}
       </p>
