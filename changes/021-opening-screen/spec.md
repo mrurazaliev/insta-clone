@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: M
 branch: fix/2026-12-25-round-loading
 created: 2026-12-25

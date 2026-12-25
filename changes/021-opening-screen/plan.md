@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "021"
 spec: changes/021-opening-screen/spec.md
 created: 2026-12-25
