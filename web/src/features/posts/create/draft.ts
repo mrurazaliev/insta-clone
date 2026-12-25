@@ -1,6 +1,7 @@
 import type { Shape } from '../rules';
 import { centred, type Crop } from './crop';
 
+// the server gives the same reasons
 export type Reason = 'type' | 'weight' | 'pixels' | 'broken';
 // a file that did not suit, by its name
 export type Problem = { file: string; reason: Reason };

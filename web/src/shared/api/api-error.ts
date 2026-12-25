@@ -1,4 +1,4 @@
-type Data = { code?: string; fields?: string[]; minutes?: number };
+type Data = { code?: string; fields?: string[]; minutes?: number; reason?: 'type' | 'weight' | 'pixels' | 'broken' };
 
 // What the server said about a failed request. Empty when it said nothing readable.
 export function errorData(error: unknown): Data {

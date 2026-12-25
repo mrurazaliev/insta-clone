@@ -2,7 +2,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import type { Problem } from './draft';
 
 // Why some of the chosen files were not added.
-export function FileProblems({ problems, tooMany }: { problems: Problem[]; tooMany: boolean }) {
+export function FileProblems({ problems, tooMany }: { problems: Problem[]; tooMany?: boolean }) {
   const t = useT();
   if (problems.length === 0 && !tooMany) return null;
 

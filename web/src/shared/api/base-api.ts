@@ -77,6 +77,7 @@ const connectionLost = { status: 'CUSTOM_ERROR', error: 'Offline', data: { code:
 
 // Comes back without an error when the server is ready for a change, or says why it is not.
 export async function wakeServer(api: BaseQueryApi, extra: Extra): Promise<FetchBaseQueryError | undefined> {
+  if (!navigator.onLine) return connectionLost;
   if (isAwake(serverState(api))) return;
 
   const deadline = Date.now() + patience;

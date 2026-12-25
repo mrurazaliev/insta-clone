@@ -29,8 +29,8 @@ export function CreateWindowProvider({ children }: { children: React.ReactNode }
   const [open] = useState(() => () => setIsOpen(true));
 
   // Home with the new post at the top (005-AC80)
-  const onPublished = (post: Post) => {
-    dispatch(showNewPost(post));
+  const onPublished = (post?: Post) => {
+    if (post) dispatch(showNewPost(post));
     setIsOpen(false);
     if (path === '/') window.scrollTo(0, 0);
     else router.push('/');
@@ -44,20 +44,20 @@ export function CreateWindowProvider({ children }: { children: React.ReactNode }
   );
 }
 
-type Props = { onClose: () => void; onPublished: (post: Post) => void };
+type Props = { onClose: () => void; onPublished: (post?: Post) => void };
 
 function CreateWindow({ onClose, onPublished }: Props) {
   const t = useT();
   const { draft, dispatch, addFiles, reading } = useDraft();
   const publishing = usePublish(draft, onPublished);
-  const { isSending } = publishing;
+  const { isSending, isUnknown } = publishing;
 
   // anywhere on the page: a file dropped beside the window would open instead of the site
   useEffect(() => {
     const onDrag = (event: DragEvent) => {
       if (!event.dataTransfer?.types.includes('Files')) return;
       event.preventDefault();
-      if (event.type === 'drop' && !isSending) addFiles([...event.dataTransfer.files]);
+      if (event.type === 'drop' && !isSending && !isUnknown) addFiles([...event.dataTransfer.files]);
     };
     document.addEventListener('dragover', onDrag);
     document.addEventListener('drop', onDrag);
