@@ -1,5 +1,11 @@
-import { SectionScreen } from '@/shared/ui/section-screen';
+import { Suspense } from 'react';
+import { SearchScreen } from '@/features/search/components/search-screen';
 
 export default function SearchPage() {
-  return <SectionScreen section="search" />;
+  return (
+    // the text in the address is known only in the browser
+    <Suspense>
+      <SearchScreen />
+    </Suspense>
+  );
 }
