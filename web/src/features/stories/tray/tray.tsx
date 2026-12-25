@@ -8,6 +8,7 @@ import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { storiesApi, useGetTrayInfiniteQuery, type TrayPart } from '../api';
+import { useOpenStoryWindow } from '../create/create-story';
 import { Circle } from './circle';
 
 // The row of circles above the feed: one's own, then the authors of Stories not seen yet.
@@ -32,6 +33,8 @@ function Circles({ parts, tray }: Props) {
   const t = useT();
   const { isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = tray;
   const username = useGetAccountQuery().data?.username ?? '';
+  const createStory = useOpenStoryWindow();
+  const { own } = parts[0]!;
   // an author can come again with the next part, when they deleted their newest Story meanwhile
   const authors = useMemo(() => [...new Set(parts.flatMap((part) => part.authors))], [parts]);
   const { list, furthest } = useFurthestSeen<HTMLUListElement>(authors);
@@ -45,11 +48,12 @@ function Circles({ parts, tray }: Props) {
   return (
     <ul ref={list} className="flex h-full items-center gap-2 overflow-x-auto px-3 [scrollbar-width:thin]">
       <li className="relative shrink-0">
-        <Circle username={username} text={t('tray.own')} ring={parts[0]!.own} onClick={() => {}} />
+        <Circle username={username} text={t('tray.own')} ring={own} onClick={own ? undefined : createStory} />
         <button
           type="button"
           aria-label={t('tray.create')}
           title={t('tray.create')}
+          onClick={createStory}
           className="absolute top-12 right-0 flex size-6 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground outline-none hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Plus aria-hidden className="size-4" />
@@ -57,7 +61,7 @@ function Circles({ parts, tray }: Props) {
       </li>
       {authors.map((author) => (
         <li key={author} className="shrink-0">
-          <Circle username={author} text={author} label={t('tray.author', { username: author })} ring onClick={() => {}} />
+          <Circle username={author} text={author} label={t('tray.author', { username: author })} ring />
         </li>
       ))}
       {isFetchingNextPage && (

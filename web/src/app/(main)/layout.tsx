@@ -1,13 +1,16 @@
 import { PostWindowsProvider } from '@/features/posts/components/post-windows';
 import { CreateMenuItem } from '@/features/posts/create/create-button';
 import { CreateWindowProvider } from '@/features/posts/create/create-window';
+import { CreateStoryProvider } from '@/features/stories/create/create-story';
 import { AppShell } from '@/shared/layout/app-shell';
 
 export default function MainLayout({ children }: LayoutProps<'/'>) {
   return (
     <CreateWindowProvider>
       <PostWindowsProvider>
-        <AppShell createItem={<CreateMenuItem />}>{children}</AppShell>
+        <CreateStoryProvider>
+          <AppShell createItem={<CreateMenuItem />}>{children}</AppShell>
+        </CreateStoryProvider>
       </PostWindowsProvider>
     </CreateWindowProvider>
   );

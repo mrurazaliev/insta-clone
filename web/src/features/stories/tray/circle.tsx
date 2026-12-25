@@ -9,7 +9,7 @@ type Props = {
   label?: string;
   // active Stories that are worth opening
   ring: boolean;
-  onClick: () => void;
+  onClick?: () => void;
 };
 
 export function Circle({ username, text, label, ring, onClick }: Props) {
