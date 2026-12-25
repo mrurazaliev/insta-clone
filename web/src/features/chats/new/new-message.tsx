@@ -11,13 +11,19 @@ export function NewMessage({ onChat }: { onChat: (username: string) => void }) {
   const [picked, setPicked] = useState<string | null>(null);
 
   return (
-    <>
+    <form
+      className="flex min-h-0 flex-1 flex-col"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (picked) onChat(picked);
+      }}
+    >
       <PersonSearch picked={picked} onPick={setPicked} />
       <footer className="shrink-0 p-4">
-        <Button disabled={!picked} onClick={() => picked && onChat(picked)} className="w-full">
+        <Button type="submit" disabled={!picked} className="w-full">
           {t('chat.open')}
         </Button>
       </footer>
-    </>
+    </form>
   );
 }

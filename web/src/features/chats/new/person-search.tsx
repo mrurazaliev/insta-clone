@@ -91,6 +91,12 @@ function Found({ text, picked, onPick }: Props & { text: string }) {
             type="button"
             aria-pressed={picked === username}
             onClick={() => onPick(username)}
+            onKeyDown={(event) => {
+              // Enter on the person who is picked already goes on
+              if (event.key !== 'Enter' || picked !== username) return;
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }}
             className="flex w-full items-center gap-3 rounded-lg p-2 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Avatar username={username} link={avatar} className="size-11" />

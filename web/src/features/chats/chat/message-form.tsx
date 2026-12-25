@@ -4,6 +4,7 @@ import { useId, useImperativeHandle, useRef } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { photoTypes } from '@/shared/lib/photo-file';
 import { isTooLong } from '@/shared/lib/text-rules';
+import { sendOnEnter } from '@/shared/lib/send-on-enter';
 import { useLeaveQuestion } from '@/shared/lib/use-leave-question';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
@@ -38,9 +39,26 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
   useImperativeHandle(leaveRef, () => ({ leave: ask }));
   const tooLong = isTooLong(typed);
   const isIdle = state === 'idle';
+  const maySend = isIdle && !reading && (!!photo || (!!text && !tooLong));
+
+  const submit = async () => {
+    if (maySend && (await send())) field.current?.focus();
+  };
+
+  // Enter sends the photo at once
+  const choose = async (file: File) => {
+    await choosePhoto(file);
+    field.current?.focus();
+  };
 
   return (
-    <footer className="flex shrink-0 flex-col gap-2 border-t p-3">
+    <form
+      className="flex shrink-0 flex-col gap-2 border-t p-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
       <ChangeError error={error} failed="error.send" />
       {refused && (
         <p role="alert" className="text-center text-sm wrap-anywhere text-danger">
@@ -56,7 +74,7 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
         <FilesButton
           accept={photoTypes}
           variant="ghost"
-          onFiles={([file]) => file && void choosePhoto(file)}
+          onFiles={([file]) => file && void choose(file)}
           reading={reading}
           disabled={!isIdle || reading}
         >
@@ -70,18 +88,14 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
           rows={2}
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
+          onKeyDown={(event) => sendOnEnter(event, submit)}
+          enterKeyHint="send"
           readOnly={!isIdle}
           aria-invalid={tooLong}
           aria-describedby={`${id}-error`}
           className="min-w-0 flex-1 resize-none rounded-lg border bg-muted px-3 py-2 text-base outline-none read-only:opacity-60 focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <Button
-          disabled={!isIdle || reading || (!photo && (!text || tooLong))}
-          aria-busy={!isIdle}
-          onClick={async () => {
-            if (await send()) field.current?.focus();
-          }}
-        >
+        <Button type="submit" disabled={!maySend} aria-busy={!isIdle}>
           {t('chat.send')}
         </Button>
       </div>
@@ -102,6 +116,6 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
           onCancel={stay}
         />
       )}
-    </footer>
+    </form>
   );
 }
