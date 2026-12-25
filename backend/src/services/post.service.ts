@@ -24,17 +24,22 @@ const postFields = {
   caption: true,
   createdAt: true,
   photos: { select: { fileKey: true }, orderBy: { position: 'asc' } },
+  _count: { select: { likes: true, comments: true } },
 } satisfies Prisma.PostSelect;
 
 type SavedPost = Prisma.PostGetPayload<{ select: typeof postFields }>;
 
 // The one shape of a post in an answer (005-AC67). The links work for 15 minutes.
-async function toPost({ authorId, author, photos, ...post }: SavedPost, viewerId: string) {
+async function toPost({ authorId, author, photos, _count, ...post }: SavedPost, viewerId: string) {
+  const like = await prisma.postLike.findUnique({ where: { postId_accountId: { postId: post.id, accountId: viewerId } } });
   return {
     ...post,
     author: author.username,
     authorAvatar: author.avatarKey ? await fileLink(author.avatarKey) : null,
     own: authorId === viewerId,
+    likes: _count.likes,
+    liked: like !== null,
+    comments: _count.comments,
     photos: await Promise.all(photos.map(({ fileKey }) => fileLink(fileKey))),
   };
 }

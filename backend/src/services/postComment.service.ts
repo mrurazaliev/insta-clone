@@ -1,0 +1,78 @@
+import type { Prisma } from '../generated/prisma/client.js';
+import { lockAccount } from '../lib/lockAccount.js';
+import { olderThan, toPart } from '../lib/parts.js';
+import { ApiError } from '../middlewares/errors.js';
+import { prisma } from '../prisma.js';
+import { isId } from '../validation/parse.js';
+import type { Place } from '../validation/place.js';
+import type { NewComment } from '../validation/story.schema.js';
+import { fileLink } from './file.service.js';
+import { findPost } from './postLike.service.js';
+
+const commentsInPart = 20;
+
+const commentFields = {
+  id: true,
+  authorId: true,
+  author: { select: { username: true, avatarKey: true } },
+  text: true,
+  createdAt: true,
+} satisfies Prisma.PostCommentSelect;
+
+type SavedComment = Prisma.PostCommentGetPayload<{ select: typeof commentFields }>;
+
+// The one shape of a comment in an answer. It can be deleted by its author and by the author of the post (R-021).
+const toComment = async ({ authorId, author, ...comment }: SavedComment, viewerId: string, postAuthorId: string) => ({
+  ...comment,
+  author: author.username,
+  authorAvatar: author.avatarKey ? await fileLink(author.avatarKey) : null,
+  mayDelete: viewerId === authorId || viewerId === postAuthorId,
+});
+
+// Comments from the newest to the oldest, and how many there are in all.
+export async function readComments(viewerId: string, postId: string, after: Place) {
+  const post = await findPost(postId);
+
+  const [count, found] = await Promise.all([
+    prisma.postComment.count({ where: { postId } }),
+    prisma.postComment.findMany({
+      where: { AND: [{ postId }, olderThan(after)] },
+      select: commentFields,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: commentsInPart + 1,
+    }),
+  ]);
+
+  const { shown, next } = toPart(found, commentsInPart, ({ id }) => id);
+  return { count, comments: await Promise.all(shown.map((comment) => toComment(comment, viewerId, post.authorId))), next };
+}
+
+// The same `requestId` again gives the comment that is already there: the site repeats a request
+// when the answer was lost (ADR-0013).
+export async function createComment(authorId: string, postId: string, { requestId, text }: NewComment) {
+  const post = await findPost(postId);
+
+  const { saved, isNew } = await lockAccount(authorId, async (tx) => {
+    const earlier = await tx.postComment.findUnique({
+      where: { authorId_requestId: { authorId, requestId } },
+      select: { ...commentFields, postId: true },
+    });
+    if (earlier) {
+      const { postId: earlierPostId, ...saved } = earlier;
+      if (earlierPostId !== post.id) throw new ApiError('bad_request');
+      return { saved, isNew: false };
+    }
+    return { saved: await tx.postComment.create({ data: { postId: post.id, authorId, requestId, text }, select: commentFields }), isNew: true };
+  });
+  return { comment: await toComment(saved, authorId, post.authorId), isNew };
+}
+
+export async function deleteComment(personId: string, postId: string, id: string) {
+  const post = await findPost(postId);
+  const comment = isId(id) && (await prisma.postComment.findFirst({ where: { id, postId }, select: { authorId: true } }));
+  // it was deleted in another tab, which is what the person wants
+  if (!comment) return;
+  if (personId !== comment.authorId && personId !== post.authorId) throw new ApiError('forbidden');
+
+  await prisma.postComment.deleteMany({ where: { id } });
+}
