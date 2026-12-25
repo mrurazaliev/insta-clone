@@ -78,7 +78,14 @@ export function CommentForm({ postId, field, answered, onCancelAnswer, onSent }:
           </Button>
         </div>
       )}
-      <div className="flex items-end gap-2">
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+        className="flex items-end gap-2"
+      >
         <textarea
           ref={field}
           aria-label={t('comment.field')}
@@ -87,16 +94,16 @@ export function CommentForm({ postId, field, answered, onCancelAnswer, onSent }:
           enterKeyHint="send"
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
-          onKeyDown={(event) => sendOnEnter(event, send)}
+          onKeyDown={sendOnEnter}
           readOnly={!isIdle}
           aria-invalid={tooLong}
           aria-describedby={`${id}-error`}
           className="field-sizing-content max-h-28 min-w-0 flex-1 resize-none rounded-lg bg-transparent px-2 py-1.5 text-base outline-none placeholder:text-muted-foreground read-only:opacity-60 focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <Button variant="ghost" disabled={!maySend} onClick={send} className="px-2">
+        <Button type="submit" variant="ghost" disabled={!maySend} className="px-2">
           {t('comment.publish')}
         </Button>
-      </div>
+      </form>
       {tooLong && (
         <p id={`${id}-error`} className="text-sm text-danger">
           {t('comment.long')}
