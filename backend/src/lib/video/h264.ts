@@ -6,8 +6,10 @@ const slice = 1;
 const keySlice = 5;
 const settingsOfVideo = 7; // SPS, the size of the picture is in it
 const settingsOfPicture = 8; // PPS
-// remarks, marks of an end and filling: a player does not need them, and anything can be written there
-const extras = [6, 9, 10, 11, 12];
+// Remarks, marks of an end and filling: a player does not need them, and anything can be written there.
+// 14 says to which layer the next picture belongs. Encoders of Intel cards put it in front of every picture,
+// even when there is only one layer, and an ordinary player skips it.
+const extras = [6, 9, 10, 11, 12, 14];
 
 // What stands in front of all pictures (avcC, ISO 14496-15): how long the length of a piece is, and the sizes.
 export function readSettings(avcC: Uint8Array) {

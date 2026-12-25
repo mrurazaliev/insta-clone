@@ -74,11 +74,22 @@ export const toggleLike =
 
 // These change the open list of comments without asking the server. Done twice, they change it once.
 
-const changeComments = (postId: string, change: (parts: CommentsPart[]) => void) => (dispatch: AppDispatch) => {
-  const apply = () => dispatch(reactionsApi.util.updateQueryData('getPostComments', postId, ({ pages }) => change(pages)));
+const changeComments = (postId: string, change: (parts: CommentsPart[]) => void) => (dispatch: AppDispatch, getState: () => RootState) => {
+  const loaded = reactionsApi.endpoints.getPostComments.select(postId)(getState()).data?.pages.length;
+  const apply = (parts?: number) =>
+    dispatch(
+      reactionsApi.util.updateQueryData('getPostComments', postId, (list) => {
+        if (parts) {
+          list.pages.splice(parts);
+          list.pageParams.splice(parts);
+        }
+        change(list.pages);
+      }),
+    );
   apply();
-  // a part that is on its way will come back with the old list
-  void dispatch(reactionsApi.util.getRunningQueryThunk('getPostComments', postId))?.then(apply);
+  // A part that is on its way will come back with the old list. Nobody knows whether its number already has
+  // the change in it, so it is taken away and asked for again.
+  void dispatch(reactionsApi.util.getRunningQueryThunk('getPostComments', postId))?.then(() => apply(loaded));
 };
 
 const isIn = (parts: CommentsPart[], id: string) => parts.some((part) => part.comments.some((comment) => comment.id === id));

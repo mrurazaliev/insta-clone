@@ -3,7 +3,7 @@ import { expect, test, webUrl, type Page } from './fixtures';
 import { connectionLost, deleteQuestion, inQuestion, loadError, sendFailed, serverError, tooMany } from './panels';
 import { publish } from './posts';
 import { addComment, alert, askToDelete, comments, commentsLink, fakeComments, field, none, otherPerson, savedComments, section, send } from './reactions';
-import { sleepingServer, wakingText } from './sleeping-server';
+import { sleepingServer, unanswered, wakingText } from './sleeping-server';
 
 const listAddress = '**/api/posts/*/comments*';
 const seconds = 1000;
@@ -57,12 +57,17 @@ test.describe('the list', () => {
     await page.goto('/reels');
     const held: Route[] = [];
     await page.route(listAddress, (route) => void held.push(route));
+    const requests = unanswered(page);
     await page.goto(`/p/${id}`);
     await expect.poll(() => held.length).toBe(1);
+    // the post is here, and nothing but its comments is on the way
+    await expect.poll(() => requests.size).toBe(1);
+    const server = await sleepingServer(page);
 
     await page.clock.fastForward(5 * seconds);
     await expect(section(page).getByText(wakingText)).toBeVisible();
 
+    await server.wake();
     await held[0]!.continue();
     await expect(none(page)).toBeVisible();
   });
@@ -134,6 +139,30 @@ test.describe('writing', () => {
 
     await expect(comments(page)).toHaveCount(1);
     await expect(section(page)).toHaveAccessibleName('Comments: 1');
+  });
+
+  test('[006-AC7] a comment sent while the next part is on its way is counted once', async ({ page }) => {
+    const { id } = await publish(page.request);
+    const server = await fakeComments(page, 45);
+    const held: Route[] = [];
+    await page.route(listAddress, (route) => {
+      if (route.request().method() === 'POST') return route.fulfill({ status: 201, json: server.add('hello') });
+      if (server.asked.length === 1) return void held.push(route);
+      return route.fallback();
+    });
+    await page.goto(`/p/${id}`);
+    await comments(page).last().scrollIntoViewIfNeeded();
+    await expect.poll(() => held.length).toBe(1);
+
+    await field(page).fill('hello');
+    await send(page).click();
+    await expect(comments(page)).toHaveCount(21);
+    // the server counts only now, when it already has the new comment
+    await held[0]!.fallback();
+
+    await expect(comments(page)).toHaveCount(41);
+    await expect(section(page)).toHaveAccessibleName('Comments: 46');
+    await expect(comments(page).filter({ hasText: 'hello' })).toHaveCount(1);
   });
 
   test('[006-AC8] an empty one is not sent, one that is too long is not sent and not cut', async ({ page }) => {
@@ -269,6 +298,28 @@ test.describe('deleting', () => {
     await expect(section(page)).toBeFocused();
     await expect(commentsLink(page, 1)).toBeVisible();
     expect(await savedComments(other.request, id)).toEqual(['foreign']);
+  });
+
+  test('[006-AC15] one deleted while the next part is on its way is counted once', async ({ page }) => {
+    const { id } = await publish(page.request);
+    const server = await fakeComments(page, 45);
+    const held: Route[] = [];
+    await page.route(listAddress, (route) => (server.asked.length === 1 ? void held.push(route) : route.fallback()));
+    await page.route('**/api/posts/*/comments/*', (route) => {
+      server.count -= 1;
+      return route.fulfill({ status: 204 });
+    });
+    await page.goto(`/p/${id}`);
+    await comments(page).last().scrollIntoViewIfNeeded();
+    await expect.poll(() => held.length).toBe(1);
+
+    await comments(page).last().getByRole('button', { name: 'Delete comment' }).click();
+    await inQuestion(page, 'Delete').click();
+    await expect(comments(page)).toHaveCount(19);
+    await held[0]!.fallback();
+
+    await expect(comments(page)).toHaveCount(39);
+    await expect(section(page)).toHaveAccessibleName('Comments: 44');
   });
 
   test('[006-AC15] the author of the post deletes a foreign comment', async ({ page, playwright }) => {
