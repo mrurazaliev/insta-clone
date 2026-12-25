@@ -35,11 +35,26 @@ async function removePeople() {
 const readPosts = () =>
   prisma.post.findMany({ where: { author: demoPeople }, select: { id: true, shape: true, caption: true, createdAt: true, photos: { select: { ready: true } } } });
 
+const readAllStories = () =>
+  prisma.story.findMany({
+    where: { author: demoPeople, deletedAt: null },
+    select: {
+      id: true,
+      createdAt: true,
+      files: { select: { kind: true, isCover: true, ready: true } },
+      mentions: { select: { accountId: true } },
+      views: { select: { viewerId: true, likedAt: true } },
+      comments: { select: { id: true } },
+    },
+    orderBy: { id: 'asc' },
+  });
+
 // everything the script has added, to compare two runs
 const readAll = async () => ({
   accounts: await prisma.account.findMany({ where: demoPeople, orderBy: { id: 'asc' } }),
   follows: await prisma.follow.count({ where: { follower: demoPeople } }),
   posts: (await readPosts()).sort((a, b) => a.id.localeCompare(b.id)),
+  stories: await readAllStories(),
   files: storage.files.size,
 });
 
@@ -82,10 +97,44 @@ describe('after one run', () => {
     }
   });
 
+  it('[020-AC3] there are Stories with a mention, views, likes and comments', async () => {
+    const stories = await readAllStories();
+
+    expect(stories).toHaveLength(12);
+    expect(stories.every(({ files }) => files.length > 0 && files.every(({ ready }) => ready))).toBe(true);
+    expect(stories.some(({ mentions }) => mentions.length > 0)).toBe(true);
+    expect(stories.some(({ comments }) => comments.length > 0)).toBe(true);
+    const views = stories.flatMap((story) => story.views);
+    expect([views.some(({ likedAt }) => likedAt), views.some(({ likedAt }) => !likedAt)]).toEqual([true, true]);
+  });
+
+  it('[020-AC3] one Story is a video with its first picture', async () => {
+    const videos = (await readAllStories()).filter(({ files }) => files.some(({ kind }) => kind === 'video'));
+
+    expect(videos.map(({ files }) => files.map(({ kind, isCover }) => [kind, isCover]).sort())).toEqual([
+      [
+        ['photo', true],
+        ['video', false],
+      ],
+    ]);
+  });
+
   it('[020-AC5] a second run adds nothing', async () => {
     const before = await readAll();
     await addDemoData();
     expect(await readAll()).toEqual(before);
+  }, patience);
+
+  it('[020-AC6] a day later a run adds fresh Stories, the old ones stay for the archive', async () => {
+    const old = await readAllStories();
+    await prisma.story.updateMany({ where: { author: demoPeople }, data: { createdAt: new Date(Date.now() - day - 1000) } });
+
+    await addDemoData();
+
+    const fresh = (await readAllStories()).filter(({ id }) => !old.some((story) => story.id === id));
+    const shape = (stories: typeof old) => stories.map(({ files, mentions, views, comments }) => [files.length, mentions.length, views.length, comments.length].join()).sort();
+    expect(shape(fresh)).toEqual(shape(old));
+    expect(await prisma.post.count({ where: { author: demoPeople } })).toBe(31);
   }, patience);
 });
 
@@ -101,8 +150,8 @@ it('[020-AC7] a run after an interrupted one adds what is missing', async () => 
 
   await addDemoData();
 
-  const { accounts, posts } = await readAll();
-  expect([accounts.length, posts.length]).toEqual([12, 31]);
+  const { accounts, posts, stories } = await readAll();
+  expect([accounts.length, posts.length, stories.length]).toEqual([12, 31, 12]);
   expect(posts.every(({ createdAt }) => createdAt.getTime() < Date.now() - day + patience)).toBe(true);
   await removePeople();
 }, patience);
