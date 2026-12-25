@@ -18,6 +18,7 @@ export async function openAsking(page: Page, address: string) {
   await asked;
 }
 
+// Call it before the time is moved forward: the question about news every 3 seconds would show an awake server.
 // Puts the server to sleep for this page. After wake() the real server answers, the held requests too.
 export async function sleepingServer(page: Page, sleep: Sleep = 'silence') {
   const requests: string[] = [];

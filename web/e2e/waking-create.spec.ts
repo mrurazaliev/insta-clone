@@ -20,8 +20,9 @@ test.beforeEach(async ({ page, account }) => {
 async function openLong(page: Page) {
   await openCaption(page, [picture('a.png', png(300, 300))]);
   await caption(page).fill('a quiet evening');
+  const server = await sleepingServer(page);
   await page.clock.fastForward(16 * 60 * seconds);
-  return sleepingServer(page);
+  return server;
 }
 
 type Server = Awaited<ReturnType<typeof sleepingServer>>;
