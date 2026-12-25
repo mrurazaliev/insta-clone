@@ -1,9 +1,11 @@
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import type { Picture } from './create-window';
 import { createButton, createWindow } from './create-window';
-import { expect, webUrl } from './fixtures';
-import type { Post } from './posts';
-import { contentOf } from './videos';
+import { expect, filesUrl, webUrl } from './fixtures';
+import { serverError } from './panels';
+import { png } from './pictures';
+import { madeUpPost, type Post } from './posts';
+import { clip, contentOf } from './videos';
 
 // The window of a new Reel.
 export const reelWindow = (page: Page) => page.getByRole('dialog', { name: 'New reel' });
@@ -59,3 +61,59 @@ export function countSentReels(page: Page) {
   });
   return sent;
 }
+
+// Publishes a Reel past the window, on behalf of whoever is logged in.
+export async function publishReel(request: APIRequestContext, caption = 'a short walk', video: 'tall.mp4' | 'turned.mov' = 'tall.mp4') {
+  const send = async (kind: 'video' | 'cover', { buffer: data, mimeType }: Pick<Picture, 'buffer' | 'mimeType'>) => {
+    const res = await request.post(`${webUrl}/api/reel-files?kind=${kind}`, { data, headers: { 'Content-Type': mimeType } });
+    if (res.status() !== 201) throw new Error(`the ${kind} was answered ${res.status()} ${await res.text()}`);
+    return (await res.json()).id as string;
+  };
+  const files = { video: await send('video', clip(video)), cover: await send('cover', { buffer: png(180, 320), mimeType: 'image/png' }) };
+  const res = await request.post(`${webUrl}/api/reels`, { data: { requestId: crypto.randomUUID(), caption, ...files } });
+  if (res.status() !== 201) throw new Error(`a reel was answered ${res.status()}`);
+  return (await res.json()) as Post;
+}
+
+// A Reel that only the page knows. Its video lasts three seconds.
+export const madeUpReel = (n: number, changes: Partial<Post> = {}) =>
+  madeUpPost(n, { caption: `reel ${n}`, photos: [`${filesUrl}/files/cover-${n}`], video: { link: `${filesUrl}/files/video-${n}`, hasSound: true }, ...changes });
+
+// Answers for the storage: a video or a cover. `expired` are the names whose links do not work.
+export async function fakeReelFiles(page: Page) {
+  const storage = { asked: [] as string[], expired: new Set<string>() };
+  await page.route(`${filesUrl}/**`, async (route) => {
+    const name = new URL(route.request().url()).pathname.replace('/files/', '');
+    storage.asked.push(name);
+    if (storage.expired.has(name)) return route.fulfill({ status: 403 });
+    if (!name.startsWith('video')) return route.fulfill({ contentType: 'image/png', body: png(9, 16) });
+    // without parts of a file a player cannot go to another moment
+    const { buffer } = clip('tall.mp4');
+    const start = Number(/^bytes=(\d+)-/.exec(route.request().headers().range ?? '')?.[1] ?? 0);
+    const headers = { 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${buffer.length - 1}/${buffer.length}` };
+    await route.fulfill({ status: 206, contentType: 'video/mp4', headers, body: buffer.subarray(start) });
+  });
+  return storage;
+}
+
+// Answers for the section «Reels» as the server does, from this list, five in a part. The test can change the list.
+export async function fakeReels(page: Page, reels: Post[] = []) {
+  const server = { reels, asked: [] as string[], fails: false, files: await fakeReelFiles(page) };
+  await page.route('**/api/reels*', async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const after = new URL(route.request().url()).searchParams.get('after') ?? '';
+    server.asked.push(after);
+    if (server.fails) return serverError(route);
+    const older = server.reels.slice(after ? server.reels.findIndex((reel) => reel.id === after) + 1 : 0);
+    await route.fulfill({ json: { posts: older.slice(0, 5), next: older.length > 5 ? older[4]!.id : null } });
+  });
+  return server;
+}
+
+// The section «Reels»: all that are loaded, and the one that is on the screen.
+export const reelItems = (page: Page) => page.getByRole('main').locator('article');
+export const shownReel = (page: Page) => page.getByRole('main').locator('article:not([inert])');
+export const isPlaying = (video: Locator) => video.evaluate((element: HTMLVideoElement) => !element.paused && element.readyState >= 2);
+// how many videos of the page play
+export const playingOn = (page: Page) =>
+  page.locator('video').evaluateAll((videos) => videos.filter((video) => !(video as HTMLVideoElement).paused).length);

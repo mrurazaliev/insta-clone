@@ -13,6 +13,13 @@ export const reelsApi = baseApi.injectEndpoints({
     getReels: build.infiniteQuery<ReelsPart, void, string | null>({
       infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
       query: ({ pageParam }) => (pageParam ? `reels?after=${encodeURIComponent(pageParam)}` : 'reels'),
+      // every opening of the section starts from the newest one
+      keepUnusedDataFor: 0,
+    }),
+    // for a video whose link has expired: its failure must not touch the Reel on the screen
+    getNewVideoLink: build.query<string | undefined, string>({
+      query: (id) => `posts/${encodeURIComponent(id)}`,
+      transformResponse: (post: Post) => post.video?.link,
     }),
     sendReelFile: build.mutation<{ id: string }, { file: Blob; kind: 'video' | 'cover' }>({
       query: ({ file, kind }) => ({ url: `reel-files?kind=${kind}`, method: 'POST', body: file, timeout: kind === 'video' ? 120_000 : 60_000 }),

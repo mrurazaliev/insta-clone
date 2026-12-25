@@ -3,6 +3,7 @@ import { lowContrast } from './contrast';
 import { fakeExplore } from './discovery';
 import { tourOfPosts } from './post-tour';
 import { fakeFeed } from './posts';
+import { fakeReels } from './reels';
 import { sections } from './sections';
 import { tourOfStories } from './story-tour';
 
@@ -12,7 +13,8 @@ const emptyHome = /^(New posts will show up here|Здесь появятся н�
 const widths = [360, 414, 767, 768, 1024, 1279, 1280, 1920];
 
 // the numbers of the profile are links too
-const button = (page: Page) => page.getByRole('main').getByRole('link').filter({ hasNotText: /\d/ });
+const button = (page: Page) =>
+  page.getByRole('main').getByRole('link').filter({ hasNotText: /\d/ }).or(page.getByRole('main').getByRole('button', { name: /^(Create reel|Создать Reels)$/ }));
 
 async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
   await prefer(page.request, { [name]: value });
@@ -29,6 +31,7 @@ test('[001-AC7] no screen scrolls sideways from 360 to 1920 px', async ({ page }
   await page.route(account, (route) => route.fulfill({ status: 200, json: answer }));
   await fakeFeed(page, []);
   await fakeExplore(page, 0);
+  await fakeReels(page);
 
   for (const language of ['en', 'ru']) {
     await setCookie(page, 'locale', language);
@@ -51,6 +54,7 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
   await page.route(account, (route) => route.fulfill(up ? { status: 200, json: answer } : { status: 503, json: { code: 'service_unavailable' } }));
   const feed = await fakeFeed(page, []);
   await fakeExplore(page, 0);
+  await fakeReels(page);
   const check = async (screen: string) => expect(await lowContrast(page), screen).toEqual([]);
 
   const checkHovered = async (button: Locator, screen: string) => {
@@ -157,7 +161,7 @@ test('[001-AC16] the menu «More» with its error is readable in both themes', a
 
   for (const theme of ['light', 'dark']) {
     await setCookie(page, 'theme', theme);
-    await openSection(page, '/reels');
+    await openSection(page, '/notifications');
     await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Log out' }).click();
     await expect(page.getByRole('alert').filter({ hasText: "Couldn't log out" })).toBeVisible();

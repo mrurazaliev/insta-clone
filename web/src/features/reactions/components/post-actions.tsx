@@ -13,12 +13,20 @@ import { toggleLike } from '../api';
 import { commentsId } from './comments-place';
 
 // The heart and the two numbers under the photos of a post.
-export function PostActions({ post }: { post: Post }) {
+// `onComments` opens the comments in place; without it the number leads to the page of the post.
+export function PostActions({ post, onComments }: { post: Post; onComments?: () => void }) {
   const t = useT();
   const dispatch = useAppDispatch();
   const [error, setError] = useState<unknown>();
   const label = t(post.liked ? 'story.unlike' : 'story.like');
   const comments = t('comment.count', { n: post.comments });
+  const commentsClass = cn(buttonVariants({ variant: 'ghost' }), 'gap-2 px-2 font-normal tabular-nums');
+  const commentsContent = (
+    <>
+      <MessageCircle aria-hidden className="size-6" />
+      {post.comments}
+    </>
+  );
 
   const press = async () => {
     setError(undefined);
@@ -35,17 +43,16 @@ export function PostActions({ post }: { post: Post }) {
           <span aria-hidden>{post.likes}</span>
           <span className="sr-only">{t('story.likes', { n: post.likes })}</span>
         </span>
-        {/* not fetched in advance: a feed has many of them */}
-        <Link
-          href={`/p/${post.id}#${commentsId}`}
-          prefetch={false}
-          aria-label={comments}
-          title={comments}
-          className={cn(buttonVariants({ variant: 'ghost' }), 'gap-2 px-2 font-normal tabular-nums')}
-        >
-          <MessageCircle aria-hidden className="size-6" />
-          {post.comments}
-        </Link>
+        {onComments ? (
+          <button type="button" aria-label={comments} title={comments} onClick={onComments} className={commentsClass}>
+            {commentsContent}
+          </button>
+        ) : (
+          // not fetched in advance: a feed has many of them
+          <Link href={`/p/${post.id}#${commentsId}`} prefetch={false} aria-label={comments} title={comments} className={commentsClass}>
+            {commentsContent}
+          </Link>
+        )}
       </div>
       <ChangeError error={error} failed="error.send" gone="post.unavailable" />
     </div>

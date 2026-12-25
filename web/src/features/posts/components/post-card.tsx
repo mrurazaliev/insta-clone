@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { PostActions } from '@/features/reactions/components/post-actions';
+import { ReelInPost } from '@/features/reels/components/reel-in-post';
 import { Avatar } from '@/shared/ui/avatar';
 import { useLocale } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
@@ -11,7 +12,7 @@ import { PhotoCarousel, type Near } from './photo-carousel';
 import { PostCaption } from './post-caption';
 import { PostOptions } from './post-options';
 
-// `folded` keeps only two lines of a long caption.
+// `folded` is for the feed: only two lines of a long caption, and a Reel without sound.
 export function PostCard({ post, near, folded }: { post: Post; near: Near; folded?: boolean }) {
   return (
     <article className="mx-auto w-full max-w-[470px]">
@@ -24,7 +25,7 @@ export function PostCard({ post, near, folded }: { post: Post; near: Near; folde
         </h2>
         {post.own && <PostOptions post={post} />}
       </header>
-      <PhotoCarousel post={post} near={near} />
+      {post.video ? <ReelInPost post={post} near={near} silent={folded} /> : <PhotoCarousel post={post} near={near} />}
       <PostActions post={post} />
       <div className="flex flex-col items-start gap-1 px-3 py-3 text-sm">
         {post.caption && <PostCaption text={post.caption} folded={folded} />}

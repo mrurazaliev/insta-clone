@@ -218,4 +218,9 @@ export const ru: Record<TextKey, string> = {
   'newReel.horizontal': '{file}: видео должно быть вертикальным',
   'newReel.noVideo': 'Этот браузер не может подготовить видео. Обновите его или откройте сайт в другом.',
   'newReel.noSound': 'Этот браузер не может подготовить звук. Reels будет без звука.',
+  'reel.previous': 'Предыдущий Reels',
+  'reel.next': 'Следующий Reels',
+  'reel.failed': 'Не удалось загрузить видео',
+  'reel.noSound': 'Без звука',
+  'reel.comments': 'Комментарии',
 };
