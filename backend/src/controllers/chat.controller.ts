@@ -1,8 +1,8 @@
 import type { RequestHandler } from 'express';
-import { listChats, markRead } from '../services/chat.service.js';
+import { findPeople, listChats, markRead } from '../services/chat.service.js';
 import { readNews } from '../services/chatNews.service.js';
 import { readChanges, readChat, sendMessage } from '../services/message.service.js';
-import { beforeSchema, newMessageSchema, readSchema, sinceSchema } from '../validation/chat.schema.js';
+import { beforeSchema, newMessageSchema, peopleSchema, readSchema, sinceSchema } from '../validation/chat.schema.js';
 import { parse } from '../validation/parse.js';
 import { placeSchema } from '../validation/place.js';
 
@@ -12,6 +12,10 @@ export const getNews: RequestHandler = async (req, res) => {
 
 export const getChats: RequestHandler = async (req, res) => {
   res.json(await listChats(req.account!.id, parse(placeSchema, req.query).after));
+};
+
+export const getPeople: RequestHandler = async (req, res) => {
+  res.json({ people: await findPeople(req.account!.id, parse(peopleSchema, req.query).text) });
 };
 
 export const getChat: RequestHandler<{ username: string }> = async (req, res) => {

@@ -5,10 +5,13 @@ import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import { username } from '../validation/auth.schema.js';
 import type { Place } from '../validation/place.js';
+import { avatarLink } from './profile.service.js';
 
 const chatsPerHour = 20;
 const hour = 60 * 60_000;
 const chatsInPart = 20;
+const peopleInSearch = 20;
+const longestName = 64;
 
 // The two of a chat always stand in the same order, so there is one row for them, whoever writes first.
 export function pairOf(oneId: string, otherId: string) {
@@ -22,6 +25,31 @@ export async function findPeer(accountId: string, name: string) {
   const peer = checked.success && (await prisma.account.findUnique({ where: { username: checked.data }, select: { id: true, username: true } }));
   if (!peer || peer.id === accountId) throw new ApiError('not_found');
   return peer;
+}
+
+// Other people whose username begins with the text or whose name has it. The usernames come first:
+// a person who is looked for by the exact username is always there.
+export async function findPeople(accountId: string, text: string) {
+  if (!text || text.length > longestName) return [];
+
+  // these characters have a meaning of their own in a search, here they are only themselves
+  const exact = text.replace(/[\\%_]/g, '\\$&');
+  const search = (where: Prisma.AccountWhereInput) =>
+    prisma.account.findMany({
+      where: { ...where, id: { not: accountId } },
+      select: { username: true, name: true, avatarKey: true },
+      orderBy: { username: 'asc' },
+      take: peopleInSearch,
+    });
+  const byUsername = { username: { startsWith: exact.toLowerCase() } };
+  const found = await Promise.all([search(byUsername), search({ name: { contains: exact, mode: 'insensitive' }, NOT: byUsername })]);
+
+  return Promise.all(
+    found
+      .flat()
+      .slice(0, peopleInSearch)
+      .map(async ({ avatarKey, ...person }) => ({ ...person, avatar: await avatarLink(avatarKey) })),
+  );
 }
 
 // The chat of two people, made with the first message. Call it inside `lockAccount` of the one who starts it.
