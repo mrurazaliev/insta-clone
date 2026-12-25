@@ -22,15 +22,17 @@ const messageFields = {
   createdAt: true,
   requestId: true,
   photo: { select: { fileKey: true, width: true, height: true } },
+  reactions: { select: { emoji: true, account: { select: { username: true } } }, orderBy: { accountId: 'asc' } },
 } satisfies Prisma.MessageSelect;
 
 type SavedMessage = Prisma.MessageGetPayload<{ select: typeof messageFields }>;
 
 // The one shape of a message in an answer. By `requestId` the author finds a message whose answer was lost (009-AC18).
-async function toMessage({ authorId, author, requestId, photo, ...message }: SavedMessage, viewerId: string) {
+async function toMessage({ authorId, author, requestId, photo, reactions, ...message }: SavedMessage, viewerId: string) {
   return {
     ...message,
     author: author.username,
+    reactions: reactions.map(({ account, emoji }) => ({ author: account.username, emoji })),
     ...(authorId === viewerId && { requestId }),
     ...(photo && { photo: { link: await fileLink(photo.fileKey), width: photo.width, height: photo.height } }),
   };
