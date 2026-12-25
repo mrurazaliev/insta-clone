@@ -4,7 +4,8 @@ import { UserRound } from 'lucide-react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import type { Profile } from '../api';
 
-export function ProfileHeader({ profile }: { profile: Profile }) {
+// the button of the profile: «Edit profile» or, later, «Follow»
+export function ProfileHeader({ profile, children }: { profile: Profile; children: React.ReactNode }) {
   const t = useT();
 
   return (
@@ -15,6 +16,7 @@ export function ProfileHeader({ profile }: { profile: Profile }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <h1 className="text-xl break-words">{profile.username}</h1>
+        <div>{children}</div>
         {/* posts come with feature 005 */}
         <p className="flex flex-col">
           <span className="font-semibold">{0}</span>

@@ -65,4 +65,11 @@ export const ru: Record<TextKey, string> = {
   'menu.more': 'Ещё',
   'menu.logout': 'Выйти',
   'profile.posts': 'Публикации',
+    'profile.edit': 'Редактировать профиль',
+  'profile.name': 'Имя',
+  'profile.bio': 'Описание',
+  'error.nameLong': 'Не больше 64 символов',
+  'error.bioLong': 'Не больше 150 символов',
+  'action.save': 'Сохранить',
+  'action.cancel': 'Отмена',
 };

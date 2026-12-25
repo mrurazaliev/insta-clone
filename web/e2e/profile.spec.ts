@@ -55,3 +55,42 @@ test('[004-AC12] a placeholder while waiting, then an error, then «Try again» 
   await content(page).getByRole('button', { name: 'Try again' }).click();
   await expect(content(page).getByRole('heading', { name: account!.username })).toBeVisible();
 });
+async function edit(page: Page, name: string, bio: string) {
+  await page.goto('/profile');
+  await content(page).getByRole('button', { name: 'Edit profile' }).click();
+  await page.getByLabel('Name', { exact: true }).fill(name);
+  await page.getByLabel('Bio', { exact: true }).fill(bio);
+  await page.getByRole('button', { name: 'Save' }).click();
+}
+
+test('[004-AC5] the new name and bio are seen at once and after a reload', async ({ page }) => {
+  await edit(page, 'Anna', 'Hello');
+  await expect(content(page).getByText('Anna', { exact: true })).toBeVisible();
+  await expect(content(page).getByText('Hello', { exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(content(page).getByText('Anna', { exact: true })).toBeVisible();
+});
+
+test('[004-AC6] a text that is too long is said under its field', async ({ page }) => {
+  await edit(page, 'a'.repeat(65), 'b'.repeat(151));
+
+  await expect(page.getByLabel('Name', { exact: true })).toHaveAccessibleDescription('No more than 64 characters');
+  await expect(page.getByLabel('Bio', { exact: true })).toHaveAccessibleDescription('No more than 150 characters');
+});
+
+test('[004-AC6] after an error the text stays and can be sent again', async ({ page }) => {
+  await page.route(myProfile, (route) =>
+    route.request().method() === 'PATCH'
+      ? route.fulfill({ status: 503, json: { code: 'service_unavailable', message: 'Service unavailable' } })
+      : route.continue(),
+  );
+  await edit(page, 'Anna', 'Hello');
+  await expect(page.getByText("Couldn't save. Try again.")).toBeVisible();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Anna');
+  await expect(page.getByLabel('Bio', { exact: true })).toHaveValue('Hello');
+
+  await page.unroute(myProfile);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(content(page).getByText('Anna', { exact: true })).toBeVisible();
+});

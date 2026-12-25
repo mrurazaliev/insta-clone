@@ -63,6 +63,13 @@ export const en = {
   'menu.more': 'More',
   'menu.logout': 'Log out',
   'profile.posts': 'Posts',
+    'profile.edit': 'Edit profile',
+  'profile.name': 'Name',
+  'profile.bio': 'Bio',
+  'error.nameLong': 'No more than 64 characters',
+  'error.bioLong': 'No more than 150 characters',
+  'action.save': 'Save',
+  'action.cancel': 'Cancel',
 };
 
 export type TextKey = keyof typeof en;
