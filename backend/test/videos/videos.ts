@@ -88,7 +88,7 @@ export async function makeVideo(file: Buffer, changes: Changes = {}) {
     return picture;
   });
   const decoderConfig = { ...(await pictures.track.getDecoderConfig())!, ...changes.header };
-  if (changes.videoTail) decoderConfig.description = Buffer.concat([Buffer.from(decoderConfig.description ?? []), Buffer.from(changes.videoTail)]);
+  if (changes.videoTail) decoderConfig.description = Buffer.concat([Buffer.from(decoderConfig.description ?? []), Buffer.from(changes.videoTail, 'latin1')]);
   for (const source of picturesTo) {
     for (const [i, picture] of (shown ?? pictures.packets).entries()) {
       const data = i === 0 && changes.data ? changes.data(picture.data) : picture.data;
@@ -98,7 +98,7 @@ export async function makeVideo(file: Buffer, changes: Changes = {}) {
 
   if (sound) {
     const decoderConfig = { ...(await sound.track.getDecoderConfig())! };
-    if (changes.audioTail) decoderConfig.description = Buffer.concat([Buffer.from(decoderConfig.description ?? []), Buffer.from(changes.audioTail)]);
+    if (changes.audioTail) decoderConfig.description = Buffer.concat([Buffer.from(decoderConfig.description ?? []), Buffer.from(changes.audioTail, 'latin1')]);
     const config = { decoderConfig };
     const pieces = changes.sound?.map((timestamp) => sound.packets[0]!.clone({ timestamp })) ?? sound.packets;
     for (const piece of pieces) await soundTo.add(piece, config);
