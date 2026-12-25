@@ -3,6 +3,7 @@
 import { useId, useImperativeHandle, useRef, useState } from 'react';
 import { useChange } from '@/shared/api/use-change';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { sendOnEnter } from '@/shared/lib/send-on-enter';
 import { cleanText, isTooLong } from '@/shared/lib/text-rules';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
@@ -35,6 +36,7 @@ export function CommentForm({ ref, storyId, onSent, onDiscard }: Props) {
   const text = cleanText(typed);
   const tooLong = isTooLong(typed);
   const isIdle = state === 'idle';
+  const maySend = !!text && !tooLong && isIdle;
 
   const tryClose = () => {
     if (state === 'sending') return false;
@@ -44,6 +46,7 @@ export function CommentForm({ ref, storyId, onSent, onDiscard }: Props) {
   useImperativeHandle(ref, () => ({ tryClose }));
 
   const send = async () => {
+    if (!maySend) return;
     setError(undefined);
     const requestId = requestIds.current.get(text) ?? crypto.randomUUID();
     requestIds.current.set(text, requestId);
@@ -73,14 +76,16 @@ export function CommentForm({ ref, storyId, onSent, onDiscard }: Props) {
           ref={field}
           id={id}
           rows={2}
+          enterKeyHint="send"
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
+          onKeyDown={(event) => sendOnEnter(event, send)}
           readOnly={!isIdle}
           aria-invalid={tooLong}
           aria-describedby={`${id}-error`}
           className="min-w-0 flex-1 resize-none rounded-lg border bg-muted px-3 py-2 text-base outline-none read-only:opacity-60 focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <Button disabled={!text || tooLong || !isIdle} onClick={send}>
+        <Button disabled={!maySend} onClick={send}>
           {t('comment.send')}
         </Button>
       </div>

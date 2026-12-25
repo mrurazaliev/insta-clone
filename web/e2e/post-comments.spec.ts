@@ -2,7 +2,7 @@ import type { Route } from '@playwright/test';
 import { expect, test, webUrl, type Page } from './fixtures';
 import { connectionLost, deleteQuestion, inQuestion, loadError, sendFailed, serverError, tooMany } from './panels';
 import { publish } from './posts';
-import { addComment, alert, askToDelete, comments, commentsLink, fakeComments, field, none, otherPerson, savedComments, section, send } from './reactions';
+import { addComment, alert, askToDelete, comments, commentsButton, fakeComments, field, none, otherPerson, savedComments, section, send } from './reactions';
 import { sleepingServer, unanswered, wakingText } from './sleeping-server';
 
 const listAddress = '**/api/posts/*/comments*';
@@ -89,8 +89,9 @@ test.describe('the list', () => {
     await comments(page).last().scrollIntoViewIfNeeded();
     await expect(comments(page)).toHaveCount(45);
     expect(server.asked).toEqual(['', '20', '20', '40']);
-    const texts = await comments(page).getByRole('paragraph').allInnerTexts();
-    expect(texts).toEqual(Array.from({ length: 45 }, (_, i) => `comment ${i + 1}`));
+    // the text goes on after the name in one line (023-AC9)
+    const texts = await comments(page).allInnerTexts();
+    expect(texts.map((text) => /comment \d+/.exec(text)?.[0])).toEqual(Array.from({ length: 45 }, (_, i) => `comment ${i + 1}`));
   });
 
   test('[006-AC11] HTML, scripts and links are plain text', async ({ page }) => {
@@ -101,7 +102,8 @@ test.describe('the list', () => {
     await page.goto(`/p/${id}`);
 
     for (const text of texts) await expect(section(page).getByText(text, { exact: true })).toBeVisible();
-    await expect(comments(page).getByRole('paragraph').locator('*')).toHaveCount(0);
+    await expect(comments(page).locator('.whitespace-pre-wrap')).toHaveCount(texts.length);
+    await expect(comments(page).locator('.whitespace-pre-wrap *')).toHaveCount(0);
     expect(await page.evaluate(() => 'hacked' in window)).toBe(false);
   });
 });
@@ -122,7 +124,7 @@ test.describe('writing', () => {
     await expect(field(page)).toHaveValue('');
     await expect(field(page)).toBeFocused();
     await expect(section(page)).toHaveAccessibleName('Comments: 2');
-    await expect(commentsLink(page, 2)).toBeVisible();
+    await expect(commentsButton(page, 2)).toBeVisible();
     expect(await savedComments(other.request, id)).toEqual(['what a colour\nreally', 'from the author']);
   });
 
@@ -282,7 +284,7 @@ test.describe('deleting', () => {
     await addComment(page.request, id, 'mine');
     await page.goto(`/p/${id}`);
     await expect(comments(page)).toHaveCount(2);
-    await expect(comments(page).filter({ hasText: 'foreign' }).getByRole('button')).toHaveCount(0);
+    await expect(comments(page).filter({ hasText: 'foreign' }).getByRole('button', { name: 'Delete comment' })).toHaveCount(0);
 
     await askToDelete(page, 'mine');
     await inQuestion(page, 'Cancel').click();
@@ -296,7 +298,7 @@ test.describe('deleting', () => {
     await expect(comments(page)).toHaveCount(1);
     await expect(section(page)).toHaveAccessibleName('Comments: 1');
     await expect(section(page)).toBeFocused();
-    await expect(commentsLink(page, 1)).toBeVisible();
+    await expect(commentsButton(page, 1)).toBeVisible();
     expect(await savedComments(other.request, id)).toEqual(['foreign']);
   });
 

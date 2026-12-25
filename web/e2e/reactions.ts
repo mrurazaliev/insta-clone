@@ -3,16 +3,20 @@ import { createAccount, visitorAddress, webUrl, type Page } from './fixtures';
 import { serverError } from './panels';
 
 // Likes and comments under a post.
-export const main = (page: Page) => page.getByRole('main');
+// While a post is open in a window, the page below is hidden from everyone.
+export const main = (page: Page) => page.getByRole('main').or(page.getByRole('dialog', { name: 'Post', exact: true }));
 export const like = (page: Page) => main(page).getByRole('button', { name: 'Like', exact: true });
 export const unlike = (page: Page) => main(page).getByRole('button', { name: 'Unlike', exact: true });
 export const likes = (page: Page, n: number) => main(page).getByText(`Likes: ${n}`, { exact: true });
 export const commentsLink = (page: Page, n: number) => main(page).getByRole('link', { name: `Comments: ${n}`, exact: true });
 
+// in an open post the number stands on a button that leads to the field
+export const commentsButton = (page: Page, n: number) => main(page).getByRole('button', { name: `Comments: ${n}`, exact: true });
+
 export const section = (page: Page) => page.getByRole('region', { name: /^Comments: \d+$/ });
 export const comments = (page: Page) => section(page).getByRole('listitem');
 export const field = (page: Page) => section(page).getByRole('textbox', { name: 'Add a comment' });
-export const send = (page: Page) => section(page).getByRole('button', { name: 'Send', exact: true });
+export const send = (page: Page) => section(page).getByRole('button', { name: 'Post', exact: true });
 export const alert = (page: Page) => section(page).getByRole('alert');
 export const none = (page: Page) => section(page).getByText('No comments yet. Write the first one.', { exact: true });
 export const askToDelete = (page: Page, text: string) =>
@@ -48,6 +52,10 @@ export async function fakeComments(page: Page, total: number, text = 'comment') 
     authorAvatar: null,
     text,
     createdAt: new Date().toISOString(),
+    likes: 0,
+    liked: false,
+    parentId: null,
+    answers: 0,
     mayDelete: true,
   });
   const all = Array.from({ length: total }, (_, i) => made(`comment-${i + 1}`, `${text} ${i + 1}`, i ? 'vera' : 'v'.repeat(30)));
