@@ -30,7 +30,7 @@ async function expectCovered(page: Page) {
   expect(onTop).toBe(true);
 }
 
-test('[020-AC1] [020-AC2] it covers a section until the site has started, after a reload too', async ({ page }) => {
+test('[021-AC1] [021-AC2] it covers a section until the site has started, after a reload too', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   page.on('pageerror', (error) => errors.push(error.message));
@@ -53,7 +53,7 @@ test('[020-AC1] [020-AC2] it covers a section until the site has started, after 
 test.describe('for a guest', () => {
   test.use({ guest: true });
 
-  test('[020-AC1] it covers the login page', async ({ page }) => {
+  test('[021-AC1] it covers the login page', async ({ page }) => {
     const release = await holdScripts(page);
     await open(page, '/login');
     await expectCovered(page);
@@ -62,7 +62,7 @@ test.describe('for a guest', () => {
   });
 });
 
-test('[020-AC3] it does not wait for a sleeping server', async ({ page }) => {
+test('[021-AC3] it does not wait for a sleeping server', async ({ page }) => {
   await page.clock.install();
   await sleepingServer(page);
   await page.goto('/reels');
@@ -75,7 +75,7 @@ test('[020-AC3] it does not wait for a sleeping server', async ({ page }) => {
   await expect(page).toHaveURL('/explore');
 });
 
-test('[020-AC1] [020-AC4] it does not come back while sections change', async ({ page }) => {
+test('[021-AC1] [021-AC4] it does not come back while sections change', async ({ page }) => {
   const release = await holdScripts(page);
   await open(page, '/');
   await expect(splash(page)).toBeVisible();
@@ -96,7 +96,7 @@ test('[020-AC1] [020-AC4] it does not come back while sections change', async ({
   expect(await page.evaluate(() => (window as unknown as { seen: object }).seen)).toEqual({ splash: 0 });
 });
 
-test('[020-AC5] when the scripts do not load, it goes after 5 seconds', async ({ page }) => {
+test('[021-AC5] when the scripts do not load, it goes after 5 seconds', async ({ page }) => {
   await page.route('**/_next/static/**/*.js*', (route) => route.abort());
   await open(page, '/reels');
   await expect(splash(page)).toBeVisible();
@@ -111,7 +111,7 @@ test('[020-AC5] when the scripts do not load, it goes after 5 seconds', async ({
 test.describe('without JavaScript', () => {
   test.use({ guest: true, javaScriptEnabled: false });
 
-  test('[020-AC5] it goes after 5 seconds', async ({ page }) => {
+  test('[021-AC5] it goes after 5 seconds', async ({ page }) => {
     await page.goto('/login');
     await expect(splash(page)).toBeVisible();
     await expect(splash(page)).toBeHidden({ timeout: 7_000 });
@@ -119,7 +119,7 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('[020-AC6] it has the chosen theme from the first paint', async ({ page }) => {
+test('[021-AC6] it has the chosen theme from the first paint', async ({ page }) => {
   await holdScripts(page);
   for (const [theme, device, colour] of [
     ['light', 'dark', white],
@@ -134,7 +134,7 @@ test('[020-AC6] it has the chosen theme from the first paint', async ({ page }) 
   }
 });
 
-test('[020-AC7] from 360 to 1920 px the icon is in the middle and the name below', async ({ page }) => {
+test('[021-AC7] from 360 to 1920 px the icon is in the middle and the name below', async ({ page }) => {
   await holdScripts(page);
   for (const [width, height] of [[360, 640], [768, 1024], [1280, 720], [1920, 1080]] as const) {
     await page.setViewportSize({ width, height });
@@ -153,7 +153,7 @@ test('[020-AC7] from 360 to 1920 px the icon is in the middle and the name below
   }
 });
 
-test('[020-AC8] a screen reader hears one «Loading», and the focus is free', async ({ page }) => {
+test('[021-AC8] a screen reader hears one «Loading», and the focus is free', async ({ page }) => {
   await holdScripts(page);
   await open(page, '/reels');
   await expect(splash(page)).toBeVisible();
@@ -164,7 +164,7 @@ test('[020-AC8] a screen reader hears one «Loading», and the focus is free', a
   expect(focused).toBe(true);
 });
 
-test('[020-AC9] for those who asked for less motion nothing moves', async ({ page }) => {
+test('[021-AC9] for those who asked for less motion nothing moves', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await holdScripts(page);
   await open(page, '/reels');
