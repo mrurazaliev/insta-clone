@@ -1,9 +1,10 @@
-import { drawJpeg, openImage } from '@/shared/lib/photo-file';
-import { ratios, type Shape } from '../rules';
-import { visiblePart } from './crop';
-import type { Photo } from './draft';
+import { visiblePart, type Crop } from './crop';
+import { drawJpeg, openImage } from './photo-file';
+import { ratios, type Shape } from './photo-shapes';
 
 const maxWidth = 1080;
+
+type Photo = { file: File; width: number; height: number; crop: Crop };
 
 // The part of the photo that is in the frame, as a file to send.
 export async function cutPhoto(photo: Photo, shape: Shape) {

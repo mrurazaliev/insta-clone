@@ -9,7 +9,8 @@ const answer = { username: 'anna', locale: 'en', theme: 'device' };
 const emptyHome = /^(New posts will show up here|Здесь появятся новые публикации)/;
 const widths = [360, 414, 767, 768, 1024, 1279, 1280, 1920];
 
-const button = (page: Page) => page.getByRole('main').getByRole('link');
+// the numbers of the profile are links too
+const button = (page: Page) => page.getByRole('main').getByRole('link').filter({ hasNotText: /\d/ });
 
 async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
   await prefer(page.request, { [name]: value });

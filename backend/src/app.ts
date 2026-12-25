@@ -7,8 +7,10 @@ import { requireAccount } from './middlewares/requireAccount.js';
 import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
+import avatarRouter from './routes/avatar.routes.js';
 import feedRouter from './routes/feed.routes.js';
 import healthRouter from './routes/health.routes.js';
+import profileRouter from './routes/profile.routes.js';
 import photoRouter from './routes/photo.routes.js';
 import postRouter from './routes/post.routes.js';
 import { storyRouter } from './routes/story.routes.js';
@@ -38,6 +40,7 @@ export function createApp() {
   // the only bodies that are not JSON, so they stand before the parser and ask for login themselves
   app.use('/api/photos', requireAccount, limits.requestsPerAccount, photoRouter);
   app.use('/api/story-files', requireAccount, limits.requestsPerAccount, storyFileRouter);
+  app.use('/api/avatar', requireAccount, limits.requestsPerAccount, avatarRouter);
   // every other body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
 
@@ -48,6 +51,7 @@ export function createApp() {
   app.use(limits.requestsPerAccount);
   app.use('/api/auth', closedAuthRouter);
   app.use('/api/account', accountRouter);
+  app.use('/api/profiles', profileRouter);
   app.use('/api/feed', feedRouter);
   app.use('/api/posts', postRouter);
   app.use('/api/stories', storyRouter(limits));

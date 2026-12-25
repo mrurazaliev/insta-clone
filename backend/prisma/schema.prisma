@@ -33,11 +33,16 @@ model Account {
   id           String         @id @default(uuid(7))
   email        String         @unique // lower case
   username     String         @unique // lower case
+  name         String         @default("") // up to 64 characters
+  bio          String         @default("") // up to 150 characters
+  avatarKey    String? // the file in the storage
   passwordHash String
   locale       Locale
   theme        Theme
   createdAt    DateTime       @default(now())
   sessions     Session[]
+  following    Follow[]       @relation("follower")
+  followers    Follow[]       @relation("followed")
   posts        Post[]
   photos       Photo[]
   stories      Story[]
@@ -54,6 +59,19 @@ model Session {
   expiresAt DateTime
 
   @@index([accountId])
+}
+
+// one person follows another; new ones have larger ids
+model Follow {
+  id         String  @id @default(uuid(7))
+  followerId String
+  follower   Account @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followedId String
+  followed   Account @relation("followed", fields: [followedId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followedId])
+  @@index([followerId, id])
+  @@index([followedId, id])
 }
 
 model Post {

@@ -1,11 +1,13 @@
 import { baseApi } from '@/shared/api/base-api';
 import type { AppDispatch, RootState } from '@/shared/store/store';
-import type { Shape } from './rules';
+import type { Shape } from '@/shared/lib/photo-shapes';
 
 export type Post = {
   id: string;
   // username
   author: string;
+  // a link like those of the photos
+  authorAvatar: string | null;
   own: boolean;
   shape: Shape;
   caption: string;

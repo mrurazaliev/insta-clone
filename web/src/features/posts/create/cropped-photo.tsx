@@ -1,5 +1,5 @@
-import { ratios, type Shape } from '../rules';
-import { visiblePart } from './crop';
+import { ratios, type Shape } from '@/shared/lib/photo-shapes';
+import { visiblePart } from '@/shared/lib/crop';
 import type { Photo } from './draft';
 
 // The part of the photo that will be in the post. It fills its parent, which has the same shape.

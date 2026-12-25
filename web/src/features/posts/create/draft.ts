@@ -1,6 +1,6 @@
+import { centred, type Crop } from '@/shared/lib/crop';
 import type { PhotoProblem } from '@/shared/lib/photo-file';
-import type { Shape } from '../rules';
-import { centred, type Crop } from './crop';
+import type { Shape } from '@/shared/lib/photo-shapes';
 
 // a file that did not suit, by its name
 export type Problem = { file: string; reason: PhotoProblem };

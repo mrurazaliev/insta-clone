@@ -1,0 +1,33 @@
+'use client';
+
+import { errorData } from '@/shared/api/api-error';
+import { useT } from '@/shared/lib/i18n/use-t';
+import { useWaking } from '@/shared/lib/use-waking';
+import { Button } from '@/shared/ui/button';
+import { WakingMessage } from '@/shared/ui/waking-message';
+import { useFollowMutation, type Profile } from '../api';
+
+export function FollowButton({ profile: { username, followed } }: { profile: Profile }) {
+  const t = useT();
+  const [follow, { error, isLoading }] = useFollowMutation();
+  const waking = useWaking(isLoading);
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button
+        variant={followed ? 'ghost' : 'default'}
+        className={followed ? 'bg-muted' : undefined}
+        disabled={isLoading}
+        onClick={() => void follow({ username, follow: !followed })}
+      >
+        {t(followed ? 'profile.unfollow' : 'profile.follow')}
+      </Button>
+      {waking && <WakingMessage className="text-sm" />}
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {t(errorData(error).code === 'too_many_requests' ? 'error.tooManyRequests' : 'error.save')}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -3,7 +3,7 @@ import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
 import { cleanText } from '@/shared/lib/text-rules';
 import { useCreatePostMutation, useSendPhotoMutation, type Post } from '../api';
-import { cutPhoto } from './cut-photo';
+import { cutPhoto } from '@/shared/lib/cut-photo';
 import type { Draft, Photo, Problem } from './draft';
 
 // This answer comes after the server has looked for the post, so there is none.

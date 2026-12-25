@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { place } from './place.js';
 import { text } from './text.js';
 
 const shape = z.enum(['square', 'portrait', 'landscape']);
@@ -19,3 +20,17 @@ export const newPostSchema = z.object({
 });
 
 export type NewPost = z.infer<typeof newPostSchema>;
+
+// The feed shows people the viewer follows and the viewer first (`mine`), then the `rest`: its place has the group too.
+export const feedSchema = z.object({
+  after: z
+    .string()
+    .transform((text) => {
+      const [group, createdAt, id] = text.split('_');
+      return { group, createdAt, id };
+    })
+    .pipe(place.extend({ group: z.enum(['mine', 'rest']) }))
+    .optional(),
+});
+
+export type PlaceOnHome = z.infer<typeof feedSchema>['after'];
