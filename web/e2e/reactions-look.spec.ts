@@ -62,7 +62,10 @@ test('[006-AC21] everything works from the keyboard', async ({ page }) => {
   await page.keyboard.press('Shift+Tab');
   await expect(comments(page).getByRole('button', { name: 'Delete comment' })).toBeFocused();
   await page.keyboard.press('Shift+Tab');
+  await expect(comments(page).getByRole('button', { name: 'Like the comment' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
   await expect(comments(page).getByRole('link')).toBeFocused();
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).focus();
