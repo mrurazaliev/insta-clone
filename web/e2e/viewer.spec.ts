@@ -74,6 +74,44 @@ test('[010-AC50] the bars show which Story is open', async ({ page }) => {
   expect(second).toBeLessThan(0.9);
 });
 
+test('[010-AC23] [010-AC50] stickers stand where the author has put them, at every width, each on its own Story', async ({ page, playwright, account }) => {
+  const [{ request, username }, other] = [await newAuthor(playwright, []), await newAuthor(playwright, [])];
+  await publishStory(request, { mentions: [{ username: account!.username, x: 30, y: 25 }, { username: other.username, x: 65, y: 70 }] });
+  await publishStory(request, { mentions: [{ username: other.username, x: 50, y: 40 }] });
+  await fakeTray(page, [username]);
+  const sticker = (name: string) => viewer(page).getByText(`@${name}`, { exact: true });
+  // the centre of a sticker and its width, in % of the frame
+  const placeOf = async (name: string) => {
+    const [frame, own] = [(await openPhoto(page).boundingBox())!, (await sticker(name).boundingBox())!];
+    return [
+      ((own.x + own.width / 2 - frame.x) / frame.width) * 100,
+      ((own.y + own.height / 2 - frame.y) / frame.height) * 100,
+      (own.width / frame.width) * 100,
+    ] as const;
+  };
+
+  await openFromRow(page, username);
+  await inViewer(page, 'Pause').click();
+
+  await expect(sticker(other.username)).toBeVisible();
+  const [, , share] = await placeOf(other.username);
+  for (const [width, height] of [[360, 640], [768, 1024], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const [name, x, y] of [[account!.username, 30, 25], [other.username, 65, 70]] as const) {
+      const place = await placeOf(name);
+      expect(Math.abs(place[0] - x) + Math.abs(place[1] - y)).toBeLessThan(1);
+    }
+    expect(Math.abs((await placeOf(other.username))[2] - share)).toBeLessThan(2);
+  }
+
+  // a press on a sticker turns the Story over, as beside it
+  const { x, y, width, height } = (await sticker(other.username).boundingBox())!;
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await expect(sticker(account!.username)).toHaveCount(0);
+  await expect(sticker(other.username)).toBeVisible();
+  expect((await placeOf(other.username))[1]).toBeCloseTo(40, 0);
+});
+
 test('[010-AC7] «Your story» opens one\'s own active Stories, after them comes the first author of the row', async ({ page, account }) => {
   await fakeStories(page, { [account!.username]: 2, boris: 1 }, account!.username);
   await page.goto('/');
