@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { parseLocale } from '@/shared/lib/cookies';
 import { parseTheme } from '@/shared/lib/theme';
+import { Splash } from '@/shared/layout/splash';
 import { Providers } from './providers';
 import './globals.css';
 
@@ -19,7 +20,10 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang={locale} data-theme={theme}>
       <body>
-        <Providers preferences={{ locale, theme }}>{children}</Providers>
+        <Providers preferences={{ locale, theme }}>
+          <Splash />
+          {children}
+        </Providers>
       </body>
     </html>
   );
