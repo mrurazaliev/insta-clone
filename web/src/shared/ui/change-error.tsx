@@ -7,6 +7,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 const texts: Record<string, TextKey | undefined> = {
   connection_lost: 'error.connectionLost',
   too_many_requests: 'error.tooManyRequests',
+  comment_not_found: 'comment.gone',
 };
 
 type Props = {

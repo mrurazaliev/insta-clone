@@ -6,12 +6,14 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { buttonVariants } from '@/shared/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
 import type { Post } from '../api';
+import { useClosePost } from './post-window';
 import { usePostWindows, type WindowKind } from './post-windows';
 
 // «…» on one's own post.
 export function PostOptions({ post }: { post: Post }) {
   const t = useT();
   const windows = usePostWindows();
+  const closePost = useClosePost();
   const chosen = useRef<WindowKind>(undefined);
 
   const choose = (kind: WindowKind) => {
@@ -21,7 +23,7 @@ export function PostOptions({ post }: { post: Post }) {
 
   // the menu has closed and gives the focus back to «…», so the window will return it there too
   const openChosen = () => {
-    if (chosen.current) windows.open(post, chosen.current);
+    if (chosen.current) windows.open(post, chosen.current, closePost);
     chosen.current = undefined;
   };
 

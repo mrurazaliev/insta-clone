@@ -1,4 +1,4 @@
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { APIRequestContext, Page, Locator } from '@playwright/test';
 import { filesUrl, webUrl } from './fixtures';
 import { png } from './pictures';
 
@@ -103,3 +103,6 @@ export async function onlyPostsOf(page: Page, author: string) {
     }
   });
 }
+
+// the caption of a post, not a text among its comments
+export const captionOf = (post: Locator) => post.locator('p.whitespace-pre-wrap');

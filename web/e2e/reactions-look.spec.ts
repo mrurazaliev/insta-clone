@@ -26,7 +26,7 @@ for (const [language, t] of Object.entries({ en, ru })) {
       // an error in the field and one from the server
       const field = list.getByRole('textbox', { name: t['comment.field'] });
       await field.fill('hello');
-      await list.getByRole('button', { name: t['comment.send'] }).click();
+      await list.getByRole('button', { name: t['comment.publish'], exact: true }).click();
       await expect(list.getByRole('alert')).toHaveText(t['error.send']);
       await field.fill('a'.repeat(2201));
       await expect(list.getByText(t['comment.long'])).toBeVisible();
@@ -58,11 +58,18 @@ test('[006-AC21] everything works from the keyboard', async ({ page }) => {
   await expect(comments(page)).toHaveCount(1);
   await expect(field(page)).toBeFocused();
 
-  // the button is off while the field is empty, so the author and the bin come next
-  await page.keyboard.press('Tab');
+  // the comments stand before the field
+  await page.keyboard.press('Shift+Tab');
+  await expect(comments(page).getByRole('button', { name: 'Delete comment' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(comments(page).getByRole('button', { name: 'Like the comment' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(comments(page).getByRole('button', { name: /^Reply to/ })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
   await expect(comments(page).getByRole('link')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(comments(page).getByRole('button', { name: 'Delete comment' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).focus();
   await page.keyboard.press('Enter');

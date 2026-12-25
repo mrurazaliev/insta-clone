@@ -1,5 +1,5 @@
 import { createAccount, expect, filesUrl, prefer, test, visitorAddress, type Page } from './fixtures';
-import { fakeFeed, madeUpPost, madeUpPosts, publish } from './posts';
+import { captionOf, fakeFeed, madeUpPost, madeUpPosts, publish } from './posts';
 
 const loadError = "Couldn't load. Check your connection and try again.";
 const end = "You're all caught up";
@@ -194,7 +194,7 @@ test('[005-AC51] a long caption is folded in the feed and whole on the page of t
   await page.goto('/');
   await expect(posts(page)).toHaveCount(4);
 
-  const caption = (n: number) => posts(page).nth(n - 1).getByRole('paragraph');
+  const caption = (n: number) => captionOf(posts(page).nth(n - 1));
   const more = (n: number) => posts(page).nth(n - 1).getByRole('button', { name: 'more', exact: true });
   const height = async (n: number) => (await caption(n).boundingBox())!.height;
   const line = await height(4);
