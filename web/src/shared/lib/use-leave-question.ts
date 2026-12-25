@@ -7,7 +7,8 @@ const isOurStep = (state: unknown) => !!(state as { unsent?: boolean } | null)?.
 // Asks before a page is left while it holds something unsent (plan 009, D14). «Back» first leads to a step of our own
 // in the history; a click on a link is caught before the router hears it. Windows above the page have steps of their own,
 // so ours has a mark: coming back to it means that a window was closed, and there is nothing to ask.
-export function useLeaveQuestion(unsent: boolean) {
+// What stands in a window of its own does not hold the page: only `ask` is for it, and the closing of the tab.
+export function useLeaveQuestion(unsent: boolean, { holdsPage }: { holdsPage: boolean }) {
   const router = useRouter();
   const step = useRef<'none' | 'in' | 'leaving'>('none');
   // where the person agreed to go
@@ -24,6 +25,7 @@ export function useLeaveQuestion(unsent: boolean) {
   };
 
   const keepStep = useEffectEvent(() => {
+    if (!holdsPage) return;
     if (unsent && step.current === 'none') enter();
     // below an open window it waits until the window is closed
     if (!unsent && step.current === 'in' && isOurStep(window.history.state)) {
@@ -61,6 +63,7 @@ export function useLeaveQuestion(unsent: boolean) {
   });
 
   useEffect(() => {
+    if (!holdsPage) return;
     // the page was reloaded on our step
     if (isOurStep(window.history.state)) step.current = 'in';
     const popped = (event: PopStateEvent) => onPopState(event);
@@ -71,15 +74,17 @@ export function useLeaveQuestion(unsent: boolean) {
       window.removeEventListener('popstate', popped);
       window.removeEventListener('click', clicked, { capture: true });
     };
-  }, []);
+  }, [holdsPage]);
 
   useEffect(() => keepStep(), [unsent]);
 
   return {
+    ask: (go: () => void) => (unsent ? setWantsTo({ go }) : go()),
     isAsking: wantsTo !== null,
     stay: () => setWantsTo(null),
     // The caller throws away what is unsent right after this; then our step goes, and the person after it.
     leave: () => {
+      if (!holdsPage) return wantsTo?.go();
       agreed.current = wantsTo?.go ?? null;
     },
   };

@@ -161,3 +161,20 @@ for (const theme of ['light', 'dark']) {
     }
   });
 }
+
+test('[023-AC7] the button of the chats covers neither the field on the page of a post nor its window', async ({ page, account }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const { id } = await openFromProfile(page, account!.username);
+  const chats = page.getByRole('button', { name: 'Messages', includeHidden: true });
+  const publishButton = page.getByRole('button', { name: 'Post', exact: true }).last();
+  // in the window it lies below: a click on its place closes the window
+  const place = (await chats.boundingBox())!;
+  await page.mouse.click(place.x + place.width - 10, place.y + place.height / 2);
+  await expect(postWindow(page)).toHaveCount(0);
+  await expect(chats).toBeVisible();
+
+  await page.goto(`/p/${id}`);
+  await expect(field(page)).toBeVisible();
+  const [below, send] = [(await chats.boundingBox())!, (await publishButton.boundingBox())!];
+  expect(send.y + send.height).toBeLessThanOrEqual(below.y);
+});
