@@ -277,3 +277,4 @@ The end:
 - 2026-12-25 — created.
 - 2026-12-25 — the lead's remarks: what waits for what, the files of 004 left alone until its merge; reading is recorded in T5 and not in T11.
 - 2026-12-25 — the 11 late corrections of the spec read again against the plan: all have a task and a test. One thing for the author to know: the view is saved when a Story is shown (ADR-0015), so whoever writes about a Story and is not mentioned in it always finds «Story unavailable» beside their own message.
+- 2026-12-25 — the lead passed on the author's answer to this: it stays so.
