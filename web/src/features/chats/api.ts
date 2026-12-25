@@ -15,6 +15,9 @@ export type ChatInList = {
 // one part of the list, the chat with the newest message first
 export type ChatsPart = { chats: ChatInList[]; next: string | null };
 
+// the link works for 15 minutes
+export type Photo = { link: string; width: number; height: number };
+
 export type Message = {
   id: string;
   // its place in the chat
@@ -24,6 +27,7 @@ export type Message = {
   author: string;
   kind: MessageKind;
   text: string | null;
+  photo?: Photo;
   createdAt: string;
   // only in one's own
   requestId?: string;
@@ -35,6 +39,9 @@ export type Chat = { username: string; version: number; seenTo: number; messages
 
 // what has changed since a version; `more` says that this is not all
 export type Changes = { version: number; seenTo: number; messages: Message[]; gone: string[]; more: boolean };
+
+// `photo` is the id of a sent file; the same `requestId` never makes a second message
+type NewMessage = { requestId: string; text: string } | { requestId: string; photo: string };
 
 const chatWith = (username: string) => `chats/with/${username}`;
 
@@ -55,7 +62,11 @@ export const chatsApi = baseApi.injectEndpoints({
       query: ({ username, since }) => `${chatWith(username)}/changes?since=${since}`,
       keepUnusedDataFor: 0,
     }),
-    sendMessage: build.mutation<Message, { username: string; requestId: string; text: string }>({
+    getMessage: build.query<Message, string>({ query: (id) => `messages/${id}`, keepUnusedDataFor: 0 }),
+    sendChatPhoto: build.mutation<{ id: string }, Blob>({
+      query: (body) => ({ url: 'chat-photos', method: 'POST', body, timeout: 60_000 }),
+    }),
+    sendMessage: build.mutation<Message, { username: string } & NewMessage>({
       query: ({ username, ...body }) => ({ url: `${chatWith(username)}/messages`, method: 'POST', body }),
     }),
     markRead: build.mutation<null, { username: string; to: number }>({
@@ -65,7 +76,7 @@ export const chatsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetChatsInfiniteQuery, useGetChatQuery, useMarkReadMutation, useSendMessageMutation } = chatsApi;
+export const { useGetChatsInfiniteQuery, useGetChatQuery, useMarkReadMutation, useSendChatPhotoMutation, useSendMessageMutation } = chatsApi;
 
 // what the last answer said, without asking
 export const useLastNews = () => chatsApi.endpoints.getNews.useQueryState();

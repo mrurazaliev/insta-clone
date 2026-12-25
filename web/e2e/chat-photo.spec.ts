@@ -58,7 +58,7 @@ test('[009-AC23] a tall and a wide photo are whole at both, the typed text stays
   await field(page).fill('from the sea');
 
   for (const [i, size] of ([[30, 300], [900, 60]] as const).entries()) {
-    await choose(page, 'sea.png', png(...size));
+    await choose(page, 'sea.png', png(size[0], size[1]));
     await send(page).click();
     await expect(messages(page)).toHaveCount(i + 1);
     await expect(chosen(page)).toHaveCount(0);
@@ -133,9 +133,10 @@ test('[009-AC16] [009-AC21] while a photo is sent it is shown, not sent twice, a
   await expect(button(page, 'Choose photo')).toBeDisabled();
   await leave();
   await expect(question).toBeVisible();
-  await question.getByRole('button', { name: 'Cancel' }).click();
 
+  // it was sent while the question was open
   release();
+  await expect(question).toHaveCount(0);
   await expect(messages(page)).toHaveCount(1);
   expect(sent).toBe(1);
   expect(await kindsOf(boris.request, account!.username)).toEqual(['photo']);
