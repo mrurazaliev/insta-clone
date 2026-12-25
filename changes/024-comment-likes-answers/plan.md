@@ -61,3 +61,4 @@ Modify: own block of `backend/prisma/schema.prisma`; `postComment.service.ts`, `
 ## Log
 - 2026-12-26 — created.
 - 2026-12-26 — approved: автор в чате, «Утверждаю 023 и 024».
+- 2026-12-26 — T1–T4 also needed files the lists do not name: `middlewares/errors.ts` (`comment_not_found`), `lib/parts.ts` (`newerThan`), `shared/ui/change-error.tsx` («Комментарий удалён»), and the older tests that check the whole shape of a comment.
