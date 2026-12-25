@@ -41,7 +41,7 @@ for (const place of places) {
     await expect(editWindow(page)).toHaveCount(0);
     await expect(posts(page).getByRole('paragraph')).toHaveText('a new caption\nin two lines');
     // the same post in the other place
-    if (place === 'feed') await posts(page).getByRole('link').click();
+    if (place === 'feed') await posts(page).locator('a:has(time)').click();
     else await page.getByRole('link', { name: 'Home', exact: true }).first().click();
     await expect(page).toHaveURL(place === 'feed' ? `/p/${id}` : '/');
     await expect(posts(page).getByRole('paragraph')).toHaveText('a new caption\nin two lines');

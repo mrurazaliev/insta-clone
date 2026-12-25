@@ -135,3 +135,9 @@ it('[010-AC3] an author is watched when each of their Stories was shown', () => 
   expect(watchedAuthors(state)).toEqual(['anna']);
   expect(watchedAuthors(came(state, 'boris'))).toEqual(['anna', 'boris']);
 });
+
+it('[010-AC91] a deleted Story goes although it was seen, and the next one is open', () => {
+  const state = shown(came(startViewing('me'), 'me', 'm1', 'm2'), 'm1');
+
+  expect(seen(reduceViewer(state, { type: 'deleted', id: 'm1' }))).toBe('m2');
+});

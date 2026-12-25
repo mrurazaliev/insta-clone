@@ -1,5 +1,5 @@
+import { centred } from '@/shared/lib/crop';
 import { openPhoto, type PhotoProblem } from '@/shared/lib/photo-file';
-import { centred } from './crop';
 import type { Photo } from './draft';
 
 // Opens a chosen file as a photo of the post, or says why it does not suit.

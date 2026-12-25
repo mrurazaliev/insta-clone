@@ -35,7 +35,8 @@ for (const locale of ['en', 'ru']) {
 
     for (const path of [...sections.map((section) => section.path), '/no-such-page']) {
       await page.goto(path);
-      await expect(page.getByRole('main').getByRole('link')).toBeVisible();
+      // the numbers of the profile and the time of a post are links too
+      await expect(page.getByRole('main').getByRole('link').filter({ hasNotText: /\d/ })).toBeVisible();
       await expectNoOriginalName(page);
     }
 

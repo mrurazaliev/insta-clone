@@ -24,7 +24,7 @@ const ids = (posts: { id: string }[]) => posts.map(({ id }) => id);
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 const partAfter = (next: string) => anna.get(`/api/feed?after=${encodeURIComponent(next)}`);
 
-it('[005-AC36] the feed has the posts of everybody, the newest first', async () => {
+it('[005-AC36] [004-AC24] the feed has the posts of everybody, my own first', async () => {
   const [boris, vera] = [await newPerson(app), await newPerson(app)];
   const middle = await savedPost(anna.id, { createdAt: minutesAgo(2) });
   const oldest = await savedPost(boris.id, { createdAt: minutesAgo(3) });
@@ -35,10 +35,59 @@ it('[005-AC36] the feed has the posts of everybody, the newest first', async () 
   expect(res.status).toBe(200);
   expect(res.body.next).toBeNull();
   expect(res.body.posts.map((post: { id: string; author: string; own: boolean }) => [post.id, post.author, post.own])).toEqual([
-    [newest.id, vera.username, false],
     [middle.id, anna.username, true],
+    [newest.id, vera.username, false],
     [oldest.id, boris.username, false],
   ]);
+});
+
+const follow = (follower: { id: string }, followed: { id: string }) =>
+  prisma.follow.create({ data: { followerId: follower.id, followedId: followed.id } });
+
+it('[004-AC24] people I follow and myself first, then the rest, the newest first', async () => {
+  const [boris, vera] = [await newPerson(app), await newPerson(app)];
+  await follow(anna, boris);
+  // who follows me is not whom I follow
+  await follow(vera, anna);
+  const ofVera = [await savedPost(vera.id, { createdAt: minutesAgo(1) }), await savedPost(vera.id, { createdAt: minutesAgo(4) })];
+  const ofBoris = [await savedPost(boris.id, { createdAt: minutesAgo(2) }), await savedPost(boris.id, { createdAt: minutesAgo(5) })];
+  const own = await savedPost(anna.id, { createdAt: minutesAgo(3) });
+
+  const res = await anna.get('/api/feed');
+
+  expect(ids(res.body.posts)).toEqual(ids([ofBoris[0]!, own, ofBoris[1]!, ofVera[0]!, ofVera[1]!]));
+});
+
+it('[004-AC26] following and unfollowing change the order', async () => {
+  const boris = await newPerson(app);
+  const vera = await newPerson(app);
+  const older = await savedPost(boris.id, { createdAt: minutesAgo(2) });
+  const newer = await savedPost(vera.id, { createdAt: minutesAgo(1) });
+  const order = async () => ids((await anna.get('/api/feed')).body.posts);
+  expect(await order()).toEqual([newer.id, older.id]);
+
+  await request(app).put(`/api/profiles/${boris.username}/follow`).set('Cookie', anna.cookie);
+  expect(await order()).toEqual([older.id, newer.id]);
+
+  await anna.delete(`/api/profiles/${boris.username}/follow`);
+  expect(await order()).toEqual([newer.id, older.id]);
+});
+
+// how many posts of people I follow stand before the rest: the border is inside a part, or exactly between two
+it.each([4, 10, 13, 20])('[004-AC25] parts neither repeat nor miss a post at the border of the groups, after %i', async (followed) => {
+  const [boris, vera] = [await newPerson(app), await newPerson(app)];
+  await follow(anna, boris);
+  const first = [];
+  const rest = [];
+  // the rest is newer, so the time alone would give another order
+  for (let i = 0; i < followed; i++) first.push(await savedPost(boris.id, { createdAt: minutesAgo(100 + i) }));
+  for (let i = 0; i < 24 - followed; i++) rest.push(await savedPost(vera.id, { createdAt: minutesAgo(1 + i) }));
+
+  const parts = [(await anna.get('/api/feed')).body];
+  while (parts.at(-1).next) parts.push((await partAfter(parts.at(-1).next)).body);
+
+  expect(parts.map(({ posts }) => posts.length)).toEqual([10, 10, 4]);
+  expect(ids(parts.flatMap(({ posts }) => posts))).toEqual(ids([...first, ...rest]));
 });
 
 it('an empty feed is an empty list', async () => {
@@ -94,7 +143,18 @@ it('[005-AC44] a request for 100 posts gets 10', async () => {
   expect(res.body.posts).toHaveLength(10);
 });
 
-it.each(['', 'anything', '2026-12-24T10:00:00.000Z', '2026-99-99T10:00:00.000Z_01a2a98e-2c9d-7562-b2d7-cd435acf9afc', '2026-12-24T10:00:00.000Z_%00'])(
+const someId = '01a2a98e-2c9d-7562-b2d7-cd435acf9afc';
+
+it.each([
+  '',
+  'anything',
+  'mine_2026-12-24T10:00:00.000Z',
+  `mine_2026-99-99T10:00:00.000Z_${someId}`,
+  'rest_2026-12-24T10:00:00.000Z_%00',
+  // no group, and a made-up one
+  `2026-12-24T10:00:00.000Z_${someId}`,
+  `all_2026-12-24T10:00:00.000Z_${someId}`,
+])(
   'a wrong place in the feed, "%s", is refused',
   async (after) => {
     const res = await anna.get(`/api/feed?after=${after}`);

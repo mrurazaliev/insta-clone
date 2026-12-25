@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { centred, keepInFrame, move, visiblePart } from '@/features/posts/create/crop';
-import { ratios } from '@/features/posts/rules';
+import { centred, keepInFrame, move, visiblePart } from '@/shared/lib/crop';
+import { ratios } from '@/shared/lib/photo-shapes';
 
 const wide = { width: 600, height: 300 };
 const tall = { width: 200, height: 1000 };

@@ -5,20 +5,21 @@ import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import { isId } from '../validation/parse.js';
 import type { Place } from '../validation/place.js';
-import type { NewPost } from '../validation/post.schema.js';
+import type { NewPost, PlaceOnHome } from '../validation/post.schema.js';
 import { fileLink } from './file.service.js';
 
 const postsPerHour = 20;
 const hour = 60 * 60_000;
 const postsInPart = 10;
+const postsInGrid = 12;
 
 // Which posts a person may see: the only place that decides it. Closed accounts (008) will add their rule here.
-const available = { deletedAt: null } satisfies Prisma.PostWhereInput;
+export const available = { deletedAt: null } satisfies Prisma.PostWhereInput;
 
 const postFields = {
   id: true,
   authorId: true,
-  author: { select: { username: true } },
+  author: { select: { username: true, avatarKey: true } },
   shape: true,
   caption: true,
   createdAt: true,
@@ -32,6 +33,7 @@ async function toPost({ authorId, author, photos, ...post }: SavedPost, viewerId
   return {
     ...post,
     author: author.username,
+    authorAvatar: author.avatarKey ? await fileLink(author.avatarKey) : null,
     own: authorId === viewerId,
     photos: await Promise.all(photos.map(({ fileKey }) => fileLink(fileKey))),
   };
@@ -68,17 +70,49 @@ export async function createPost(authorId: string, { requestId, photos, ...data 
   return { post: await toPost(saved, authorId), isNew };
 }
 
-// Posts from the newest to the oldest.
-export async function readFeed(viewerId: string, after: Place) {
+const newestFirst = [{ createdAt: 'desc' }, { id: 'desc' }] satisfies Prisma.PostOrderByWithRelationInput[];
+
+// First the posts of people the viewer follows and the viewer's own, then the rest (004-AC24).
+export async function readFeed(viewerId: string, after: PlaceOnHome) {
+  const mine: Prisma.PostWhereInput = {
+    author: { OR: [{ id: viewerId }, { followers: { some: { followerId: viewerId } } }] },
+  };
+  const readGroup = (where: Prisma.PostWhereInput, from: Place, take: number) =>
+    prisma.post.findMany({ where: { AND: [available, where, olderThan(from)] }, select: postFields, orderBy: newestFirst, take });
+
+  // one more, to know whether there is a next part
+  const wanted = postsInPart + 1;
+  const first = after?.group === 'rest' ? [] : await readGroup(mine, after, wanted);
+  // the part in which the first group ends is filled up from the second one
+  const rest =
+    first.length < wanted
+      ? await readGroup({ NOT: mine }, after?.group === 'rest' ? after : undefined, wanted - first.length)
+      : [];
+
+  const { shown, next } = toPart([...first, ...rest], postsInPart, ({ id }) => id);
+  const group = shown.length > first.length || after?.group === 'rest' ? 'rest' : 'mine';
+  return { posts: await Promise.all(shown.map((post) => toPost(post, viewerId))), next: next && `${group}_${next}` };
+}
+
+// The posts of one person for the grid of the profile: the small first photo and how many there are.
+export async function readGrid(username: string, after: Place) {
   const found = await prisma.post.findMany({
-    where: { AND: [available, olderThan(after)] },
-    select: postFields,
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    take: postsInPart + 1,
+    where: { AND: [available, olderThan(after), { author: { username } }] },
+    select: {
+      id: true,
+      createdAt: true,
+      photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
+      _count: { select: { photos: true } },
+    },
+    orderBy: newestFirst,
+    take: postsInGrid + 1,
   });
 
-  const { shown, next } = toPart(found, postsInPart, ({ id }) => id);
-  return { posts: await Promise.all(shown.map((post) => toPost(post, viewerId))), next };
+  const { shown, next } = toPart(found, postsInGrid, ({ id }) => id);
+  const posts = await Promise.all(
+    shown.map(async ({ id, photos, _count }) => ({ id, photo: await fileLink(photos[0]!.smallKey), photos: _count.photos })),
+  );
+  return { posts, next };
 }
 
 export async function readPost(viewerId: string, id: string) {

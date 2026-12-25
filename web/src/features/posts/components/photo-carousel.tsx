@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 import type { Post } from '../api';
-import { ratios } from '../rules';
+import { ratios } from '@/shared/lib/photo-shapes';
 import { PostPhoto } from './post-photo';
 
 // how close the person is to the post: they have seen it, it is the next one, or it is further

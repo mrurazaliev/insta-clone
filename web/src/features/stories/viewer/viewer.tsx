@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import { Dialog as Primitive } from 'radix-ui';
-import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useMemo, useReducer, useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { OfflineBanner } from '@/shared/layout/offline-banner';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
@@ -13,11 +13,14 @@ import { Button, buttonVariants } from '@/shared/ui/button';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
-import { authorsIn, hideAuthors, useGetStoriesQuery, useGetTrayInfiniteQuery, type Links, type Story } from '../api';
+import { authorsIn, hideAuthors, hideOwnRing, useGetStoriesQuery, useGetTrayInfiniteQuery, type Links, type Story } from '../api';
 import { StoryFrame } from '../story-frame';
 import { Bars } from './bars';
+import { Comments } from './comments';
 import { LikeButton, useLikes } from './like-button';
+import type { PanelHandle } from './panel';
 import { StoryMedia } from './story-media';
+import { StoryOptions } from './story-options';
 import { useTabHidden } from './use-progress';
 import { useRecordViews } from './use-record-views';
 import { nextAuthor, reduceViewer, startViewing, stepOf, watchedAuthors } from './viewer-state';
@@ -25,9 +28,10 @@ import { ViewersList } from './viewers-list';
 
 type Direction = 'next' | 'previous';
 
-type Counts = Pick<Partial<Story>, 'views'>;
+type Counts = Pick<Partial<Story>, 'views' | 'comments'>;
 
 type Props = {
+  ref: React.Ref<PanelHandle>;
   author: string;
   // the next authors of the row follow this one
   fromRow?: boolean;
@@ -37,7 +41,7 @@ type Props = {
 };
 
 // The screen where Stories are watched, open while it is rendered.
-export function Viewer({ author, fromRow = false, isPage = false, onClose }: Props) {
+export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }: Props) {
   const t = useT();
   const focus = useReturnFocus();
   const { state, step, dispatch, request } = useViewing(author, fromRow);
@@ -47,7 +51,10 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
   const [readyId, setReadyId] = useState<string>();
   const tabHidden = useTabHidden();
   const { likeOf, toggleLike } = useLikes();
-  const [panel, setPanel] = useState<'viewers'>();
+  const [panel, setPanel] = useState<'viewers' | 'comments'>();
+  const openPanel = useRef<PanelHandle>(null);
+  // the menu «…» or its question is open
+  const [busy, setBusy] = useState(false);
   // by Story, when they are newer than those it came with
   const [counts, setCounts] = useState<Record<string, Counts>>({});
 
@@ -57,7 +64,7 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
   const ofAuthor = items.filter((other) => other.author === item?.author);
   // the reasons to stand still (plan 010, D7)
   const isShown = item !== undefined && item.story.id === readyId && !tabHidden;
-  const running = isShown && !held && !paused && !panel;
+  const running = isShown && !held && !paused && !panel && !busy;
 
   const isOver = step.kind === 'end';
   const close = useEffectEvent(onClose);
@@ -84,7 +91,27 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
 
   const setCount = (id: string, count: Counts) => setCounts((all) => ({ ...all, [id]: { ...all[id], ...count } }));
 
+  const change = useAppDispatch();
+  const content = useRef<HTMLDivElement>(null);
+  const onDeleted = (id: string) => {
+    if (!items.some(({ own, story }) => own && story.id !== id)) change(hideOwnRing());
+    // «Back» may have closed the viewer meanwhile
+    if (!content.current) return;
+    if (items[open + 1]?.own) dispatch({ type: 'deleted', id });
+    else onClose();
+  };
+
+  // «Back» closes what stands on top: first the panel, then the viewer
+  const tryClose = () => {
+    if (!panel) return true;
+    if (openPanel.current?.tryClose() ?? true) setPanel(undefined);
+    return false;
+  };
+  useImperativeHandle(ref, () => ({ tryClose }));
+
   const onKeyDown = (event: React.KeyboardEvent) => {
+    // React also tells about the keys of the menu and the question, which are drawn elsewhere
+    if (!event.currentTarget.contains(event.target as Node)) return;
     if (event.key === 'ArrowLeft') go('previous');
     else if (event.key === 'ArrowRight') go('next');
     else return;
@@ -98,6 +125,7 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
         <Primitive.Content
           aria-describedby={undefined}
           {...focus}
+          ref={content}
           onKeyDown={onKeyDown}
           // not higher: the shade of a panel lies on it
           className="fixed inset-0 z-40 flex justify-center bg-background text-foreground outline-none"
@@ -128,6 +156,7 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
                       {paused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
                     </IconButton>
                   )}
+                  {item?.own && <StoryOptions id={item.story.id} onBusy={setBusy} onDeleted={onDeleted} />}
                   <IconButton label={t('action.close')} onClick={onClose}>
                     <X aria-hidden className="size-5" />
                   </IconButton>
@@ -170,6 +199,9 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
                     {t('story.seen', { n: story.views ?? 0 })}
                   </Button>
                 )}
+                <Button variant="ghost" onClick={() => setPanel('comments')}>
+                  {t('comment.count', { n: story.comments })}
+                </Button>
                 {!item.own && <LikeButton {...likeOf(story)} onToggle={() => toggleLike(story)} />}
               </footer>
             )}
@@ -181,6 +213,14 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
       {/* beside the viewer and not in it, so that its arrow keys do not turn over */}
       {story && panel === 'viewers' && (
         <ViewersList story={story} onCount={(views) => setCount(story.id, { views })} onClose={() => setPanel(undefined)} />
+      )}
+      {story && panel === 'comments' && (
+        <Comments
+          ref={openPanel}
+          story={story}
+          onCount={(comments) => setCount(story.id, { comments })}
+          onClose={() => setPanel(undefined)}
+        />
       )}
     </Primitive.Root>
   );
