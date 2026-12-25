@@ -16,7 +16,7 @@ Text first: after T6 two people can write to each other, and that part can be pu
 - D3 — A chat is one row for two people, with a unique pair of ids in a fixed order; two first messages at once find the same row. What differs for each of them, how far they have read, is in `ChatMember`.
 - D4 — Everything that changes a chat goes through one function, `inChat`: it locks the row of the chat, gives the next number and does the work in one transaction. Whoever needs the lock of the account takes it first; several chats are locked in the order of their ids. So two people cannot wait for each other.
 - D5 — Deleting empties the row of the message: text, post, Story, reactions. The row itself stays, because the other tab has to learn that the message is gone, and `requestId` must not make it again. The file is deleted at once, and what fails is taken by the hourly cleaning, as in 010.
-- D6 — A photo goes first and waits for its message, as in ADR-0013, in its own table `ChatPhoto`: `StoryFile` counts its own limit. Its width and height are saved, so that a loading photo does not move the messages. This is the third table with the same cleaning, so the cleaning becomes one function, `deleteUnused`.
+- D6 — A photo goes first and waits for its message, as in ADR-0013, in its own table `ChatPhoto`: `StoryFile` counts its own limit. Its width and height are saved, so that a loading photo does not move the messages. Its cleaning repeats that of `StoryFile`, so both use one function, `deleteUnused`. The one of posts joins it after 004, whose branch changes `photo.service.ts`.
 - D7 — Links to files come with the message. One that has expired is renewed by `GET /api/messages/:id`, once.
 - D8 — Whether a post or a Story may be seen is decided when the chat is read, by the rules that already exist: `available` in `post.service.ts`, `available` and `unseen` in `story.service.ts`. The chat keeps only the id, so 008 needs no changes here.
 - D9 — A Story is opened from a chat by `GET /api/messages/:id/story`, which gives the Story together with its links. `GET /api/stories/:id/links` stays closed for watched Stories, so the exception for those who are mentioned exists in one place.
@@ -26,6 +26,8 @@ Text first: after T6 two people can write to each other, and that part can be pu
 - D13 — The screen keeps the messages in the cache of RTK Query. New ones and changes are put there by one plain function with unit tests, `merge-changes.ts`; the history is not read again.
 - D14 — Leaving with unsent text: «Back» is held by `use-back-guard`, closing the tab by `use-leave-warning`, and a click on a link of the site is caught before the router hears it.
 - D15 — One emoji is checked by `\p{RGI_Emoji}`, a list built into the language, on the server and on the site. A browser that does not know it leaves the check to the server. No new packages.
+- D16 — Reading is recorded from T5 on, together with the first chat, and only the word «Seen» comes later. Otherwise a text chat published alone would have a number in the menu that never goes down.
+- D17 — The list of chats goes by `lib/parts.ts`, as the feed does. The messages go by their number, which is one condition and needs no helper.
 
 ## Contracts
 **API** (everything needs login; a stranger gets the same `not_found` as for something that does not exist)
@@ -122,7 +124,7 @@ model ChatPhoto {
 }
 ```
 
-**Changes outside the feature**: `base-api.ts` learns about a quiet question that is sent once (ADR-0016); a link of the menu can show a number, the layout gives it; the viewer can be opened with one Story from a message and shows a field for the author; «Send in a chat» at every post; the profile of 004 gets one button; publishing a Story creates messages; the hook that knows whether the tab is hidden moves from Stories to `shared`.
+**Changes outside the feature**: `base-api.ts` learns about a quiet question that is sent once (ADR-0016); a link of the menu can show a number, the layout gives it; the viewer can be opened with one Story from a message and shows a field for the author; «Send in a chat» at every post; the profile of 004 gets one button; publishing a Story creates messages; the hook that knows whether the tab is hidden is in `shared`, and the viewer takes it from there in T14, when 010 no longer changes its files.
 
 ## Files
 ```
@@ -148,8 +150,19 @@ web/src/
 
 ## Before the code
 - No new packages, settings or paid services.
-- T13 and T14 change the viewer, so they start when the viewer of 010 is finished (its T14, T15 and T19) and merged into this branch.
-- T15 starts when 004 is merged. Without it the feature is not finished (009-AC1).
+- A chat opens at `/messages/{name}` until 004 is merged.
+- Each task leaves a site that works, so the work can stop after any of them. Each task of the site checks its own part at 360 and 1920 px, in both themes and by keyboard; T16 checks the whole.
+- `schema.prisma` and `app.ts` are changed in the branch of 004 too: our tables stand at the end of the file, the routes are three lines.
+
+| Tasks | Wait for |
+|---|---|
+| T1–T11, T13 | nothing outside this branch |
+| T12 | the merge of 004: it changes `post.service.ts` (its `available` is exported) and `web/src/features/posts/components/post-card.tsx` |
+| T14 | the viewer of 010: its T14, T15 and T19 finished and merged; and T13 |
+| T15 | the merge of 004. Without it the feature is not finished (009-AC1) |
+| T16 | all the others |
+
+The tasks go in the order of the spec. When the next one waits, the first one that does not is taken.
 
 ## Tasks
 Text, the first part that can be published:
@@ -157,20 +170,20 @@ Text, the first part that can be published:
 - [ ] T2 — Server: reading a chat in parts, changes since a number, the list, the news, how far a person has read · AC: 009-AC2, 009-AC8, 009-AC10, 009-AC11, 009-AC12, 009-AC13, 009-AC14, 009-AC39, 009-AC42, 009-AC43, 009-AC45, 009-AC50 · files: backend/src/routes/chat.routes.ts, backend/src/controllers/chat.controller.ts, backend/src/services/chat.service.ts, backend/src/services/chatNews.service.ts, backend/src/validation/chat.schema.ts, backend/test/readChat.test.ts, backend/test/chatList.test.ts, backend/test/chatNews.test.ts
 - [ ] T3 — Site: all texts, the requests, the quiet question every 3 seconds, the number in the menu · AC: 009-AC10, 009-AC43, 009-AC50 · files: web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/src/shared/api/base-api.ts, web/src/shared/layout/app-shell.tsx, web/src/shared/layout/nav-link.tsx, web/src/app/(main)/layout.tsx, web/src/features/chats/api.ts, web/src/features/chats/use-news.ts, web/src/features/chats/unread-count.tsx, web/e2e/chats.ts, web/e2e/chat-number.spec.ts
 - [ ] T4 — Site: the list of chats: parts, what is new, loading, errors, empty · AC: 009-AC10, 009-AC12, 009-AC13, 009-AC14, 009-AC15, 009-AC20 · files: web/src/app/(main)/messages/page.tsx, web/src/features/chats/list/chat-list.tsx, web/src/features/chats/list/chat-row.tsx, web/e2e/chat-list.spec.ts, web/e2e/waking-chats.spec.ts
-- [ ] T5 — Site: reading a chat: opening, older messages, new ones by themselves, the place is kept · AC: 009-AC2, 009-AC3, 009-AC4, 009-AC8, 009-AC9, 009-AC10, 009-AC11, 009-AC20, 009-AC46 · files: web/src/app/(main)/messages/[username]/page.tsx, web/src/features/chats/merge-changes.ts, web/src/features/chats/merge-changes.test.ts, web/src/features/chats/chat/chat-screen.tsx, web/src/features/chats/chat/messages.tsx, web/src/features/chats/chat/message-view.tsx, web/src/features/chats/chat/use-chat-changes.ts, web/src/features/chats/chat/use-scroll-place.ts, web/e2e/chat-read.spec.ts, web/e2e/waking-chats.spec.ts
+- [ ] T5 — Site: reading a chat: opening, older messages, new ones by themselves, the place is kept, what is on the screen is read · AC: 009-AC2, 009-AC3, 009-AC4, 009-AC8, 009-AC9, 009-AC10, 009-AC11, 009-AC13, 009-AC20, 009-AC40, 009-AC41, 009-AC46 · files: web/src/app/(main)/messages/[username]/page.tsx, web/src/features/chats/merge-changes.ts, web/src/features/chats/merge-changes.test.ts, web/src/features/chats/chat/chat-screen.tsx, web/src/features/chats/chat/messages.tsx, web/src/features/chats/chat/message-view.tsx, web/src/features/chats/chat/use-chat-changes.ts, web/src/features/chats/chat/use-scroll-place.ts, web/src/features/chats/chat/use-read-mark.ts, web/src/shared/lib/use-tab-hidden.ts, web/e2e/chat-read.spec.ts, web/e2e/waking-chats.spec.ts
 - [ ] T6 — Site: sending a text: the field, every error, a lost answer, a sleeping server, leaving with unsent text · AC: 009-AC5, 009-AC6, 009-AC16, 009-AC17, 009-AC18, 009-AC19, 009-AC21, 009-AC22 · files: web/src/features/chats/chat/message-form.tsx, web/src/features/chats/chat/use-send-message.ts, web/src/shared/lib/use-leave-question.ts, web/e2e/chat-send.spec.ts, web/e2e/chat-leave.spec.ts, web/e2e/waking-chats.spec.ts
 
 Photos, reactions, deleting, «Seen»:
-- [ ] T7 — Server: photos: created anew, waiting for a message, 60 an hour, the cleaning of unused files in one function · AC: 009-AC22, 009-AC23, 009-AC24, 009-AC25, 009-AC26, 009-AC27, 009-AC28, 009-AC42 · files: backend/src/app.ts, backend/src/server.ts, backend/src/lib/recreatePhoto.ts, backend/src/lib/deleteUnused.ts, backend/src/routes/chatPhoto.routes.ts, backend/src/routes/message.routes.ts, backend/src/controllers/chatPhoto.controller.ts, backend/src/controllers/message.controller.ts, backend/src/services/chatPhoto.service.ts, backend/src/services/photo.service.ts, backend/src/services/storyFile.service.ts, backend/src/services/message.service.ts, backend/test/chatPhotos.test.ts
+- [ ] T7 — Server: photos: created anew, waiting for a message, 60 an hour, one cleaning for them and for the files of Stories · AC: 009-AC22, 009-AC23, 009-AC24, 009-AC25, 009-AC26, 009-AC27, 009-AC28, 009-AC42 · files: backend/src/app.ts, backend/src/server.ts, backend/src/lib/recreatePhoto.ts, backend/src/lib/deleteUnused.ts, backend/src/routes/chatPhoto.routes.ts, backend/src/routes/message.routes.ts, backend/src/controllers/chatPhoto.controller.ts, backend/src/controllers/message.controller.ts, backend/src/services/chatPhoto.service.ts, backend/src/services/storyFile.service.ts, backend/src/services/message.service.ts, backend/test/chatPhotos.test.ts
 - [ ] T8 — Site: choosing a photo, showing it before sending, sending, an expired link · AC: 009-AC16, 009-AC19, 009-AC21, 009-AC23, 009-AC24, 009-AC26, 009-AC27, 009-AC51 · files: web/src/features/chats/chat/chosen-photo.tsx, web/src/features/chats/chat/chat-picture.tsx, web/src/features/chats/chat/message-form.tsx, web/src/features/chats/chat/use-send-message.ts, web/e2e/chat-photo.spec.ts
 - [ ] T9 — Reactions, server and site: six emoji and a field, replacing, removing, errors · AC: 009-AC19, 009-AC22, 009-AC29, 009-AC30, 009-AC31, 009-AC32, 009-AC33, 009-AC37, 009-AC42 · files: backend/src/middlewares/limits.ts, backend/src/routes/message.routes.ts, backend/src/controllers/message.controller.ts, backend/src/services/reaction.service.ts, backend/src/validation/chat.schema.ts, backend/test/reactions.test.ts, web/src/shared/lib/one-emoji.ts, web/src/shared/lib/one-emoji.test.ts, web/src/features/chats/chat/reactions.tsx, web/src/features/chats/chat/reaction-picker.tsx, web/e2e/chat-reactions.spec.ts
 - [ ] T10 — Deleting one's own message for both, server and site: the question, the file, errors, already deleted · AC: 009-AC19, 009-AC34, 009-AC35, 009-AC36, 009-AC37, 009-AC38, 009-AC42 · files: backend/src/routes/message.routes.ts, backend/src/controllers/message.controller.ts, backend/src/services/message.service.ts, backend/test/deleteMessage.test.ts, web/src/features/chats/chat/delete-message.tsx, web/src/features/chats/chat/message-view.tsx, web/e2e/chat-delete.spec.ts
-- [ ] T11 — Site: «Seen»: what is on the screen is read, the mark is repeated if it was not saved · AC: 009-AC13, 009-AC39, 009-AC40, 009-AC41 · files: web/src/shared/lib/use-tab-hidden.ts, web/src/features/stories/viewer/use-progress.ts, web/src/features/chats/chat/use-read-mark.ts, web/src/features/chats/chat/messages.tsx, web/e2e/chat-seen.spec.ts
+- [ ] T11 — Site: the word «Seen» under the last of one's own messages that was read · AC: 009-AC39 · files: web/src/features/chats/chat/messages.tsx, web/e2e/chat-seen.spec.ts
 
 Posts and Stories in a chat:
 - [ ] T12 — A post in a chat, server and site: the window with chats and a search, the post in the chat, a post that is gone · AC: 009-AC52, 009-AC53, 009-AC54, 009-AC55, 009-AC64 · files: backend/src/middlewares/errors.ts, backend/src/services/post.service.ts, backend/src/services/message.service.ts, backend/src/validation/chat.schema.ts, backend/test/postInChat.test.ts, web/src/shared/lib/between-features.tsx, web/src/app/(main)/layout.tsx, web/src/features/posts/components/post-card.tsx, web/src/features/chats/send/send-post-window.tsx, web/src/features/chats/chat/post-in-chat.tsx, web/e2e/chat-post.spec.ts
-- [ ] T13 — Server: a text about a Story, a message for everyone who is mentioned, opening a Story from a message · AC: 009-AC57, 009-AC59, 009-AC60, 009-AC61, 009-AC62, 009-AC63, 009-AC65, 009-AC67 · files: backend/src/services/story.service.ts, backend/src/services/storyMessage.service.ts, backend/src/services/message.service.ts, backend/src/routes/message.routes.ts, backend/src/controllers/message.controller.ts, backend/test/storyInChat.test.ts
-- [ ] T14 — Site: the field in the viewer, a Story in a chat, the viewer with one Story · AC: 009-AC56, 009-AC57, 009-AC58, 009-AC60, 009-AC61, 009-AC62, 009-AC65, 009-AC66, 009-AC67 · files: web/src/shared/lib/between-features.tsx, web/src/app/(main)/layout.tsx, web/src/features/stories/viewer/viewer.tsx, web/src/features/stories/viewer/viewer-provider.tsx, web/src/features/stories/viewer/viewer-state.ts, web/src/features/stories/viewer/story-media.tsx, web/src/features/chats/send/story-message-form.tsx, web/src/features/chats/chat/story-in-chat.tsx, web/e2e/chat-story.spec.ts
+- [ ] T13 — Server: `attachment_gone`; a text about a Story, a message for everyone who is mentioned, opening a Story from a message · AC: 009-AC57, 009-AC59, 009-AC60, 009-AC61, 009-AC62, 009-AC63, 009-AC65, 009-AC67 · files: backend/src/middlewares/errors.ts, backend/src/services/story.service.ts, backend/src/services/storyMessage.service.ts, backend/src/services/message.service.ts, backend/src/routes/message.routes.ts, backend/src/controllers/message.controller.ts, backend/test/storyInChat.test.ts
+- [ ] T14 — Site: the field in the viewer, a Story in a chat, the viewer with one Story · AC: 009-AC56, 009-AC57, 009-AC58, 009-AC60, 009-AC61, 009-AC62, 009-AC65, 009-AC66, 009-AC67 · files: web/src/shared/lib/between-features.tsx, web/src/app/(main)/layout.tsx, web/src/features/stories/viewer/viewer.tsx, web/src/features/stories/viewer/viewer-provider.tsx, web/src/features/stories/viewer/viewer-state.ts, web/src/features/stories/viewer/story-media.tsx, web/src/features/stories/viewer/use-progress.ts, web/src/features/chats/send/story-message-form.tsx, web/src/features/chats/chat/story-in-chat.tsx, web/e2e/chat-story.spec.ts
 
 The end:
 - [ ] T15 — «Message» in the profile of another person, after 004 is merged · AC: 009-AC1 · files: web/src/features/profile/components/profile-view.tsx, web/e2e/profile.spec.ts
@@ -195,7 +208,7 @@ The end:
 | 009-AC10 | T2, T3, T4, T5 | unit test `[009-AC10]`: changes that come twice or in parts; integration test: many messages at once, no number is skipped; e2e tests: the internet, a hidden tab and a silent server, in the chat, the list and the menu |
 | 009-AC11 | T2, T5 | integration test `[009-AC11]`: 70 messages, new ones between the parts; e2e test: scrolling up |
 | 009-AC12 | T2, T4 | integration test `[009-AC12]`: 25 chats, order and parts; e2e test: a row of every kind, a click opens the chat |
-| 009-AC13 | T2, T4, T11 | integration test `[009-AC13]`: unread only by the other person's messages; e2e test: marked, and not after reading |
+| 009-AC13 | T2, T4, T5 | integration test `[009-AC13]`: unread only by the other person's messages; e2e test: marked, and not after reading |
 | 009-AC14 | T2, T4 | integration test `[009-AC14]`: the order after a message; e2e test: the open list within 5 seconds |
 | 009-AC15 | T4 | e2e test `[009-AC15]`: the present text of the empty section |
 | 009-AC16 | T6, T8 | e2e test `[009-AC16]`: a held request, a second Enter, a closed field, leaving asks |
@@ -222,8 +235,8 @@ The end:
 | 009-AC37 | T9, T10 | integration test `[009-AC37]`: deleted twice, a reaction to a deleted one; e2e test: the text, and the message goes |
 | 009-AC38 | T10 | e2e test `[009-AC38]`: an error and no internet: the message stays |
 | 009-AC39 | T2, T11 | integration test `[009-AC39]`: `seenTo` of the other person, never back; e2e test: under the last one that was read |
-| 009-AC40 | T11 | e2e test `[009-AC40]`: a closed chat, a hidden tab, a message below the screen |
-| 009-AC41 | T11 | e2e test `[009-AC41]`: a failed mark is repeated, no error is shown |
+| 009-AC40 | T5 | e2e test `[009-AC40]`: a closed chat, a hidden tab, a message below the screen |
+| 009-AC41 | T5 | e2e test `[009-AC41]`: a failed mark is repeated, no error is shown |
 | 009-AC42 | T2, T7, T9, T10 | integration test `[009-AC42]`: a third person tries every request: the same answer as for a message that does not exist |
 | 009-AC43 | T1, T2, T3 | integration test `[009-AC43]`: every request without a session; e2e test: login, then the same chat |
 | 009-AC44 | T1 | integration test `[009-AC44]`: another sender in the body changes nothing |
@@ -254,11 +267,13 @@ The end:
 ## Risks
 - Time: the deadline is the evening of 26 December, and this is as big as 010. The order of the tasks is the order of worth; T1–T6 are a chat that can be published. What is not ready moves to the next release by a decision of the author.
 - Every page now asks a question every 3 seconds. Tests of 002–010 that count requests or keep the server silent can turn red. T3 runs the whole browser suite.
-- 010 is still being built in the same files of the viewer. T13 and T14 wait for it.
-- 004 changes the same `proxy.ts`, texts, posts and `schema.prisma`. The migrations of both only add, but they must be applied again on a clean database after the merge.
+- 010 is still being built in the same files of the viewer. T14 waits for it.
+- 004 changes the same texts, posts, `app.ts` and `schema.prisma`. The migrations of both only add, but they must be applied again on a clean database after the merge.
 - A visible tab does not let the free server and the database sleep. Their hours are checked after publishing; the interval is one number.
 - Publishing a Story with ten mentions writes up to ten chats in one transaction. T13 measures it; the limit of the transaction is 8 seconds.
 - `check.mjs analyze` says that R-087, R-093, R-098, R-112, R-113 and R-114 are not in `tz/TZ.md`. They stand in the approved CR-001, CR-003 and CR-008, which the script does not read, as with 001–010. It reports nothing else.
 
 ## Log
 - 2026-12-25 — created.
+- 2026-12-25 — the lead's remarks: what waits for what, the files of 004 left alone until its merge; reading is recorded in T5 and not in T11.
+- 2026-12-25 — the 11 late corrections of the spec read again against the plan: all have a task and a test. One thing for the author to know: the view is saved when a Story is shown (ADR-0015), so whoever writes about a Story and is not mentioned in it always finds «Story unavailable» beside their own message.
