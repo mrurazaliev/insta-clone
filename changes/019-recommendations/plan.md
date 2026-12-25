@@ -15,8 +15,8 @@ created: 2026-12-25
 - D5 — While the server wakes up only the feed says so; the block shows `Skeleton`.
 
 ## Tasks
-- [ ] T1 — Server: the request and its test · AC: 019-AC1, 019-AC2, 019-AC7 · files: backend/src/routes/recommendation.routes.ts, backend/src/controllers/recommendation.controller.ts, backend/src/services/recommendation.service.ts, backend/src/app.ts, backend/test/recommendations.test.ts
-- [ ] T2 — Site: the block on Home · AC: 019-AC1, 019-AC3, 019-AC4, 019-AC5, 019-AC6, 019-AC8 · files: web/src/features/profile/api.ts, web/src/features/profile/components/recommendations.tsx, web/src/features/profile/components/follow-button.tsx, web/src/features/profile/components/avatar.tsx, web/src/app/(main)/page.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/recommendations.spec.ts
+- [x] T1 — Server: the request and its test · AC: 019-AC1, 019-AC2, 019-AC7 · files: backend/src/routes/recommendation.routes.ts, backend/src/controllers/recommendation.controller.ts, backend/src/services/recommendation.service.ts, backend/src/app.ts, backend/test/recommendations.test.ts
+- [x] T2 — Site: the block on Home · AC: 019-AC1, 019-AC3, 019-AC4, 019-AC5, 019-AC6, 019-AC8 · files: web/src/features/profile/api.ts, web/src/features/profile/components/recommendations.tsx, web/src/features/profile/components/follow-button.tsx, web/src/features/profile/components/avatar.tsx, web/src/app/(main)/page.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/recommendations.spec.ts
 
 ## Coverage matrix
 | AC | Task | Proven by |
@@ -35,4 +35,4 @@ created: 2026-12-25
 - Closed accounts (008) have to decide whether they are recommended.
 
 ## Log
-- 2026-12-25 — created; the approval was passed on by the project's assistant, see the Log of the spec.
+- 2026-12-25 — created. Habiba's message of 17:25 UTC gives the files, the limits and the order «tests, then code»; the plan itself was not approved separately, so it stays a draft.
