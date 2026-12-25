@@ -3,7 +3,7 @@ import { openAsking } from './sleeping-server';
 
 const message = 'No internet connection';
 const emptyReels = 'Short videos will appear here.';
-const emptyExplore = 'New posts from public accounts will appear here.';
+const emptyMessages = 'Your chats will appear here.';
 const loadError = "Couldn't load.";
 
 const content = (page: Page) => page.getByRole('main');
@@ -40,8 +40,8 @@ test('[001-AC22] without internet a message appears and the screen stays', async
   await expect(banner(page).getByRole('button', { name: 'Try again' })).toBeVisible();
   await expect(content(page).getByText(emptyReels)).toBeVisible();
 
-  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
-  await expect(content(page).getByText(emptyExplore)).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Messages' }).click();
+  await expect(content(page).getByText(emptyMessages)).toBeVisible();
   await expect(banner(page)).toBeVisible();
 });
 
