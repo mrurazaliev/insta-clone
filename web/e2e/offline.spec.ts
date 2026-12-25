@@ -85,3 +85,24 @@ test('[001-AC25] a section that failed loads by itself when the internet returns
 
   await expect(content(page).getByText(emptyHome)).toBeVisible();
 });
+
+test('[005-AC77] a change that is being sent when the internet disappears ends at once and is not sent again', async ({ page, context }) => {
+  let sent = 0;
+  await page.route('**/api/account', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.fallback();
+    // left without an answer
+    sent += 1;
+  });
+  await page.goto('/reels');
+  await expect(content(page).getByRole('link')).toBeVisible();
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await expect.poll(() => sent).toBe(1);
+
+  await context.setOffline(true);
+
+  await expect(page.getByRole('alert').filter({ hasText: 'Connection lost' })).toBeVisible({ timeout: 3_000 });
+  await context.setOffline(false);
+  await page.waitForTimeout(1_000);
+  expect(sent).toBe(1);
+});

@@ -1,4 +1,5 @@
 import { createAccount, expect, password, test, webUrl, type Page } from './fixtures';
+import { publish } from './posts';
 import { sections } from './sections';
 
 test.use({ guest: true });
@@ -45,6 +46,27 @@ test('[002-AC2] a made-up session does not open a section inside a frame either'
   });
 
   expect(res.status()).toBe(307);
+});
+
+test('[005-AC55] a guest gets the same login for a real and an invented post, and the post after login', async ({ page, context }) => {
+  const account = await createAccount(page.request);
+  const post = await publish(page.request);
+  await context.clearCookies();
+
+  for (const id of ['01a2a98e-2c9d-7562-b2d7-cd435acf9afc', post.id]) {
+    const res = await page.request.get(`/p/${id}`, { maxRedirects: 0 });
+    expect([res.status(), res.headers().location]).toEqual([307, next(`/p/${id}`)]);
+
+    await page.goto(`/p/${id}`);
+    await expect(loginButton(page)).toBeVisible();
+    await expect(page.getByText(post.caption)).toHaveCount(0);
+  }
+
+  await page.getByLabel('Username or email').fill(account.username);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await loginButton(page).click();
+
+  await expect(page).toHaveURL(`/p/${post.id}`);
 });
 
 test('[002-AC50] neither the password nor the session appears in an address', async ({ page, context, browser }) => {

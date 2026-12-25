@@ -63,6 +63,61 @@ it('[003-AC40] the message about a lost connection is in both languages, word fo
   expect(ru).toMatchObject({ 'error.connectionLost': 'Соединение пропало. Попробуйте ещё раз, когда интернет вернётся.' });
 });
 
+// spec 005, "Texts" and "Time of a post"
+const postTexts = {
+  'create.heading': ['Create new', 'Создать новое'],
+  'create.item': ['Post', 'Публикация'],
+  'create.open': ['Create post', 'Создать публикацию'],
+  'create.title': ['Create new post', 'Создание публикации'],
+  'create.drop': ['Drag photos here', 'Перетащите сюда фото'],
+  'create.select': ['Select from device', 'Выбрать на устройстве'],
+  'create.next': ['Next', 'Далее'],
+  'create.back': ['Back', 'Назад'],
+  'create.share': ['Share', 'Опубликовать'],
+  'create.add': ['Add photos', 'Добавить фото'],
+  'create.remove': ['Remove photo', 'Убрать фото'],
+  'create.earlier': ['Move earlier', 'Передвинуть раньше'],
+  'create.later': ['Move later', 'Передвинуть позже'],
+  'create.zoom': ['Zoom', 'Приближение'],
+  'create.sending': ['Sharing… {n} of {total}', 'Публикуем… {n} из {total}'],
+  'create.type': ['{file}: only JPEG, PNG and WebP photos work', '{file}: подойдут только фото JPEG, PNG и WebP'],
+  'create.weight': ['{file}: the photo is over 10 MB', '{file}: фото больше 10 МБ'],
+  'create.pixels': ['{file}: the photo is over 50 megapixels', '{file}: фото больше 50 мегапикселей'],
+  'create.broken': ["{file}: couldn't open the photo", '{file}: не удалось открыть фото'],
+  'create.tooMany': ['A post can have up to 30 photos', 'В публикации может быть не больше 30 фото'],
+  'post.caption': ['Caption', 'Подпись'],
+  'post.captionLong': ['No more than 2,200 characters', 'Не больше 2200 знаков'],
+  'post.discard': ["Discard changes? If you leave, they won't be saved.", 'Сбросить изменения? Если уйти, они не сохранятся.'],
+  'post.options': ['Post options', 'Действия с публикацией'],
+  'post.edit': ['Edit caption', 'Изменить подпись'],
+  'post.save': ['Save', 'Сохранить'],
+  'post.deleteQuestion': [
+    "Delete post? It will disappear from the site. You can't restore it yet.",
+    'Удалить публикацию? Она исчезнет с сайта. Вернуть её пока нельзя.',
+  ],
+  'post.deleteFailed': ["Couldn't delete. Try again.", 'Не удалось удалить. Попробуйте ещё раз.'],
+  'post.unavailable': ['Post unavailable', 'Публикация недоступна'],
+  'post.more': ['more', 'ещё'],
+  'post.previousPhoto': ['Previous photo', 'Предыдущее фото'],
+  'post.nextPhoto': ['Next photo', 'Следующее фото'],
+  'post.photo': ['Photo {n} of {total} by {username}', 'Фото {n} из {total}, автор {username}'],
+  'post.photoFailed': ["Couldn't load the photo", 'Не удалось загрузить фото'],
+  'feed.end': ["You're all caught up", 'Вы посмотрели все публикации'],
+  'action.cancel': ['Cancel', 'Отмена'],
+  'action.discard': ['Discard', 'Сбросить'],
+  'action.delete': ['Delete', 'Удалить'],
+  'time.now': ['just now', 'только что'],
+  'time.minutes': ['{n}m', '{n} мин.'],
+  'time.hours': ['{n}h', '{n} ч.'],
+  'time.days': ['{n}d', '{n} дн.'],
+} as const;
+
+it('[005-AC68] every text about posts is in both languages, word for word', () => {
+  for (const [key, [english, russian]] of Object.entries(postTexts)) {
+    expect([en[key as keyof typeof en], ru[key as keyof typeof ru]], key).toEqual([english, russian]);
+  }
+});
+
 it('[003-AC35] no text says the name of the original', () => {
   for (const text of [...Object.values(en), ...Object.values(ru)]) expect(text).not.toMatch(/instagram|инстаграм/i);
 });
