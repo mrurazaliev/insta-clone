@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { PostActions } from '@/features/reactions/components/post-actions';
 import { Avatar } from '@/shared/ui/avatar';
 import { useLocale } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
@@ -24,6 +25,7 @@ export function PostCard({ post, near, folded }: { post: Post; near: Near; folde
         {post.own && <PostOptions post={post} />}
       </header>
       <PhotoCarousel post={post} near={near} />
+      <PostActions post={post} />
       <div className="flex flex-col items-start gap-1 px-3 py-3 text-sm">
         {post.caption && <PostCaption text={post.caption} folded={folded} />}
         <PostTime post={post} />

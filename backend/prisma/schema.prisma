@@ -56,6 +56,8 @@ model Account {
   messages      Message[]
   reactions     Reaction[]
   chatPhotos    ChatPhoto[]
+  postLikes     PostLike[]
+  postComments  PostComment[]
 }
 
 model Session {
@@ -81,15 +83,17 @@ model Follow {
 }
 
 model Post {
-  id        String    @id @default(uuid(7))
+  id        String        @id @default(uuid(7))
   authorId  String
-  author    Account   @relation(fields: [authorId], references: [id])
+  author    Account       @relation(fields: [authorId], references: [id])
   requestId String // one sending makes one post, however often it is repeated (ADR-0013)
   shape     Shape
   caption   String
-  createdAt DateTime  @default(now())
+  createdAt DateTime      @default(now())
   deletedAt DateTime? // hidden, but kept for the archive
   photos    Photo[]
+  likes     PostLike[]
+  comments  PostComment[]
   messages  Message[]
 
   @@unique([authorId, requestId])
@@ -187,6 +191,31 @@ model StoryComment {
 
   @@unique([authorId, requestId])
   @@index([storyId, createdAt])
+}
+
+// One person likes a post once: the key itself does not let a second like in.
+model PostLike {
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([postId, accountId])
+}
+
+model PostComment {
+  id        String   @id @default(uuid(7))
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    Account  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  requestId String // one sending makes one comment
+  text      String
+  createdAt DateTime @default(now())
+
+  @@unique([authorId, requestId])
+  @@index([postId, createdAt])
 }
 
 enum MessageKind {

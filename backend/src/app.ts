@@ -14,10 +14,14 @@ import healthRouter from './routes/health.routes.js';
 import profileRouter from './routes/profile.routes.js';
 import photoRouter from './routes/photo.routes.js';
 import postRouter from './routes/post.routes.js';
+import { reactionRouter } from './routes/reaction.routes.js';
+import exploreRouter from './routes/explore.routes.js';
+import searchRouter from './routes/search.routes.js';
 import { storyRouter } from './routes/story.routes.js';
 import storyFileRouter from './routes/storyFile.routes.js';
 import trayRouter from './routes/tray.routes.js';
 import usernameRouter from './routes/username.routes.js';
+import recommendationRouter from './routes/recommendation.routes.js';
 
 export function createApp() {
   const app = express();
@@ -55,9 +59,13 @@ export function createApp() {
   app.use('/api/profiles', profileRouter);
   app.use('/api/feed', feedRouter);
   app.use('/api/posts', postRouter);
+  app.use('/api/posts', reactionRouter(limits));
+  app.use('/api/explore', exploreRouter);
+  app.use('/api/search', searchRouter);
   app.use('/api/stories', storyRouter(limits));
   app.use('/api/tray', trayRouter);
   app.use('/api/usernames', usernameRouter);
+  app.use('/api/recommendations', recommendationRouter);
   app.use('/api/chats', chatRouter(limits));
 
   // These two must come AFTER all routes

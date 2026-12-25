@@ -1,0 +1,21 @@
+import { Router } from 'express';
+import { getComments, postComment, removeComment } from '../controllers/postComment.controller.js';
+import { deleteLike, putLike } from '../controllers/postLike.controller.js';
+import type { Limits } from '../middlewares/limits.js';
+
+// Likes and comments of posts. They count together with those of Stories (R-062).
+export function reactionRouter({ likesPerAddress, likesPerAccount, commentsPerAddress, commentsPerAccount }: Limits) {
+  const router = Router();
+
+  router
+    .route('/:id/like') // PUT and DELETE /api/posts/:id/like
+    .all(likesPerAddress, likesPerAccount)
+    .put(putLike)
+    .delete(deleteLike);
+
+  router.get('/:id/comments', getComments); // GET /api/posts/:id/comments?after=…
+  router.post('/:id/comments', commentsPerAddress, commentsPerAccount, postComment); // POST /api/posts/:id/comments
+  router.delete('/:id/comments/:commentId', removeComment); // DELETE /api/posts/:id/comments/:commentId
+
+  return router;
+}
