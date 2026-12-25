@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "007"
 spec: changes/007-search-and-explore/spec.md
 created: 2026-12-25
@@ -21,7 +21,7 @@ The branch starts from `work/2026-12-25-006-likes-comments` (a3a7530), which con
 - D6 — The query lives in the address, `/search?q=…`, written with `history.replaceState`: «Back» from a profile finds it again, and typing does not fill the history. The server does not write the query of an address to its log.
 - D7 — Only the answer to the current text is shown (`currentData` of RTK Query), so a late answer cannot replace a newer one. The field waits 0.3 s after the last letter.
 - D8 — With an empty field the page keeps `SectionScreen`, so the tests of 001 and 003 about this section stay true.
-- D9 — Explore reuses `GridPhoto`, `useFurthestSeen`, `Spinner`, `LoadState`, `LoadError`, `EmptyState`; search reuses `Avatar` and `TextField`. `FollowButton` is not needed if question 3 of the spec is answered as proposed.
+- D9 — Explore reuses `GridPhoto`, `useFurthestSeen`, `Spinner`, `LoadState`, `LoadError`, `EmptyState`; search reuses `Avatar` and `TextField`. `FollowButton` is not needed: following stays in the profile (question 3 of the spec).
 
 No decision here needs a new ADR.
 
@@ -71,3 +71,4 @@ Tests are written first and seen to fail. After T5: all checks, screenshots, `ev
 
 ## Log
 - 2026-12-25 — created as a draft before the approval of the spec.
+- 2026-12-25 18:34 UTC — approved by Habiba on the decision card, together with the spec. Code starts after the other developer agrees to the changes in shared files.
