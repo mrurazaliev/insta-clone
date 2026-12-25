@@ -104,6 +104,23 @@ test('[010-AC53] the video stands still on pause, while it is held and on anothe
   await goesOn(stopped);
 });
 
+test('[010-AC53] the video stands still under the comments and goes on after them', async ({ page }) => {
+  await fakeVideos(page, { boris: 1 }, [30]);
+  await openFromRow(page, 'boris');
+  await isPlaying(page);
+  await viewer(page).getByRole('button', { name: /comment/i }).click();
+
+  // under the panel the viewer is hidden from `getByRole`
+  const under = page.locator('video');
+  await expect.poll(() => under.evaluate((element: HTMLVideoElement) => element.paused)).toBe(true);
+  const stopped = await under.evaluate((element: HTMLVideoElement) => element.currentTime);
+  await page.waitForTimeout(500);
+  expect(await under.evaluate((element: HTMLVideoElement) => element.currentTime)).toBe(stopped);
+
+  await page.keyboard.press('Escape');
+  await expect.poll(() => time(page)).toBeGreaterThan(stopped);
+});
+
 test('[010-AC50] stickers stand above the video where the author has put them', async ({ page }) => {
   const server = await fakeVideos(page, { boris: 1 }, [30]);
   Object.assign(server.stories.boris![0]!, { mentions: [{ username: 'anna', x: 30, y: 25 }] });
