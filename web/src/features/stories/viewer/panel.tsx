@@ -16,6 +16,9 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
 import { WakingMessage } from '@/shared/ui/waking-message';
 
+// `tryClose` says whether it may close now, and asks the person when something would be lost
+export type PanelHandle = { tryClose: () => boolean };
+
 type PanelProps = { title: string; onClose: () => void; children: React.ReactNode };
 
 // A sheet that comes from below over the viewer, with something about the open Story.

@@ -1,8 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createContext, useContext, useEffect, useEffectEvent, useState } from 'react';
+import { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useBackGuard } from '@/shared/lib/use-back-guard';
+import type { PanelHandle } from './panel';
 import { Viewer } from './viewer';
 
 type Opened = { author: string; fromRow: boolean };
@@ -18,9 +19,11 @@ export function useOpenStories(username: string, fromRow = false) {
 // The viewer above the page it was opened from.
 export function ViewerProvider({ children }: { children: React.ReactNode }) {
   const [opened, setOpened] = useState<Opened>();
+  const viewer = useRef<PanelHandle>(null);
   const { enter, leave } = useBackGuard(() => {
-    setOpened(undefined);
-    return true;
+    const mayClose = viewer.current?.tryClose() ?? true;
+    if (mayClose) setOpened(undefined);
+    return mayClose;
   });
 
   const open = (next: Opened) => {
@@ -36,7 +39,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
   return (
     <OpenViewer value={open}>
       {children}
-      {opened && <Viewer {...opened} onClose={close} />}
+      {opened && <Viewer ref={viewer} {...opened} onClose={close} />}
     </OpenViewer>
   );
 }
@@ -45,7 +48,9 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
 export function StoriesScreen({ username }: { username: string }) {
   const router = useRouter();
   const goHome = () => router.replace('/');
+  const viewer = useRef<PanelHandle>(null);
   const { enter, leave } = useBackGuard(() => {
+    if (viewer.current && !viewer.current.tryClose()) return false;
     // the router hears about «Back» after us and would open this page again
     setTimeout(goHome);
     return true;
@@ -59,5 +64,5 @@ export function StoriesScreen({ username }: { username: string }) {
     goHome();
   };
 
-  return <Viewer author={username} isPage onClose={close} />;
+  return <Viewer ref={viewer} author={username} isPage onClose={close} />;
 }
