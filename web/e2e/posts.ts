@@ -76,3 +76,12 @@ export async function fakeFeed(page: Page, posts: Post[]) {
 
 // post-1 is the newest
 const place = (post: Post) => 1000 - Number(post.id.replace('post-', ''));
+
+// The real feed without the posts of other tests, which publish at the same time.
+export async function onlyPostsOf(page: Page, author: string) {
+  await page.route('**/api/feed*', async (route) => {
+    const response = await route.fetch();
+    const { posts } = await response.json();
+    await route.fulfill({ response, json: { posts: posts.filter((post: Post) => post.author === author), next: null } });
+  });
+}

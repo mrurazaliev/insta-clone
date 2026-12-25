@@ -97,3 +97,10 @@ it('[005-AC14] going back and forward changes nothing but the step', () => {
   expect(back).toEqual({ ...draft, step: 'choose' });
   expect(reduceDraft(back, { type: 'wentTo', step: 'arrange' })).toEqual(draft);
 });
+
+it('[005-AC14] the caption stays on every step, also when all photos were removed', () => {
+  const written = reduceDraft(add(emptyDraft, photos(1)), { type: 'wrote', caption: 'a quiet evening' });
+
+  expect(reduceDraft(written, { type: 'wentTo', step: 'arrange' }).caption).toBe('a quiet evening');
+  expect(reduceDraft(written, { type: 'removed', id: 'p1' })).toEqual({ ...emptyDraft, caption: 'a quiet evening' });
+});
