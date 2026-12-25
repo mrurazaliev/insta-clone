@@ -150,7 +150,7 @@ it('[009-AC25] the saved file has neither the place nor the camera', async () =>
   await upload(sent);
 
   expect(storage.files.size).toBe(1);
-  const [{ body }] = [...storage.files.values()] as [{ body: Buffer }];
+  const { body } = [...storage.files.values()][0]!;
   const { exif, xmp, iptc } = await sharp(body).metadata();
   expect([exif, xmp, iptc, body.includes('SecretCamera')]).toEqual([undefined, undefined, undefined, false]);
 });

@@ -13,6 +13,10 @@ export const beforeSchema = z.object({ before: numberInAddress.optional() });
 export const sinceSchema = z.object({ since: numberInAddress });
 export const readSchema = z.object({ to: z.int().min(1).max(biggest) });
 
-export const newMessageSchema = z.object({ requestId: z.uuid(), text: text.refine((message) => message !== '') });
+// a text or a photo, never both
+export const newMessageSchema = z.union([
+  z.strictObject({ requestId: z.uuid(), text: text.refine((message) => message !== '') }),
+  z.strictObject({ requestId: z.uuid(), photo: z.uuid() }),
+]);
 
 export type NewMessage = z.infer<typeof newMessageSchema>;
