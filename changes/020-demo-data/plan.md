@@ -1,11 +1,11 @@
 ---
 status: approved
-change: "019"
-spec: changes/019-demo-data/spec.md
+change: "020"
+spec: changes/020-demo-data/spec.md
 created: 2026-12-25
 ---
 
-# 019 — Plan
+# 020 — Plan
 
 ## Approach
 
@@ -32,17 +32,17 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 
 ## Tasks
 
-- [x] T1 — Where the script may run: refuses a foreign database, a foreign storage, the published server · AC: 019-AC9 · files: backend/demo/checkPlace.ts, backend/test/demo.test.ts, backend/tsconfig.json
-- [ ] T2 — People with profiles, avatars and follows; posts with dates; a second and an interrupted run · AC: 019-AC1, 019-AC2, 019-AC4, 019-AC5, 019-AC7, 019-AC8 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts
-- [ ] T3 — Stories with a mention, views, likes, comments, and a short video if Chromium can make one from a picture; the command and README · AC: 019-AC3, 019-AC5, 019-AC6 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts, backend/package.json, README.md
+- [x] T1 — Where the script may run: refuses a foreign database, a foreign storage, the published server · AC: 020-AC9 · files: backend/demo/checkPlace.ts, backend/test/demo.test.ts, backend/tsconfig.json
+- [ ] T2 — People with profiles, avatars and follows; posts with dates; a second and an interrupted run · AC: 020-AC1, 020-AC2, 020-AC4, 020-AC5, 020-AC7, 020-AC8 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts
+- [ ] T3 — Stories with a mention, views, likes, comments, and a short video if Chromium can make one from a picture; the command and README · AC: 020-AC3, 020-AC5, 020-AC6 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts, backend/package.json, README.md
 
 ## Coverage matrix
 
 | AC | Task | Proven by |
 |---|---|---|
-| 019-AC1, AC2, AC4, AC5, AC7, AC8 | T2 | tests `[019-ACn] …` on the test database and the storage in memory |
-| 019-AC3, AC5, AC6 | T3 | the same; for AC6 the dates of the Stories are moved back by a day |
-| 019-AC9 | T1 | tests with foreign addresses |
+| 020-AC1, AC2, AC4, AC5, AC7, AC8 | T2 | tests `[020-ACn] …` on the test database and the storage in memory |
+| 020-AC3, AC5, AC6 | T3 | the same; for AC6 the dates of the Stories are moved back by a day |
+| 020-AC9 | T1 | tests with foreign addresses |
 
 After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 
@@ -55,3 +55,5 @@ After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 ## Log
 
 - 2026-12-25 — created.
+- 2026-12-25 — the number 019 was already given to the recommendations, so this change became 020 after the approval. Nothing but the number was changed. The first commits still say 019.
+- 2026-12-25 — T2: the tests of the site itself are in `backend/test/demoSite.test.ts`, apart from those of the place: they need the storage and the database. They remove the demo people afterwards, because other tests share the database.

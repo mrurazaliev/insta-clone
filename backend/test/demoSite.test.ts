@@ -50,7 +50,7 @@ describe('after one run', () => {
   beforeAll(addDemoData, patience);
   afterAll(removePeople);
 
-  it('[019-AC1] there are 12 people with a name, a bio, an avatar and different numbers of followers', async () => {
+  it('[020-AC1] there are 12 people with a name, a bio, an avatar and different numbers of followers', async () => {
     const profiles = await Promise.all(usernames.map((username) => findProfile(username, '')));
 
     expect(profiles).toHaveLength(12);
@@ -58,7 +58,7 @@ describe('after one run', () => {
     expect(new Set(profiles.map(({ followers }) => followers)).size).toBeGreaterThan(4);
   });
 
-  it('[019-AC2] there are 31 posts of all shapes, in two languages, from the last six weeks', async () => {
+  it('[020-AC2] there are 31 posts of all shapes, in two languages, from the last six weeks', async () => {
     const posts = await readPosts();
     const ages = posts.map(({ createdAt }) => (Date.now() - createdAt.getTime()) / day);
 
@@ -69,7 +69,7 @@ describe('after one run', () => {
     expect([Math.min(...ages) >= 1, Math.max(...ages) > 35, Math.max(...ages) < 42]).toEqual([true, true, true]);
   });
 
-  it('[019-AC4] whoever logs in sees the people they follow and themselves first', async () => {
+  it('[020-AC4] whoever logs in sees the people they follow and themselves first', async () => {
     for (const { username, follows, posts } of people) {
       const { id } = await prisma.account.findUniqueOrThrow({ where: { username } });
       const near = people.filter((person) => follows.includes(person.username)).flatMap((person) => person.posts).length + posts.length;
@@ -82,14 +82,14 @@ describe('after one run', () => {
     }
   });
 
-  it('[019-AC5] a second run adds nothing', async () => {
+  it('[020-AC5] a second run adds nothing', async () => {
     const before = await readAll();
     await addDemoData();
     expect(await readAll()).toEqual(before);
   }, patience);
 });
 
-it('[019-AC7] a run after an interrupted one adds what is missing', async () => {
+it('[020-AC7] a run after an interrupted one adds what is missing', async () => {
   const broken = addDemoData().catch((err: Error) => err);
   // the avatars and a part of the posts
   await vi.waitFor(() => expect(storage.files.size).toBeGreaterThan(20), { timeout: patience, interval: 20 });
@@ -107,7 +107,7 @@ it('[019-AC7] a run after an interrupted one adds what is missing', async () => 
   await removePeople();
 }, patience);
 
-it('[019-AC8] a taken name stops the run before anything is added', async () => {
+it('[020-AC8] a taken name stops the run before anything is added', async () => {
   const taken = usernames.at(-1)!;
   await register(app, newAccount({ username: taken }));
 
