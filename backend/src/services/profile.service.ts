@@ -1,7 +1,14 @@
+import { lockAccount } from '../lib/lockAccount.js';
+import { recreatePhoto } from '../lib/recreatePhoto.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
-import { available } from './post.service.js';
 import type { ProfileInput } from '../validation/profile.schema.js';
+import { deleteFile, fileLink, saveFile } from './file.service.js';
+import { inTurn } from './photo.service.js';
+import { available } from './post.service.js';
+
+// the link works for 15 minutes
+const avatarLink = async (key: string | null) => (key ? fileLink(key) : null);
 
 // The profile as the viewer sees it, with nothing private in it (R-054).
 export async function findProfile(username: string, viewerId: string) {
@@ -12,18 +19,35 @@ export async function findProfile(username: string, viewerId: string) {
       username: true,
       name: true,
       bio: true,
+      avatarKey: true,
       _count: { select: { posts: { where: available }, followers: true, following: true } },
       followers: { where: { followerId: viewerId }, select: { id: true } },
     },
   });
   if (!account) throw new ApiError('not_found');
 
-  const { id, _count, followers, ...profile } = account;
-  return { ...profile, ..._count, followed: followers.length > 0, mine: id === viewerId };
+  const { id, avatarKey, _count, followers, ...profile } = account;
+  return { ...profile, avatar: await avatarLink(avatarKey), ..._count, followed: followers.length > 0, mine: id === viewerId };
 }
 
 export async function updateProfile(id: string, data: ProfileInput) {
   const { username } = await prisma.account.update({ where: { id }, data, select: { username: true } });
+  return findProfile(username, id);
+}
+
+export async function changeAvatar(id: string, file: Buffer) {
+  const { small } = await inTurn(() => recreatePhoto(file, 'square'));
+  const avatarKey = await saveFile(small, 'image/jpeg');
+
+  // two changes at once must not lose a file
+  const { username, oldKey } = await lockAccount(id, async (tx) => {
+    const { avatarKey: oldKey } = await tx.account.findUniqueOrThrow({ where: { id }, select: { avatarKey: true } });
+    const { username } = await tx.account.update({ where: { id }, data: { avatarKey }, select: { username: true } });
+    return { username, oldKey };
+  });
+  // the new avatar is already saved, so a failure here is only logged
+  if (oldKey) await deleteFile(oldKey).catch(() => {});
+
   return findProfile(username, id);
 }
 
@@ -48,7 +72,7 @@ export async function unfollowAccount(username: string, viewerId: string) {
 }
 
 const pageSize = 20;
-const person = { select: { username: true, name: true } } as const;
+const person = { select: { username: true, name: true, avatarKey: true } } as const;
 
 // one part of a list, the newest first
 export async function listPeople(username: string, side: 'followers' | 'following', after?: string) {
@@ -65,8 +89,9 @@ export async function listPeople(username: string, side: 'followers' | 'followin
   });
   const page = rows.slice(0, pageSize);
 
-  return {
-    people: page.map((row) => (side === 'followers' ? row.follower : row.followed)),
-    next: rows.length > pageSize ? page.at(-1)!.id : null,
-  };
+  const people = page.map(async (row) => {
+    const { avatarKey, ...shown } = side === 'followers' ? row.follower : row.followed;
+    return { ...shown, avatar: await avatarLink(avatarKey) };
+  });
+  return { people: await Promise.all(people), next: rows.length > pageSize ? page.at(-1)!.id : null };
 }

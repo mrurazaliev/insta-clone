@@ -72,13 +72,13 @@ it('[004-AC11] the lists show followers and following, the newest first', async 
 
   expect((await list(me.cookie, other.body.username, 'followers')).body).toEqual({
     people: [
-      { username: third.body.username, name: '' },
-      { username: me.body.username, name: '' },
+      { username: third.body.username, name: '', avatar: null },
+      { username: me.body.username, name: '', avatar: null },
     ],
     next: null,
   });
   expect((await list(other.cookie, me.body.username, 'following')).body).toEqual({
-    people: [{ username: other.body.username, name: '' }],
+    people: [{ username: other.body.username, name: '', avatar: null }],
     next: null,
   });
 });

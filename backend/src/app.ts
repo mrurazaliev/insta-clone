@@ -7,6 +7,7 @@ import { requireAccount } from './middlewares/requireAccount.js';
 import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
+import avatarRouter from './routes/avatar.routes.js';
 import feedRouter from './routes/feed.routes.js';
 import healthRouter from './routes/health.routes.js';
 import profileRouter from './routes/profile.routes.js';
@@ -34,6 +35,7 @@ export function createApp() {
   app.use(sameSite);
   // the only body that is not JSON, so it stands before the parser and asks for login itself
   app.use('/api/photos', requireAccount, limits.requestsPerAccount, photoRouter);
+  app.use('/api/avatar', requireAccount, limits.requestsPerAccount, avatarRouter);
   // every other body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
 

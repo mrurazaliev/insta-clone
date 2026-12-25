@@ -1,5 +1,5 @@
-import type { Request, RequestHandler } from 'express';
-import { findProfile, followAccount, listPeople, unfollowAccount, updateProfile } from '../services/profile.service.js';
+import type { Request, RequestHandler, Response } from 'express';
+import { changeAvatar, findProfile, followAccount, listPeople, unfollowAccount, updateProfile } from '../services/profile.service.js';
 import { listSchema, profileSchema, usernameSchema } from '../validation/profile.schema.js';
 import { parse } from '../validation/parse.js';
 import { readGrid } from '../services/post.service.js';
@@ -41,3 +41,7 @@ export const getGrid: RequestHandler = async (req, res) => {
   const { after } = parse(feedSchema, req.query);
   res.json(await readGrid(usernameOf(req), after));
 };
+
+export async function putAvatar(photo: Buffer, req: Request, res: Response) {
+  res.json(await changeAvatar(req.account!.id, photo));
+}

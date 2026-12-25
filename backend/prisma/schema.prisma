@@ -30,6 +30,7 @@ model Account {
   username     String    @unique // lower case
   name         String    @default("") // up to 64 characters
   bio          String    @default("") // up to 150 characters
+  avatarKey    String? // the file in the storage
   passwordHash String
   locale       Locale
   theme        Theme

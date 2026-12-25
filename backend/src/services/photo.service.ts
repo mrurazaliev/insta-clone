@@ -52,7 +52,7 @@ export function keepDeletingUnusedPhotos() {
 // A large photo takes up to half of the server's memory, so they are recreated one by one (ADR-0012).
 let last: Promise<unknown> = Promise.resolve();
 
-function inTurn<T>(work: () => Promise<T>) {
+export function inTurn<T>(work: () => Promise<T>) {
   const result = last.then(work);
   last = result.catch(() => {});
   return result;
