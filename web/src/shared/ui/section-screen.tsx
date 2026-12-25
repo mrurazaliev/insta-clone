@@ -7,10 +7,10 @@ import { EmptyState } from './empty-state';
 import { LoadState } from './load-state';
 
 // Loading, error and empty state of one section. A feature replaces it on its own page.
-export function SectionScreen({ section }: { section: SectionId }) {
+export function SectionScreen({ section }: { section: Exclude<SectionId, 'home'> }) {
   const t = useT();
   const account = useGetAccountQuery();
-  const { emptyHref } = sections.find((item) => item.id === section)!;
+  const { emptyHref = '/' } = sections.find((item) => item.id === section)!;
 
   return (
     <LoadState request={account}>

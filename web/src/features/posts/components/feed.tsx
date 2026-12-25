@@ -1,0 +1,73 @@
+'use client';
+
+import { useEffect, useMemo } from 'react';
+import { useT } from '@/shared/lib/i18n/use-t';
+import { useWaking } from '@/shared/lib/use-waking';
+import { LoadError } from '@/shared/ui/load-error';
+import { LoadState } from '@/shared/ui/load-state';
+import { Message } from '@/shared/ui/message';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { WakingMessage } from '@/shared/ui/waking-message';
+import { useGetFeedInfiniteQuery } from '../api';
+import { useFurthestSeen } from '../use-furthest-seen';
+import { PostCard } from './post-card';
+
+// Posts of everybody on Home. The next part is asked for at the third post from the end.
+export function Feed() {
+  const t = useT();
+  const feed = useGetFeedInfiniteQuery();
+  const { data, isError, isFetching, hasNextPage, fetchNextPage } = feed;
+  const posts = useMemo(() => data?.pages.flatMap((part) => part.posts) ?? [], [data]);
+  const { list, furthest } = useFurthestSeen<HTMLDivElement>(posts);
+
+  const wantsMore = hasNextPage && furthest >= posts.length - 3 && !isFetching && !isError;
+  useEffect(() => {
+    if (wantsMore) void fetchNextPage();
+  }, [wantsMore, fetchNextPage]);
+
+  // an error does not take away the posts that are already shown (005-AC40)
+  return (
+    <LoadState request={{ ...feed, isError: isError && !data }}>
+      {() =>
+        posts.length === 0 ? (
+          <Message text={t('empty.home.text')} />
+        ) : (
+          <div className="mx-auto max-w-[470px] md:py-6">
+            <div ref={list} className="flex flex-col divide-y">
+              {posts.map((post, index) => (
+                <PostCard key={post.id} post={post} near={index <= furthest ? 'seen' : index === furthest + 1 ? 'next' : 'far'} folded />
+              ))}
+            </div>
+            <FeedEnd feed={feed} />
+          </div>
+        )
+      }
+    </LoadState>
+  );
+}
+
+// What stands under the last post: the next part on its way, its error, or the end.
+function FeedEnd({ feed }: { feed: ReturnType<typeof useGetFeedInfiniteQuery> }) {
+  const t = useT();
+  const { error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = feed;
+  const waking = useWaking(isFetchingNextPage);
+
+  if (waking) return <WakingMessage className="px-4 py-10" />;
+
+  if (isFetchingNextPage) {
+    return (
+      <div role="status" aria-label={t('loading')} className="flex flex-col gap-4 p-3">
+        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  if (isError && !isFetching) {
+    return <LoadError error={error} onRetry={isFetchNextPageError ? fetchNextPage : refetch} className="min-h-0 py-10" />;
+  }
+
+  if (!hasNextPage) return <p className="px-4 py-10 text-center text-sm text-muted-foreground">{t('feed.end')}</p>;
+
+  return null;
+}

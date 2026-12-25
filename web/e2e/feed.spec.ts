@@ -22,15 +22,17 @@ test.use({ viewport: { width: 1280, height: 600 } });
 
 test('[005-AC36] Home shows the posts of everybody, the newest first', async ({ page, playwright }) => {
   const names: string[] = [];
+  // the test database keeps the posts of earlier runs
+  const mark = crypto.randomUUID();
   for (const caption of ['the oldest', 'the middle', 'the newest']) {
     const request = caption === 'the middle' ? page.request : await playwright.request.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': visitorAddress() } });
     if (request !== page.request) names.push((await createAccount(request)).username);
-    await publish(request, { caption: `${caption} of ${test.info().testId}` });
+    await publish(request, { caption: `${caption} of ${mark}` });
   }
 
   await page.goto('/');
 
-  const own = posts(page).filter({ hasText: test.info().testId });
+  const own = posts(page).filter({ hasText: mark });
   // other tests publish at the same time, so these three can be further down
   await expect(async () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

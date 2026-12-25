@@ -8,13 +8,14 @@ import { postTime } from '../post-time';
 import { PhotoCarousel, type Near } from './photo-carousel';
 import { PostCaption } from './post-caption';
 
-export function PostCard({ post, near }: { post: Post; near: Near }) {
+// `folded` keeps only two lines of a long caption.
+export function PostCard({ post, near, folded }: { post: Post; near: Near; folded?: boolean }) {
   return (
     <article className="mx-auto w-full max-w-[470px]">
       <h2 className="truncate px-3 py-3 text-sm font-semibold">{post.author}</h2>
       <PhotoCarousel post={post} near={near} />
       <div className="flex flex-col items-start gap-1 px-3 py-3 text-sm">
-        {post.caption && <PostCaption text={post.caption} />}
+        {post.caption && <PostCaption text={post.caption} folded={folded} />}
         <PostTime post={post} />
       </div>
     </article>
