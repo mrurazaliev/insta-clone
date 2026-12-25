@@ -15,7 +15,7 @@ const account = '**/api/account';
 const loadError = "Couldn't load. Check your connection and try again.";
 
 const content = (page: Page) => page.getByRole('main');
-const skeleton = (page: Page) => content(page).getByRole('status', { name: 'Loading' });
+const spinner = (page: Page) => content(page).getByRole('status', { name: 'Loading' });
 const ok = { status: 200, json: { username: 'anna', locale: 'en', theme: 'device' } };
 const unavailable = { status: 503, json: { code: 'service_unavailable', message: 'Service unavailable' } };
 
@@ -29,12 +29,18 @@ test('[001-AC17] while the answer is awaited, a placeholder is shown, not the em
 
   await page.goto(empty[0].path);
 
-  await expect(skeleton(page)).toBeVisible();
+  await expect(spinner(page)).toBeVisible();
+  // a turning circle of short strokes, which stands still for those who asked for less motion
+  await expect(spinner(page).locator('line')).toHaveCount(12);
+  const motion = () => spinner(page).locator('svg').evaluate((circle) => getComputedStyle(circle).animationName);
+  expect(await motion()).toBe('spin');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await motion()).toBe('none');
   await expect(content(page).getByText(empty[0].en[0])).toBeHidden();
 
   answer();
   await expect(content(page).getByText(empty[0].en[0])).toBeVisible();
-  await expect(skeleton(page)).toBeHidden();
+  await expect(spinner(page)).toBeHidden();
 });
 
 test('[001-AC18] with a real server and no data, each section shows its text and button', async ({ page }) => {

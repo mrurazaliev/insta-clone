@@ -10,6 +10,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { openPhoto, type PhotoProblem } from '@/shared/lib/photo-file';
 import { Avatar } from '@/shared/ui/avatar';
 import { Button } from '@/shared/ui/button';
+import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useChangeAvatarMutation, type Profile } from '../api';
 
@@ -72,9 +73,7 @@ export function AvatarField({ profile, disabled, busy, onBusy }: Props) {
         <Button variant="ghost" className="bg-muted" disabled={disabled || busy} onClick={() => input.current?.click()}>
           {t('profile.changePhoto')}
         </Button>
-        {busy && (
-          <span role="status" aria-label={t('loading')} className="size-5 animate-spin rounded-full border-2 border-muted border-t-primary" />
-        )}
+        {busy && <Spinner className="size-5" />}
       </div>
       {waking && <WakingMessage className="text-sm" />}
       {refused && (

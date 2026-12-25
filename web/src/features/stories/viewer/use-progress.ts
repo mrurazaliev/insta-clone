@@ -26,6 +26,37 @@ export function useProgress(running: boolean, duration: number, onEnd: () => voi
   return Math.min(passed / duration, 1);
 }
 
+// The same for a video, which is played here: it goes and stands still together with its bar.
+export function useVideoProgress(video: HTMLVideoElement | undefined, running: boolean, onEnd: () => void) {
+  const [share, setShare] = useState(0);
+  const end = useEffectEvent(onEnd);
+
+  // a video that is opened again starts from the beginning
+  useEffect(() => {
+    if (!video) return;
+    video.currentTime = 0;
+    const onEnded = () => end();
+    video.addEventListener('ended', onEnded);
+    return () => video.removeEventListener('ended', onEnded);
+  }, [video]);
+
+  useEffect(() => {
+    if (!video || !running) return;
+    // a browser that saves power can refuse; then «Pause» and «Play» start it
+    video.play().catch(() => {});
+    let frame = requestAnimationFrame(function follow() {
+      setShare(video.currentTime / video.duration || 0);
+      frame = requestAnimationFrame(follow);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      video.pause();
+    };
+  }, [video, running]);
+
+  return share;
+}
+
 function subscribe(onChange: () => void) {
   document.addEventListener('visibilitychange', onChange);
   return () => document.removeEventListener('visibilitychange', onChange);

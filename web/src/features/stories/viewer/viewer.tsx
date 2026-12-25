@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { Dialog as Primitive } from 'radix-ui';
 import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useMemo, useReducer, useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
@@ -19,10 +19,11 @@ import { Bars } from './bars';
 import { Comments } from './comments';
 import { LikeButton, useLikes } from './like-button';
 import type { PanelHandle } from './panel';
-import { StoryMedia } from './story-media';
+import { StoryMedia, type Ready } from './story-media';
 import { StoryOptions } from './story-options';
 import { useTabHidden } from './use-progress';
 import { useRecordViews } from './use-record-views';
+import { useMuted } from './use-sound';
 import { nextAuthor, reduceViewer, startViewing, stepOf, watchedAuthors } from './viewer-state';
 import { ViewersList } from './viewers-list';
 
@@ -48,7 +49,8 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
   const [held, setHeld] = useState(false);
   const [paused, setPaused] = useState(false);
   // the Story whose file has loaded and is on the screen
-  const [readyId, setReadyId] = useState<string>();
+  const [ready, setReady] = useState<Ready>();
+  const [muted, toggleMuted] = useMuted();
   const tabHidden = useTabHidden();
   const { likeOf, toggleLike } = useLikes();
   const [panel, setPanel] = useState<'viewers' | 'comments'>();
@@ -63,7 +65,8 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
   const story = item && { ...item.story, ...counts[item.story.id] };
   const ofAuthor = items.filter((other) => other.author === item?.author);
   // the reasons to stand still (plan 010, D7)
-  const isShown = item !== undefined && item.story.id === readyId && !tabHidden;
+  const isLoaded = item !== undefined && item.story.id === ready?.id;
+  const isShown = isLoaded && !tabHidden;
   const running = isShown && !held && !paused && !panel && !busy;
 
   const isOver = step.kind === 'end';
@@ -140,6 +143,8 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
                   open={ofAuthor.indexOf(item)}
                   turn={`${item.story.id}-${turn}`}
                   running={running}
+                  kind={item.story.kind}
+                  video={isLoaded ? ready.video : undefined}
                   onEnd={() => go('next')}
                 />
               )}
@@ -151,6 +156,11 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
                   </>
                 )}
                 <div className="ml-auto flex shrink-0">
+                  {item?.story.kind === 'video' && (
+                    <IconButton label={t(muted ? 'story.unmute' : 'story.mute')} onClick={toggleMuted}>
+                      {muted ? <VolumeX aria-hidden className="size-5" /> : <Volume2 aria-hidden className="size-5" />}
+                    </IconButton>
+                  )}
                   {items.length > 0 && (
                     <IconButton label={t(paused ? 'story.play' : 'story.pause')} onClick={() => setPaused(!paused)}>
                       {paused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
@@ -169,7 +179,7 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
                 <StoryFrame color={item.story.color} className="md:rounded-lg">
                   {/* the next one of the same author loads behind the open one (010-AC62) */}
                   {items.slice(open, open + 2).map((near) => (
-                    <StoryMedia key={near.story.id} item={near} open={near === item} onLinks={onLinks} onGone={onGone} onReady={setReadyId} />
+                    <StoryMedia key={near.story.id} item={near} open={near === item} onLinks={onLinks} onGone={onGone} onReady={setReady} />
                   ))}
                   <PressArea onHold={setHeld} onPress={go} />
                 </StoryFrame>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useWaking } from '@/shared/lib/use-waking';
@@ -10,7 +10,10 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { storiesApi, type Links } from '../api';
 import { Sticker, StickerLayer, StoryPicture } from '../story-frame';
+import { useMuted } from './use-sound';
 import type { Shown } from './viewer-state';
+
+export type Ready = { id: string; video?: HTMLVideoElement };
 
 type Props = {
   item: Shown;
@@ -19,8 +22,8 @@ type Props = {
   onLinks: (id: string, links: Links) => void;
   // there are no links for this Story any more
   onGone: (id: string) => void;
-  // which Story is open and has loaded, nothing when it is left
-  onReady: (id?: string) => void;
+  // which Story is open and has loaded, with its video if it is one; nothing when it is left
+  onReady: (ready?: Ready) => void;
 };
 
 // The file of one Story: it asks for the links when it is about to be loaded (ADR-0015).
@@ -31,6 +34,8 @@ export function StoryMedia({ item: { author, story, links }, open, onLinks, onGo
   const [step, setStep] = useState<'asking' | 'loading' | 'ready' | 'failed' | 'gone'>(links ? 'loading' : 'asking');
   const [isRenewed, setIsRenewed] = useState(false);
   const waking = useWaking(step === 'asking');
+  const [muted] = useMuted();
+  const video = useRef<HTMLVideoElement>(null);
   const { id } = story;
 
   useEffect(() => {
@@ -53,10 +58,12 @@ export function StoryMedia({ item: { author, story, links }, open, onLinks, onGo
 
   useEffect(() => {
     if (!open || step !== 'ready') return;
-    onReady(id);
+    onReady({ id, video: video.current ?? undefined });
     return () => onReady();
   }, [open, step, id, onReady]);
 
+  const onLoad = () => setStep('ready');
+  const onError = () => (isRenewed ? setStep('failed') : renew());
   const renew = () => {
     setIsRenewed(true);
     setStep('asking');
@@ -66,12 +73,24 @@ export function StoryMedia({ item: { author, story, links }, open, onLinks, onGo
     <div hidden={!open} data-state={step} className="absolute inset-0">
       {(step === 'asking' || step === 'loading') && <Skeleton className="absolute inset-0 rounded-none" />}
       {links && (step === 'loading' || step === 'ready') && (
-        <StoryPicture
-          src={links.file}
-          alt={t('story.photo', { username: author })}
-          onLoad={() => setStep('ready')}
-          onError={() => (isRenewed ? setStep('failed') : renew())}
-        />
+        story.kind === 'video' ? (
+          <video
+            ref={video}
+            src={links.file}
+            // the first frame, until the video itself is there
+            poster={links.cover ?? undefined}
+            aria-label={t('story.video', { username: author })}
+            preload="auto"
+            muted={muted}
+            playsInline
+            // not `loadeddata`: a phone does not load more until the video plays
+            onLoadedMetadata={onLoad}
+            onError={onError}
+            className="absolute inset-0 size-full object-contain"
+          />
+        ) : (
+          <StoryPicture src={links.file} alt={t('story.photo', { username: author })} onLoad={onLoad} onError={onError} />
+        )
       )}
       {step === 'ready' && (
         <StickerLayer>

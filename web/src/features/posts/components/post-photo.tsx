@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
-import { cn } from '@/shared/lib/utils';
 import { useAppDispatch } from '@/shared/store/hooks';
 import { Button } from '@/shared/ui/button';
+import { Spinner } from '@/shared/ui/spinner';
 import { postsApi, type Post } from '../api';
 
 type State =
@@ -28,10 +28,13 @@ export function PostPhoto({ post, index, load }: { post: Post; index: number; lo
   };
 
   return (
-    <div
-      data-state={state.step}
-      className={cn('relative size-full bg-muted', !['shown', 'failed'].includes(state.step) && 'animate-pulse')}
-    >
+    <div data-state={state.step} className="relative size-full bg-muted">
+      {/* silent: there are many photos on a page */}
+      {!['shown', 'failed'].includes(state.step) && (
+        <div aria-hidden className="absolute inset-0 flex items-center justify-center">
+          <Spinner />
+        </div>
+      )}
       {'link' in state && (
         // eslint-disable-next-line @next/next/no-img-element -- a private link that changes: Next.js cannot prepare it
         <img
