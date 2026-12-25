@@ -124,6 +124,8 @@ test('[009-AC10] what was missed appears after an error of the server and withou
 });
 
 test('[009-AC20] an error of the first part and of the next one, «Try again»', async ({ page }) => {
+  // the news makes the list read itself again, and here the button has to do it
+  await page.route('**/api/chats/news', (route) => route.abort());
   const list = await fakeList(page, Array.from({ length: 25 }, (_, i) => chatWith(`person${i}`)));
   list.fail = true;
   await page.goto('/messages');
