@@ -171,7 +171,8 @@ for (const language of ['en', 'ru'] as const) {
       for (const width of widths) {
         await page.setViewportSize({ width, height: 800 });
         // the page itself, and every button of the window or the page can be reached
-        const problems = await page.evaluate(() => {
+        // a menu moves to its place a moment after the width changes
+        const problems = () => page.evaluate(() => {
           const page = document.documentElement;
           const window = [...document.querySelectorAll('[role=dialog], [role=alertdialog], [role=menu]')].at(-1);
           const wide = [...(window ?? document.querySelector('main')!).querySelectorAll('*')].filter((element) => {
@@ -181,7 +182,7 @@ for (const language of ['en', 'ru'] as const) {
           });
           return [page.scrollWidth - page.clientWidth, ...wide.map((element) => element.outerHTML.slice(0, 120))];
         });
-        expect(problems, `${screen} ${width}px`).toEqual([0]);
+        await expect.poll(problems, `${screen} ${width}px`).toEqual([0]);
       }
     });
   });

@@ -82,7 +82,13 @@ export async function onlyPostsOf(page: Page, author: string) {
   await page.route('**/api/feed*', async (route) => {
     try {
       const response = await route.fetch();
-      const { posts } = await response.json();
+      let { posts, next } = await response.json();
+      // the posts of this author can already be further down than the first part
+      for (let part = 1; next && part < 10; part++) {
+        const older = await (await page.request.get(`${webUrl}/api/feed?after=${encodeURIComponent(next)}`)).json();
+        posts = posts.concat(older.posts);
+        next = older.next;
+      }
       await route.fulfill({ response, json: { posts: posts.filter((post: Post) => post.author === author), next: null } });
     } catch {
       // the test has ended before the answer came
