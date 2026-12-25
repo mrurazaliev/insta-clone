@@ -63,6 +63,7 @@ export const en = {
   'menu.logout': 'Log out',
   'profile.posts': 'Posts',
   'profile.edit': 'Edit profile',
+  'profile.changePhoto': 'Change photo',
   'profile.name': 'Name',
   'profile.bio': 'Bio',
   'error.nameLong': 'No more than 64 characters',

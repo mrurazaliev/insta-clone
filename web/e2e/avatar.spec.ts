@@ -34,6 +34,9 @@ async function colour(page: Page, img = inProfile(page)) {
   }, shot);
 }
 
+// the old photo can be taken away while it is looked at: then look again
+const turns = (page: Page, expected: string) => expect.poll(() => colour(page, inForm(page)).catch(() => null)).toBe(expected);
+
 async function saveAvatar(page: Page, colours = [[red]]) {
   const res = await page.request.put(`${webUrl}/api/avatar`, { data: png(300, 300, colours), headers: { 'Content-Type': 'image/png' } });
   expect(res.status()).toBe(200);
@@ -75,7 +78,7 @@ test('[004-AC20] a chosen photo is seen at once and after a reload, the typed te
   // the green middle of a wide photo is what stays
   await choose(page, picture('wide.png', png(900, 300, [[blue, green, blue]])));
 
-  await expect.poll(() => colour(page, inForm(page))).toBe('green');
+  await turns(page, 'green');
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Anna');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(content(page).getByText('Anna', { exact: true })).toBeVisible();
@@ -104,7 +107,7 @@ test('[004-AC21] a file that is not accepted says why, the old avatar stays, ano
 
   await page.unroute(avatarRequest);
   await choose(page, picture('good.png', png(300, 300, [[green]])));
-  await expect.poll(() => colour(page, inForm(page))).toBe('green');
+  await turns(page, 'green');
   await expect(alert(page)).toHaveCount(0);
 });
 
@@ -119,7 +122,7 @@ test('[004-AC21] an avatar that was not sent can be sent again without choosing'
 
   await page.unroute(avatarRequest);
   await alert(page).getByRole('button', { name: 'Try again' }).click();
-  await expect.poll(() => colour(page, inForm(page))).toBe('green');
+  await turns(page, 'green');
   await expect(alert(page)).toHaveCount(0);
 });
 

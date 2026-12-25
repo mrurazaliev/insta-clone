@@ -65,6 +65,7 @@ export const ru: Record<TextKey, string> = {
   'menu.logout': 'Выйти',
   'profile.posts': 'Публикации',
   'profile.edit': 'Редактировать профиль',
+  'profile.changePhoto': 'Изменить фото',
   'profile.name': 'Имя',
   'profile.bio': 'Описание',
   'error.nameLong': 'Не больше 64 символов',

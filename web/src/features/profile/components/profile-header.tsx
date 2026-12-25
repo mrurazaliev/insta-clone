@@ -12,7 +12,7 @@ export function ProfileHeader({ profile, children }: { profile: Profile; childre
 
   return (
     <header className="flex items-start gap-4 px-4 py-6 md:gap-10">
-      <Avatar className="size-20 md:size-36" />
+      <Avatar username={username} link={profile.avatar} className="size-20 md:size-36" />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <h1 className="text-xl break-words">{username}</h1>
         <div>{children}</div>

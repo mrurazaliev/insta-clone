@@ -49,7 +49,7 @@ export function PeopleScreen({ username, side }: { username: string; side: Side 
             {people.map((person) => (
               <li key={person.username}>
                 <Link href={`/${person.username}`} prefetch={false} className="flex items-center gap-3 rounded-lg p-2 hover:bg-muted">
-                  <Avatar className="size-11" />
+                  <Avatar username={person.username} link={person.avatar} className="size-11" />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate font-semibold">{person.username}</span>
                     {person.name && <span className="truncate text-sm text-muted-foreground">{person.name}</span>}

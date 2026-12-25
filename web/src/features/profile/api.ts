@@ -1,10 +1,13 @@
 import { baseApi } from '@/shared/api/base-api';
+import type { AppDispatch } from '@/shared/store/store';
 import type { ProfileValues } from './schema';
 
 export type Profile = {
   username: string;
   name: string;
   bio: string;
+  // a link that works for 15 minutes
+  avatar: string | null;
   posts: number;
   followers: number;
   following: number;
@@ -19,7 +22,7 @@ type GridPart = { posts: GridPost[]; next: string | null };
 
 
 export type Side = 'followers' | 'following';
-type PeoplePart = { people: { username: string; name: string }[]; next: string | null };
+type PeoplePart = { people: { username: string; name: string; avatar: string | null }[]; next: string | null };
 const address = (username: string) => `profiles/${encodeURIComponent(username)}`;
 
 // my own profile is asked for without a username on /profile
@@ -31,6 +34,8 @@ export const profileApi = baseApi.injectEndpoints({
     getProfile: build.query<Profile, string | undefined>({
       query: (username) => (username ? address(username) : 'profiles'),
     }),
+    // the same request for an avatar whose link has expired: its failure must not touch the profile on the screen
+    getNewAvatar: build.query<string | null, string>({ query: address, transformResponse: (profile: Profile) => profile.avatar }),
     getGrid: build.infiniteQuery<GridPart, string, string | null>({
       infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
       query: ({ queryArg, pageParam }) =>
@@ -44,11 +49,13 @@ export const profileApi = baseApi.injectEndpoints({
     updateProfile: build.mutation<Profile, ProfileValues>({
       query: (body) => ({ url: 'profiles', method: 'PATCH', body }),
       onQueryStarted: (_, { dispatch, queryFulfilled }) => {
-        queryFulfilled.then(
-          ({ data }) =>
-            shownAs(data).forEach((username) => dispatch(profileApi.util.updateQueryData('getProfile', username, () => data))),
-          () => {},
-        );
+        queryFulfilled.then(({ data }) => dispatch(showProfile(data)), () => {});
+      },
+    }),
+    changeAvatar: build.mutation<Profile, Blob>({
+      query: (photo) => ({ url: 'avatar', method: 'PUT', body: photo, timeout: 60_000 }),
+      onQueryStarted: (_, { dispatch, queryFulfilled }) => {
+        queryFulfilled.then(({ data }) => dispatch(showProfile(data)), () => {});
       },
     }),
     follow: build.mutation<Profile, { username: string; follow: boolean }>({
@@ -63,10 +70,14 @@ export const profileApi = baseApi.injectEndpoints({
   }),
 });
 
+const showProfile = (profile: Profile) => (dispatch: AppDispatch) =>
+  shownAs(profile).forEach((username) => dispatch(profileApi.util.updateQueryData('getProfile', username, () => profile)));
+
 export const {
   useGetProfileQuery,
   useGetGridInfiniteQuery,
   useGetPeopleInfiniteQuery,
   useUpdateProfileMutation,
+  useChangeAvatarMutation,
   useFollowMutation,
 } = profileApi;

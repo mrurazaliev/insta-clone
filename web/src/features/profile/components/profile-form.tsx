@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { errorData } from '@/shared/api/api-error';
 import type { TextKey } from '@/shared/lib/i18n';
@@ -12,12 +12,15 @@ import { TextField } from '@/shared/ui/text-field';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useUpdateProfileMutation, type Profile } from '../api';
 import { profileSchema, type ProfileValues } from '../schema';
+import { AvatarField } from './avatar-field';
 
 export function ProfileForm({ profile, onClose }: { profile: Profile; onClose: () => void }) {
   const t = useT();
   const bioId = useId();
   const [updateProfile, { error, isLoading }] = useUpdateProfileMutation();
   const waking = useWaking(isLoading);
+  // the avatar and the text go one after another: a late answer would bring back the old one
+  const [avatarBusy, setAvatarBusy] = useState(false);
   const { register, handleSubmit, formState } = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: { name: profile.name, bio: profile.bio },
@@ -37,6 +40,7 @@ export function ProfileForm({ profile, onClose }: { profile: Profile; onClose: (
   return (
     <form noValidate onSubmit={(event) => handleSubmit(save)(event)} className="mx-auto flex max-w-md flex-col gap-4 px-4 py-6">
       <h1 className="text-xl font-semibold">{t('profile.edit')}</h1>
+      <AvatarField profile={profile} disabled={isLoading} busy={avatarBusy} onBusy={setAvatarBusy} />
       <TextField label={t('profile.name')} autoComplete="name" error={fieldError('name')} {...register('name')} />
       <div className="flex flex-col gap-1">
         <label htmlFor={bioId} className="text-sm text-muted-foreground">
@@ -62,7 +66,7 @@ export function ProfileForm({ profile, onClose }: { profile: Profile; onClose: (
         </p>
       )}
       {waking && <WakingMessage />}
-      <Button type="submit" disabled={isLoading}>
+      <Button type="submit" disabled={isLoading || avatarBusy}>
         {t(error ? 'action.retry' : 'action.save')}
       </Button>
       <Button variant="ghost" disabled={isLoading} onClick={onClose}>
