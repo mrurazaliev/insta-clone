@@ -104,7 +104,7 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
     else onClose();
   };
 
-  // «Back» closes what stands on top: first the panel, then the viewer
+  // «Back» and Escape close what stands on top: first the panel, then the viewer
   const tryClose = () => {
     if (!panel) return true;
     if (openPanel.current?.tryClose() ?? true) setPanel(undefined);
@@ -122,7 +122,8 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
   };
 
   return (
-    <Primitive.Root open onOpenChange={(isOpen) => !isOpen && onClose()}>
+    // in its first moments an open panel does not catch Escape yet, so the viewer asks what stands on top
+    <Primitive.Root open onOpenChange={(isOpen) => !isOpen && tryClose() && onClose()}>
       <Primitive.Portal>
         <Primitive.Overlay className="fixed inset-0 z-40 bg-background" />
         <Primitive.Content

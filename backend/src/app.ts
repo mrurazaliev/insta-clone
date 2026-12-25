@@ -8,6 +8,7 @@ import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
 import avatarRouter from './routes/avatar.routes.js';
+import { chatRouter } from './routes/chat.routes.js';
 import feedRouter from './routes/feed.routes.js';
 import healthRouter from './routes/health.routes.js';
 import profileRouter from './routes/profile.routes.js';
@@ -22,6 +23,7 @@ import { storyRouter } from './routes/story.routes.js';
 import storyFileRouter from './routes/storyFile.routes.js';
 import trayRouter from './routes/tray.routes.js';
 import usernameRouter from './routes/username.routes.js';
+import recommendationRouter from './routes/recommendation.routes.js';
 
 export function createApp() {
   const app = express();
@@ -67,6 +69,8 @@ export function createApp() {
   app.use('/api/stories', storyRouter(limits));
   app.use('/api/tray', trayRouter);
   app.use('/api/usernames', usernameRouter);
+  app.use('/api/recommendations', recommendationRouter);
+  app.use('/api/chats', chatRouter(limits));
 
   // These two must come AFTER all routes
   app.use(notFound);

@@ -138,9 +138,16 @@ export const hideAuthors = (names: string[]) =>
 const changeComments = (storyId: string, change: (parts: CommentsPart[]) => void) => (dispatch: AppDispatch) => {
   const apply = () => dispatch(storiesApi.util.updateQueryData('getComments', storyId, ({ pages }) => change(pages)));
   apply();
-  // a part that is on its way will come back with the old list
-  void dispatch(storiesApi.util.getRunningQueryThunk('getComments', storyId))?.then(apply);
+  // A part that is on its way will come back with the old list. Nobody knows whether its number is old too,
+  // so the list is asked for once more.
+  void dispatch(storiesApi.util.getRunningQueryThunk('getComments', storyId))?.then(() => {
+    apply();
+    askAgain(dispatch, storyId);
+  });
 };
+
+const askAgain = (dispatch: AppDispatch, storyId: string) =>
+  void dispatch(storiesApi.endpoints.getComments.initiate(storyId, { subscribe: false, forceRefetch: true }));
 
 const isIn = (parts: CommentsPart[], id: string) => parts.some((part) => part.comments.some((comment) => comment.id === id));
 
@@ -153,9 +160,7 @@ export const showNewComment = (storyId: string, comment: Comment) => (dispatch: 
     }),
   );
   // a list that could not be loaded has no place for the comment: ask for it again
-  if (!storiesApi.endpoints.getComments.select(storyId)(getState()).data) {
-    void dispatch(storiesApi.endpoints.getComments.initiate(storyId, { subscribe: false, forceRefetch: true }));
-  }
+  if (!storiesApi.endpoints.getComments.select(storyId)(getState()).data) askAgain(dispatch, storyId);
 };
 
 export const hideComment = (storyId: string, id: string) =>

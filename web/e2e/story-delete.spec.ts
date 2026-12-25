@@ -134,6 +134,27 @@ test('[010-AC93] a failure of the server and no internet: the Story stays, it ca
   await expectClosed(page);
 });
 
+test('[010-AC56] [010-AC91] «Back» while the Story is being deleted closes the viewer, and it is deleted', async ({ page, account }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const [id] = await openOwn(page, 1);
+  const held: Route[] = [];
+  await page.route(`**/api/stories/${id}`, (route) => void held.push(route));
+  await ask(page);
+  await press(page, 'Delete');
+  await expect.poll(() => held.length).toBe(1);
+
+  await page.evaluate(() => history.back());
+  await expectClosed(page);
+  await expect(page).toHaveURL('/');
+  await expect(own(page)).toBeVisible();
+
+  await held[0]!.fallback();
+  await expect.poll(() => savedIds(page, account!.username)).toEqual([]);
+  await expect.poll(() => hasRing(own(page))).toBe(false);
+  expect(errors).toEqual([]);
+});
+
 for (const [ac, how, status] of [
   ['010-AC93', 'was already deleted in another tab', 204],
   ['010-AC94', 'ended while the question was open', 404],
@@ -154,8 +175,8 @@ for (const wakes of [true, false]) {
     await page.clock.install();
     const [id] = await openOwn(page, 1);
     await ask(page);
-    await page.clock.fastForward(16 * 60 * seconds);
     const server = await sleepingServer(page);
+    await page.clock.fastForward(16 * 60 * seconds);
     await press(page, 'Delete');
     await expect.poll(() => server.count('GET /api/health')).toBe(1);
     await page.clock.fastForward((wakes ? 5 : 91) * seconds);

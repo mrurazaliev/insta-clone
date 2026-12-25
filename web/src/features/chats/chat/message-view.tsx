@@ -1,0 +1,28 @@
+import { memo } from 'react';
+import { useLocale } from '@/shared/lib/i18n/use-t';
+import { timeAgo } from '@/shared/lib/time-ago';
+import { cn } from '@/shared/lib/utils';
+import type { Message } from '../api';
+
+// One message: one's own stands at the right. `minute` is the time now, in minutes: the chat is not drawn anew more often.
+export const MessageView = memo(function MessageView({ message, own, minute }: { message: Message; own: boolean; minute: number }) {
+  const [locale] = useLocale();
+  const createdAt = new Date(message.createdAt);
+
+  return (
+    <li className={cn('flex max-w-[80%] flex-col gap-1 py-1', own ? 'items-end self-end' : 'items-start self-start')}>
+      <span className="sr-only">{message.author}</span>
+      <p
+        className={cn(
+          'rounded-2xl px-3 py-2 wrap-anywhere whitespace-pre-wrap',
+          own ? 'bg-primary text-primary-foreground' : 'bg-muted',
+        )}
+      >
+        {message.text}
+      </p>
+      <time dateTime={message.createdAt} title={createdAt.toLocaleString(locale)} className="px-1 text-xs text-muted-foreground">
+        {timeAgo(createdAt, new Date(minute * 60_000), locale)}
+      </time>
+    </li>
+  );
+});
