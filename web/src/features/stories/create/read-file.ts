@@ -20,7 +20,7 @@ async function isVideo(file: File) {
 
 async function openVideo(file: File) {
   try {
-    const { readVideo } = await import('./read-video');
+    const { readVideo } = await import('./video/read-video');
     return await readVideo(file);
   } catch {
     return 'broken';

@@ -35,7 +35,7 @@ export function usePublishStory({ chosen, mentions }: Draft, onPublished: (story
     if (!video) return { file };
     if (prepared.current?.from !== file) {
       try {
-        const { prepareVideo } = await import('./prepare-video');
+        const { prepareVideo } = await import('./video/prepare-video');
         prepared.current = { from: file, video: await prepareVideo(file, signal, setPercent) };
       } catch {
         return { error: { data: { code: notPrepared } } };
