@@ -13,11 +13,12 @@ import { Button, buttonVariants } from '@/shared/ui/button';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
-import { authorsIn, hideAuthors, useGetStoriesQuery, useGetTrayInfiniteQuery, type Links, type Story } from '../api';
+import { authorsIn, hideAuthors, hideOwnRing, useGetStoriesQuery, useGetTrayInfiniteQuery, type Links, type Story } from '../api';
 import { StoryFrame } from '../story-frame';
 import { Bars } from './bars';
 import { LikeButton, useLikes } from './like-button';
 import { StoryMedia } from './story-media';
+import { StoryOptions } from './story-options';
 import { useTabHidden } from './use-progress';
 import { useRecordViews } from './use-record-views';
 import { nextAuthor, reduceViewer, startViewing, stepOf, watchedAuthors } from './viewer-state';
@@ -48,6 +49,8 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
   const tabHidden = useTabHidden();
   const { likeOf, toggleLike } = useLikes();
   const [panel, setPanel] = useState<'viewers'>();
+  // the menu «…» or its question is open
+  const [busy, setBusy] = useState(false);
   // by Story, when they are newer than those it came with
   const [counts, setCounts] = useState<Record<string, Counts>>({});
 
@@ -57,7 +60,7 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
   const ofAuthor = items.filter((other) => other.author === item?.author);
   // the reasons to stand still (plan 010, D7)
   const isShown = item !== undefined && item.story.id === readyId && !tabHidden;
-  const running = isShown && !held && !paused && !panel;
+  const running = isShown && !held && !paused && !panel && !busy;
 
   const isOver = step.kind === 'end';
   const close = useEffectEvent(onClose);
@@ -84,7 +87,19 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
 
   const setCount = (id: string, count: Counts) => setCounts((all) => ({ ...all, [id]: { ...all[id], ...count } }));
 
+  const change = useAppDispatch();
+  const content = useRef<HTMLDivElement>(null);
+  const onDeleted = (id: string) => {
+    if (!items.some(({ own, story }) => own && story.id !== id)) change(hideOwnRing());
+    // «Back» may have closed the viewer meanwhile
+    if (!content.current) return;
+    if (items[open + 1]?.own) dispatch({ type: 'deleted', id });
+    else onClose();
+  };
+
   const onKeyDown = (event: React.KeyboardEvent) => {
+    // React also tells about the keys of the menu and the question, which are drawn elsewhere
+    if (!event.currentTarget.contains(event.target as Node)) return;
     if (event.key === 'ArrowLeft') go('previous');
     else if (event.key === 'ArrowRight') go('next');
     else return;
@@ -98,6 +113,7 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
         <Primitive.Content
           aria-describedby={undefined}
           {...focus}
+          ref={content}
           onKeyDown={onKeyDown}
           // not higher: the shade of a panel lies on it
           className="fixed inset-0 z-40 flex justify-center bg-background text-foreground outline-none"
@@ -128,6 +144,7 @@ export function Viewer({ author, fromRow = false, isPage = false, onClose }: Pro
                       {paused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
                     </IconButton>
                   )}
+                  {item?.own && <StoryOptions id={item.story.id} onBusy={setBusy} onDeleted={onDeleted} />}
                   <IconButton label={t('action.close')} onClick={onClose}>
                     <X aria-hidden className="size-5" />
                   </IconButton>

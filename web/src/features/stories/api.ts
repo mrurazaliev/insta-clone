@@ -59,6 +59,7 @@ export const storiesApi = baseApi.injectEndpoints({
     }),
     // `file` is the id of a sent file; the same `requestId` never makes a second Story (ADR-0013)
     createStory: build.mutation<Story, NewStory>({ query: (body) => ({ url: 'stories', method: 'POST', body }) }),
+    deleteStory: build.mutation<null, string>({ query: (id) => ({ url: `stories/${id}`, method: 'DELETE' }) }),
     saveLike: build.mutation<null, { id: string; liked: boolean }>({
       query: ({ id, liked }) => ({ url: `stories/${id}/like`, method: liked ? 'PUT' : 'DELETE' }),
     }),
@@ -78,6 +79,7 @@ export const {
   useSendStoryPhotoMutation,
   useSendStoryVideoMutation,
   useCreateStoryMutation,
+  useDeleteStoryMutation,
   useSaveLikeMutation,
   useGetViewersInfiniteQuery,
 } = storiesApi;
@@ -95,9 +97,13 @@ const changeTray = (change: (parts: TrayPart[]) => void) => (dispatch: AppDispat
 };
 
 // the ring around «Your story» (010-AC25)
-export const showOwnRing = () =>
+export const showOwnRing = () => changeOwnRing(true);
+// one's own last Story was deleted (010-AC91)
+export const hideOwnRing = () => changeOwnRing(false);
+
+const changeOwnRing = (own: boolean) =>
   changeTray((parts) => {
-    if (parts[0]) parts[0].own = true;
+    if (parts[0]) parts[0].own = own;
   });
 
 // nobody else changes their place (010-AC3)

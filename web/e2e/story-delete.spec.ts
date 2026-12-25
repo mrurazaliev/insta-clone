@@ -34,6 +34,12 @@ async function ask(page: Page) {
   await question(page).waitFor();
 }
 
+// The viewer cannot be found under the question either, so first the question has to go.
+async function expectClosed(page: Page) {
+  await expect(question(page)).toHaveCount(0);
+  await expect(viewer(page)).toHaveCount(0);
+}
+
 const savedIds = async (page: Page, username: string) => (await savedStories(page.request, username)).map(({ id }) => id);
 
 test('[010-AC90] «…» with «Delete» stands on one\'s own Story', async ({ page }) => {
@@ -95,7 +101,7 @@ test('[010-AC91] after deleting comes the next own Story, after the last one the
 
   await ask(page);
   await press(page, 'Delete');
-  await expect(viewer(page)).toHaveCount(0);
+  await expectClosed(page);
   expect(await savedIds(page, account!.username)).toEqual([]);
   // nothing is left behind «Your story»
   await expect.poll(() => hasRing(own(page))).toBe(false);
@@ -106,7 +112,7 @@ test('[010-AC91] the newest one is deleted: the viewer closes, the earlier ones 
   await inViewer(page, 'Next').click();
   await ask(page);
   await press(page, 'Delete');
-  await expect(viewer(page)).toHaveCount(0);
+  await expectClosed(page);
   await expect.poll(() => hasRing(own(page))).toBe(true);
   expect(await savedIds(page, account!.username)).toEqual([first]);
 });
@@ -125,7 +131,7 @@ test('[010-AC93] a failure of the server and no internet: the Story stays, it ca
   await expect(alert(page)).toHaveText(connectionLost);
   await context.setOffline(false);
   await press(page, 'Delete');
-  await expect(viewer(page)).toHaveCount(0);
+  await expectClosed(page);
 });
 
 for (const [ac, how, status] of [
@@ -138,7 +144,7 @@ for (const [ac, how, status] of [
     if (status === 204) await page.request.delete(`${webUrl}/api/stories/${id}`);
     else await page.route(`**/api/stories/${id}`, (route) => route.fulfill({ status, json: { code: 'not_found' } }));
     await press(page, 'Delete');
-    await expect(viewer(page)).toHaveCount(0);
+    await expectClosed(page);
     await expect.poll(() => hasRing(own(page))).toBe(false);
   });
 }
@@ -158,7 +164,7 @@ for (const wakes of [true, false]) {
     expect(server.count(`DELETE /api/stories/${id}`)).toBe(0);
 
     await server.wake();
-    if (wakes) await expect(viewer(page)).toHaveCount(0);
+    if (wakes) await expectClosed(page);
     else await page.waitForTimeout(500);
     expect(server.count(`DELETE /api/stories/${id}`)).toBe(wakes ? 1 : 0);
     expect(await savedIds(page, account!.username)).toEqual(wakes ? [] : [id]);

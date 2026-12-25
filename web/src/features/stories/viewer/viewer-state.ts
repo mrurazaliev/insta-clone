@@ -26,7 +26,7 @@ export type Action =
   | { type: 'ask'; author: string }
   | { type: 'links'; id: string; links: Links }
   // `gone` when the server gives no link: it ended, was deleted, or was watched before
-  | { type: 'shown' | 'gone'; id: string }
+  | { type: 'shown' | 'gone' | 'deleted'; id: string }
   | { type: 'next' | 'previous' };
 
 export type Step =
@@ -58,10 +58,12 @@ export function reduceViewer(state: ViewerState, action: Action): ViewerState {
       return { ...state, items: change(action.id, { links: action.links }) };
     case 'shown':
       return { ...state, items: change(action.id, { seen: true }) };
-    case 'gone': {
+    case 'gone':
+    case 'deleted': {
       const place = items.findIndex(({ story }) => story.id === action.id);
+      if (place === -1) return state;
       // one that was seen stays in its place and says that it is unavailable (010-AC61)
-      if (place === -1 || items[place]!.seen) return state;
+      if (action.type === 'gone' && items[place]!.seen) return state;
       return { ...state, items: items.toSpliced(place, 1), open: place < open ? open - 1 : open };
     }
     case 'next':
