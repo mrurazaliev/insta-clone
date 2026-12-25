@@ -1,5 +1,5 @@
-import { SectionScreen } from '@/shared/ui/section-screen';
+import { Feed } from '@/features/posts/components/feed';
 
 export default function HomePage() {
-  return <SectionScreen section="home" />;
+  return <Feed />;
 }

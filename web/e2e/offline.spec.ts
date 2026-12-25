@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext, type Page } from './fixtures';
 import { openAsking } from './sleeping-server';
 
 const message = 'No internet connection';
-const emptyHome = 'Posts from people you follow will appear here.';
+const emptyReels = 'Short videos will appear here.';
 const emptyExplore = 'New posts from public accounts will appear here.';
 const loadError = "Couldn't load.";
 
@@ -29,8 +29,8 @@ async function fakeServer(page: Page, context: BrowserContext) {
 
 test('[001-AC22] without internet a message appears and the screen stays', async ({ page, context }) => {
   const { setOnline } = await fakeServer(page, context);
-  await page.goto('/');
-  await expect(content(page).getByText(emptyHome)).toBeVisible();
+  await page.goto('/reels');
+  await expect(content(page).getByText(emptyReels)).toBeVisible();
   // let the menu fetch its sections in advance
   await page.waitForLoadState('networkidle');
 
@@ -38,7 +38,7 @@ test('[001-AC22] without internet a message appears and the screen stays', async
 
   await expect(banner(page)).toBeVisible();
   await expect(banner(page).getByRole('button', { name: 'Try again' })).toBeVisible();
-  await expect(content(page).getByText(emptyHome)).toBeVisible();
+  await expect(content(page).getByText(emptyReels)).toBeVisible();
 
   await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
   await expect(content(page).getByText(emptyExplore)).toBeVisible();
@@ -47,21 +47,21 @@ test('[001-AC22] without internet a message appears and the screen stays', async
 
 test('[001-AC23] «Try again» asks for the data again and keeps what is shown', async ({ page, context }) => {
   const { server, setOnline } = await fakeServer(page, context);
-  await page.goto('/');
-  await expect(content(page).getByText(emptyHome)).toBeVisible();
+  await page.goto('/reels');
+  await expect(content(page).getByText(emptyReels)).toBeVisible();
   await setOnline(false);
   const before = server.requests;
 
   await banner(page).getByRole('button', { name: 'Try again' }).click();
 
   await expect.poll(() => server.requests).toBeGreaterThan(before);
-  await expect(content(page).getByText(emptyHome)).toBeVisible();
+  await expect(content(page).getByText(emptyReels)).toBeVisible();
   await expect(banner(page)).toBeVisible();
 });
 
 test('[001-AC24] the message goes away when the internet returns', async ({ page, context }) => {
   const { setOnline } = await fakeServer(page, context);
-  await page.goto('/');
+  await page.goto('/reels');
   await setOnline(false);
   await expect(banner(page)).toBeVisible();
 
@@ -74,7 +74,7 @@ test('[001-AC25] a section that failed loads by itself when the internet returns
   const { server, setOnline } = await fakeServer(page, context);
   server.up = false;
   await page.clock.install();
-  await openAsking(page, '/');
+  await openAsking(page, '/reels');
   // the server may be asleep, so the section waits for it (003-AC14)
   await page.clock.fastForward(90_000);
   await expect(content(page).getByText(loadError)).toBeVisible();
@@ -83,5 +83,26 @@ test('[001-AC25] a section that failed loads by itself when the internet returns
   server.up = true;
   await setOnline(true);
 
-  await expect(content(page).getByText(emptyHome)).toBeVisible();
+  await expect(content(page).getByText(emptyReels)).toBeVisible();
+});
+
+test('[005-AC77] a change that is being sent when the internet disappears ends at once and is not sent again', async ({ page, context }) => {
+  let sent = 0;
+  await page.route('**/api/account', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.fallback();
+    // left without an answer
+    sent += 1;
+  });
+  await page.goto('/reels');
+  await expect(content(page).getByRole('link')).toBeVisible();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await expect.poll(() => sent).toBe(1);
+
+  await context.setOffline(true);
+
+  await expect(page.getByRole('alert').filter({ hasText: 'Connection lost' })).toBeVisible({ timeout: 3_000 });
+  await context.setOffline(false);
+  await page.waitForTimeout(1_000);
+  expect(sent).toBe(1);
 });

@@ -27,7 +27,7 @@ export function FormError({ error }: { error: unknown }) {
 
   return (
     <div role="alert" className="flex flex-col items-center gap-2 text-center text-sm text-danger">
-      <p>{t(text || 'error.send').replace('{minutes}', String(minutes))}</p>
+      <p>{t(text || 'error.send', { minutes })}</p>
       {/* submits the form again, with what is in the fields now */}
       {canRepeat && (
         <Button type="submit" variant="ghost" className="text-foreground">

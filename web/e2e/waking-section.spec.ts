@@ -4,7 +4,7 @@ import { openAsking, sleepingServer, wakingText, type Sleep } from './sleeping-s
 
 test.describe.configure({ mode: 'parallel' });
 
-const emptyHome = 'Posts from people you follow will appear here.';
+const emptyReels = 'Short videos will appear here.';
 const emptyExplore = 'New posts from public accounts will appear here.';
 const loadError = "Couldn't load. Check your connection and try again.";
 const seconds = 1000;
@@ -38,7 +38,7 @@ for (const [name, sleep] of [
 ] as [string, Sleep][]) {
   test(`[003-AC11] when the server ${name}, a section says that it is waking up, and the menu works`, async ({ page }) => {
     await sleepingServer(page, sleep);
-    await openAsking(page, '/');
+    await openAsking(page, '/reels');
     await expect(placeholder(page)).toBeVisible();
     await expect(waking(page)).toBeHidden();
 
@@ -53,14 +53,14 @@ for (const [name, sleep] of [
 
   test(`[003-AC13] when the server ${name} and then answers, the section appears without a reload`, async ({ page }) => {
     const server = await sleepingServer(page, sleep);
-    await openAsking(page, '/');
+    await openAsking(page, '/reels');
     await page.clock.fastForward(5 * seconds);
     await expect(waking(page)).toBeVisible();
     await mark(page);
 
     await server.wake();
 
-    await expect(content(page).getByText(emptyHome)).toBeVisible();
+    await expect(content(page).getByText(emptyReels)).toBeVisible();
     await expect(waking(page)).toBeHidden();
     expect(await notReloaded(page)).toBe(true);
   });
@@ -69,7 +69,7 @@ for (const [name, sleep] of [
 test('[003-AC13] an error of the server that woke up is shown', async ({ page }) => {
   await page.route('**/api/account', (route) => route.fulfill({ status: 503, json: { code: 'service_unavailable' } }));
   const server = await sleepingServer(page);
-  await openAsking(page, '/');
+  await openAsking(page, '/reels');
   await page.clock.fastForward(5 * seconds);
   await expect(waking(page)).toBeVisible();
 
@@ -94,7 +94,7 @@ test('[003-AC13] a session that ended leads to login after the server woke up', 
 for (const sleep of ['silence', 'refusal'] as const) {
   test(`[003-AC14] after 90 seconds (${sleep}) a section shows the error and «Try again»`, async ({ page }) => {
     await sleepingServer(page, sleep);
-    await openAsking(page, '/');
+    await openAsking(page, '/reels');
     await page.clock.fastForward(5 * seconds);
     await expect(waking(page)).toBeVisible();
 
@@ -112,7 +112,7 @@ for (const sleep of ['silence', 'refusal'] as const) {
 
 test('[003-AC14] a section opened during the wait has its own 90 seconds', async ({ page }) => {
   await sleepingServer(page, 'refusal');
-  await openAsking(page, '/');
+  await openAsking(page, '/reels');
   await expect(placeholder(page)).toBeVisible();
   await page.clock.fastForward(60 * seconds);
   await openExplore(page);
@@ -128,7 +128,7 @@ test('[003-AC14] a section opened during the wait has its own 90 seconds', async
 
 test('[003-AC15] «Try again» starts the wait anew', async ({ page }) => {
   const server = await sleepingServer(page);
-  await openAsking(page, '/');
+  await openAsking(page, '/reels');
   await expect(placeholder(page)).toBeVisible();
   await page.clock.fastForward(90 * seconds);
   await expect(failed(page)).toBeVisible();
@@ -143,7 +143,7 @@ test('[003-AC15] «Try again» starts the wait anew', async ({ page }) => {
   await expect(waking(page)).toBeVisible();
   await server.wake();
   await page.clock.fastForward(5 * seconds);
-  await expect(content(page).getByText(emptyHome)).toBeVisible();
+  await expect(content(page).getByText(emptyReels)).toBeVisible();
 });
 
 test('[003-AC20] [003-AC41] without internet «No internet» is said, and the section loads by itself when it returns', async ({ page, context }) => {
@@ -170,7 +170,7 @@ for (const [status, code] of [[503, 'service_unavailable'], [500, 'server_error'
   test(`[003-AC21] an error of the server itself (${status}) is shown at once`, async ({ page }) => {
     await page.route('**/api/account', (route) => route.fulfill({ status, json: { code } }));
 
-    await openAsking(page, '/');
+    await openAsking(page, '/reels');
 
     await expect(failed(page)).toBeVisible();
     await page.clock.fastForward(6 * seconds);

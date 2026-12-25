@@ -1,4 +1,5 @@
 import { expect, prefer, test, type Page } from './fixtures';
+import { fakeFeed, madeUpPost } from './posts';
 import { sections } from './sections';
 
 const original = /instagram/i;
@@ -30,6 +31,7 @@ test('[003-AC34] every section is called «Insta Clone» at any width', async ({
 for (const locale of ['en', 'ru']) {
   test(`[003-AC35] no section says the name of the original (${locale})`, async ({ page }) => {
     await prefer(page.request, { locale });
+    await fakeFeed(page, [madeUpPost(1)]);
 
     for (const path of [...sections.map((section) => section.path), '/no-such-page']) {
       await page.goto(path);

@@ -32,7 +32,7 @@ async function expectLabels(page: Page, shown: boolean) {
 
 // since 002 language and theme are in the menu «More»
 async function expectMoreAt(page: Page, edge: 'top' | 'bottom') {
-  const { y } = await box(page.getByRole('button', { name: 'More' }));
+  const { y } = await box(page.getByRole('button', { name: 'More', exact: true }));
   expect(edge === 'top' ? y < 80 : y > height - 120).toBe(true);
 }
 

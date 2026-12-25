@@ -1,0 +1,38 @@
+import type { Page } from '@playwright/test';
+import { onlyPostsOf, publish } from './posts';
+
+export const posts = (page: Page) => page.getByRole('main').getByRole('article');
+export const emptyFeed = (page: Page) => page.getByText(/Share the first one/);
+export const options = (page: Page) => page.getByRole('button', { name: 'Post options' });
+export const editWindow = (page: Page) => page.getByRole('dialog', { name: 'Edit caption' });
+export const field = (page: Page) => editWindow(page).getByRole('textbox', { name: 'Caption' });
+export const save = (page: Page) => editWindow(page).getByRole('button', { name: 'Save' });
+export const discard = (page: Page) => page.getByRole('alertdialog', { name: /^Discard changes\?/ });
+export const deleteQuestion = (page: Page) =>
+  page.getByRole('alertdialog', { name: "Delete post? It will disappear from the site. You can't restore it yet." });
+
+export type Place = 'feed' | 'page';
+export const places: Place[] = ['feed', 'page'];
+
+// One's own post, on Home or on its page.
+export async function openOwn(page: Page, author: string, place: Place = 'feed') {
+  const post = await publish(page.request, { caption: 'the old caption' });
+  await onlyPostsOf(page, author);
+  await page.goto(place === 'feed' ? '/' : `/p/${post.id}`);
+  await posts(page).first().waitFor();
+  return post;
+}
+
+export async function choose(page: Page, item: 'Edit caption' | 'Delete') {
+  await options(page).click();
+  await page.getByRole('menuitem', { name: item, exact: true }).click();
+}
+
+// how many requests change this post
+export function countChanges(page: Page, id: string) {
+  const sent: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith(`/api/posts/${id}`) && request.method() !== 'GET') sent.push(request.method());
+  });
+  return sent;
+}

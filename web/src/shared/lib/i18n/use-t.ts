@@ -3,7 +3,7 @@
 import { saveCookie } from '@/shared/lib/cookies';
 import { useAppDispatch, useAppSelector } from '@/shared/store/hooks';
 import { setLocale } from '@/shared/store/preferences-slice';
-import { dictionaries, type Locale, type TextKey } from '.';
+import { dictionaries, fill, type Locale, type TextKey } from '.';
 
 export function useLocale() {
   const locale = useAppSelector((state) => state.preferences.locale);
@@ -20,5 +20,5 @@ export function useLocale() {
 
 export function useT() {
   const locale = useAppSelector((state) => state.preferences.locale);
-  return (key: TextKey) => dictionaries[locale][key];
+  return (key: TextKey, values?: Record<string, unknown>) => fill(dictionaries[locale][key], values);
 }

@@ -18,6 +18,12 @@ enum Theme {
   device
 }
 
+enum Shape {
+  square
+  portrait
+  landscape
+}
+
 model Account {
   id           String    @id @default(uuid(7))
   email        String    @unique // lower case
@@ -31,6 +37,8 @@ model Account {
   sessions     Session[]
   following    Follow[]  @relation("follower")
   followers    Follow[]  @relation("followed")
+  posts        Post[]
+  photos       Photo[]
 }
 
 model Session {
@@ -41,6 +49,7 @@ model Session {
 
   @@index([accountId])
 }
+
 // one person follows another; new ones have larger ids
 model Follow {
   id         String  @id @default(uuid(7))
@@ -52,4 +61,38 @@ model Follow {
   @@unique([followerId, followedId])
   @@index([followerId, id])
   @@index([followedId, id])
+}
+
+model Post {
+  id        String    @id @default(uuid(7))
+  authorId  String
+  author    Account   @relation(fields: [authorId], references: [id])
+  requestId String // one sending makes one post, however often it is repeated (ADR-0013)
+  shape     Shape
+  caption   String
+  createdAt DateTime  @default(now())
+  deletedAt DateTime? // hidden, but kept for the archive
+  photos    Photo[]
+
+  @@unique([authorId, requestId])
+  @@index([createdAt, id])
+  @@index([authorId, createdAt])
+}
+
+model Photo {
+  id        String   @id @default(uuid(7))
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id])
+  shape     Shape
+  fileKey   String // up to 1080 px wide
+  smallKey  String // up to 480 px wide, for grids
+  ready     Boolean  @default(false) // both files are saved
+  createdAt DateTime @default(now())
+  postId    String?
+  post      Post?    @relation(fields: [postId], references: [id])
+  position  Int?
+
+  @@unique([postId, position])
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
 }

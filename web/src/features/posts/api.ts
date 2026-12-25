@@ -1,0 +1,90 @@
+import { baseApi } from '@/shared/api/base-api';
+import type { AppDispatch, RootState } from '@/shared/store/store';
+import type { Shape } from './rules';
+
+export type Post = {
+  id: string;
+  // username
+  author: string;
+  own: boolean;
+  shape: Shape;
+  caption: string;
+  createdAt: string;
+  // links that work for 15 minutes, in order
+  photos: string[];
+};
+
+type FeedPart = { posts: Post[]; next: string | null };
+
+type NewPost = Pick<Post, 'shape' | 'caption' | 'photos'> & { requestId: string };
+
+const postAddress = (id: string) => `posts/${encodeURIComponent(id)}`;
+
+export const postsApi = baseApi.injectEndpoints({
+  endpoints: (build) => ({
+    // the place where the next part starts comes with each part, `null` at the end
+    getFeed: build.infiniteQuery<FeedPart, void, string | null>({
+      infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
+      query: ({ pageParam }) => (pageParam ? `feed?after=${encodeURIComponent(pageParam)}` : 'feed'),
+    }),
+    getPost: build.query<Post, string>({ query: postAddress }),
+    // the same request for a photo whose link has expired: its failure must not touch the post on the screen
+    getNewLinks: build.query<string[], string>({ query: postAddress, transformResponse: (post: Post) => post.photos }),
+    sendPhoto: build.mutation<{ id: string }, { photo: Blob; shape: Shape }>({
+      query: ({ photo, shape }) => ({ url: `photos?shape=${shape}`, method: 'POST', body: photo, timeout: 60_000 }),
+    }),
+    // `photos` are the ids of sent photos; the same `requestId` never makes a second post (ADR-0013)
+    createPost: build.mutation<Post, NewPost>({ query: (body) => ({ url: 'posts', method: 'POST', body }) }),
+    updateCaption: build.mutation<Post, { id: string; caption: string }>({
+      query: ({ id, caption }) => ({ url: postAddress(id), method: 'PATCH', body: { caption } }),
+    }),
+    // a post that is already deleted is no error
+    deletePost: build.mutation<null, string>({ query: (id) => ({ url: postAddress(id), method: 'DELETE' }) }),
+  }),
+});
+
+export const {
+  useGetFeedInfiniteQuery,
+  useGetPostQuery,
+  useSendPhotoMutation,
+  useCreatePostMutation,
+  useUpdateCaptionMutation,
+  useDeletePostMutation,
+} = postsApi;
+
+// These change the posts shown on this tab without asking the server. A feature with a list of posts adds it here.
+
+const changeFeed = (change: (pages: FeedPart[]) => void) => (dispatch: AppDispatch) => {
+  const apply = () => dispatch(postsApi.util.updateQueryData('getFeed', undefined, ({ pages }) => change(pages)));
+  apply();
+  // a part of the feed that is on its way will come back with the old list
+  void dispatch(postsApi.util.getRunningQueryThunk('getFeed', undefined))?.then(apply);
+};
+
+const removeFrom = (pages: FeedPart[], id: string) => {
+  for (const part of pages) part.posts = part.posts.filter((post) => post.id !== id);
+};
+
+export const showNewPost = (post: Post) => (dispatch: AppDispatch, getState: () => RootState) => {
+  dispatch(
+    changeFeed((pages) => {
+      // a repeated sending gives a post that can already be there
+      removeFrom(pages, post.id);
+      pages[0]?.posts.unshift(post);
+    }),
+  );
+  // Home that could not be loaded has no list to put the post into: ask for it again (005-AC80)
+  if (!postsApi.endpoints.getFeed.select()(getState()).data) {
+    void dispatch(postsApi.endpoints.getFeed.initiate(undefined, { subscribe: false, forceRefetch: true }));
+  }
+};
+
+export const hidePost = (id: string) => changeFeed((pages) => removeFrom(pages, id));
+
+export const showCaption = (id: string, caption: string) => (dispatch: AppDispatch) => {
+  const change = (post?: Post) => {
+    if (post) post.caption = caption;
+  };
+  dispatch(changeFeed((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
+  dispatch(postsApi.util.updateQueryData('getPost', id, change));
+};

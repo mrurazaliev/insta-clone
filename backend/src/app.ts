@@ -7,8 +7,11 @@ import { requireAccount } from './middlewares/requireAccount.js';
 import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
+import feedRouter from './routes/feed.routes.js';
 import healthRouter from './routes/health.routes.js';
 import profileRouter from './routes/profile.routes.js';
+import photoRouter from './routes/photo.routes.js';
+import postRouter from './routes/post.routes.js';
 
 export function createApp() {
   const app = express();
@@ -29,7 +32,9 @@ export function createApp() {
   app.use('/api/health', healthRouter);
   app.use(limits.requestsPerAddress);
   app.use(sameSite);
-  // every body is JSON and at most 100 KB, whatever the request calls it
+  // the only body that is not JSON, so it stands before the parser and asks for login itself
+  app.use('/api/photos', requireAccount, limits.requestsPerAccount, photoRouter);
+  // every other body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
 
   app.use('/api/auth', openAuthRouter(limits));
@@ -38,9 +43,10 @@ export function createApp() {
   app.use(requireAccount);
   app.use(limits.requestsPerAccount);
   app.use('/api/auth', closedAuthRouter);
-
   app.use('/api/account', accountRouter);
   app.use('/api/profiles', profileRouter);
+  app.use('/api/feed', feedRouter);
+  app.use('/api/posts', postRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);

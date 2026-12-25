@@ -25,8 +25,8 @@ test('[002-AC48] scripts of the page cannot read the session', async ({ page, co
 });
 
 test('[002-AC32] a session that ended sends to login, then back to the wanted section', async ({ page, context, request, account }) => {
-  await page.goto('/');
-  await expect(content(page).getByText('Posts from people you follow')).toBeVisible();
+  await page.goto('/reels');
+  await expect(content(page).getByText('Short videos will appear here.')).toBeVisible();
   // the session ends somewhere else, the browser still has its cookie
   const { value } = (await context.cookies()).find((cookie) => cookie.name === 'session')!;
   await request.post(`${webUrl}/api/auth/logout`, { headers: { Cookie: `session=${value}` } });
