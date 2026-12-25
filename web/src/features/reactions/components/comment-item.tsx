@@ -18,7 +18,7 @@ export function CommentItem({ comment, onDelete }: { comment: Comment; onDelete:
   const date = new Date(createdAt);
 
   return (
-    <li className="flex items-start gap-3 py-2 pr-1 pl-3 text-sm">
+    <li className="flex scroll-mt-16 items-start gap-3 py-2 pr-1 pl-3 text-sm">
       {/* the name beside it is the same link */}
       <Link href={`/${author}`} prefetch={false} tabIndex={-1} aria-hidden className="shrink-0">
         <Avatar username={author} link={authorAvatar} className="size-8" />

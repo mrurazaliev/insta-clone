@@ -1,14 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { Comments } from '@/features/reactions/components/comments';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { buttonVariants } from '@/shared/ui/button';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
 import { useGetPostQuery } from '../api';
-import { PostCard } from './post-card';
+import { PostView } from './post-view';
 
 // The page of one post.
 export function PostScreen({ id }: { id: string }) {
@@ -29,9 +28,9 @@ export function PostScreen({ id }: { id: string }) {
   return (
     <LoadState request={request}>
       {(post) => (
-        <div className="md:py-6">
-          <PostCard post={post} near="seen" />
-          <Comments post={post} />
+        // on a phone the menu lies over the bottom of the page
+        <div className="[--below-field:3.5rem] [--height:calc(100dvh-3rem)] md:p-6">
+          <PostView post={post} />
         </div>
       )}
     </LoadState>

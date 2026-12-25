@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { showReactions, type Post } from '@/features/posts/api';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
 import { useWaking } from '@/shared/lib/use-waking';
+import { cn } from '@/shared/lib/utils';
 import { useAppDispatch } from '@/shared/store/hooks';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
@@ -19,8 +20,20 @@ import { DeleteComment } from './delete-comment';
 
 const isGone = (error: unknown) => errorData(error).code === 'not_found';
 
-// The comments under a post on its page: the field for a new one, then the list from new to old.
-export function Comments({ post: { id: postId, comments: known } }: { post: Post }) {
+type Props = {
+  post: Pick<Post, 'id' | 'comments'>;
+  // of the field for a new comment
+  field: RefObject<HTMLTextAreaElement | null>;
+  // stands before the comments and scrolls with them
+  caption?: React.ReactNode;
+  // the row of buttons: above the comments on a phone, between them and the field on a wider screen
+  actions?: React.ReactNode;
+  className?: string;
+};
+
+// The comments from new to old and the field for a new one. With a height of its own only the list scrolls;
+// without it the page scrolls and the field stays at the bottom of the screen.
+export function Comments({ post: { id: postId, comments: known }, field, caption, actions, className }: Props) {
   const t = useT();
   const dispatch = useAppDispatch();
   const request = useGetPostCommentsInfiniteQuery(postId);
@@ -49,49 +62,50 @@ export function Comments({ post: { id: postId, comments: known } }: { post: Post
     if (count !== undefined) dispatch(showReactions(postId, { comments: count }));
   }, [dispatch, postId, count]);
 
-  // the browser looked for this place before the post was loaded
   useEffect(() => {
-    if (window.location.hash !== `#${commentsId}`) return;
-    section.current?.scrollIntoView();
-    section.current?.focus({ preventScroll: true });
-  }, []);
+    if (window.location.hash === `#${commentsId}`) field.current?.focus();
+  }, [field]);
 
   return (
     <section
       ref={section}
-      id={commentsId}
       tabIndex={-1}
       aria-labelledby={`${commentsId}-title`}
-      className="mx-auto w-full max-w-[470px] border-t outline-none"
+      className={cn('flex min-h-0 flex-col outline-none', className)}
     >
-      <h2 id={`${commentsId}-title`} className="px-3 pt-3 text-sm font-semibold">
+      <h2 id={`${commentsId}-title`} className="sr-only">
         {t('comment.count', { n: count ?? known })}
       </h2>
+      {actions && <div className="shrink-0 md:order-1 md:border-t">{actions}</div>}
+      <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
+        {caption && <div className="px-3 pt-1 pb-3 text-sm md:pt-3">{caption}</div>}
+        {!data && isGone(error) ? (
+          <p className="px-3 py-10 text-center text-sm">{t('post.unavailable')}</p>
+        ) : (
+          // an error does not take away what is already shown
+          <LoadState request={{ ...request, isError: isError && !data }}>
+            {() => (
+              <>
+                {comments.length === 0 && !hasNextPage && <p className="px-3 py-10 text-center text-sm">{t('comment.none')}</p>}
+                <ul ref={list}>
+                  {comments.map((comment) => (
+                    <CommentItem key={comment.id} comment={comment} onDelete={() => setChosenId(comment.id)} />
+                  ))}
+                </ul>
+                <ListEnd request={request} />
+              </>
+            )}
+          </LoadState>
+        )}
+      </div>
       <CommentForm
         postId={postId}
+        field={field}
         onSent={(comment) => {
           dispatch(showNewComment(postId, comment));
           setSentId(comment.id);
         }}
       />
-      {!data && isGone(error) ? (
-        <p className="px-3 py-10 text-center text-sm">{t('post.unavailable')}</p>
-      ) : (
-        // an error does not take away what is already shown
-        <LoadState request={{ ...request, isError: isError && !data }}>
-          {() => (
-            <>
-              {comments.length === 0 && !hasNextPage && <p className="px-3 py-10 text-center text-sm">{t('comment.none')}</p>}
-              <ul ref={list}>
-                {comments.map((comment) => (
-                  <CommentItem key={comment.id} comment={comment} onDelete={() => setChosenId(comment.id)} />
-                ))}
-              </ul>
-              <ListEnd request={request} />
-            </>
-          )}
-        </LoadState>
-      )}
       {chosenId && (
         <DeleteComment
           postId={postId}
