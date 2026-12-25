@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Story } from '@/features/stories/api';
-import { reduceViewer, startViewing, stepOf, type Row, type ViewerState } from '@/features/stories/viewer/viewer-state';
+import { reduceViewer, startViewing, stepOf, watchedAuthors, type Row, type ViewerState } from '@/features/stories/viewer/viewer-state';
 
 const row: Row = { authors: ['anna', 'boris'], more: false };
 const link: Row = { authors: [], more: false };
@@ -89,4 +89,49 @@ it('[010-AC52] «Next» pressed twice does not jump over the author who loads', 
 
 it('[010-AC58] an author without anything to show', () => {
   expect(seen(came(startViewing('anna'), 'anna'), link)).toEqual({ kind: 'unavailable' });
+});
+
+const gone = (state: ViewerState, id: string) => reduceViewer(state, { type: 'gone', id });
+const shown = (state: ViewerState, id: string) => reduceViewer(state, { type: 'shown', id });
+
+it('[010-AC59] a Story that ended before it was reached is skipped', () => {
+  const state = shown(came(startViewing('anna'), 'anna', 'a1', 'a2', 'a3'), 'a1');
+
+  // while the one before it is open
+  expect(seen(gone(state, 'a2'))).toBe('a1');
+  expect(seen(next(gone(state, 'a2')))).toBe('a3');
+  // when it is opened itself, and when it was the last one
+  expect(seen(gone(next(state), 'a2'))).toBe('a3');
+  expect(seen(gone(next(next(state)), 'a3'))).toEqual({ kind: 'ask', author: 'boris' });
+});
+
+it('[010-AC59] a Story before the open one ends: the open one stays', () => {
+  const state = next(came(startViewing('anna'), 'anna', 'a1', 'a2'));
+
+  expect(seen(gone(state, 'a1'))).toBe('a2');
+});
+
+it('[010-AC59] nothing is left of the pressed author, but a later one is passed over', () => {
+  expect(seen(gone(came(startViewing('anna'), 'anna', 'a1'), 'a1'))).toEqual({ kind: 'unavailable' });
+
+  const state = came(ask(next(came(startViewing('me'), 'me', 'm1')), 'anna'), 'anna');
+  expect(seen(state)).toEqual({ kind: 'ask', author: 'boris' });
+});
+
+it('[010-AC61] a watched Story keeps its place when its link ends', () => {
+  const state = shown(came(startViewing('anna'), 'anna', 'a1', 'a2'), 'a1');
+
+  expect(seen(gone(state, 'a1'))).toBe('a1');
+});
+
+it('[010-AC3] an author is watched when each of their Stories was shown', () => {
+  let state = shown(came(startViewing('anna'), 'anna', 'a1', 'a2'), 'a1');
+  expect(watchedAuthors(state)).toEqual([]);
+  state = shown(next(state), 'a2');
+  expect(watchedAuthors(state)).toEqual(['anna']);
+
+  // the next one is on the way, then has nothing to show
+  state = ask(next(state), 'boris');
+  expect(watchedAuthors(state)).toEqual(['anna']);
+  expect(watchedAuthors(came(state, 'boris'))).toEqual(['anna', 'boris']);
 });
