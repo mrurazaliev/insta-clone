@@ -114,6 +114,7 @@ export function ReelsScreen() {
               <Arrow label={t('reel.previous')} icon={ChevronUp} disabled={current === 0} onClick={() => go(-1)} />
               <Arrow label={t('reel.next')} icon={ChevronDown} disabled={current >= posts.length - (hasEnd ? 0 : 1)} onClick={() => go(1)} />
             </div>
+            <CreateReelButton className="absolute top-3 right-3 z-3" />
             {discussed && (
               <Dialog title={t('reel.comments')} onClose={closeComments}>
                 <div className="min-h-0 flex-1 overflow-y-auto">

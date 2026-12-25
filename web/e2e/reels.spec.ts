@@ -191,6 +191,15 @@ test('[012-AC20] comments open above the video, and the same Reel stays after th
   expect(server.asked).toEqual(['']);
 });
 
+test('[012-AC1] a Reel is created from the section that already shows some', async ({ page }) => {
+  await open(page, 2);
+  await button(page, 'Create reel').click();
+  await expect(reelWindow(page)).toBeVisible();
+  await reelWindow(page).getByRole('button', { name: 'Close' }).click();
+  await expect(reelWindow(page)).toHaveCount(0);
+  await onScreen(page, 1);
+});
+
 test('[012-AC21] no Reels: the text of the section and «Create reel»', async ({ page }) => {
   await fakeReels(page);
   await page.goto('/reels');

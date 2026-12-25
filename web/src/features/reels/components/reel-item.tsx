@@ -56,7 +56,7 @@ export function ReelItem({ post, load, onScreen, onComments }: Props) {
         )}
         <div className="flex items-start justify-between">
           <PostActions post={post} onComments={onComments} />
-          <div className="flex h-10 items-center pr-1">
+          <div className="mt-1 flex h-10 items-center pr-1">
             <ReelSound post={post} />
           </div>
         </div>
