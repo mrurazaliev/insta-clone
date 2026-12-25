@@ -9,6 +9,10 @@ export type Post = {
   // a link like those of the photos
   authorAvatar: string | null;
   own: boolean;
+  likes: number;
+  // by the person who looks
+  liked: boolean;
+  comments: number;
   shape: Shape;
   caption: string;
   createdAt: string;
@@ -89,4 +93,15 @@ export const showCaption = (id: string, caption: string) => (dispatch: AppDispat
   };
   dispatch(changeFeed((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
   dispatch(postsApi.util.updateQueryData('getPost', id, change));
+};
+
+// The likes and the number of comments, as the server or the person has changed them (006-AC5).
+export const showReactions = (id: string, reactions: Partial<Pick<Post, 'likes' | 'liked' | 'comments'>>) => (dispatch: AppDispatch) => {
+  const change = (post?: Post) => void (post && Object.assign(post, reactions));
+  dispatch(changeFeed((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
+
+  const changePage = () => dispatch(postsApi.util.updateQueryData('getPost', id, change));
+  changePage();
+  // an answer that is on its way was read before the change
+  void dispatch(postsApi.util.getRunningQueryThunk('getPost', id))?.then(changePage);
 };
