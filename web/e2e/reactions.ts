@@ -42,22 +42,36 @@ export async function savedComments(request: APIRequestContext, post: string) {
 
 // Answers for the comments as the server does, with so many of them. The test can make it fail.
 export async function fakeComments(page: Page, total: number, text = 'comment') {
-  const server = { asked: [] as string[], fails: false };
-  const all = Array.from({ length: total }, (_, i) => ({
-    id: `comment-${i + 1}`,
-    author: i ? 'vera' : 'v'.repeat(30),
+  const made = (id: string, text: string, author = 'vera') => ({
+    id,
+    author,
     authorAvatar: null,
-    text: `${text} ${i + 1}`,
+    text,
     createdAt: new Date().toISOString(),
     mayDelete: true,
-  }));
+  });
+  const all = Array.from({ length: total }, (_, i) => made(`comment-${i + 1}`, `${text} ${i + 1}`, i ? 'vera' : 'v'.repeat(30)));
+  // new ones do not move the places of the old ones
+  const added: typeof all = [];
+  const server = {
+    asked: [] as string[],
+    fails: false,
+    count: total,
+    add: (text: string) => {
+      const comment = made(`added-${added.length + 1}`, text);
+      added.unshift(comment);
+      server.count += 1;
+      return comment;
+    },
+  };
   await page.route('**/api/posts/*/comments*', async (route: Route) => {
     if (route.request().method() !== 'GET') return serverError(route);
     const after = new URL(route.request().url()).searchParams.get('after') ?? '';
     server.asked.push(after);
     if (server.fails) return serverError(route);
     const end = Number(after) + 20;
-    await route.fulfill({ json: { count: total, comments: all.slice(Number(after), end), next: end < total ? String(end) : null } });
+    const comments = [...(after ? [] : added), ...all.slice(Number(after), end)];
+    await route.fulfill({ json: { count: server.count, comments, next: end < total ? String(end) : null } });
   });
   return server;
 }
