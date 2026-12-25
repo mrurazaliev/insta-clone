@@ -46,7 +46,7 @@ export function CommentItem({ postId, comment, isNew, onAnswer, onDelete, childr
 
   return (
     <li className="text-sm">
-      <div ref={row} className="flex scroll-mt-16 items-start gap-3 py-2 pr-1 pl-3">
+      <div ref={row} className="flex scroll-mt-16 scroll-mb-40 items-start gap-3 py-2 pr-1 pl-3">
         {/* the name beside it is the same link */}
         <Link href={`/${author}`} prefetch={false} tabIndex={-1} aria-hidden className="shrink-0">
           <Avatar username={author} link={authorAvatar} className="size-8" />

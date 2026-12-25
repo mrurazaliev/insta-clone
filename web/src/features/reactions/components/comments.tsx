@@ -33,7 +33,7 @@ type Props = {
 };
 
 // The comments from new to old and the field for a new one. With a height of its own only the list scrolls;
-// without it the page scrolls and the field stays at the bottom of the screen.
+// on a phone the page scrolls and the field lies over the bottom of the screen.
 export function Comments({ post: { id: postId, comments: known }, field, caption, actions, className }: Props) {
   const t = useT();
   const dispatch = useAppDispatch();
@@ -89,7 +89,7 @@ export function Comments({ post: { id: postId, comments: known }, field, caption
         {t('comment.count', { n: count ?? known })}
       </h2>
       {actions && <div className="shrink-0 md:order-1 md:border-t">{actions}</div>}
-      <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
+      <div className="pb-16 md:min-h-0 md:flex-1 md:overflow-y-auto md:pb-0">
         {caption && <div className="px-3 pt-1 pb-3 text-sm md:pt-3">{caption}</div>}
         {!data && isGone(error) ? (
           <p className="px-3 py-10 text-center text-sm">{t('post.unavailable')}</p>

@@ -79,7 +79,7 @@ test('[023-AC4] the name of the author and of a commenter leads to the profile, 
 
   await page.goBack();
   await expect(postWindow(page)).toBeVisible();
-  await postWindow(page).getByRole('heading', { level: 2 }).first().getByRole('link').click();
+  await postWindow(page).getByRole('article').getByRole('heading', { level: 2 }).first().getByRole('link').click();
   await expect(page).toHaveURL(`/${account!.username}`);
   await expect(postWindow(page)).toHaveCount(0);
 });
@@ -115,9 +115,13 @@ test('[023-AC17] Escape and a click beside ask about unsent text', async ({ page
   const question = page.getByRole('alertdialog', { name: /^Discard changes\?/ });
   await field(page).fill('not sent');
 
-  for (const [, close] of ways) {
+  for (const [name, close] of ways) {
     await close(page);
+    await expect(question, name).toBeVisible();
     await question.getByRole('button', { name: 'Cancel' }).click();
+    await expect(question).toHaveCount(0);
+    // the window hears clicks again a moment after the question has gone, sooner than a person can press
+    await page.waitForTimeout(100);
     await expect(field(page)).toHaveValue('not sent');
   }
   await page.keyboard.press('Escape');

@@ -87,8 +87,9 @@ test.describe('the list', () => {
     await comments(page).last().scrollIntoViewIfNeeded();
     await expect(comments(page)).toHaveCount(45);
     expect(server.asked).toEqual(['', '20', '20', '40']);
-    const texts = await comments(page).getByRole('paragraph').allInnerTexts();
-    expect(texts).toEqual(Array.from({ length: 45 }, (_, i) => `comment ${i + 1}`));
+    // the text goes on after the name in one line (023-AC9)
+    const texts = await comments(page).allInnerTexts();
+    expect(texts.map((text) => /comment \d+/.exec(text)?.[0])).toEqual(Array.from({ length: 45 }, (_, i) => `comment ${i + 1}`));
   });
 
   test('[006-AC11] HTML, scripts and links are plain text', async ({ page }) => {
@@ -280,7 +281,7 @@ test.describe('deleting', () => {
     await addComment(page.request, id, 'mine');
     await page.goto(`/p/${id}`);
     await expect(comments(page)).toHaveCount(2);
-    await expect(comments(page).filter({ hasText: 'foreign' }).getByRole('button')).toHaveCount(0);
+    await expect(comments(page).filter({ hasText: 'foreign' }).getByRole('button', { name: 'Delete comment' })).toHaveCount(0);
 
     await askToDelete(page, 'mine');
     await inQuestion(page, 'Cancel').click();

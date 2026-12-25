@@ -69,7 +69,7 @@ export function CommentForm({ postId, field, answered, onCancelAnswer, onSent }:
   };
 
   return (
-    <div className="sticky bottom-(--below-field,0px) flex shrink-0 flex-col gap-2 border-t bg-background px-3 py-2 md:static md:order-2">
+    <div className="fixed inset-x-0 bottom-(--below-field,0px) z-10 flex shrink-0 flex-col gap-2 border-t bg-background px-3 py-2 md:static md:order-2">
       {answered && (
         <div className="flex items-center justify-between gap-2 pl-2 text-sm text-muted-foreground">
           <span className="truncate">{t('comment.answering', { name: answered.author })}</span>
