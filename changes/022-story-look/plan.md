@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "022"
 spec: changes/022-story-look/spec.md
 created: 2026-12-26
