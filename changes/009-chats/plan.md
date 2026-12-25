@@ -16,7 +16,7 @@ Text first: after T6 two people can write to each other, and that part can be pu
 - D3 — A chat is one row for two people, with a unique pair of ids in a fixed order; two first messages at once find the same row. What differs for each of them, how far they have read, is in `ChatMember`.
 - D4 — Everything that changes a chat goes through one function, `inChat`: it locks the row of the chat, gives the next number and does the work in one transaction. Whoever needs the lock of the account takes it first; several chats are locked in the order of their ids. So two people cannot wait for each other.
 - D5 — Deleting empties the row of the message: text, post, Story, reactions. The row itself stays, because the other tab has to learn that the message is gone, and `requestId` must not make it again. The file is deleted at once, and what fails is taken by the hourly cleaning, as in 010.
-- D6 — A photo goes first and waits for its message, as in ADR-0013, in its own table `ChatPhoto`: `StoryFile` counts its own limit. Its width and height are saved, so that a loading photo does not move the messages. Its cleaning repeats that of `StoryFile`, so both use one function, `deleteUnused`. The one of posts joins it after 004, whose branch changes `photo.service.ts`.
+- D6 — A photo goes first and waits for its message, as in ADR-0013, in its own table `ChatPhoto`: `StoryFile` counts its own limit. Its width and height are saved, so that a loading photo does not move the messages. Its cleaning repeats that of `StoryFile`, so both use one function, `deleteUnused`. The one of posts joins it in T12, after 004, whose branch changes `photo.service.ts`.
 - D7 — Links to files come with the message. One that has expired is renewed by `GET /api/messages/:id`, once.
 - D8 — Whether a post or a Story may be seen is decided when the chat is read, by the rules that already exist: `available` in `post.service.ts`, `available` and `unseen` in `story.service.ts`. The chat keeps only the id, so 008 needs no changes here.
 - D9 — A Story is opened from a chat by `GET /api/messages/:id/story`, which gives the Story together with its links. `GET /api/stories/:id/links` stays closed for watched Stories, so the exception for those who are mentioned exists in one place.
@@ -157,7 +157,7 @@ web/src/
 | Tasks | Wait for |
 |---|---|
 | T1–T11, T13 | nothing outside this branch |
-| T12 | the merge of 004: it changes `post.service.ts` (its `available` is exported) and `web/src/features/posts/components/post-card.tsx` |
+| T12 | the merge of 004: it changes `post.service.ts` (its `available` is exported), `photo.service.ts` and `web/src/features/posts/components/post-card.tsx` |
 | T14 | the viewer of 010: its T14, T15 and T19 finished and merged; and T13 |
 | T15 | the merge of 004. Without it the feature is not finished (009-AC1) |
 | T16 | all the others |
@@ -181,7 +181,7 @@ Photos, reactions, deleting, «Seen»:
 - [ ] T11 — Site: the word «Seen» under the last of one's own messages that was read · AC: 009-AC39 · files: web/src/features/chats/chat/messages.tsx, web/e2e/chat-seen.spec.ts
 
 Posts and Stories in a chat:
-- [ ] T12 — A post in a chat, server and site: the window with chats and a search, the post in the chat, a post that is gone · AC: 009-AC52, 009-AC53, 009-AC54, 009-AC55, 009-AC64 · files: backend/src/middlewares/errors.ts, backend/src/services/post.service.ts, backend/src/services/message.service.ts, backend/src/validation/chat.schema.ts, backend/test/postInChat.test.ts, web/src/shared/lib/between-features.tsx, web/src/app/(main)/layout.tsx, web/src/features/posts/components/post-card.tsx, web/src/features/chats/send/send-post-window.tsx, web/src/features/chats/chat/post-in-chat.tsx, web/e2e/chat-post.spec.ts
+- [ ] T12 — A post in a chat, server and site: the window with chats and a search, the post in the chat, a post that is gone; the cleaning of post photos joins `deleteUnused` · AC: 009-AC52, 009-AC53, 009-AC54, 009-AC55, 009-AC64 · files: backend/src/middlewares/errors.ts, backend/src/services/post.service.ts, backend/src/services/photo.service.ts, backend/src/services/message.service.ts, backend/src/validation/chat.schema.ts, backend/test/postInChat.test.ts, web/src/shared/lib/between-features.tsx, web/src/app/(main)/layout.tsx, web/src/features/posts/components/post-card.tsx, web/src/features/chats/send/send-post-window.tsx, web/src/features/chats/chat/post-in-chat.tsx, web/e2e/chat-post.spec.ts
 - [ ] T13 — Server: `attachment_gone`; a text about a Story, a message for everyone who is mentioned, opening a Story from a message · AC: 009-AC57, 009-AC59, 009-AC60, 009-AC61, 009-AC62, 009-AC63, 009-AC65, 009-AC67 · files: backend/src/middlewares/errors.ts, backend/src/services/story.service.ts, backend/src/services/storyMessage.service.ts, backend/src/services/message.service.ts, backend/src/routes/message.routes.ts, backend/src/controllers/message.controller.ts, backend/test/storyInChat.test.ts
 - [ ] T14 — Site: the field in the viewer, a Story in a chat, the viewer with one Story · AC: 009-AC56, 009-AC57, 009-AC58, 009-AC60, 009-AC61, 009-AC62, 009-AC65, 009-AC66, 009-AC67 · files: web/src/shared/lib/between-features.tsx, web/src/app/(main)/layout.tsx, web/src/features/stories/viewer/viewer.tsx, web/src/features/stories/viewer/viewer-provider.tsx, web/src/features/stories/viewer/viewer-state.ts, web/src/features/stories/viewer/story-media.tsx, web/src/features/stories/viewer/use-progress.ts, web/src/features/chats/send/story-message-form.tsx, web/src/features/chats/chat/story-in-chat.tsx, web/e2e/chat-story.spec.ts
 
@@ -268,7 +268,7 @@ The end:
 - Time: the deadline is the evening of 26 December, and this is as big as 010. The order of the tasks is the order of worth; T1–T6 are a chat that can be published. What is not ready moves to the next release by a decision of the author.
 - Every page now asks a question every 3 seconds. Tests of 002–010 that count requests or keep the server silent can turn red. T3 runs the whole browser suite.
 - 010 is still being built in the same files of the viewer. T14 waits for it.
-- 004 changes the same texts, posts, `app.ts` and `schema.prisma`. The migrations of both only add, but they must be applied again on a clean database after the merge.
+- T1 (`schema.prisma`, `app.ts`) and T3 (`en.ts`, `ru.ts`) will meet the changes of 004 in the merge, so what they add stands in separate blocks. The migrations of both only add, but they must be applied again on a clean database after the merge.
 - A visible tab does not let the free server and the database sleep. Their hours are checked after publishing; the interval is one number.
 - Publishing a Story with ten mentions writes up to ten chats in one transaction. T13 measures it; the limit of the transaction is 8 seconds.
 - `check.mjs analyze` says that R-087, R-093, R-098, R-112, R-113 and R-114 are not in `tz/TZ.md`. They stand in the approved CR-001, CR-003 and CR-008, which the script does not read, as with 001–010. It reports nothing else.
