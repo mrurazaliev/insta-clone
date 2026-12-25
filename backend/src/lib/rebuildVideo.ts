@@ -105,10 +105,14 @@ async function copySound(track: InputAudioTrack, to: EncodedAudioPacketSource) {
 }
 
 function checkSizes(sizes: Size[], turned: boolean) {
-  // the limit is for the picture as it is shown, not for the 16 px blocks a decoder unpacks
+  // shown size is 720 × 1280; a decoder may unpack one extra 16 px block, not a huge frame
   for (const size of sizes) {
-    const [width, height] = turned ? [size.height, size.width] : [size.width, size.height];
-    if (width > maxWidth || height > maxHeight) throw new VideoRejected('size');
+    const [width, height, unpackedWidth, unpackedHeight] = turned
+      ? [size.height, size.width, size.unpackedHeight, size.unpackedWidth]
+      : [size.width, size.height, size.unpackedWidth, size.unpackedHeight];
+    if (width > maxWidth || height > maxHeight || unpackedWidth > maxWidth + 16 || unpackedHeight > maxHeight + 16) {
+      throw new VideoRejected('size');
+    }
   }
 }
 
@@ -172,19 +176,12 @@ function soundExtensionEnd(description: Uint8Array, start: number) {
     }
     return value;
   };
-  while (description.length * 8 - at > 15) {
-    const from = at;
-    if (bits(11) !== 0x2b7) {
-      at = from + 1;
-      continue;
-    }
-    if (soundObjectType(bits) === 5 && bits(1)) {
-      soundSampleRate(bits);
-      if (description.length * 8 - at > 11 && bits(11) === 0x548) bits(1);
-    }
-    return at;
+  if (description.length * 8 - at <= 15 || bits(11) !== 0x2b7) return start;
+  if (soundObjectType(bits) === 5 && bits(1)) {
+    soundSampleRate(bits);
+    if (description.length * 8 - at > 11 && bits(11) === 0x548) bits(1);
   }
-  return start;
+  return at;
 }
 
 function readSoundBits(piece: Uint8Array, start = 0) {
