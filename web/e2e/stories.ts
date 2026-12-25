@@ -1,8 +1,9 @@
-import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Locator, type Page, type PlaywrightWorkerArgs } from '@playwright/test';
 import { colourAt } from './colours';
 import type { Picture } from './create-window';
-import { webUrl } from './fixtures';
-import { png } from './pictures';
+import { createAccount, filesUrl, visitorAddress, webUrl } from './fixtures';
+import { blue, png } from './pictures';
+import { fakeFeed } from './posts';
 
 type Options = { photo?: Buffer; color?: string; mentions?: { username: string; x: number; y: number }[] };
 
@@ -15,6 +16,15 @@ export async function publishStory(request: APIRequestContext, { photo = png(90,
   const res = await request.post(`${webUrl}/api/stories`, { data: { requestId: crypto.randomUUID(), file, color, mentions } });
   if (res.status() !== 201) throw new Error(`a Story was answered ${res.status()}`);
   return (await res.json()) as { id: string };
+}
+
+// Another person who has published Stories of these colours, from old to new.
+export async function newAuthor(playwright: PlaywrightWorkerArgs['playwright'], colours: Parameters<typeof png>[2] = [[blue]]) {
+  const request = await playwright.request.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': visitorAddress() } });
+  const { username } = await createAccount(request);
+  const stories = [];
+  for (const row of colours) stories.push(await publishStory(request, { photo: png(90, 160, [row]) }));
+  return { request, username, stories };
 }
 
 // The row of circles on Home and what stands in it.
@@ -94,4 +104,82 @@ export async function openSavedPhoto(page: Page, id: string) {
   await tab.setContent(`<img src="data:image/jpeg;base64,${photo.toString('base64')}">`);
   await expect.poll(() => tab.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   return tab.locator('img');
+}
+
+// The viewer, whoever's Stories it shows, and what stands in it.
+export const viewer = (page: Page) => page.getByRole('dialog', { name: /'s stories$/ });
+export const inViewer = (page: Page, name: string) => viewer(page).getByRole('button', { name, exact: true });
+export const openPhoto = (page: Page) => viewer(page).getByRole('img');
+// how much of each bar is filled, from 0 to 1
+export const bars = (page: Page) =>
+  viewer(page)
+    .locator('[data-bar]')
+    .evaluateAll((all) => all.map((bar) => bar.firstElementChild!.getBoundingClientRect().width / bar.getBoundingClientRect().width));
+
+// Answers as the server and the storage do for the row, the Stories of these authors and their files.
+// `boris: 2` gives Boris the Stories boris-1 and boris-2, from old to new. The test can change the answers.
+export async function fakeStories(page: Page, counts: Record<string, number>, own?: string) {
+  // posts of other tests would ask the storage for their photos
+  await fakeFeed(page, []);
+  const row = await fakeTray(page, Object.keys(counts).filter((name) => name !== own), own !== undefined);
+  const stories = Object.fromEntries(
+    Object.entries(counts).map(([author, count]) => [author, Array.from({ length: count }, (_, i) => madeUpStory(`${author}-${i + 1}`))]),
+  );
+  const server = {
+    row,
+    stories,
+    // the authors, links and files the page has asked for, in order
+    authors: [] as string[],
+    links: [] as string[],
+    files: [] as string[],
+    // the Stories it has reported as seen, and those that ended meanwhile
+    views: [] as string[],
+    gone: [] as string[],
+    viewsFail: false,
+  };
+
+  await page.route('**/api/stories?author=*', async (route) => {
+    const author = new URL(route.request().url()).searchParams.get('author')!;
+    server.authors.push(author);
+    const found = server.stories[author] ?? [];
+    if (found.length === 0) return route.fulfill({ status: 404, json: { code: 'not_found' } });
+    await route.fulfill({ json: { author, own: author === own, stories: found } });
+  });
+  await page.route('**/api/stories/*/links', async (route) => {
+    const id = new URL(route.request().url()).pathname.split('/')[3]!;
+    server.links.push(id);
+    // a watched Story gets no new link, only its author does
+    const isWatched = server.views.includes(id) && !own;
+    if (isWatched || server.gone.includes(id)) return route.fulfill({ status: 404, json: { code: 'not_found' } });
+    await route.fulfill({ json: { file: `${filesUrl}/files/${id}`, cover: null } });
+  });
+  await page.route('**/api/stories/*/view', async (route) => {
+    server.views.push(new URL(route.request().url()).pathname.split('/')[3]!);
+    await route.fulfill(server.viewsFail ? { status: 500, json: { code: 'server_error' } } : { status: 204 });
+  });
+  await page.route(`${filesUrl}/**`, async (route) => {
+    server.files.push(new URL(route.request().url()).pathname.replace('/files/', ''));
+    await route.fulfill({ contentType: 'image/png', body: png(9, 16) });
+  });
+
+  return server;
+}
+
+const madeUpStory = (id: string) => ({
+  id,
+  kind: 'photo',
+  color: '#102030',
+  createdAt: new Date(Date.now() - 3 * 60 * 60_000).toISOString(),
+  mentions: [],
+  liked: false,
+  comments: 0,
+});
+
+// the Story of `fakeStories` that is seen now, its file has loaded
+export const expectOpen = (page: Page, id: string) => expect(openPhoto(page)).toHaveAttribute('src', `${filesUrl}/files/${id}`);
+
+export async function openFromRow(page: Page, author: string) {
+  await page.goto('/');
+  await authors(page).and(page.getByRole('button', { name: `${author}'s stories` })).click();
+  await viewer(page).waitFor();
 }

@@ -1,0 +1,227 @@
+'use client';
+
+import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
+import { Dialog as Primitive } from 'radix-ui';
+import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState } from 'react';
+import { errorData } from '@/shared/api/api-error';
+import { OfflineBanner } from '@/shared/layout/offline-banner';
+import { useLocale, useT } from '@/shared/lib/i18n/use-t';
+import { timeAgo } from '@/shared/lib/time-ago';
+import { cn } from '@/shared/lib/utils';
+import { Button, buttonVariants } from '@/shared/ui/button';
+import { LoadState } from '@/shared/ui/load-state';
+import { Message } from '@/shared/ui/message';
+import { useReturnFocus } from '@/shared/ui/use-return-focus';
+import { authorsIn, useGetStoriesQuery, useGetTrayInfiniteQuery, type Links } from '../api';
+import { StoryFrame } from '../story-frame';
+import { Bars } from './bars';
+import { StoryMedia } from './story-media';
+import { useTabHidden } from './use-progress';
+import { nextAuthor, reduceViewer, startViewing, stepOf } from './viewer-state';
+
+type Direction = 'next' | 'previous';
+
+type Props = {
+  author: string;
+  // the next authors of the row follow this one
+  fromRow?: boolean;
+  // it was opened by a link: there is no page behind it to go back to
+  isPage?: boolean;
+  onClose: () => void;
+};
+
+// The screen where Stories are watched, open while it is rendered.
+export function Viewer({ author, fromRow = false, isPage = false, onClose }: Props) {
+  const t = useT();
+  const focus = useReturnFocus();
+  const { state, step, dispatch, request } = useViewing(author, fromRow);
+  const [held, setHeld] = useState(false);
+  const [paused, setPaused] = useState(false);
+  // the Story whose file has loaded and is on the screen
+  const [readyId, setReadyId] = useState<string>();
+  const tabHidden = useTabHidden();
+
+  const { items, open, turn, asked } = state;
+  const item = step.kind === 'story' ? step.item : undefined;
+  const ofAuthor = items.filter((other) => other.author === item?.author);
+  // the reasons to stand still (plan 010, D7)
+  const running = item?.story.id === readyId && !held && !paused && !tabHidden;
+
+  const isOver = step.kind === 'end';
+  const close = useEffectEvent(onClose);
+  useEffect(() => {
+    if (isOver) close();
+  }, [isOver]);
+
+  const go = (direction: Direction) => {
+    setHeld(false);
+    dispatch({ type: direction });
+  };
+  const onLinks = useCallback((id: string, links: Links) => dispatch({ type: 'links', id, links }), [dispatch]);
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'ArrowLeft') go('previous');
+    else if (event.key === 'ArrowRight') go('next');
+    else return;
+    event.preventDefault();
+  };
+
+  return (
+    <Primitive.Root open onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <Primitive.Portal>
+        <Primitive.Overlay className="fixed inset-0 z-40 bg-background" />
+        <Primitive.Content
+          aria-describedby={undefined}
+          {...focus}
+          onKeyDown={onKeyDown}
+          className="fixed inset-0 z-50 flex justify-center bg-background text-foreground outline-none"
+        >
+          <Primitive.Title className="sr-only">{t('tray.author', { username: item?.author ?? asked })}</Primitive.Title>
+          {/* as wide as the frame can be, so that all of it is seen with what stands above and below it */}
+          <div className="flex w-[min(100vw,calc((100dvh-8rem)*9/16))] flex-col md:w-[min(calc(100vw-8rem),calc((100dvh-8rem)*9/16))]">
+            <header className="flex h-16 shrink-0 flex-col justify-end px-1">
+              {item && (
+                <Bars
+                  total={ofAuthor.length}
+                  open={ofAuthor.indexOf(item)}
+                  turn={`${item.story.id}-${turn}`}
+                  running={running}
+                  onEnd={() => go('next')}
+                />
+              )}
+              <div className="flex h-14 items-center gap-2 pl-2 text-sm">
+                {item && (
+                  <>
+                    <span className="truncate font-semibold">{item.author}</span>
+                    <StoryTime key={item.story.id} createdAt={item.story.createdAt} />
+                  </>
+                )}
+                <div className="ml-auto flex shrink-0">
+                  {items.length > 0 && (
+                    <IconButton label={t(paused ? 'story.play' : 'story.pause')} onClick={() => setPaused(!paused)}>
+                      {paused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
+                    </IconButton>
+                  )}
+                  <IconButton label={t('action.close')} onClick={onClose}>
+                    <X aria-hidden className="size-5" />
+                  </IconButton>
+                </div>
+              </div>
+            </header>
+
+            <div className="relative">
+              {item ? (
+                <StoryFrame color={item.story.color} className="md:rounded-lg">
+                  {/* the next one of the same author loads behind the open one (010-AC62) */}
+                  {items.slice(open, open + 2).map((near) => (
+                    <StoryMedia key={near.story.id} item={near} open={near === item} onLinks={onLinks} onReady={setReadyId} />
+                  ))}
+                  <PressArea onHold={setHeld} onPress={go} />
+                </StoryFrame>
+              ) : step.kind === 'unavailable' ? (
+                <Message text={t('story.unavailable')}>
+                  {isPage && <Button onClick={onClose}>{t('action.home')}</Button>}
+                </Message>
+              ) : (
+                <LoadState request={request}>{() => null}</LoadState>
+              )}
+              {items.length > 0 && (
+                <>
+                  <SideButton label={t('story.previous')} onClick={() => go('previous')} className="left-2 md:-left-12">
+                    <ChevronLeft aria-hidden className="size-5" />
+                  </SideButton>
+                  <SideButton label={t('story.next')} onClick={() => go('next')} className="right-2 md:-right-12">
+                    <ChevronRight aria-hidden className="size-5" />
+                  </SideButton>
+                </>
+              )}
+            </div>
+          </div>
+          {/* the one of the page is behind the viewer */}
+          <OfflineBanner />
+        </Primitive.Content>
+      </Primitive.Portal>
+    </Primitive.Root>
+  );
+}
+
+// Which Story is open, and the requests for what comes after it.
+function useViewing(author: string, fromRow: boolean) {
+  const [state, dispatch] = useReducer(reduceViewer, author, startViewing);
+  const { asked, answered } = state;
+
+  // the row is read as it is: asked for again, it would change under the hand
+  const tray = useGetTrayInfiniteQuery(undefined, { skip: !fromRow, refetchOnMountOrArgChange: false, refetchOnReconnect: false });
+  const { data, hasNextPage, isFetching, isError, fetchNextPage } = tray;
+  const row = useMemo(() => ({ authors: authorsIn(data?.pages ?? []), more: hasNextPage }), [data, hasNextPage]);
+  const wantsMore = hasNextPage && !nextAuthor(row, asked) && !isFetching && !isError;
+  useEffect(() => {
+    if (wantsMore) void fetchNextPage();
+  }, [wantsMore, fetchNextPage]);
+
+  const stories = useGetStoriesQuery(asked, { skip: answered });
+  const came = stories.currentData;
+  if (!answered && came) dispatch({ type: 'came', ...came });
+  // nobody has this name, or there is nothing to show: the server does not say which (010-AC58)
+  else if (!answered && errorData(stories.error).code === 'not_found') dispatch({ type: 'came', author: asked, own: false, stories: [] });
+
+  const step = stepOf(state, row);
+  if (step.kind === 'ask') dispatch({ type: 'ask', author: step.author });
+
+  const request = step.kind === 'row' ? { ...tray, data: undefined, refetch: fetchNextPage } : stories;
+  return { state, step, dispatch, request };
+}
+
+function StoryTime({ createdAt }: { createdAt: string }) {
+  const [locale] = useLocale();
+  // a Story is on the screen for seconds
+  const [now] = useState(() => new Date());
+  const date = new Date(createdAt);
+
+  return (
+    <time dateTime={createdAt} title={date.toLocaleString(locale)} className="shrink-0 text-muted-foreground">
+      {timeAgo(date, now, locale)}
+    </time>
+  );
+}
+
+// a longer press holds the Story and does not turn over
+const shortPress = 300;
+
+// The whole frame: a press on its left part leads back, on its right part on.
+function PressArea({ onHold, onPress }: { onHold: (held: boolean) => void; onPress: (direction: Direction) => void }) {
+  const pressedAt = useRef(0);
+
+  const onPointerUp = (event: React.PointerEvent) => {
+    onHold(false);
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    if (event.timeStamp - pressedAt.current < shortPress) onPress(event.clientX < left + width / 2 ? 'previous' : 'next');
+  };
+
+  return (
+    <div
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        pressedAt.current = event.timeStamp;
+        onHold(true);
+      }}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => onHold(false)}
+      // a long touch would open the menu of the browser
+      onContextMenu={(event) => event.preventDefault()}
+      className="absolute inset-0 touch-manipulation select-none"
+    />
+  );
+}
+
+type IconButtonProps = { label: string; onClick: () => void; children: React.ReactNode; className?: string };
+
+const IconButton = ({ label, className, ...props }: IconButtonProps) => (
+  <button type="button" aria-label={label} title={label} className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), className)} {...props} />
+);
+
+// over the frame on a phone, beside it where there is room
+const SideButton = ({ className, ...props }: IconButtonProps) => (
+  <IconButton className={cn('absolute top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/60 text-white hover:bg-black/80', className)} {...props} />
+);
