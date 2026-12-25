@@ -10,7 +10,7 @@
 - Миграция `20261224193000_posts` только добавляет таблицы.
 
 ## Критерии
-Доказательства по каждому критерию (тесты и снимки): [evidence.md](changes/005-posts-and-feed/evidence/evidence.md).
+Доказательства по каждому критерию (тесты и снимки): [evidence.md](https://github.com/mrurazaliev/insta-clone/blob/91c6909/changes/005-posts-and-feed/evidence.md), все снимки — [в папке evidence](https://github.com/mrurazaliev/insta-clone/tree/91c6909/changes/005-posts-and-feed/evidence).
 
 | AC | Статус |
 |---|---|
