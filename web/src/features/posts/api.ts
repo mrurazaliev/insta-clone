@@ -6,6 +6,8 @@ export type Post = {
   id: string;
   // username
   author: string;
+  // a link like those of the photos
+  authorAvatar: string | null;
   own: boolean;
   shape: Shape;
   caption: string;

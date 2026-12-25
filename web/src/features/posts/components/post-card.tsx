@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { Avatar } from '@/features/profile/components/avatar';
 import { useLocale } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import type { Post } from '../api';
@@ -14,7 +15,12 @@ export function PostCard({ post, near, folded }: { post: Post; near: Near; folde
   return (
     <article className="mx-auto w-full max-w-[470px]">
       <header className="flex h-12 items-center justify-between gap-2 pr-1 pl-3">
-        <h2 className="truncate text-sm font-semibold">{post.author}</h2>
+        <h2 className="min-w-0 text-sm font-semibold">
+          <Link href={`/${post.author}`} prefetch={false} className="flex items-center gap-2 rounded-sm hover:underline">
+            <Avatar username={post.author} link={post.authorAvatar} className="size-8" />
+            <span className="truncate">{post.author}</span>
+          </Link>
+        </h2>
         {post.own && <PostOptions post={post} />}
       </header>
       <PhotoCarousel post={post} near={near} />
