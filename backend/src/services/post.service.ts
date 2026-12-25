@@ -2,18 +2,16 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
-import { isPostId, type NewPost, type PlaceInFeed, type PlaceInGrid } from '../validation/post.schema.js';
+import { isPostId, type NewPost, type PlaceInFeed, type PlaceOnHome } from '../validation/post.schema.js';
 import { fileLink } from './file.service.js';
 
 const postsPerHour = 20;
 const hour = 60 * 60_000;
-
 const postsInPart = 10;
 const postsInGrid = 12;
 
 // Which posts a person may see: the only place that decides it. Closed accounts (008) will add their rule here.
 export const available = { deletedAt: null } satisfies Prisma.PostWhereInput;
-
 
 const postFields = {
   id: true,
@@ -68,11 +66,11 @@ export async function createPost(authorId: string, { requestId, photos, ...data 
   return { post: await toPost(saved, authorId), isNew };
 }
 
-// Posts go from the newest to the oldest. The next part starts after the last post that was shown,
+// Posts from the newest to the oldest. The next part starts after the last post that was shown,
 // so posts that appear or disappear meanwhile change nothing in it.
 const newestFirst = [{ createdAt: 'desc' }, { id: 'desc' }] satisfies Prisma.PostOrderByWithRelationInput[];
 
-const olderThan = (after: PlaceInGrid): Prisma.PostWhereInput =>
+const olderThan = (after: PlaceInFeed): Prisma.PostWhereInput =>
   after ? { OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }] } : {};
 
 // `found` has one post more than a part when there is a next one
@@ -83,11 +81,11 @@ function cutPart<T extends { id: string; createdAt: Date }>(found: T[], size: nu
 }
 
 // First the posts of people the viewer follows and the viewer's own, then the rest (004-AC24).
-export async function readFeed(viewerId: string, after: PlaceInFeed) {
+export async function readFeed(viewerId: string, after: PlaceOnHome) {
   const mine: Prisma.PostWhereInput = {
     author: { OR: [{ id: viewerId }, { followers: { some: { followerId: viewerId } } }] },
   };
-  const readGroup = (where: Prisma.PostWhereInput, from: PlaceInGrid, take: number) =>
+  const readGroup = (where: Prisma.PostWhereInput, from: PlaceInFeed, take: number) =>
     prisma.post.findMany({ where: { AND: [available, where, olderThan(from)] }, select: postFields, orderBy: newestFirst, take });
 
   // one more, to know whether there is a next part
@@ -105,7 +103,7 @@ export async function readFeed(viewerId: string, after: PlaceInFeed) {
 }
 
 // The posts of one person for the grid of the profile: the small first photo and how many there are.
-export async function readGrid(username: string, after: PlaceInGrid) {
+export async function readGrid(username: string, after: PlaceInFeed) {
   const found = await prisma.post.findMany({
     where: { AND: [available, olderThan(after), { author: { username } }] },
     select: {

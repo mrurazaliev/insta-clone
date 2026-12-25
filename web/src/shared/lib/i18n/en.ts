@@ -68,6 +68,13 @@ export const en = {
   'error.nameLong': 'No more than 64 characters',
   'error.bioLong': 'No more than 150 characters',
   'action.save': 'Save',
+  'profile.followers': 'Followers',
+  'profile.following': 'Following',
+  'profile.follow': 'Follow',
+  'profile.unfollow': 'Unfollow',
+  'profile.empty': 'No posts yet',
+  'profile.noFollowers': 'No followers yet',
+  'profile.noFollowing': 'Not following anyone yet',
   'create.heading': 'Create new',
   'create.item': 'Post',
   'create.open': 'Create post',
@@ -115,13 +122,6 @@ export const en = {
   'time.minutes': '{n}m',
   'time.hours': '{n}h',
   'time.days': '{n}d',
-    'profile.followers': 'Followers',
-  'profile.following': 'Following',
-  'profile.follow': 'Follow',
-  'profile.unfollow': 'Unfollow',
-  'profile.empty': 'No posts yet',
-    'profile.noFollowers': 'No followers yet',
-  'profile.noFollowing': 'Not following anyone yet',
 };
 
 export type TextKey = keyof typeof en;

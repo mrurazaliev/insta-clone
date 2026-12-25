@@ -54,7 +54,7 @@ export const feedSchema = z.object({
     .optional(),
 });
 
-export type PlaceInGrid = z.infer<typeof gridSchema>['after'];
-export type PlaceInFeed = z.infer<typeof feedSchema>['after'];
+export type PlaceInFeed = z.infer<typeof gridSchema>['after'];
+export type PlaceOnHome = z.infer<typeof feedSchema>['after'];
 
 export const isPostId = (id: string) => z.uuid().safeParse(id).success;
