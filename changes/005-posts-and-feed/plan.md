@@ -164,7 +164,7 @@ Site, creating:
 
 Site, one's own post:
 - [x] T15 — «…», editing the caption, deleting, with every error and a sleeping server · AC: 005-AC56, 005-AC57, 005-AC58, 005-AC59, 005-AC60, 005-AC61, 005-AC63, 005-AC64, 005-AC70, 005-AC72, 005-AC73, 005-AC76, 005-AC77, 005-AC85 · files: web/src/features/posts/api.ts, web/src/features/posts/components/post-options.tsx, web/src/features/posts/components/edit-caption.tsx, web/src/features/posts/components/delete-post.tsx, web/src/features/posts/components/post-card.tsx, web/e2e/edit-post.spec.ts, web/e2e/delete-post.spec.ts, web/e2e/waking-post.spec.ts
-- [ ] T16 — The whole feature together: every width, both themes and languages, the keyboard; README; a walk by hand · AC: 005-AC68, 005-AC69, 005-AC70 · files: web/e2e/sweep.spec.ts, web/e2e/post-keyboard.spec.ts, README.md, changes/005-posts-and-feed/evidence.md
+- [x] T16 — The whole feature together: every width, both themes and languages, the keyboard; README; a walk by hand · AC: 005-AC68, 005-AC69, 005-AC70 · files: web/e2e/sweep.spec.ts, web/e2e/post-keyboard.spec.ts, README.md, changes/005-posts-and-feed/evidence.md
 
 **After the merge** (not a task, it needs the published site): publish a post with three photos from a phone and from a computer, look at Render's memory, delete the post.
 
@@ -284,4 +284,8 @@ Site, one's own post:
 - 2026-12-25 — texts that the window needs and the spec does not have: Close / Закрыть, Shape / Форма, and the shapes 1:1, 4:5, 1.91:1 / 1,91:1.
 - 2026-12-25 — a click beside the window does not close it, the spec names only the cross, Escape and «Back». A finger has to hold a photo for 0.3 seconds to drag it, a quicker move scrolls the window.
 - 2026-12-25 — `cut-photo.ts` has no caller before T12. It was run once by hand in Chromium: the colours of the cut file are those of the frame, also with zoom, for a turned photo and for animated ones. The lasting test is `[005-AC11]` in T12. Until T12 `[005-AC14]` checks only the steps that exist.
+- 2026-12-25 — T12–T16, files that the tasks did not name: `caption-field.tsx` and `change-error.tsx` are shared by creating and editing, `window-footer.tsx`, `use-return-focus.ts` holds the return of the focus for both kinds of windows, `api-error.ts` knows the reason of a refused photo, `base-api.ts` does not start waiting for the server without internet, `store.ts` shows new data at once instead of a frame later (otherwise the focus went to a button that was about to disappear). The tests share `colours.ts`, `own-post.ts` and `post-tour.ts`.
+- 2026-12-25 — choices that the spec leaves open: while a post is being sent the cross does not work, «Cancel» stands on the left so that a double click on «Share» does not cancel at once; saving an unchanged caption only closes the window; after a refusal because of too many posts there is no «Try again».
+- 2026-12-25 — a change of the feed is repeated when a part of the feed was on its way: RTK Query puts the old list back with it, and a deleted post would return.
+- 2026-12-25 — more than 6 browsers at once overload this computer: answers take 6 seconds and tests of 002 fail. With the usual number all 317 pass.
 - 2026-12-24 — the author decided to start the code before 003 is in `main`. This replaces step 2 of "Before the code". All code of 003 up to `f838330` is already in this branch: the 11 newer commits change only its `plan.md` and `evidence.md`. When 003 is in `main`, `main` is brought into this branch, with the author's "go".
