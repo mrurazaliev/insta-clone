@@ -7,7 +7,7 @@ import { useWaking } from '@/shared/lib/use-waking';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
-import { Skeleton } from '@/shared/ui/skeleton';
+import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useGetChatsInfiniteQuery, type ChatInList } from '../api';
 import { useOnNews } from '../use-news';
@@ -48,11 +48,7 @@ export function ChatList() {
               ))}
             </ul>
             {waking && <WakingMessage className="px-4 py-6" />}
-            {isFetchingNextPage && !waking && (
-              <div role="status" aria-label={t('loading')} className="px-4 py-3">
-                <Skeleton className="h-11 w-full" />
-              </div>
-            )}
+            {isFetchingNextPage && !waking && <Spinner className="mx-auto my-4" />}
             {/* a list that failed to read itself again says nothing: nobody asked for it */}
             {isFetchNextPageError && !isFetching && <LoadError error={error} onRetry={fetchNextPage} className="min-h-0 py-6" />}
           </>
