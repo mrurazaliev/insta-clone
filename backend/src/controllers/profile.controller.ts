@@ -1,7 +1,7 @@
 import type { Request, RequestHandler } from 'express';
-import { findProfile, followAccount, unfollowAccount, updateProfile } from '../services/profile.service.js';
+import { findProfile, followAccount, listPeople, unfollowAccount, updateProfile } from '../services/profile.service.js';
+import { listSchema, profileSchema, usernameSchema } from '../validation/profile.schema.js';
 import { parse } from '../validation/parse.js';
-import { profileSchema, usernameSchema } from '../validation/profile.schema.js';
 
 const usernameOf = (req: Request) => parse(usernameSchema, req.params.username);
 
@@ -25,3 +25,13 @@ export const putFollow: RequestHandler = async (req, res) => {
 export const deleteFollow: RequestHandler = async (req, res) => {
   res.json(await unfollowAccount(usernameOf(req), req.account!.id));
 };
+
+const getList =
+  (side: 'followers' | 'following'): RequestHandler =>
+  async (req, res) => {
+    const { after } = parse(listSchema, req.query);
+    res.json(await listPeople(usernameOf(req), side, after));
+  };
+
+export const getFollowers = getList('followers');
+export const getFollowing = getList('following');

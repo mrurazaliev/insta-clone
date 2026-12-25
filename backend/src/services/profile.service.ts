@@ -26,17 +26,46 @@ export async function updateProfile(id: string, data: ProfileInput) {
   return findProfile(username, id);
 }
 
-export async function followAccount(username: string, viewerId: string) {
+async function findId(username: string) {
   const account = await prisma.account.findUnique({ where: { username }, select: { id: true } });
   if (!account) throw new ApiError('not_found');
-  if (account.id === viewerId) throw new ApiError('bad_request');
+  return account.id;
+}
+
+export async function followAccount(username: string, viewerId: string) {
+  const followedId = await findId(username);
+  if (followedId === viewerId) throw new ApiError('bad_request');
 
   // a repeated request changes nothing
-  await prisma.follow.createMany({ data: [{ followerId: viewerId, followedId: account.id }], skipDuplicates: true });
+  await prisma.follow.createMany({ data: [{ followerId: viewerId, followedId }], skipDuplicates: true });
   return findProfile(username, viewerId);
 }
 
 export async function unfollowAccount(username: string, viewerId: string) {
   await prisma.follow.deleteMany({ where: { followerId: viewerId, followed: { username } } });
   return findProfile(username, viewerId);
+}
+
+const pageSize = 20;
+const person = { select: { username: true, name: true } } as const;
+
+// one part of a list, the newest first
+export async function listPeople(username: string, side: 'followers' | 'following', after?: string) {
+  const id = await findId(username);
+  const rows = await prisma.follow.findMany({
+    where: {
+      ...(side === 'followers' ? { followedId: id } : { followerId: id }),
+      ...(after ? { id: { lt: after } } : {}),
+    },
+    orderBy: { id: 'desc' },
+    // one more, to know whether there is a next part
+    take: pageSize + 1,
+    select: { id: true, follower: person, followed: person },
+  });
+  const page = rows.slice(0, pageSize);
+
+  return {
+    people: page.map((row) => (side === 'followers' ? row.follower : row.followed)),
+    next: rows.length > pageSize ? page.at(-1)!.id : null,
+  };
 }

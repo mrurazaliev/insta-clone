@@ -11,3 +11,6 @@ export const profileSchema = z.object({
 });
 
 export type ProfileInput = z.infer<typeof profileSchema>;
+
+// where the next part of a list starts
+export const listSchema = z.object({ after: z.uuid().optional() });
