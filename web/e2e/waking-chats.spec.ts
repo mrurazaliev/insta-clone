@@ -1,4 +1,4 @@
-import { newPerson } from './chats';
+import { field, messages, newPerson, send, textsOf } from './chats';
 import { expect, test, type Page } from './fixtures';
 import { sleepingServer, wakingText } from './sleeping-server';
 
@@ -51,3 +51,36 @@ test('[009-AC20] a chat waits for a sleeping server', async ({ page, browser }) 
   await server.wake();
   await expect(content(page).getByText('No messages yet. Write the first one.')).toBeVisible();
 });
+
+for (const wakes of [true, false]) {
+  test(`[009-AC19] a message to a sleeping server: ${wakes ? 'sent once when it wakes up' : 'an error after 90 seconds, never sent later'}`, async ({
+    page,
+    account,
+    browser,
+  }) => {
+    const boris = await newPerson(browser);
+    await page.goto(`/messages/${boris.username}`);
+    await field(page).fill('Hello');
+    const server = await sleepingServer(page);
+    await page.clock.fastForward(16 * 60 * seconds);
+    await send(page).click();
+    await expect.poll(() => server.count('GET /api/health')).toBe(1);
+    const sent = () => server.requests.filter((request) => request.startsWith('POST')).length;
+
+    await page.clock.fastForward((wakes ? 5 : 91) * seconds);
+    if (wakes) {
+      await expect(waking(page)).toBeVisible();
+      expect(sent()).toBe(0);
+      await server.wake();
+      await expect(messages(page)).toHaveCount(1);
+      expect(sent()).toBe(1);
+    } else {
+      await expect(content(page).getByRole('alert')).toHaveText("Couldn't send. Check your connection and try again.");
+      await server.wake();
+      await page.clock.fastForward(10 * seconds);
+      expect(sent()).toBe(0);
+      await expect(field(page)).toHaveValue('Hello');
+    }
+    expect(await textsOf(boris.request, account!.username)).toEqual(wakes ? ['Hello'] : []);
+  });
+}

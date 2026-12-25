@@ -29,3 +29,14 @@ export const setHidden = (page: Page, hidden: boolean) =>
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: isHidden ? 'hidden' : 'visible' });
     document.dispatchEvent(new Event('visibilitychange'));
   }, hidden);
+
+const content = (page: Page) => page.getByRole('main');
+export const messages = (page: Page) => content(page).getByRole('log').getByRole('listitem');
+export const field = (page: Page) => content(page).getByRole('textbox', { name: 'Write a message' });
+export const send = (page: Page) => content(page).getByRole('button', { name: 'Send', exact: true });
+
+// what the other person has in the chat
+export async function textsOf(request: APIRequestContext, name: string) {
+  const res = await request.get(`${webUrl}/api/chats/with/${name}`);
+  return ((await res.json()) as { messages: { text: string }[] }).messages.map(({ text }) => text);
+}
