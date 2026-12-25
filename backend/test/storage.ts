@@ -5,7 +5,7 @@ type StoredFile = { body: Buffer; type: string; cacheControl: string };
 
 // A file storage in memory, on this computer. It does not check signatures: files.test.ts does that on the real one.
 // Start it before the server is imported: the address goes into the settings the server reads.
-export async function startStorage() {
+export async function startStorage(port = 0) {
   const files = new Map<string, StoredFile>();
   const storage = {
     files,
@@ -38,7 +38,7 @@ export async function startStorage() {
     res.writeHead(200, { 'Content-Type': file.type, 'Cache-Control': file.cacheControl }).end(file.body);
   });
 
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));
   // it must not keep the tests running
   server.unref();
   process.env.AWS_ENDPOINT_URL_S3 = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

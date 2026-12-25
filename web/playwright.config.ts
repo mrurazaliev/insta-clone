@@ -5,6 +5,8 @@ const webUrl = 'http://localhost:3100';
 const apiUrl = 'http://localhost:4100';
 // the server answers only the site, as when published (ADR-0009)
 const siteKey = 'the-key-of-the-test-site';
+// the storage that the test server starts next to itself
+const filesUrl = 'http://127.0.0.1:4102';
 
 export default defineConfig({
   testDir: './e2e',
@@ -22,7 +24,7 @@ export default defineConfig({
     {
       // the production build, as it will run on the server
       command: 'npx next build && npx next start -p 3100',
-      env: { E2E: '1', BACKEND_URL: apiUrl, SITE_KEY: siteKey, FILES_ENDPOINT: 'https://files.test' },
+      env: { E2E: '1', BACKEND_URL: apiUrl, SITE_KEY: siteKey, FILES_ENDPOINT: filesUrl },
       url: webUrl,
       timeout: 180_000,
     },
