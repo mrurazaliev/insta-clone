@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BufferSource,
   BufferTarget,
+  EncodedAudioPacketSource,
   EncodedVideoPacketSource,
   EncodedPacketSink,
   Input,
@@ -96,6 +97,26 @@ async function withPictureSettings(file: Buffer, description: Buffer, rotation?:
   return Buffer.from(target.buffer!);
 }
 
+async function withSoundSettings(file: Buffer, description: Buffer) {
+  const input = new Input({ formats: [MP4], source: new BufferSource(file) });
+  const video = (await input.getPrimaryVideoTrack())!;
+  const audio = (await input.getPrimaryAudioTrack())!;
+  const target = new BufferTarget();
+  const output = new Output({ format: new Mp4OutputFormat(), target });
+  const pictures = new EncodedVideoPacketSource('avc');
+  const sound = new EncodedAudioPacketSource('aac');
+  output.addVideoTrack(pictures);
+  output.addAudioTrack(sound);
+  await output.start();
+  const pictureConfig = (await video.getDecoderConfig())!;
+  for await (const packet of new EncodedPacketSink(video).packets()) await pictures.add(packet, { decoderConfig: pictureConfig });
+  const soundConfig = { ...(await audio.getDecoderConfig())!, description };
+  for await (const packet of new EncodedPacketSink(audio).packets()) await sound.add(packet, { decoderConfig: soundConfig });
+  await output.finalize();
+  input.dispose();
+  return Buffer.from(target.buffer!);
+}
+
 describe('[010-AC39] what is not a video MP4 with H.264 and AAC is refused by its content', () => {
   it.each<[string, () => Buffer | Promise<Buffer>]>([
     ['a WebM', () => webm],
@@ -119,6 +140,8 @@ describe('[010-AC39] what is not a video MP4 with H.264 and AAC is refused by it
     ['a picture without a picture', () => makeVideo(clip, { data: () => withPiece(6, 'text')(new Uint8Array()) })],
     ['a header that says it lasts longer', () => sayingItLasts(clip, 57_600 * 5)],
     ['a header that does not say how long it lasts', () => sayingItLasts(clip, 0)],
+    ['0 channels', () => withSoundSettings(clip, Buffer.from('1180', 'hex'))],
+    ['another AAC type', () => withSoundSettings(clip, Buffer.from('2b920800', 'hex'))],
   ])('damaged: %s', async (_name, make) => {
     expect(await answer(await make())).toBe('broken');
   });
