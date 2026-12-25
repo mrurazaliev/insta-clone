@@ -16,7 +16,7 @@ export const available = { deletedAt: null } satisfies Prisma.PostWhereInput;
 const postFields = {
   id: true,
   authorId: true,
-  author: { select: { username: true } },
+  author: { select: { username: true, avatarKey: true } },
   shape: true,
   caption: true,
   createdAt: true,
@@ -30,6 +30,7 @@ async function toPost({ authorId, author, photos, ...post }: SavedPost, viewerId
   return {
     ...post,
     author: author.username,
+    authorAvatar: author.avatarKey ? await fileLink(author.avatarKey) : null,
     own: authorId === viewerId,
     photos: await Promise.all(photos.map(({ fileKey }) => fileLink(fileKey))),
   };

@@ -1,4 +1,5 @@
-import { createAccount, expect, test, visitorAddress, type Page } from './fixtures';
+import { createAccount, expect, test, visitorAddress, webUrl, type Page } from './fixtures';
+import { png } from './pictures';
 import { publish } from './posts';
 
 const content = (page: Page) => page.getByRole('main');
@@ -48,4 +49,15 @@ test('[004-AC24] [004-AC26] following brings the posts of a person to the top of
   await expect(button(page, 'Follow')).toBeVisible();
   await home();
   await expect.poll(async () => (await authors())[0]).toBe(account!.username);
+});
+
+test('[004-AC19] the avatar of the author stands next to the name in the feed and on the page of a post', async ({ page }) => {
+  await page.request.put(`${webUrl}/api/avatar`, { data: png(300, 300), headers: { 'Content-Type': 'image/png' } });
+  const { id } = await publish(page.request);
+
+  for (const path of ['/', `/p/${id}`]) {
+    await page.goto(path);
+    const avatar = posts(page).first().getByRole('heading').locator('img');
+    await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.naturalWidth).catch(() => 0)).toBeGreaterThan(0);
+  }
 });

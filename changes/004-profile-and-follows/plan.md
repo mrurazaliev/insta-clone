@@ -34,8 +34,8 @@ On the site: `Profile` and the people of the lists get `avatar: string | null`; 
 - [x] T2 — Server: the feed in two groups; the test 005-AC36 gets the new order that spec 005 announced · AC: 004-AC24, 004-AC25, 004-AC26 · files: backend/src/services/post.service.ts, backend/src/validation/post.schema.ts, backend/test/feed.test.ts
 - [x] T3 — `Avatar` with a photo in the profile and in the lists, a new link when the old one has expired · AC: 004-AC19, 004-AC23 · files: web/src/features/profile/api.ts, web/src/features/profile/components/avatar.tsx, web/src/features/profile/components/profile-header.tsx, web/src/features/profile/components/people-screen.tsx, web/e2e/avatar.spec.ts
 - [x] T4 — Choosing and sending an avatar in the profile form: progress, waking up, reasons of a refusal, repeat, texts in two languages · AC: 004-AC20, 004-AC21, 004-AC22 · files: web/src/features/profile/api.ts, web/src/features/profile/components/avatar-field.tsx, web/src/features/profile/components/profile-form.tsx, web/src/features/posts/create/choose-photos.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/avatar.spec.ts
-- [ ] T5 — The author of a post is a link to the profile, with a small avatar · AC: 004-AC19, 004-AC27 · files: backend/src/services/post.service.ts, backend/test/post.test.ts, web/src/features/posts/api.ts, web/src/features/posts/components/post-card.tsx, web/e2e/posts.ts, web/e2e/post.spec.ts
-- [ ] T6 — Home shows the new order after following and unfollowing · AC: 004-AC24, 004-AC26 · files: web/e2e/feed.spec.ts
+- [x] T5 — The author of a post is a link to the profile, with a small avatar · AC: 004-AC19, 004-AC27 · files: backend/src/services/post.service.ts, backend/test/post.test.ts, web/src/features/posts/api.ts, web/src/features/posts/components/post-card.tsx, web/e2e/posts.ts, web/e2e/post.spec.ts
+- [x] T6 — Home shows the new order after following and unfollowing · AC: 004-AC24, 004-AC26 · files: web/e2e/feed.spec.ts
 - [x] T7 — Guests get the login on the pages of a person and come back after it · AC: 004-AC28 · files: web/src/proxy.ts, web/e2e/guest.spec.ts
 
 After T7: all checks again, a walk through the site at 360 and 1280 px in both languages and themes with screenshots, `evidence.md`, the delta to `specs/`.
@@ -81,3 +81,4 @@ After T7: all checks again, a walk through the site at 360 and 1280 px in both l
 ## Log
 - 2026-12-25 — created as a draft before the approval of the spec.
 - 2026-12-25 — approved by Habiba together with the spec.
+- 2026-12-25 — conditions of the other developer: files of posts change only where needed, `olderThan` and `cutPart` stay where they are. So `choose-photos.tsx` is not touched, `AvatarField` has its own file input; the tests of T5 and T6 are in `web/e2e/author.spec.ts`. Tests of 005 and 001 that relied on the old order or on a single link follow the new behaviour: `feed.spec.ts` (005-AC36), `edit-post.spec.ts` (005-AC57), `sweep.spec.ts`.

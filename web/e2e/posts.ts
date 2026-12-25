@@ -8,6 +8,7 @@ type Options = { caption?: string; shape?: Shape; photos?: Buffer[] };
 export type Post = {
   id: string;
   author: string;
+  authorAvatar: string | null;
   own: boolean;
   shape: Shape;
   caption: string;
@@ -35,6 +36,7 @@ const day = 24 * 60 * 60_000;
 export const madeUpPost = (n: number, changes: Partial<Post> = {}): Post => ({
   id: `post-${n}`,
   author: 'anna',
+  authorAvatar: null,
   own: false,
   shape: 'portrait',
   caption: `caption ${n}`,
