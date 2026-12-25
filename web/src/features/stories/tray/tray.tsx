@@ -35,7 +35,7 @@ function Circles({ parts, tray }: Props) {
   const { isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = tray;
   const username = useGetAccountQuery().data?.username ?? '';
   const createStory = useOpenStoryWindow();
-  const { own } = parts[0]!;
+  const { own, ownAvatar } = parts[0]!;
   const openOwn = useOpenStories(username, true);
   const authors = useMemo(() => authorsIn(parts), [parts]);
   const { list, furthest } = useFurthestSeen<HTMLUListElement>(authors);
@@ -50,7 +50,14 @@ function Circles({ parts, tray }: Props) {
     <ul ref={list} className="flex h-full items-center gap-2 overflow-x-auto px-3 [scrollbar-width:thin]">
       <li className="relative shrink-0">
         {/* one's own Stories are asked for by the name, which can come after the row */}
-        <Circle username={username} text={t('tray.own')} ring={own} onClick={own ? openOwn : createStory} disabled={own && !username} />
+        <Circle
+          username={username}
+          avatar={ownAvatar}
+          text={t('tray.own')}
+          ring={own}
+          onClick={own ? openOwn : createStory}
+          disabled={own && !username}
+        />
         <button
           type="button"
           aria-label={t('tray.create')}
@@ -62,8 +69,8 @@ function Circles({ parts, tray }: Props) {
         </button>
       </li>
       {authors.map((author) => (
-        <li key={author} className="shrink-0">
-          <AuthorCircle username={author} />
+        <li key={author.username} className="shrink-0">
+          <AuthorCircle {...author} />
         </li>
       ))}
       {isFetchingNextPage && (
@@ -80,11 +87,11 @@ function Circles({ parts, tray }: Props) {
   );
 }
 
-function AuthorCircle({ username }: { username: string }) {
+function AuthorCircle({ username, avatar }: TrayPart['authors'][number]) {
   const t = useT();
   const openStories = useOpenStories(username, true);
 
-  return <Circle username={username} text={username} label={t('tray.author', { username })} ring onClick={openStories} />;
+  return <Circle username={username} avatar={avatar} text={username} label={t('tray.author', { username })} ring onClick={openStories} />;
 }
 
 function TrayError({ onRetry }: { onRetry: () => void }) {

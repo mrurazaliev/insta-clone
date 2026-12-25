@@ -35,8 +35,8 @@ Site: `shared/ui/avatar.tsx`, `app/(main)/page.tsx`, `features/stories/api.ts`, 
 
 ## Tasks
 
-- [ ] T1 — The server gives links to avatars in the row, the Stories, the comments and the viewers · AC: 022-AC7 · files: backend services and tests above
-- [ ] T2 — Avatars or letters in the row, the viewer, the comments and the list of viewers · AC: 022-AC5, 022-AC6 · files: shared/ui/avatar.tsx, features/stories/api.ts, tray/, viewer/, e2e helpers, e2e/story-look.spec.ts
+- [x] T1 — The server gives links to avatars in the row, the Stories, the comments and the viewers · AC: 022-AC7 · files: backend services and tests above
+- [x] T2 — Avatars or letters in the row, the viewer, the comments and the list of viewers · AC: 022-AC5, 022-AC6 · files: shared/ui/avatar.tsx, features/stories/api.ts, tray/, viewer/, e2e helpers, e2e/story-look.spec.ts
 - [ ] T3 — The row stands above the feed · AC: 022-AC8 · files: app/(main)/page.tsx, tray/tray.tsx, e2e/story-look.spec.ts
 - [ ] T4 — The frame in full height, everything over it, readable on any photo · AC: 022-AC1, 022-AC2, 022-AC3, 022-AC4, 022-AC9 · files: viewer/, e2e/story-look.spec.ts
 

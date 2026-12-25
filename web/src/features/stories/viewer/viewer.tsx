@@ -9,6 +9,7 @@ import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import { cn } from '@/shared/lib/utils';
 import { useAppDispatch } from '@/shared/store/hooks';
+import { Avatar } from '@/shared/ui/avatar';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
@@ -152,6 +153,7 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
               <div className="flex h-14 items-center gap-2 pl-2 text-sm">
                 {item && (
                   <>
+                    <Avatar username={item.author} link={item.authorAvatar} letter className="size-8 font-semibold" />
                     <span className="truncate font-semibold">{item.author}</span>
                     <StoryTime key={item.story.id} createdAt={item.story.createdAt} />
                   </>
@@ -253,7 +255,7 @@ function useViewing(author: string, fromRow: boolean) {
   // the row is read as it is: asked for again, it would change under the hand
   const tray = useGetTrayInfiniteQuery(undefined, { skip: !fromRow, refetchOnMountOrArgChange: false, refetchOnReconnect: false });
   const { data, hasNextPage, isFetching, isError, fetchNextPage } = tray;
-  const row = useMemo(() => ({ authors: authorsIn(data?.pages ?? []), more: hasNextPage }), [data, hasNextPage]);
+  const row = useMemo(() => ({ authors: authorsIn(data?.pages ?? []).map(({ username }) => username), more: hasNextPage }), [data, hasNextPage]);
   const wantsMore = hasNextPage && !nextAuthor(row, asked) && !isFetching && !isError;
   useEffect(() => {
     if (wantsMore) void fetchNextPage();
