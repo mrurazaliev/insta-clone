@@ -129,9 +129,9 @@ export async function sendMessage(authorId: string, name: string, { requestId, .
     const createdAt = new Date();
     const place = { chatId, authorId, requestId, number, version: number, createdAt };
     const { id } = await tx.message.create({
-      data: 'photo' in content ? { ...place, kind: 'photo' } : { ...place, kind: 'text', text: content.text },
+      data: content.photo ? { ...place, kind: 'photo' } : { ...place, kind: 'text', text: content.text },
     });
-    if ('photo' in content) await attachPhoto(tx, content.photo, authorId, id);
+    if (content.photo) await attachPhoto(tx, content.photo, authorId, id);
     await tx.chat.update({ where: { id: chatId }, data: { lastAt: createdAt } });
     return { saved: await tx.message.findUniqueOrThrow({ where: { id }, select: messageFields }), isNew: true };
   });
