@@ -18,6 +18,7 @@ let anna: Awaited<ReturnType<typeof newPerson>>;
 beforeEach(async () => {
   storage.files.clear();
   storage.refuses = false;
+  storage.beforeDelete = async () => {};
   // photos of other tests must not be cleaned here
   await prisma.photo.deleteMany();
   anna = await newPerson(app);
@@ -144,14 +145,15 @@ describe('[005-AC87] the window learns that its photos are gone', () => {
     expect([res.status, res.body.code]).toEqual([409, 'photos_missing']);
   });
 
-  it('when both happen at once, a post never stays without its files', async () => {
-    for (let i = 0; i < 10; i++) {
-      const photo = await oldPhoto();
+  it('when the post comes while they are being deleted', async () => {
+    const photo = await oldPhoto();
+    const codes: string[] = [];
+    storage.beforeDelete = async () => void codes.push((await publish(photo.id)).body.code);
 
-      const [res] = await Promise.all([publish(photo.id), deleteUnusedPhotos()]);
+    await deleteUnusedPhotos();
 
-      expect([res.status, await leftOf(photo)]).toEqual(res.status === 201 ? [201, everything] : [409, nothing]);
-    }
+    expect(codes).toEqual(['photos_missing', 'photos_missing']);
+    expect(await leftOf(photo)).toEqual(nothing);
   });
 });
 

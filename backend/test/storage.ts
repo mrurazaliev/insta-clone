@@ -7,7 +7,12 @@ type StoredFile = { body: Buffer; type: string; cacheControl: string };
 // Start it before the server is imported: the address goes into the settings the server reads.
 export async function startStorage() {
   const files = new Map<string, StoredFile>();
-  const storage = { files, refuses: false };
+  const storage = {
+    files,
+    refuses: false,
+    // what a test wants to happen while a file is being deleted
+    beforeDelete: async () => {},
+  };
 
   const server = createServer(async (req, res) => {
     const key = new URL(req.url!, 'http://storage').pathname.replace('/files/', '');
@@ -24,6 +29,7 @@ export async function startStorage() {
       return res.end();
     }
     if (req.method === 'DELETE') {
+      await storage.beforeDelete();
       files.delete(key);
       return res.writeHead(204).end();
     }
