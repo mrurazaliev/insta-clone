@@ -33,7 +33,7 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 ## Tasks
 
 - [x] T1 — Where the script may run: refuses a foreign database, a foreign storage, the published server · AC: 020-AC9 · files: backend/demo/checkPlace.ts, backend/test/demo.test.ts, backend/tsconfig.json
-- [ ] T2 — People with profiles, avatars and follows; posts with dates; a second and an interrupted run · AC: 020-AC1, 020-AC2, 020-AC4, 020-AC5, 020-AC7, 020-AC8 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts
+- [x] T2 — People with profiles, avatars and follows; posts with dates; a second and an interrupted run · AC: 020-AC1, 020-AC2, 020-AC4, 020-AC5, 020-AC7, 020-AC8 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts
 - [ ] T3 — Stories with a mention, views, likes, comments, and a short video if Chromium can make one from a picture; the command and README · AC: 020-AC3, 020-AC5, 020-AC6 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts, backend/package.json, README.md
 
 ## Coverage matrix
