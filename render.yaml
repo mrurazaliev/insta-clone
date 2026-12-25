@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# How the site and the server are published on Render (ADR-0008). Secrets are never written here:
+# «sync: false» is typed in on Render once, «generateValue» is made by Render.
+services:
+  - type: web
+    name: insta-clone-server
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    # the tables are updated last: a version that was not built must not touch them
+    buildCommand: npm ci --include=dev && npm run build && npm run migrate
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 24.15.0
+      - key: NODE_ENV
+        value: production
+      # How many addresses before the server are written by proxies we believe (ADR-0009). Measured on 2026-12-24:
+      # Render adds 3 on the way to the site and 3 more on the way to the server. A made-up address stays to their left.
+      - key: TRUST_PROXY
+        value: "6"
+      - key: SITE_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+
+  - type: web
+    name: insta-clone-site
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: web
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /login
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 24.15.0
+      # built into the site, so a new address needs a new build
+      - key: BACKEND_URL
+        value: https://insta-clone-server-4hsr.onrender.com
+      - key: SITE_KEY
+        fromService:
+          name: insta-clone-server
+          type: web
+          envVarKey: SITE_KEY
+      # photos and videos are shown only from here
+      - key: FILES_ENDPOINT
+        fromService:
+          name: insta-clone-server
+          type: web
+          envVarKey: AWS_ENDPOINT_URL_S3

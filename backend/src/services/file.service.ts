@@ -1,0 +1,41 @@
+import { randomUUID } from 'node:crypto';
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { ApiError } from '../middlewares/errors.js';
+import { logger } from '../middlewares/logger.js';
+
+// The only code that knows about the file storage (ADR-0010).
+// The address and the keys come from the AWS_ settings, the package reads them itself.
+const storage = new S3Client({ forcePathStyle: true, requestChecksumCalculation: 'WHEN_REQUIRED' });
+const Bucket = 'files';
+
+const linkLifetime = 15 * 60; // seconds
+// the site waits for an answer for 10 seconds, so we have to give up earlier
+const patience = 8_000;
+
+// Returns the key: keep it in the database.
+export async function saveFile(body: Buffer, contentType: string) {
+  const key = randomUUID();
+  const command = new PutObjectCommand({ Bucket, Key: key, Body: body, ContentType: contentType });
+  await orUnavailable(storage.send(command, { abortSignal: AbortSignal.timeout(patience) }));
+  return key;
+}
+
+export async function deleteFile(key: string) {
+  const command = new DeleteObjectCommand({ Bucket, Key: key });
+  await orUnavailable(storage.send(command, { abortSignal: AbortSignal.timeout(patience) }));
+}
+
+// Whoever has the link sees the file, so check the access first. The storage is not asked.
+export function fileLink(key: string) {
+  return getSignedUrl(storage, new GetObjectCommand({ Bucket, Key: key }), { expiresIn: linkLifetime });
+}
+
+async function orUnavailable(answer: Promise<unknown>) {
+  try {
+    await answer;
+  } catch (err) {
+    logger.error(err, 'The file storage failed');
+    throw new ApiError('service_unavailable');
+  }
+}

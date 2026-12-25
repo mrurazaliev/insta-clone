@@ -45,7 +45,7 @@ test('[001-AC4] under 768 px: six icons below, name, notifications and «More» 
     expect((await box(menu(page))).y).toBeGreaterThan(height - 80);
 
     const top = page.getByRole('banner');
-    await expect(top.getByText('Instagram')).toBeVisible();
+    await expect(top.getByText('Insta Clone')).toBeVisible();
     await expect(top.getByRole('link', { name: 'Notifications' })).toBeVisible();
     await expectMoreAt(page, 'top');
   }
@@ -61,9 +61,9 @@ test('[001-AC5] from 768 to 1279 px: a narrow column of icons', async ({ page })
     expect(column.x).toBeLessThan(20);
     expect(column.width).toBeLessThan(90);
 
-    const logo = page.getByRole('img', { name: 'Instagram' });
+    const logo = page.getByRole('img', { name: 'Insta Clone' });
     await expect(logo).toBeVisible();
-    await expect(page.getByTitle('Instagram', { exact: true })).toBeVisible();
+    await expect(page.getByTitle('Insta Clone', { exact: true })).toBeVisible();
     expect((await box(logo)).y).toBeLessThan(80);
     await expectMoreAt(page, 'bottom');
   }
@@ -76,7 +76,7 @@ test('[001-AC6] from 1280 px: a column with the name and labels', async ({ page 
     await expectLinks(page, names);
     await expectLabels(page, true);
     expect((await box(menu(page))).x).toBeLessThan(20);
-    const name = page.getByText('Instagram', { exact: true }).filter({ visible: true });
+    const name = page.getByText('Insta Clone', { exact: true }).filter({ visible: true });
     await expect(name).toBeVisible();
     expect((await box(name)).y).toBeLessThan(80);
     await expectMoreAt(page, 'bottom');

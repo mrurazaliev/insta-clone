@@ -32,6 +32,9 @@ export async function signUp(app: Express, changes: Record<string, unknown> = {}
   return { body, res, cookie: setCookie(res, 'session').pair };
 }
 
+// looks like a session, so the server has to ask the database about it
+export const unknownSession = `session=${'a'.repeat(43)}`;
+
 export const getAccount = (app: Express, cookie: string) => request(app).get('/api/account').set('Cookie', cookie);
 
 export const login = (app: Express, name: string, pass = password) =>

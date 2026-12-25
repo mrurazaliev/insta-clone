@@ -20,7 +20,7 @@ test('[002-AC35] under 768 px the top bar has the name, notifications and «More
     await page.goto('/');
     const top = page.getByRole('banner');
 
-    await expect(top.getByText('Instagram')).toBeVisible();
+    await expect(top.getByText('Insta Clone')).toBeVisible();
     await expect(top.getByRole('link', { name: 'Notifications' })).toBeVisible();
     await expect(top.getByRole('button', { name: 'More' })).toBeVisible();
     await expect(top.getByRole('button')).toHaveCount(1);

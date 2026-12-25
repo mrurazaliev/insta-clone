@@ -2,11 +2,12 @@ import { configureStore } from '@reduxjs/toolkit';
 import { setupListeners } from '@reduxjs/toolkit/query';
 import { baseApi } from '@/shared/api/base-api';
 import { preferencesReducer, type Preferences } from './preferences-slice';
+import { serverReducer } from './server-slice';
 
 // A new store for every visit: on the server one shared store would mix visitors up.
 export function makeStore(preferences: Preferences) {
   const store = configureStore({
-    reducer: { preferences: preferencesReducer, [baseApi.reducerPath]: baseApi.reducer },
+    reducer: { preferences: preferencesReducer, server: serverReducer, [baseApi.reducerPath]: baseApi.reducer },
     preloadedState: { preferences },
     middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });

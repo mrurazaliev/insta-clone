@@ -2,6 +2,9 @@
 export function contentPolicy() {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const dev = process.env.NODE_ENV === 'development';
+  // the bucket with photos and videos (ADR-0010), and no other bucket of the same storage
+  const storage = process.env.FILES_ENDPOINT;
+  const files = storage ? new URL('/files/', storage).href : '';
 
   return [
     "default-src 'self'",
@@ -9,7 +12,8 @@ export function contentPolicy() {
     `script-src 'self' 'nonce-${nonce}'${dev ? " 'unsafe-eval'" : ''}`,
     // the menu library positions itself with inline styles
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    `img-src 'self' blob: data: ${files}`,
+    `media-src 'self' ${files}`,
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
