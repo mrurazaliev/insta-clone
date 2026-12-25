@@ -10,11 +10,11 @@ const splash = (page: Page) => page.getByRole('status', { name: 'Loading' }).fil
 // The scripts of the site stay on their way until release() is called.
 async function holdScripts(page: Page) {
   const held: Route[] = [];
-  const hold = (route: Route) => void held.push(route);
-  await page.route('**/_next/static/**/*.js*', hold);
+  let isHeld = true;
+  await page.route('**/_next/static/**/*.js*', (route) => (isHeld ? void held.push(route) : route.continue()));
   return async () => {
-    await page.unroute('**/_next/static/**/*.js*', hold);
-    for (const route of held.splice(0)) await route.continue();
+    isHeld = false;
+    for (const route of held) await route.continue();
   };
 }
 
