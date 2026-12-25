@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useAppDispatch } from '@/shared/store/hooks';
-import { chatsApi, useGetChatQuery, type Changes, type Chat } from '../api';
+import { chatsApi, useGetChatQuery, type Changes, type Chat, type Message } from '../api';
 import { addOlder, mergeChanges } from '../merge-changes';
 import { useOnNews } from '../use-news';
 
@@ -53,5 +53,8 @@ export function useChat(username: string) {
 
   useOnNews(async () => (chat ? inTurn(() => readChanges(chat.version)) : false));
 
-  return { request, chat, older, loadOlder };
+  // a sent message is shown at once, without waiting for the news
+  const add = (message: Message) => change((held) => mergeChanges(held, { version: 0, seenTo: 0, messages: [message], gone: [] }));
+
+  return { request, chat, older, loadOlder, add };
 }

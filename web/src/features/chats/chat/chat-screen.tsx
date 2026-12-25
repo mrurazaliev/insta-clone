@@ -7,13 +7,14 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { buttonVariants } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadState } from '@/shared/ui/load-state';
+import { MessageForm } from './message-form';
 import { Messages } from './messages';
 import { useChat } from './use-chat';
 
 // The page of a chat with one person.
 export function ChatScreen({ username }: { username: string }) {
   const t = useT();
-  const { request, older, loadOlder } = useChat(username);
+  const { request, older, loadOlder, add } = useChat(username);
 
   // nobody has such a name, or it is one's own
   if (errorData(request.error).code === 'not_found') {
@@ -32,6 +33,7 @@ export function ChatScreen({ username }: { username: string }) {
             <h1 className="truncate font-semibold">{chat.username}</h1>
           </header>
           <Messages chat={chat} older={older} onOlder={loadOlder} />
+          <MessageForm chat={chat} onSent={add} />
         </div>
       )}
     </LoadState>

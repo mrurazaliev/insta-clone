@@ -55,6 +55,9 @@ export const chatsApi = baseApi.injectEndpoints({
       query: ({ username, since }) => `${chatWith(username)}/changes?since=${since}`,
       keepUnusedDataFor: 0,
     }),
+    sendMessage: build.mutation<Message, { username: string; requestId: string; text: string }>({
+      query: ({ username, ...body }) => ({ url: `${chatWith(username)}/messages`, method: 'POST', body }),
+    }),
     markRead: build.mutation<null, { username: string; to: number }>({
       query: ({ username, to }) => ({ url: `${chatWith(username)}/read`, method: 'PUT', body: { to } }),
       extraOptions: { quiet: true },
@@ -62,7 +65,7 @@ export const chatsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetChatsInfiniteQuery, useGetChatQuery, useMarkReadMutation } = chatsApi;
+export const { useGetChatsInfiniteQuery, useGetChatQuery, useMarkReadMutation, useSendMessageMutation } = chatsApi;
 
 // what the last answer said, without asking
 export const useLastNews = () => chatsApi.endpoints.getNews.useQueryState();
