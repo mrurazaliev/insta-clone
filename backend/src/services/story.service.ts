@@ -1,16 +1,25 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
 import { ApiError } from '../middlewares/errors.js';
-import type { NewStory } from '../validation/story.schema.js';
+import { prisma } from '../prisma.js';
+import { username } from '../validation/auth.schema.js';
+import { isId } from '../validation/parse.js';
+import type { NewStory, PlaceInTray } from '../validation/story.schema.js';
+import { fileLink } from './file.service.js';
 
 const storiesPerHour = 20;
 const hour = 60 * 60_000;
 const storyLifetime = 24 * hour;
+const authorsInPart = 20;
 
 // Which Stories exist for a person, their author too. Together with `unseen` it is the only place
 // that decides who sees what (ADR-0015): 004 and 008 will add their rules here.
 const available = () =>
   ({ deletedAt: null, createdAt: { gt: new Date(Date.now() - storyLifetime) } }) satisfies Prisma.StoryWhereInput;
+
+// Stories of others that this person has not seen, or had not seen at an earlier moment.
+const unseen = (viewerId: string, at?: Date) =>
+  ({ authorId: { not: viewerId }, views: { none: { viewerId, createdAt: at && { lte: at } } } }) satisfies Prisma.StoryWhereInput;
 
 const storyFields = (viewerId: string) =>
   ({
@@ -81,4 +90,82 @@ async function findMentioned(tx: Prisma.TransactionClient, authorId: string, men
     if (!accountId) throw new ApiError('bad_request');
     return { accountId, x, y };
   });
+}
+
+// The authors of unseen Stories, by the newest of them. The next parts are counted as of the moment when the
+// first one was read: what was seen or published since then does not move an author to another place.
+export async function readTray(viewerId: string, after: PlaceInTray) {
+  const readAt = after?.readAt ?? new Date();
+  const found = await prisma.story.groupBy({
+    by: 'authorId',
+    where: {
+      AND: [
+        available(),
+        unseen(viewerId, readAt),
+        { createdAt: { lte: readAt } },
+        // something must still be left to show
+        { author: { stories: { some: { AND: [available(), unseen(viewerId)] } } } },
+      ],
+    },
+    _max: { createdAt: true },
+    having: after && {
+      OR: [
+        { createdAt: { _max: { lt: after.createdAt } } },
+        { createdAt: { _max: { equals: after.createdAt } }, authorId: { lt: after.authorId } },
+      ],
+    },
+    orderBy: [{ _max: { createdAt: 'desc' } }, { authorId: 'desc' }],
+    // one more shows whether there is a next part
+    take: authorsInPart + 1,
+  });
+
+  const shown = found.slice(0, authorsInPart);
+  const last = shown.at(-1);
+  const [own, accounts] = await Promise.all([
+    prisma.story.findFirst({ where: { AND: [available(), { authorId: viewerId }] }, select: { id: true } }),
+    prisma.account.findMany({ where: { id: { in: shown.map(({ authorId }) => authorId) } }, select: { id: true, username: true } }),
+  ]);
+  const names = new Map(accounts.map(({ id, username }) => [id, username]));
+
+  return {
+    own: own !== null,
+    authors: shown.map(({ authorId }) => names.get(authorId)!),
+    next:
+      last && found.length > authorsInPart
+        ? `${readAt.toISOString()}_${last._max.createdAt!.toISOString()}_${last.authorId}`
+        : null,
+  };
+}
+
+// The author gets all of their active Stories, everybody else those they have not seen.
+export async function readStories(viewerId: string, author: string) {
+  const name = username.safeParse(author);
+  const account = name.success && (await prisma.account.findUnique({ where: { username: name.data }, select: { id: true, username: true } }));
+  if (!account) throw new ApiError('not_found');
+
+  const own = account.id === viewerId;
+  const stories = await prisma.story.findMany({
+    where: { AND: [available(), { authorId: account.id }, own ? {} : unseen(viewerId)] },
+    select: storyFields(viewerId),
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  });
+  // the same answer as for a name that nobody has (010-AC58)
+  if (stories.length === 0) throw new ApiError('not_found');
+
+  return { author: account.username, own, stories: stories.map((story) => toStory(story, viewerId)) };
+}
+
+// Links to the files of one Story for 15 minutes. A Story that was seen gets no new ones (ADR-0015).
+export async function readLinks(viewerId: string, id: string) {
+  const story =
+    isId(id) &&
+    (await prisma.story.findFirst({
+      where: { AND: [available(), { id }, { OR: [{ authorId: viewerId }, unseen(viewerId)] }] },
+      select: { files: { select: { fileKey: true, isCover: true } } },
+    }));
+  if (!story) throw new ApiError('not_found');
+
+  const file = story.files.find(({ isCover }) => !isCover)!;
+  const cover = story.files.find(({ isCover }) => isCover);
+  return { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null };
 }

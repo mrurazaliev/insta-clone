@@ -2,7 +2,8 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
-import { isPostId, type NewPost, type PlaceInFeed } from '../validation/post.schema.js';
+import { isId } from '../validation/parse.js';
+import type { NewPost, PlaceInFeed } from '../validation/post.schema.js';
 import { fileLink } from './file.service.js';
 
 const postsPerHour = 20;
@@ -88,7 +89,7 @@ export async function readFeed(viewerId: string, after: PlaceInFeed) {
 }
 
 export async function readPost(viewerId: string, id: string) {
-  const post = isPostId(id) && (await prisma.post.findFirst({ where: { AND: [available, { id }] }, select: postFields }));
+  const post = isId(id) && (await prisma.post.findFirst({ where: { AND: [available, { id }] }, select: postFields }));
   if (!post) throw new ApiError('not_found');
   return toPost(post, viewerId);
 }
@@ -104,7 +105,7 @@ export async function changeCaption(authorId: string, id: string, caption: strin
 
 // The post disappears for everybody, its author too, but stays in the database with its files for the archive (016).
 export async function hidePost(authorId: string, id: string) {
-  const own = isPostId(id) && (await prisma.post.findFirst({ where: { id, authorId }, select: { id: true } }));
+  const own = isId(id) && (await prisma.post.findFirst({ where: { id, authorId }, select: { id: true } }));
   if (!own) {
     // a post that this person cannot see is «not found»
     await readPost(authorId, id);

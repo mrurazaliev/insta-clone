@@ -41,5 +41,3 @@ export const feedSchema = z.object({
 });
 
 export type PlaceInFeed = z.infer<typeof feedSchema>['after'];
-
-export const isPostId = (id: string) => z.uuid().safeParse(id).success;
