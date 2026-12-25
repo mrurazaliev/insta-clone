@@ -16,7 +16,7 @@ export function ProfileHeader({ profile, children }: { profile: Profile; childre
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <h1 className="text-xl break-words">{username}</h1>
         <div>{children}</div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <div className="flex flex-wrap gap-x-4 gap-y-2 md:gap-x-6">
           <p className="flex flex-col">
             <NumberWithLabel value={profile.posts} label={t('profile.posts')} />
           </p>
