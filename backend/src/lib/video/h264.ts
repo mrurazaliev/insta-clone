@@ -23,6 +23,30 @@ export function readSettings(avcC: Uint8Array) {
   return { lengthSize: (bytes.readUInt8(4) & 3) + 1, size: sizes[0], sizes };
 }
 
+// ISO 14496-15: Baseline, Main and Extended have no extra bytes after PPS. Anything after the record is not settings.
+const profilesWithoutExtra = [66, 77, 88];
+
+// Drops bytes glued after avcC: a title or a place can be written there.
+export function cleanSettings(avcC: Uint8Array) {
+  const bytes = Buffer.from(avcC);
+  let at = 6;
+  for (let left = bytes.readUInt8(5) & 31; left > 0; left--) at = afterNal(bytes, at);
+  const pictures = bytes.readUInt8(at);
+  at += 1;
+  for (let left = pictures; left > 0; left--) at = afterNal(bytes, at);
+  if (!profilesWithoutExtra.includes(bytes.readUInt8(1)) && at + 4 <= bytes.length) {
+    at += 3;
+    for (let left = bytes.readUInt8(at++); left > 0; left--) at = afterNal(bytes, at);
+  }
+  return bytes.subarray(0, at);
+}
+
+function afterNal(bytes: Buffer, at: number) {
+  const end = at + 2 + bytes.readUInt16BE(at);
+  if (end > bytes.length) throw new Error('The settings end too early');
+  return end;
+}
+
 // One picture is a row of pieces, each with its length in front. Returns the picture without extras.
 export function readPicture(data: Uint8Array, lengthSize: number) {
   const bytes = Buffer.from(data.buffer, data.byteOffset, data.length);

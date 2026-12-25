@@ -16,8 +16,8 @@ import {
   type InputTrack,
   type InputVideoTrack,
 } from 'mediabunny';
-import { ApiError } from '../middlewares/errors.js';
-import { readPicture, readSettings, type Size } from './h264.js';
+import { ApiError } from '../../middlewares/errors.js';
+import { cleanSettings, readPicture, readSettings, type Size } from './h264.js';
 
 // a damaged file is an answer to its sender, not news for our log
 Logging.level = LogLevel.Silent;
@@ -83,8 +83,9 @@ async function copy(input: Input) {
 }
 
 async function copyPictures(track: InputVideoTrack, to: EncodedVideoPacketSource) {
-  const { codec, colorSpace, description } = (await track.getDecoderConfig())!;
-  const { lengthSize, size, sizes } = readSettings(description as Uint8Array);
+  const { codec, colorSpace, description: raw } = (await track.getDecoderConfig())!;
+  const description = cleanSettings(raw as Uint8Array);
+  const { lengthSize, size, sizes } = readSettings(description);
   const turned = (await track.getRotation()) % 180 !== 0;
   checkSizes(sizes, turned);
 
@@ -99,14 +100,32 @@ async function copyPictures(track: InputVideoTrack, to: EncodedVideoPacketSource
 
 async function copySound(track: InputAudioTrack, to: EncodedAudioPacketSource) {
   const decoderConfig = (await track.getDecoderConfig())!;
-  for await (const packet of packetsOf(track)) await to.add(packet, { decoderConfig });
+  const cleaned = { ...decoderConfig, description: cleanSoundSettings(decoderConfig.description as Uint8Array) };
+  for await (const packet of packetsOf(track)) await to.add(packet, { decoderConfig: cleaned });
 }
 
 function checkSizes(sizes: Size[], turned: boolean) {
-  for (const { unpackedWidth, unpackedHeight } of sizes) {
-    const [width, height] = turned ? [unpackedHeight, unpackedWidth] : [unpackedWidth, unpackedHeight];
-    if (width > maxWidth || height > maxHeight) throw new VideoRejected('size');
+  // shown size is 720 × 1280; a decoder may unpack one extra 16 px block, not a huge frame
+  for (const size of sizes) {
+    const [width, height, unpackedWidth, unpackedHeight] = turned
+      ? [size.height, size.width, size.unpackedHeight, size.unpackedWidth]
+      : [size.width, size.height, size.unpackedWidth, size.unpackedHeight];
+    if (width > maxWidth || height > maxHeight || unpackedWidth > maxWidth + 16 || unpackedHeight > maxHeight + 16) {
+      throw new VideoRejected('size');
+    }
   }
+}
+
+// Our site always writes AAC-LC in two bytes. Anything else can hide a title or a place.
+function cleanSoundSettings(description: Uint8Array) {
+  if (description.length < 2) throw new VideoRejected('broken');
+  const [first, second] = description;
+  const sampleRate = ((first! & 7) << 1) | (second! >> 7);
+  const channels = (second! >> 3) & 15;
+  if (first! >> 3 !== 2 || sampleRate > 12 || (channels !== 1 && channels !== 2) || (second! & 7) !== 0) {
+    throw new VideoRejected('broken');
+  }
+  return Buffer.from(description.subarray(0, 2));
 }
 
 // All packets of a track. How long it lasts is counted from them and has to be what the header says:

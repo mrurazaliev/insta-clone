@@ -1,6 +1,6 @@
 import { canEncodeAudio, canEncodeVideo, Quality, type InputAudioTrack, type InputVideoTrack } from 'mediabunny';
 
-// the server checks the result in backend/src/lib/rebuildVideo.ts
+// the server checks the result in backend/src/lib/video/rebuildVideo.ts
 export const maxResult = 10 * 1024 * 1024;
 const maxWidth = 720;
 const maxHeight = 1280;

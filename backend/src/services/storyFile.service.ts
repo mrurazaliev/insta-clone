@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { StoryKind } from '../generated/prisma/client.js';
 import { inTurn } from '../lib/inTurn.js';
 import { lockAccount } from '../lib/lockAccount.js';
-import { rebuildVideo } from '../lib/rebuildVideo.js';
+import { rebuildVideo } from '../lib/video/rebuildVideo.js';
 import { recreateWholePhoto } from '../lib/recreatePhoto.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';

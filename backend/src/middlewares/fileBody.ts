@@ -1,6 +1,6 @@
 import express, { type Request, type RequestHandler, type Response } from 'express';
 import { maxPhotoWeight, PhotoRejected } from '../lib/recreatePhoto.js';
-import { VideoRejected } from '../lib/rebuildVideo.js';
+import { VideoRejected } from '../lib/video/rebuildVideo.js';
 import { ApiError } from './errors.js';
 
 // a photo and a video have the same limit
