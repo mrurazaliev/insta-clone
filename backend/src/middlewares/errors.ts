@@ -9,6 +9,7 @@ const errors = {
   wrong_credentials: [401, 'Wrong login or password'],
   forbidden: [403, 'Forbidden'],
   not_found: [404, 'Not found'],
+  comment_not_found: [404, 'Comment not found'],
   taken: [409, 'Already taken'],
   photos_missing: [409, 'Some photos are not waiting for a post'],
   files_missing: [409, 'Some files are not waiting for a story'],

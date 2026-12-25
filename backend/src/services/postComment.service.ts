@@ -11,23 +11,35 @@ import { findPost } from './postLike.service.js';
 
 const commentsInPart = 20;
 
-const commentFields = {
+const commentFields = (viewerId: string) => ({
   id: true,
   authorId: true,
   author: { select: { username: true, avatarKey: true } },
   text: true,
   createdAt: true,
-} satisfies Prisma.PostCommentSelect;
+  _count: { select: { likes: true } },
+  likes: { where: { accountId: viewerId }, select: { accountId: true } },
+}) satisfies Prisma.PostCommentSelect;
 
-type SavedComment = Prisma.PostCommentGetPayload<{ select: typeof commentFields }>;
+type SavedComment = Prisma.PostCommentGetPayload<{ select: ReturnType<typeof commentFields> }>;
 
 // The one shape of a comment in an answer. It can be deleted by its author and by the author of the post (R-021).
-const toComment = async ({ authorId, author, ...comment }: SavedComment, viewerId: string, postAuthorId: string) => ({
+const toComment = async ({ authorId, author, _count, likes, ...comment }: SavedComment, viewerId: string, postAuthorId: string) => ({
   ...comment,
   author: author.username,
   authorAvatar: author.avatarKey ? await fileLink(author.avatarKey) : null,
+  likes: _count.likes,
+  liked: likes.length > 0,
   mayDelete: viewerId === authorId || viewerId === postAuthorId,
 });
+
+// A comment of this post. Why there is none is not said.
+export async function findComment(postId: string, id: string) {
+  await findPost(postId);
+  const comment = isId(id) && (await prisma.postComment.findFirst({ where: { id, postId }, select: { id: true } }));
+  if (!comment) throw new ApiError('comment_not_found');
+  return comment;
+}
 
 // Comments from the newest to the oldest, and how many there are in all.
 export async function readComments(viewerId: string, postId: string, after: Place) {
@@ -37,7 +49,7 @@ export async function readComments(viewerId: string, postId: string, after: Plac
     prisma.postComment.count({ where: { postId } }),
     prisma.postComment.findMany({
       where: { AND: [{ postId }, olderThan(after)] },
-      select: commentFields,
+      select: commentFields(viewerId),
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: commentsInPart + 1,
     }),
@@ -55,14 +67,15 @@ export async function createComment(authorId: string, postId: string, { requestI
   const { saved, isNew } = await lockAccount(authorId, async (tx) => {
     const earlier = await tx.postComment.findUnique({
       where: { authorId_requestId: { authorId, requestId } },
-      select: { ...commentFields, postId: true },
+      select: { ...commentFields(authorId), postId: true },
     });
     if (earlier) {
       const { postId: earlierPostId, ...saved } = earlier;
       if (earlierPostId !== post.id) throw new ApiError('bad_request');
       return { saved, isNew: false };
     }
-    return { saved: await tx.postComment.create({ data: { postId: post.id, authorId, requestId, text }, select: commentFields }), isNew: true };
+    const data = { postId: post.id, authorId, requestId, text };
+    return { saved: await tx.postComment.create({ data, select: commentFields(authorId) }), isNew: true };
   });
   return { comment: await toComment(saved, authorId, post.authorId), isNew };
 }
