@@ -24,7 +24,7 @@ Modify: `web/src/app/layout.tsx`, `web/src/shared/ui/logo.tsx`, `web/src/app/glo
 None: no requests and no data.
 
 ## Tasks
-- [ ] T1 — The opening screen: from the first HTML until the site has started, and its fallback without scripts · AC: 021-AC1, 021-AC2, 021-AC3, 021-AC4, 021-AC5, 021-AC6, 021-AC7, 021-AC8, 021-AC9 · files: web/src/shared/layout/splash.tsx, web/src/app/layout.tsx, web/src/shared/ui/logo.tsx, web/src/app/globals.css, web/e2e/splash.spec.ts
+- [x] T1 — The opening screen: from the first HTML until the site has started, and its fallback without scripts · AC: 021-AC1, 021-AC2, 021-AC3, 021-AC4, 021-AC5, 021-AC6, 021-AC7, 021-AC8, 021-AC9 · files: web/src/shared/layout/splash.tsx, web/src/app/layout.tsx, web/src/shared/ui/logo.tsx, web/src/app/globals.css, web/e2e/splash.spec.ts
 
 ## Coverage matrix
 | AC | Task | Proven by |
@@ -44,3 +44,4 @@ None: no requests and no data.
 
 ## Log
 - 2026-12-25 — created.
+- 2026-12-25 — T1: the code lies in the commit `57ae186`, made before a break, and was not changed after it. While the screen is there, `globals.css` also hides the «Loading» of the section behind it, so that a screen reader hears one. After the red commit the helper of the tests was corrected: it let the held scripts go twice. Tests of the screen: 10 passed; the tests of the layout, menu, themes, protection, offline and waiting: 91 passed. No whole browser run: that of 010, T20 comes after the merge.
