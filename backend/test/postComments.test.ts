@@ -41,7 +41,7 @@ describe('a comment is written', () => {
 
     expect([res.status, res.body]).toEqual([
       201,
-      { id: expect.any(String), author: boris.username, authorAvatar: null, text: 'Hello', createdAt: expect.any(String), mayDelete: true },
+      { id: expect.any(String), author: boris.username, authorAvatar: null, text: 'Hello', createdAt: expect.any(String), likes: 0, liked: false, mayDelete: true },
     ]);
     expect(await rowsOf(id)).toEqual([expect.objectContaining({ id: res.body.id, authorId: boris.id, text: 'Hello' })]);
     expect((await read(vera, id)).body).toEqual({ count: 1, comments: [{ ...res.body, mayDelete: false }], next: null });
