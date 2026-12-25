@@ -118,6 +118,23 @@ it('[024-AC10] [024-AC12] no such comment, a deleted one or one of another post:
   for (const res of [await write(vera, other, foreign), await answersOf(vera, other, foreign)]) expect(res.status).toBe(404);
 });
 
+it('[024-AC10] the comment is deleted while its answer is being saved', async () => {
+  const [post, comment] = await postWithComment();
+
+  // the answer has found the comment and waits for the end of the deleting
+  const sending = await prisma.$transaction(async (tx) => {
+    await tx.postComment.delete({ where: { id: comment } });
+    const answer = write(vera, post, comment).then((res) => res);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    // in an object, so that the deleting does not wait for it
+    return { answer };
+  });
+  const res = await sending.answer;
+
+  expect([res.status, res.body.code]).toEqual([404, 'comment_not_found']);
+  expect((await list(post)).count).toBe(0);
+});
+
 it('[024-AC11] one sending makes one answer', async () => {
   const [post, comment] = await postWithComment();
   const requestId = randomUUID();
