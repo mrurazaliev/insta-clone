@@ -173,6 +173,18 @@ export const en = {
   'comment.deleteQuestion': 'Delete comment?',
   'search.nobody': 'Nobody found. Check the spelling.',
   'search.more': 'These are the first {n} people. Type more to find the others.',
+  'newReel.open': 'Create reel',
+  'newReel.title': 'New reel',
+  'newReel.drop': 'Drag a vertical video here',
+  'newReel.another': 'Another video',
+  'newReel.cover': 'Cover',
+  'newReel.second': '{n} s',
+  'newReel.sound': 'With sound',
+  'newReel.oneFile': 'A reel has one video. We took the first one.',
+  'newReel.type': '{file}: MP4, MOV and WebM videos work',
+  'newReel.horizontal': '{file}: the video has to be vertical',
+  'newReel.noVideo': "This browser can't prepare videos. Update it or open the site in another one.",
+  'newReel.noSound': "This browser can't prepare the sound. The reel will have no sound.",
 };
 
 export type TextKey = keyof typeof en;

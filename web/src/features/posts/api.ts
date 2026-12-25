@@ -18,6 +18,8 @@ export type Post = {
   createdAt: string;
   // links that work for 15 minutes, in order
   photos: string[];
+  // of a Reel, whose `photos` hold its cover; the link works for 15 minutes too
+  video: { link: string; hasSound: boolean } | null;
 };
 
 type FeedPart = { posts: Post[]; next: string | null };

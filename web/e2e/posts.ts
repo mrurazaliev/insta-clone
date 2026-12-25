@@ -17,6 +17,7 @@ export type Post = {
   caption: string;
   createdAt: string;
   photos: string[];
+  video: { link: string; hasSound: boolean } | null;
 };
 
 // Publishes a post past the window, on behalf of whoever is logged in.
@@ -48,6 +49,7 @@ export const madeUpPost = (n: number, changes: Partial<Post> = {}): Post => ({
   caption: `caption ${n}`,
   createdAt: new Date(Date.now() - day).toISOString(),
   photos: [`${filesUrl}/files/photo-${n}`],
+  video: null,
   ...changes,
 });
 
