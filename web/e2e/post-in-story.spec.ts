@@ -69,7 +69,7 @@ test('[011-AC3] a lost answer and a repeat make one Story', async ({ page, accou
     await route.fetch();
     await route.abort();
   });
-  const retry = storyWindow(page).getByRole('button', { name: 'Retry' });
+  const retry = storyWindow(page).getByRole('button', { name: 'Try again' });
   await retry.click();
   await expect(retry).toBeVisible();
   await page.unroute('**/api/stories');
