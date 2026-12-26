@@ -14,6 +14,11 @@ export type Post = {
   // by the person who looks
   liked: boolean;
   comments: number;
+  reposts: number;
+  // by the person who looks
+  reposted: boolean;
+  // only in the feed: who of those I follow reposted it last, and how many more did
+  repostedBy?: { username: string; others: number } | null;
   shape: Shape;
   caption: string;
   createdAt: string;
@@ -106,8 +111,8 @@ export const showCaption = (id: string, caption: string) => (dispatch: AppDispat
   dispatch(postsApi.util.updateQueryData('getPost', id, change));
 };
 
-// The likes and the number of comments, as the server or the person has changed them (006-AC5).
-export const showReactions = (id: string, reactions: Partial<Pick<Post, 'likes' | 'liked' | 'comments'>>) => (dispatch: AppDispatch) => {
+// The likes, the reposts and the number of comments, as the server or the person has changed them (006-AC5).
+export const showReactions = (id: string, reactions: Partial<Pick<Post, 'likes' | 'liked' | 'comments' | 'reposts' | 'reposted'>>) => (dispatch: AppDispatch) => {
   const change = (post?: Post) => void (post && Object.assign(post, reactions));
   dispatch(changeLists((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
 
