@@ -35,7 +35,7 @@ test('[015-AC9] [015-AC10] [015-AC11] from the oldest, each once, then it is gon
   await expect(page).toHaveURL('/messages');
   await expect(page.getByRole('button', { name: /^New Instants from/ })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('main').getByRole('heading', { name: 'Messages' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^New Instants from/ })).toHaveCount(0);
   expect(await waitingFor(page.request)).toEqual([]);
 });
