@@ -12,7 +12,7 @@ test('[004-AC1] the grid shows the posts of a person and opens them', async ({ p
 
   await page.goto(`/${username}`);
 
-  await expect(content(page).getByText('Posts', { exact: true }).locator('..')).toContainText('1');
+  await expect(content(page).getByText('1 post', { exact: true })).toBeVisible();
   const name = `Photo 1 of 2 by ${username}`;
   await expect.poll(() => width(page, name)).toBeGreaterThan(0);
 

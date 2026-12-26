@@ -122,5 +122,7 @@ export const baseApi = createApi({
   baseQuery,
   refetchOnMountOrArgChange: true,
   refetchOnReconnect: true,
+  // a Story that was seen or deleted changes the ring in the profile (026-AC7)
+  tagTypes: ['Profile'],
   endpoints: () => ({}),
 });

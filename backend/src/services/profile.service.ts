@@ -6,6 +6,7 @@ import { prisma } from '../prisma.js';
 import type { ProfileInput } from '../validation/profile.schema.js';
 import { avatarLink, deleteFile, saveFile } from './file.service.js';
 import { available } from './post.service.js';
+import { hasStories } from './story.service.js';
 
 // The profile as the viewer sees it, with nothing private in it (R-054).
 export async function findProfile(username: string, viewerId: string) {
@@ -24,7 +25,14 @@ export async function findProfile(username: string, viewerId: string) {
   if (!account) throw new ApiError('not_found');
 
   const { id, avatarKey, _count, followers, ...profile } = account;
-  return { ...profile, avatar: await avatarLink(avatarKey), ..._count, followed: followers.length > 0, mine: id === viewerId };
+  return {
+    ...profile,
+    avatar: await avatarLink(avatarKey),
+    ..._count,
+    followed: followers.length > 0,
+    mine: id === viewerId,
+    hasStories: await hasStories(viewerId, id),
+  };
 }
 
 export async function updateProfile(id: string, data: ProfileInput) {

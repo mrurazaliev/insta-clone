@@ -14,6 +14,8 @@ export type Profile = {
   // whether I follow this person
   followed: boolean;
   mine: boolean;
+  // whether I have something to watch here
+  hasStories: boolean;
 };
 
 // the link to the small first photo works for 15 minutes, `photos` is how many there are
@@ -36,6 +38,7 @@ export const profileApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getProfile: build.query<Profile, string | undefined>({
       query: (username) => (username ? address(username) : 'profiles'),
+      providesTags: ['Profile'],
     }),
     getGrid: build.infiniteQuery<GridPart, string, string | null>({
       infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
