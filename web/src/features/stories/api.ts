@@ -53,7 +53,7 @@ export const storiesApi = baseApi.injectEndpoints({
     // the viewer keeps them itself; an answer from before would show what is already watched
     getStories: build.query<AuthorStories, string>({ query: (author) => `stories?author=${encodeURIComponent(author)}`, keepUnusedDataFor: 0 }),
     getLinks: build.query<Links, string>({ query: (id) => `stories/${id}/links`, keepUnusedDataFor: 0 }),
-    recordView: build.mutation<null, string>({ query: (id) => ({ url: `stories/${id}/view`, method: 'PUT' }) }),
+    recordView: build.mutation<null, string>({ query: (id) => ({ url: `stories/${id}/view`, method: 'PUT' }), invalidatesTags: ['Profile'] }),
     sendStoryPhoto: build.mutation<{ id: string }, Blob>({
       query: (body) => ({ url: 'story-files?kind=photo', method: 'POST', body, timeout: 60_000 }),
     }),
@@ -67,7 +67,7 @@ export const storiesApi = baseApi.injectEndpoints({
     }),
     // `file` is the id of a sent file; the same `requestId` never makes a second Story (ADR-0013)
     createStory: build.mutation<Story, NewStory>({ query: (body) => ({ url: 'stories', method: 'POST', body }) }),
-    deleteStory: build.mutation<null, string>({ query: (id) => ({ url: `stories/${id}`, method: 'DELETE' }) }),
+    deleteStory: build.mutation<null, string>({ query: (id) => ({ url: `stories/${id}`, method: 'DELETE' }), invalidatesTags: ['Profile'] }),
     saveLike: build.mutation<null, { id: string; liked: boolean }>({
       query: ({ id, liked }) => ({ url: `stories/${id}/like`, method: liked ? 'PUT' : 'DELETE' }),
     }),

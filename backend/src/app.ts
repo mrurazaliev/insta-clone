@@ -12,7 +12,7 @@ import { chatRouter } from './routes/chat.routes.js';
 import chatPhotoRouter from './routes/chatPhoto.routes.js';
 import feedRouter from './routes/feed.routes.js';
 import healthRouter from './routes/health.routes.js';
-import messageRouter from './routes/message.routes.js';
+import { messageRouter } from './routes/message.routes.js';
 import profileRouter from './routes/profile.routes.js';
 import photoRouter from './routes/photo.routes.js';
 import postRouter from './routes/post.routes.js';
@@ -74,7 +74,7 @@ export function createApp() {
   app.use('/api/usernames', usernameRouter);
   app.use('/api/recommendations', recommendationRouter);
   app.use('/api/chats', chatRouter(limits));
-  app.use('/api/messages', messageRouter);
+  app.use('/api/messages', messageRouter(limits));
 
   // These two must come AFTER all routes
   app.use(notFound);

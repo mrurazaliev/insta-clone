@@ -27,7 +27,8 @@ for (const address of ['/login', '/register']) {
     await page.goto(address);
 
     await expect(page).toHaveTitle('Insta Clone');
-    await expect(page.getByText('Insta Clone', { exact: true })).toBeVisible();
+    // the opening screen has the name too, and it can still be there
+    await expect(page.getByRole('main').getByText('Insta Clone', { exact: true })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('Instagram');
     await expect(page.getByLabel(/Instagram/)).toHaveCount(0);
     await expect(page.getByTitle(/Instagram/)).toHaveCount(0);

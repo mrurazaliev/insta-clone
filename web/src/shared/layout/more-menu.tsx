@@ -34,7 +34,7 @@ export function MoreMenu({ className }: { className?: string }) {
         )}
       >
         <Menu aria-hidden className="size-6 shrink-0" />
-        <span className="sr-only xl:not-sr-only">{t('menu.more')}</span>
+        <span className="sr-only xl:group-data-labels/menu:not-sr-only">{t('menu.more')}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
         {/* unknown while the session cannot be checked (002-AC73) */}

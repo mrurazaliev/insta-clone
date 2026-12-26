@@ -30,3 +30,18 @@ export const addOlder = (chat: Chat, older: Chat): Chat => ({
   messages: join(chat.messages, older.messages),
   next: older.next,
 });
+
+// Shows one's own reaction, or its removal, before the news brings it. The version stays: what comes is newer.
+export const setReaction = (chat: Chat, id: string, author: string, emoji?: string): Chat => ({
+  ...chat,
+  messages: chat.messages.map((message) => {
+    if (message.id !== id) return message;
+    const others = message.reactions.filter((reaction) => reaction.author !== author);
+    return { ...message, reactions: emoji ? [...others, { author, emoji }] : others };
+  }),
+});
+
+export const dropMessage = (chat: Chat, id: string): Chat => ({
+  ...chat,
+  messages: chat.messages.filter((message) => message.id !== id),
+});

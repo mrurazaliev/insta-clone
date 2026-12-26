@@ -38,6 +38,7 @@ describe('a text is sent', () => {
         author: anna.username,
         kind: 'text',
         text: 'two\nlines',
+        reactions: [],
         createdAt: expect.any(String),
         requestId,
       },

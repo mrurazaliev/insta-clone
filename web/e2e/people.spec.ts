@@ -9,13 +9,13 @@ test('[004-AC11] the numbers open the lists, and a person in a list opens their 
   await page.request.put(`${webUrl}/api/profiles/${other.username}/follow`);
 
   await page.goto(`/${other.username}`);
-  await link(page, /Followers/).click();
+  await link(page, /followers?$/).click();
   await expect(page).toHaveURL(`/${other.username}/followers`);
   await expect(content(page).getByRole('heading', { name: 'Followers' })).toBeVisible();
 
   await link(page, account!.username).click();
   await expect(page).toHaveURL(`/${account!.username}`);
-  await link(page, /Following/).click();
+  await link(page, /following$/).click();
   await expect(link(page, other.username)).toBeVisible();
 });
 

@@ -26,12 +26,12 @@ export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTa
             {t('profile.edit')}
           </Button>
         ) : (
-          <div className="flex flex-wrap items-start gap-2">
-            <FollowButton profile={profile} />
+          <>
+            <FollowButton profile={profile} className="items-stretch" />
             <Link href={`/messages/${profile.username}`} className={buttonVariants({ variant: 'ghost', className: 'bg-muted' })}>
               {t('chat.message')}
             </Link>
-          </div>
+          </>
         )}
       </ProfileHeader>
       <ProfileTabs username={profile.username} open={tab} />
