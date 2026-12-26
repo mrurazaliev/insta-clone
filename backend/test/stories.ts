@@ -18,6 +18,8 @@ export async function savedStory(authorId: string, changes: Partial<Prisma.Story
 
 // Everybody sees the Stories of everybody, so those of other tests must not be there.
 export async function deleteStories() {
+  await prisma.highlightStory.deleteMany();
+  await prisma.highlight.deleteMany();
   await prisma.storyComment.deleteMany();
   await prisma.storyView.deleteMany();
   await prisma.storyMention.deleteMany();

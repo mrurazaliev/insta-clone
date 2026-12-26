@@ -7,6 +7,7 @@ import { username } from '../validation/auth.schema.js';
 import { isId } from '../validation/parse.js';
 import type { NewStory, PlaceInTray } from '../validation/story.schema.js';
 import { avatarLink, deleteFile, fileLink } from './file.service.js';
+import { dropStoryFromHighlights } from './highlight.service.js';
 import { sendMentions } from './mentionMessage.service.js';
 
 const storiesPerHour = 20;
@@ -278,6 +279,8 @@ export async function eraseStory(authorId: string, id: string) {
     prisma.storyComment.deleteMany({ where: { storyId: id } }),
     prisma.storyFile.updateMany({ where: { storyId: id }, data: { storyId: null, ready: false } }),
   ]);
+
+  await dropStoryFromHighlights(id);
 
   // nobody waits for the storage: files that it did not delete now are taken by the hourly cleaning
   for (const { fileKey } of own.files) deleteFile(fileKey).catch(() => {});
