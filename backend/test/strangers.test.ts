@@ -66,6 +66,7 @@ const addresses = () => [
   '/api/follow-requests',
   '/api/chats',
   `/api/search?text=${owner.username}`,
+  `/api/search/posts?text=${owner.username}`,
   `/api/stories?author=${owner.username}`,
   `/api/stories/${story.id}/links`,
   `/api/stories/${story.id}/comments`,
