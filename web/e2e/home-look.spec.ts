@@ -24,6 +24,8 @@ test('[032-AC8] the recommendations leave the screen together with the page', as
   await page.goto('/');
   const block = page.getByRole('region', { name: 'Recommended for you' });
   await expect(block).toBeInViewport();
+  // without the posts there is nothing to scroll
+  await expect(page.getByRole('article')).toHaveCount(5);
 
   await page.mouse.move(700, 500);
   await page.mouse.wheel(0, 1200);

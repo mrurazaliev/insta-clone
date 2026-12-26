@@ -5,7 +5,7 @@ import { baseApi } from '@/shared/api/base-api';
 export type ReelsPart = { posts: Post[]; next: string | null };
 
 // `video` and `cover` are the ids of sent files
-type NewReel = { requestId: string; video: string; cover: string; caption: string };
+type NewReel = { requestId: string; video: string; cover: string; caption: string; isAi: boolean };
 
 export const reelsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({

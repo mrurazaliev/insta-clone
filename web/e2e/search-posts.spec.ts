@@ -19,6 +19,7 @@ async function fakePosts(page: Page, total: number) {
       author: 'anna',
       photo: `${filesUrl}/files/found-${from + i + 1}`,
       photos: 1,
+      alt: '',
       isVideo: false,
     }));
     return route.fulfill({ json: { posts, next: from + 12 < total ? String(from + 12) : null } });

@@ -70,7 +70,7 @@ export function AppShell({ createItem, newChats, newNotifications, children }: P
       </div>
 
       {/* a window that closed can put the focus here (dialog.tsx) */}
-      <main tabIndex={-1} className="flex-1 pb-14 outline-none md:pb-0">{children}</main>
+      <main tabIndex={-1} className="min-w-0 flex-1 pb-14 outline-none md:pb-0">{children}</main>
 
       <nav
         aria-label={t('nav.label')}

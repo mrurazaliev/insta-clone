@@ -24,6 +24,7 @@ export function useReelDraft() {
   const [coverAt, setCoverAt] = useState(0);
   const [withSound, setWithSound] = useState(true);
   const [caption, setCaption] = useState('');
+  const [isAi, setIsAi] = useState(false);
   // about the last choice of a file
   const [problem, setProblem] = useState<{ file: string; reason: ReelProblem }>();
   const [several, setSeveral] = useState(false);
@@ -94,7 +95,23 @@ export function useReelDraft() {
     setIsDrawing(false);
   };
 
-  return { chosen, cover, coverAt, moveCover, isDrawing, withSound, setWithSound, caption, setCaption, problem, several, addFiles, reading };
+  return {
+    chosen,
+    cover,
+    coverAt,
+    moveCover,
+    isDrawing,
+    withSound,
+    setWithSound,
+    caption,
+    setCaption,
+    isAi,
+    setIsAi,
+    problem,
+    several,
+    addFiles,
+    reading,
+  };
 }
 
 export type ReelDraft = ReturnType<typeof useReelDraft>;

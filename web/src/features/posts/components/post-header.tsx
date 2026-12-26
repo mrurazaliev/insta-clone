@@ -3,7 +3,7 @@ import { Avatar } from '@/shared/ui/avatar';
 import type { Post } from '../api';
 import { PostOptions } from './post-options';
 
-// The author of a post and «…» on one's own; `children` stand between them.
+// The author of a post and «…»; `children` stand between them.
 export function PostHeader({ post, className, children }: { post: Post; className?: string; children?: React.ReactNode }) {
   return (
     <header className={className}>
@@ -15,11 +15,9 @@ export function PostHeader({ post, className, children }: { post: Post; classNam
           </Link>
         </h2>
         {children}
-        {post.own && (
-          <div className="ml-auto">
-            <PostOptions post={post} />
-          </div>
-        )}
+        <div className="ml-auto">
+          <PostOptions post={post} />
+        </div>
       </div>
     </header>
   );

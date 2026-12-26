@@ -9,6 +9,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { useWaking } from '@/shared/lib/use-waking';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
+import { Switch } from '@/shared/ui/switch';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useUpdateProfileMutation, type Profile } from '../api';
 import { profileSchema, type ProfileValues } from '../schema';
@@ -17,7 +18,6 @@ import { AvatarField } from './avatar-field';
 export function ProfileForm({ profile, onClose }: { profile: Profile; onClose: () => void }) {
   const t = useT();
   const bioId = useId();
-  const privateId = useId();
   const [updateProfile, { error, isLoading }] = useUpdateProfileMutation();
   const waking = useWaking(isLoading);
   // the avatar and the text go one after another: a late answer would bring back the old one
@@ -61,21 +61,7 @@ export function ProfileForm({ profile, onClose }: { profile: Profile; onClose: (
           </p>
         )}
       </div>
-      <div className="flex flex-col gap-1">
-        <label className="flex cursor-pointer items-center justify-between gap-4">
-          {t('profile.privateAccount')}
-          <input
-            type="checkbox"
-            role="switch"
-            aria-describedby={privateId}
-            className="relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-muted-foreground transition-colors outline-none before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-background before:transition-transform checked:bg-primary checked:before:translate-x-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            {...register('isPrivate')}
-          />
-        </label>
-        <p id={privateId} className="text-sm text-muted-foreground">
-          {t('profile.privateAccountHint')}
-        </p>
-      </div>
+      <Switch label={t('profile.privateAccount')} hint={t('profile.privateAccountHint')} {...register('isPrivate')} />
       {error && (
         <p role="alert" className="text-center text-sm text-danger">
           {t(errorData(error).code === 'too_many_requests' ? 'error.tooManyRequests' : 'error.save')}

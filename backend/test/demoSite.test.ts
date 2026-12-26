@@ -15,6 +15,8 @@ vi.stubEnv('TRUST_PROXY', '1');
 const app = createApp();
 
 const patience = 120_000;
+// not the one of the script, like on the published site
+const ownPassword = 'made by Render';
 const day = 24 * 60 * 60_000;
 const usernames = people.map(({ username }) => username);
 const demoPeople = { username: { in: usernames } };
@@ -68,7 +70,7 @@ beforeAll(removePeople);
 afterAll(removePeople);
 
 describe('after one run', () => {
-  beforeAll(addDemoData, patience);
+  beforeAll(() => addDemoData(ownPassword), patience);
   afterAll(removePeople);
 
   it('[020-AC1] there are 12 people with a name, a bio, an avatar and different numbers of followers', async () => {
@@ -100,8 +102,12 @@ describe('after one run', () => {
 
       expect(isNear.length).toBeGreaterThan(3);
       expect(isNear).toEqual(isNear.map((_, i) => i % 3 !== 2));
-      expect((await login(app, username, password)).status).toBe(200);
+      expect((await login(app, username, ownPassword)).status).toBe(200);
     }
+  });
+
+  it('[020-AC11] the password of the script opens no account of the published site', async () => {
+    expect((await login(app, usernames[0]!, password)).status).toBe(401);
   });
 
   it('[010-AC1] [020-AC4] whoever logs in has people in the row of Stories', async () => {
@@ -135,7 +141,7 @@ describe('after one run', () => {
 
   it('[020-AC5] a second run adds nothing', async () => {
     const before = await readAll();
-    await addDemoData();
+    await addDemoData(ownPassword);
     expect(await readAll()).toEqual(before);
   }, patience);
 
@@ -144,7 +150,7 @@ describe('after one run', () => {
     expect(old).toHaveLength(12);
     await prisma.story.updateMany({ where: { author: demoPeople }, data: { createdAt: new Date(Date.now() - day - 1000) } });
 
-    await addDemoData();
+    await addDemoData(ownPassword);
 
     const fresh = (await readAllStories()).filter(({ id }) => !old.some((story) => story.id === id));
     const shape = (stories: typeof old) => stories.map(({ files, mentions, views, comments }) => [files.length, mentions.length, views.length, comments.length].join()).sort();
@@ -155,7 +161,7 @@ describe('after one run', () => {
 
 it('[020-AC7] a run after an interrupted one adds what is missing', async () => {
   onTestFinished(removePeople);
-  const broken = addDemoData().catch((err: Error) => err);
+  const broken = addDemoData(ownPassword).catch((err: Error) => err);
   // the avatars and a part of the posts
   await vi.waitFor(() => expect(storage.files.size).toBeGreaterThan(20), { timeout: patience, interval: 20 });
   storage.refuses = true;
@@ -164,7 +170,7 @@ it('[020-AC7] a run after an interrupted one adds what is missing', async () => 
   const half = await readAll();
   expect(half.posts.length).toBeLessThan(31);
 
-  await addDemoData();
+  await addDemoData(ownPassword);
 
   const { accounts, posts, stories } = await readAll();
   expect([accounts.length, posts.length, stories.length]).toEqual([12, 31, 12]);
@@ -176,7 +182,7 @@ it('[020-AC8] a taken name stops the run before anything is added', async () => 
   const taken = usernames.at(-1)!;
   await register(app, newAccount({ username: taken }));
 
-  await expect(addDemoData()).rejects.toThrow(taken);
+  await expect(addDemoData(ownPassword)).rejects.toThrow(taken);
 
   expect(await prisma.account.count({ where: demoPeople })).toBe(1);
   expect(storage.files.size).toBe(0);

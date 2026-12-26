@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 import type { Post } from '../api';
-import { ratios } from '@/shared/lib/photo-shapes';
+import { ratios, type Shape } from '@/shared/lib/photo-shapes';
 import { PostPhoto } from './post-photo';
 import { PostVideo } from './post-video';
 
@@ -15,7 +15,7 @@ export type Near = 'seen' | 'next' | 'far';
 // a shorter move of a finger is not a swipe
 const swipe = 50;
 
-type Props = {
+type PostProps = {
   post: Post;
   near: Near;
   fit?: boolean;
@@ -23,9 +23,33 @@ type Props = {
   silent?: boolean;
 };
 
+// The photos and videos of a post.
+export function PhotoCarousel({ post, near, fit, silent = false }: PostProps) {
+  return (
+    <Carousel shape={post.shape} total={post.photos.length} username={post.author} fit={fit} isVideo={(index) => Boolean(post.videos[index])}>
+      {(index, open, furthest) => {
+        // only what is seen and the nearest next photo, downloads are limited (005-AC48)
+        const toLoad = { seen: furthest + 2, next: 1, far: 0 }[near];
+        const slide = { post, index, load: index < toLoad };
+        return post.videos[index] ? <PostVideo {...slide} isOpen={index === open} silent={silent} /> : <PostPhoto {...slide} />;
+      }}
+    </Carousel>
+  );
+}
+
+type Props = {
+  shape: Shape;
+  total: number;
+  username: string;
+  fit?: boolean;
+  isVideo: (index: number) => boolean;
+  // one slide; `open` is the one that is seen now, `furthest` is the last one that was seen
+  children: (index: number, open: number, furthest: number) => React.ReactNode;
+};
+
 // One photo or video at a time. The others stand in a row beside it and the row moves.
 // With `fit` a photo is never higher than the box around it, or than the screen of a phone.
-export function PhotoCarousel({ post, near, fit, silent = false }: Props) {
+export function Carousel({ shape, total, username, fit, isVideo, children }: Props) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(0);
@@ -33,12 +57,9 @@ export function PhotoCarousel({ post, near, fit, silent = false }: Props) {
   // where the finger came down and how far it has moved
   const [finger, setFinger] = useState<{ start: number; moved: number }>();
 
-  const total = post.photos.length;
   const last = total - 1;
-  // only what is seen and the nearest next photo, downloads are limited (005-AC48)
-  const toLoad = { seen: furthest + 2, next: 1, far: 0 }[near];
 
-  const ratio = ratios[post.shape];
+  const ratio = ratios[shape];
   // below several photos there are dots, 1.125rem high
   const size = {
     aspectRatio: ratio,
@@ -66,17 +87,10 @@ export function PhotoCarousel({ post, near, fit, silent = false }: Props) {
     setFinger(undefined);
   };
 
-  const slide = (index: number) =>
-    post.videos[index] ? (
-      <PostVideo post={post} index={index} load={index < toLoad} isOpen={index === open} silent={silent} />
-    ) : (
-      <PostPhoto post={post} index={index} load={index < toLoad} />
-    );
-
   if (total === 1) {
     return (
       <div data-slide className="mx-auto" style={size}>
-        {slide(0)}
+        {children(0, open, furthest)}
       </div>
     );
   }
@@ -90,7 +104,7 @@ export function PhotoCarousel({ post, near, fit, silent = false }: Props) {
         ref={box}
         role="group"
         tabIndex={0}
-        aria-label={t(post.videos[open] ? 'post.video' : 'post.photo', { n: open + 1, total, username: post.author })}
+        aria-label={t(isVideo(open) ? 'post.video' : 'post.photo', { n: open + 1, total, username })}
         onKeyDown={onKeyDown}
         onPointerDown={(event) => {
           if (event.pointerType !== 'mouse' && event.isPrimary) setFinger({ start: event.clientX, moved: 0 });
@@ -108,9 +122,9 @@ export function PhotoCarousel({ post, near, fit, silent = false }: Props) {
           className={cn('flex size-full', !finger && 'transition-transform duration-300 motion-reduce:transition-none')}
           style={{ transform: `translateX(calc(${-open * 100}% + ${finger?.moved ?? 0}px))` }}
         >
-          {post.photos.map((_, index) => (
+          {Array.from({ length: total }, (_, index) => (
             <div key={index} data-slide inert={index !== open} className="size-full shrink-0">
-              {slide(index)}
+              {children(index, open, furthest)}
             </div>
           ))}
         </div>
@@ -128,7 +142,7 @@ export function PhotoCarousel({ post, near, fit, silent = false }: Props) {
       </div>
 
       <div aria-hidden className="flex justify-center gap-1 pt-3">
-        {post.photos.map((_, index) => (
+        {Array.from({ length: total }, (_, index) => (
           <span key={index} data-open={index === open} className="size-1.5 rounded-full bg-muted-foreground/40 data-[open=true]:bg-primary" />
         ))}
       </div>
