@@ -4,7 +4,6 @@ import { MessageCircle, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Post } from '@/features/posts/api';
-import { PostOptions } from '@/features/posts/components/post-options';
 import { LikeButton } from '@/features/reactions/components/like-button';
 import { RepostButton } from '@/features/reposts/components/repost-button';
 import { SaveButton } from '@/features/saved/components/save-button';
@@ -13,6 +12,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { Avatar } from '@/shared/ui/avatar';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
+import { ReelMenu } from './reel-menu';
 
 // The column of buttons at the right of a Reel, with the numbers under them.
 export function ReelActions({ post, onComments }: { post: Post; onComments: () => void }) {
@@ -41,7 +41,7 @@ export function ReelActions({ post, onComments }: { post: Post; onComments: () =
         <Send aria-hidden className="size-6" />
       </Button>
       <SaveButton post={post} onError={setError} />
-      <PostOptions post={post} />
+      <ReelMenu post={post} />
       {/* the name of the author is a link already */}
       <Link href={`/${post.author}`} prefetch={false} tabIndex={-1} aria-hidden className="max-md:hidden">
         <Avatar username={post.author} link={post.authorAvatar} className="size-7 rounded-md" />
