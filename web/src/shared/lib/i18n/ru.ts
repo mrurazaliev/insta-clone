@@ -269,4 +269,9 @@ export const ru: Record<TextKey, string> = {
   'repost.none': 'Репостов пока нет',
   'repost.by': 'Репост:',
   'repost.others': 'и ещё {n}',
+
+  'saved.make': 'Сохранить',
+  'saved.undo': 'Убрать из сохранённых',
+  'saved.tab': 'Сохранённое',
+  'saved.none': 'Сохраняйте публикации, чтобы вернуться к ним. Список видите только вы.',
 };

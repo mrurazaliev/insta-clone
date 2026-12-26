@@ -6,6 +6,7 @@ import { useBackGuard } from '@/shared/lib/use-back-guard';
 import { useAppDispatch } from '@/shared/store/hooks';
 import { hideFromProfile } from '@/features/profile/api';
 import { renewReposts } from '@/features/reposts/api';
+import { renewSaved } from '@/features/saved/api';
 import { hidePost, type Post } from '../api';
 import { DeletePost } from './delete-post';
 import { EditCaption } from './edit-caption';
@@ -54,6 +55,7 @@ export function PostWindowsProvider({ children }: { children: React.ReactNode })
     dispatch(hidePost(id));
     dispatch(hideFromProfile(author, id));
     dispatch(renewReposts());
+    dispatch(renewSaved());
     await left;
     if (opened?.closePost) opened.closePost();
     else if (path === `/p/${id}`) router.replace('/');

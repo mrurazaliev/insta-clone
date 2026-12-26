@@ -267,6 +267,11 @@ export const en = {
   'repost.none': 'No reposts yet',
   'repost.by': 'Reposted by',
   'repost.others': 'and {n} more',
+
+  'saved.make': 'Save',
+  'saved.undo': 'Remove from saved',
+  'saved.tab': 'Saved',
+  'saved.none': 'Save posts to come back to them. Only you can see this list.',
 };
 
 export type TextKey = keyof typeof en;
