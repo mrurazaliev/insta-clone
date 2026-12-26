@@ -34,10 +34,10 @@ test('[001-AC17] while the answer is awaited, a placeholder is shown, not the em
   await expect(spinner(page)).toBeVisible();
   // a turning circle of short strokes, which stands still for those who asked for less motion
   await expect(spinner(page).locator('line')).toHaveCount(12);
-  const motion = () => spinner(page).locator('svg').evaluate((circle) => getComputedStyle(circle).animationName);
-  expect(await motion()).toBe('spin');
+  const circle = spinner(page).locator('svg');
+  await expect(circle).toHaveCSS('animation-name', 'spin');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await motion()).toBe('none');
+  await expect(circle).toHaveCSS('animation-name', 'none');
   await expect(content(page).getByText(empty[3].en[0])).toBeHidden();
 
   answer();

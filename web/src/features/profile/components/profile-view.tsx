@@ -42,7 +42,7 @@ export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTa
       ) : (
         <>
           <ProfileTabs username={profile.username} mine={profile.mine} open={shown} />
-          {shown === 'posts' && <PostGrid profile={profile} />}
+          {shown === 'posts' && <PostGrid profile={profile} onEdit={() => setEditing(true)} />}
           {shown === 'reposts' && <RepostGrid username={profile.username} />}
           {shown === 'saved' && <SavedGrid />}
         </>

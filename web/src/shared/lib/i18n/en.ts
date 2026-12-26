@@ -272,6 +272,11 @@ export const en = {
   'saved.undo': 'Remove from saved',
   'saved.tab': 'Saved',
   'saved.none': 'Save posts to come back to them. Only you can see this list.',
+
+  'steps.title': 'Getting started',
+  'steps.photo': 'Share a photo',
+  'steps.profile': 'Complete your profile',
+  'steps.avatar': 'Add a profile photo',
 };
 
 export type TextKey = keyof typeof en;

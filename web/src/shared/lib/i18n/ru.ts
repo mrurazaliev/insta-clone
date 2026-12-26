@@ -274,4 +274,9 @@ export const ru: Record<TextKey, string> = {
   'saved.undo': 'Убрать из сохранённых',
   'saved.tab': 'Сохранённое',
   'saved.none': 'Сохраняйте публикации, чтобы вернуться к ним. Список видите только вы.',
+
+  'steps.title': 'Первые шаги',
+  'steps.photo': 'Поделитесь фото',
+  'steps.profile': 'Заполните профиль',
+  'steps.avatar': 'Добавьте фото профиля',
 };
