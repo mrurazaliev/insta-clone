@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "025"
 spec: changes/025-chats-look/spec.md
 created: 2026-12-26
