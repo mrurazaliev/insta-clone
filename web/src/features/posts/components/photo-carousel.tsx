@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 import type { Post } from '../api';
-import { ratios } from '@/shared/lib/photo-shapes';
+import { ratios, type Shape } from '@/shared/lib/photo-shapes';
 import { PostPhoto } from './post-photo';
 
 // how close the person is to the post: they have seen it, it is the next one, or it is further
@@ -14,9 +14,31 @@ export type Near = 'seen' | 'next' | 'far';
 // a shorter move of a finger is not a swipe
 const swipe = 50;
 
+// The photos of a post.
+export function PhotoCarousel({ post, near, fit }: { post: Post; near: Near; fit?: boolean }) {
+  return (
+    <Carousel shape={post.shape} total={post.photos.length} username={post.author} fit={fit}>
+      {(index, furthest) => {
+        // only what is seen and the nearest next photo, downloads are limited (005-AC48)
+        const toLoad = { seen: furthest + 2, next: 1, far: 0 }[near];
+        return <PostPhoto post={post} index={index} load={index < toLoad} />;
+      }}
+    </Carousel>
+  );
+}
+
+type Props = {
+  shape: Shape;
+  total: number;
+  username: string;
+  fit?: boolean;
+  // one photo; `furthest` is the last one that was seen
+  children: (index: number, furthest: number) => React.ReactNode;
+};
+
 // One photo at a time. The others stand in a row beside it and the row moves.
 // With `fit` a photo is never higher than the box around it, or than the screen of a phone.
-export function PhotoCarousel({ post, near, fit }: { post: Post; near: Near; fit?: boolean }) {
+export function Carousel({ shape, total, username, fit, children }: Props) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(0);
@@ -24,12 +46,9 @@ export function PhotoCarousel({ post, near, fit }: { post: Post; near: Near; fit
   // where the finger came down and how far it has moved
   const [finger, setFinger] = useState<{ start: number; moved: number }>();
 
-  const total = post.photos.length;
   const last = total - 1;
-  // only what is seen and the nearest next photo, downloads are limited (005-AC48)
-  const toLoad = { seen: furthest + 2, next: 1, far: 0 }[near];
 
-  const ratio = ratios[post.shape];
+  const ratio = ratios[shape];
   // below several photos there are dots, 1.125rem high
   const size = {
     aspectRatio: ratio,
@@ -59,7 +78,7 @@ export function PhotoCarousel({ post, near, fit }: { post: Post; near: Near; fit
   if (total === 1) {
     return (
       <div className="mx-auto" style={size}>
-        <PostPhoto post={post} index={0} load={toLoad > 0} />
+        {children(0, furthest)}
       </div>
     );
   }
@@ -73,7 +92,7 @@ export function PhotoCarousel({ post, near, fit }: { post: Post; near: Near; fit
         ref={box}
         role="group"
         tabIndex={0}
-        aria-label={t('post.photo', { n: open + 1, total, username: post.author })}
+        aria-label={t('post.photo', { n: open + 1, total, username })}
         onKeyDown={onKeyDown}
         onPointerDown={(event) => {
           if (event.pointerType !== 'mouse' && event.isPrimary) setFinger({ start: event.clientX, moved: 0 });
@@ -91,9 +110,9 @@ export function PhotoCarousel({ post, near, fit }: { post: Post; near: Near; fit
           className={cn('flex size-full', !finger && 'transition-transform duration-300 motion-reduce:transition-none')}
           style={{ transform: `translateX(calc(${-open * 100}% + ${finger?.moved ?? 0}px))` }}
         >
-          {post.photos.map((_, index) => (
+          {Array.from({ length: total }, (_, index) => (
             <div key={index} inert={index !== open} className="size-full shrink-0">
-              <PostPhoto post={post} index={index} load={index < toLoad} />
+              {children(index, furthest)}
             </div>
           ))}
         </div>
@@ -111,7 +130,7 @@ export function PhotoCarousel({ post, near, fit }: { post: Post; near: Near; fit
       </div>
 
       <div aria-hidden className="flex justify-center gap-1 pt-3">
-        {post.photos.map((_, index) => (
+        {Array.from({ length: total }, (_, index) => (
           <span key={index} data-open={index === open} className="size-1.5 rounded-full bg-muted-foreground/40 data-[open=true]:bg-primary" />
         ))}
       </div>

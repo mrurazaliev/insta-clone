@@ -135,6 +135,7 @@ export const ru: Record<TextKey, string> = {
   'post.previousPhoto': 'Предыдущее фото',
   'post.nextPhoto': 'Следующее фото',
   'post.photo': 'Фото {n} из {total}, автор {username}',
+  'post.emoji': 'Эмодзи',
   'post.edited': 'Отредактировано',
   'post.ai': 'ИИ-контент',
   'post.aiHint': 'Включите, если публикация сделана или сильно изменена с помощью ИИ.',

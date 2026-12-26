@@ -133,6 +133,7 @@ export const en = {
   'post.previousPhoto': 'Previous photo',
   'post.nextPhoto': 'Next photo',
   'post.photo': 'Photo {n} of {total} by {username}',
+  'post.emoji': 'Emoji',
   'post.edited': 'Edited',
   'post.ai': 'AI content',
   'post.aiHint': 'Turn this on if the post was made or greatly changed with AI.',

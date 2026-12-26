@@ -14,7 +14,9 @@ import { Switch } from '@/shared/ui/switch';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { showChange, useChangePostMutation, type Post } from '../api';
 import { AltTexts, showLongAlt } from './alt-texts';
+import { BesidePhoto } from './beside-photo';
 import { CaptionField } from './caption-field';
+import { PhotoCarousel } from './photo-carousel';
 import { PostPhoto } from './post-photo';
 import type { WindowHandle } from './post-windows';
 
@@ -77,8 +79,8 @@ export function EditPost({ ref, post, onClose, onGone }: Props) {
   };
 
   return (
-    <Dialog title={t('post.edit')} locked={isSending} onClose={() => tryClose() && onClose()}>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+    <Dialog wide title={t('post.edit')} locked={isSending} onClose={() => tryClose() && onClose()}>
+      <BesidePhoto photo={<PhotoCarousel post={post} near="seen" />} username={post.author} avatar={post.authorAvatar}>
         <CaptionField
           ref={field}
           value={text}
@@ -100,7 +102,7 @@ export function EditPost({ ref, post, onClose, onGone }: Props) {
         )}
         <ChangeError error={error} failed="error.save" gone="post.unavailable" />
         {waking && <WakingMessage className="text-sm" />}
-      </div>
+      </BesidePhoto>
       <footer className="flex shrink-0 justify-end border-t p-3">
         <Button disabled={locked} onClick={save}>
           {t('post.save')}
