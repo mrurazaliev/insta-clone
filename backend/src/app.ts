@@ -10,6 +10,7 @@ import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
 import avatarRouter from './routes/avatar.routes.js';
 import { chatRouter } from './routes/chat.routes.js';
 import chatPhotoRouter from './routes/chatPhoto.routes.js';
+import chatVoiceRouter from './routes/chatVoice.routes.js';
 import feedRouter from './routes/feed.routes.js';
 import followRouter from './routes/follow.routes.js';
 import healthRouter from './routes/health.routes.js';
@@ -51,6 +52,7 @@ export function createApp() {
   app.use('/api/photos', requireAccount, limits.requestsPerAccount, photoRouter);
   app.use('/api/story-files', requireAccount, limits.requestsPerAccount, storyFileRouter);
   app.use('/api/chat-photos', requireAccount, limits.requestsPerAccount, chatPhotoRouter);
+  app.use('/api/chat-voices', requireAccount, limits.requestsPerAccount, chatVoiceRouter);
   app.use('/api/avatar', requireAccount, limits.requestsPerAccount, avatarRouter);
   app.use('/api/reel-files', requireAccount, limits.requestsPerAccount, reelFileRouter);
   // every other body is JSON and at most 100 KB, whatever the request calls it
