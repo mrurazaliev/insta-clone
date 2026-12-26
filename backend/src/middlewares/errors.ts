@@ -13,6 +13,7 @@ const errors = {
   taken: [409, 'Already taken'],
   photos_missing: [409, 'Some photos are not waiting for a post'],
   files_missing: [409, 'Some files are not waiting for a story'],
+  no_recipients: [409, 'Nobody to send it to'],
   too_large: [413, 'Request body is too large'],
   photo_rejected: [422, 'Photo rejected'],
   video_rejected: [422, 'Video rejected'],
