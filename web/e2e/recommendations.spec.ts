@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { lowContrast } from './contrast';
-import { expect, filesUrl, prefer, test, webUrl, type Page } from './fixtures';
+import type { APIRequestContext } from '@playwright/test';
+import { createAccount, expect, filesUrl, prefer, test, webUrl, type Page } from './fixtures';
 import { png } from './pictures';
 import { fakeFeed, madeUpPosts } from './posts';
 import { fakeTray } from './stories';
@@ -27,6 +28,15 @@ async function fakeList(page: Page, list: Person[]) {
   return answer;
 }
 
+// Somebody real stands first. The others there may be private accounts of other tests, which are only asked (008).
+async function addPopularPerson(request: APIRequestContext) {
+  const { username } = await createAccount(request);
+  for (let i = 0; i < 5; i++) {
+    await createAccount(request);
+    await request.put(`${webUrl}/api/profiles/${username}/follow`);
+  }
+}
+
 test('[019-AC1] up to five people with an avatar, a username and a name', async ({ page }) => {
   await fakeList(page, made(5).map((person, i) => ({ ...person, avatar: i === 0 ? `${filesUrl}/files/face` : null })));
   await page.route(`${filesUrl}/files/face`, (route) => route.fulfill({ contentType: 'image/png', body: png(8, 8) }));
@@ -42,7 +52,8 @@ test('[019-AC1] up to five people with an avatar, a username and a name', async 
   await expect(people(page).nth(1).locator('img')).toHaveCount(0);
 });
 
-test('[019-AC3] «Follow» follows at once, the person stays until Home is opened again', async ({ page }) => {
+test('[019-AC3] «Follow» follows at once, the person stays until Home is opened again', async ({ page, request }) => {
+  await addPopularPerson(request);
   await page.goto('/');
   // a real person of the test database
   const username = (await people(page).first().getByRole('link').getAttribute('href'))!.slice(1);
@@ -74,7 +85,8 @@ test('[019-AC3] «Follow» follows at once, the person stays until Home is opene
   await expect(row).toHaveCount(0);
 });
 
-test('[019-AC3] on a narrow screen the block also stays after the first follow', async ({ page }) => {
+test('[019-AC3] on a narrow screen the block also stays after the first follow', async ({ page, request }) => {
+  await addPopularPerson(request);
   await page.setViewportSize(narrow);
   await page.goto('/');
 
@@ -131,7 +143,8 @@ test('[019-AC5] beside the feed from 1280 px, above it on a narrower screen', as
   }
 });
 
-test('[019-AC5] whoever follows somebody sees the block only on a wide screen', async ({ page }) => {
+test('[019-AC5] whoever follows somebody sees the block only on a wide screen', async ({ page, request }) => {
+  await addPopularPerson(request);
   await page.setViewportSize(wide);
   await page.goto('/');
   const username = (await people(page).first().getByRole('link').getAttribute('href'))!.slice(1);
@@ -200,7 +213,8 @@ for (const locale of ['en', 'ru'] as const) {
   });
 }
 
-test('[019-AC8] the keyboard reaches the block before the feed, follows and opens a profile', async ({ page }) => {
+test('[019-AC8] the keyboard reaches the block before the feed, follows and opens a profile', async ({ page, request }) => {
+  await addPopularPerson(request);
   await fakeFeed(page, madeUpPosts(2));
   // the row of Stories comes first, here with one's own circle only
   await fakeTray(page, []);
