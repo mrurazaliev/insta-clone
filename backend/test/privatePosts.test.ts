@@ -132,7 +132,7 @@ describe('[008-AC14] one post of a private account', () => {
 });
 
 it('[008-AC16] no answer to a stranger has a file of a post', async () => {
-  const paths = [`/api/posts/${post.id}`, '/api/feed', '/api/explore', `${profile}${owner.username}`, `${profile}${owner.username}/posts`, `/api/search?q=${owner.username}`];
+  const paths = [`/api/posts/${post.id}`, '/api/feed', '/api/explore', `${profile}${owner.username}`, `${profile}${owner.username}/posts`, `/api/search?text=${owner.username}`];
   const answers = await Promise.all(paths.map(async (path) => JSON.stringify((await stranger.get(path)).body)));
 
   for (const { fileKey, smallKey } of post.photos) {

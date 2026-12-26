@@ -8,6 +8,8 @@ export const usernameSchema = text.toLowerCase();
 export const profileSchema = z.object({
   name: text.max(64),
   bio: text.max(150),
+  // without it the account stays as it was
+  isPrivate: z.boolean().optional(),
 });
 
 export type ProfileInput = z.infer<typeof profileSchema>;

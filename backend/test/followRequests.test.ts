@@ -217,7 +217,7 @@ it('[008-AC11] an open account can take a follower away too, and only its own', 
 });
 
 it('[008-AC18] search and recommendations show private people, but not those already asked', async () => {
-  expect((await anna.get(`/api/search?q=${owner.username}`)).body.people).toMatchObject([{ username: owner.username }]);
+  expect((await anna.get(`/api/search?text=${owner.username}`)).body.people).toMatchObject([{ username: owner.username }]);
 
   // more popular than anybody whom other tests made
   const [most] = await prisma.follow.groupBy({ by: 'followedId', _count: true, orderBy: { _count: { followedId: 'desc' } }, take: 1 });
