@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "020"
 spec: changes/020-demo-data/spec.md
 created: 2026-12-25
@@ -67,3 +67,4 @@ After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 - 2026-12-25 — T3: after the red commit the test of AC6 got a check that there were Stories at all, without it it passed for nothing. The tests of AC7 and AC8 now clean up after a failure too.
 - 2026-12-25 — Two runs of the command on `insta_clone_viewer_test` with the storage in memory: 12 people, 38 follows, 31 posts, 12 Stories, 87 files after both. Not tried: the real storage of `insta-clone-dev`, `npm run demo` with a `backend/.env`, the site in a browser with this data.
 - 2026-12-26 — a draft of T4: the demo people on the published site, together with the change of the spec.
+- 2026-12-26 — T4 approved by the user in chat, with the spec: «Согласен, утверждаю 020, описание и план».
