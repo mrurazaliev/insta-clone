@@ -62,6 +62,7 @@ describe('[012-AC6] a Reel is published by the one whose session it is', () => {
       reposted: false,
       saved: false,
       photos: [expect.stringContaining(cover!.fileKey)],
+      videos: [null],
       video: { link: expect.stringContaining(video!.fileKey), hasSound: true },
     });
     expect((await boris.get('/api/feed')).body.posts).toEqual([]);

@@ -1,12 +1,13 @@
 'use client';
 
+import { Clapperboard } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { ratios } from '@/shared/lib/photo-shapes';
 import { CroppedPhoto } from './cropped-photo';
 import type { Draft, DraftAction } from './draft';
 import { useDragOrder } from './use-drag-order';
 
-// All photos of the post in their order. A click selects one, dragging changes the order.
+// All photos and videos of the post in their order. A click selects one, dragging changes the order.
 export function PhotoStrip({ draft, dispatch }: { draft: Draft; dispatch: (action: DraftAction) => void }) {
   const { dragged, onPointerDown } = useDragOrder((id, to) => dispatch({ type: 'moved', id, to }));
 
@@ -26,6 +27,7 @@ export function PhotoStrip({ draft, dispatch }: { draft: Draft; dispatch: (actio
             className="relative block w-full overflow-hidden rounded-md outline-none select-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-primary"
           >
             <CroppedPhoto photo={photo} shape={draft.shape} />
+            {photo.video && <Clapperboard aria-hidden className="absolute top-1 right-1 size-4 text-white drop-shadow" />}
           </button>
         </li>
       ))}
