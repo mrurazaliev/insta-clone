@@ -1,6 +1,7 @@
 import { createAccount, expect, prefer, test, webUrl, type Page } from './fixtures';
 import { another, fails, follow, makePrivate } from './private';
-import { fakeFeed, madeUpPosts } from './posts';
+import { field, messages, send, sendText } from './chats';
+import { fakeFeed, madeUpPosts, publish } from './posts';
 
 const content = (page: Page) => page.getByRole('main');
 const button = (page: Page, name: string) => content(page).getByRole('button', { name, exact: true });
@@ -143,4 +144,42 @@ test('[008-AC20] the button waits for the answer and says when the request was n
 
   await expect(content(page).getByRole('alert')).toHaveText("Couldn't save. Try again.");
   await expect(button(page, 'Follow')).toBeEnabled();
+});
+
+const waitForReply = 'You have already written to this person. Wait for a reply.';
+
+test('[008-AC22] the second message to a private account stays in the field until the answer', async ({ page, account, browser }) => {
+  const owner = await another(browser);
+  await makePrivate(owner.page);
+  await page.goto(`/messages/${owner.username}`);
+  await field(page).fill('one');
+  await send(page).click();
+  await expect(messages(page)).toHaveCount(1);
+
+  await field(page).fill('two');
+  await send(page).click();
+
+  await expect(content(page).getByRole('alert')).toHaveText(waitForReply);
+  await expect(field(page)).toHaveValue('two');
+  await expect(messages(page)).toHaveCount(1);
+
+  await sendText(owner.page.request, account!.username, 'an answer');
+  await send(page).click();
+  await expect(messages(page)).toHaveCount(3);
+  await expect(content(page).getByRole('alert')).toHaveCount(0);
+});
+
+test('[008-AC22] a post is not sent there after a message, and nothing offers to try again', async ({ page, browser }) => {
+  const owner = await another(browser);
+  await makePrivate(owner.page);
+  await sendText(page.request, owner.username);
+  const post = await publish(page.request);
+  await page.goto(`/p/${post.id}`);
+  await page.getByRole('button', { name: 'Send in a chat' }).click();
+  const sendWindow = page.getByRole('dialog', { name: 'Send in a chat' });
+
+  await sendWindow.getByRole('button', { name: new RegExp(`^${owner.username}`) }).click();
+
+  await expect(sendWindow.getByRole('alert')).toHaveText(waitForReply);
+  await expect(sendWindow.getByRole('button', { name: 'Try again' })).toHaveCount(0);
 });

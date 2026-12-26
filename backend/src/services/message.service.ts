@@ -1,6 +1,7 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { nextNumber } from '../lib/inChat.js';
 import { lockAccount } from '../lib/lockAccount.js';
+import { checkMayWrite } from '../lib/mayWrite.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import type { NewMessage } from '../validation/chat.schema.js';
@@ -130,6 +131,7 @@ export async function sendMessage(authorId: string, name: string, { requestId, .
     }
 
     const chatId = await openChat(tx, authorId, peer.id);
+    await checkMayWrite(tx, authorId, peer.id, chatId);
     const number = await nextNumber(tx, chatId);
     // taken while the chat is locked, so the times go in the order of the numbers
     const createdAt = new Date();
@@ -180,10 +182,10 @@ export async function removeMessage(accountId: string, id: string) {
 }
 
 async function toRow(tx: Prisma.TransactionClient, authorId: string, { text, photo, post }: Omit<NewMessage, 'requestId'>) {
-  if (photo) return { kind: 'photo' } as const;
+  if (photo) return { kind: 'photo', text } as const;
   if (!post) return { kind: 'text', text } as const;
   if (!(await tx.post.findFirst({ where: { AND: [available(authorId), { id: post }] }, select: { id: true } }))) throw new ApiError('attachment_gone');
-  return { kind: 'post', postId: post } as const;
+  return { kind: 'post', postId: post, text } as const;
 }
 
 // Only a photo that is saved and waits for a message can join one.
