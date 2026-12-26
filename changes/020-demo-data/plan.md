@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "020"
 spec: changes/020-demo-data/spec.md
 created: 2026-12-25
@@ -79,3 +79,4 @@ After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 - 2026-12-26 — T4 approved by the user in chat, with the spec: «Согласен, утверждаю 020, описание и план».
 - 2026-12-26 — T4: the tests of the demo files 24 of 24, types and lint clean. The command gets 10 minutes in the publication, so that a storage that hangs does not stop it. Not tried: the publication itself, and whether Render makes `DEMO_PASSWORD` for a service that exists already.
 - 2026-12-26 — a draft of T5 and T6: Reels, likes, comments, reposts and chats, together with the second change of the spec.
+- 2026-12-26 — T5 and T6 approved by the user in chat, with the spec and the reading of the Reels from the local database: «Утверждаю всё».
