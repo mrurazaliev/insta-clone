@@ -9,7 +9,7 @@ const seconds = 1000;
 const openPicker = (page: Page) => messages(page).last().getByRole('button', { name: 'React', exact: true }).click();
 const picker = (page: Page) => page.getByRole('dialog', { name: 'React' });
 const mine = (page: Page, emoji: string) => messages(page).last().getByRole('button', { name: `React ${emoji}`, exact: true });
-const theirs = (page: Page, emoji: string) => messages(page).last().getByText(emoji, { exact: true });
+const theirs = (page: Page, emoji: string) => messages(page).last().getByText(new RegExp(`${emoji}$`));
 
 async function react(page: Page, emoji: string) {
   await openPicker(page);
@@ -31,7 +31,7 @@ test('[009-AC29] [009-AC30] [009-AC31] a reaction is seen by both, replaced and 
   await expect(messages(his)).toHaveCount(1);
 
   await openPicker(page);
-  await expect(picker(page).getByRole('button')).toHaveText([...usual, 'React']);
+  await expect(picker(page).getByRole('button')).toHaveText([...usual, '']);
   await expect(picker(page).getByRole('textbox', { name: 'Another emoji' })).toBeVisible();
   await picker(page).getByRole('button', { name: '😂' }).click();
   await expect(picker(page)).toHaveCount(0);

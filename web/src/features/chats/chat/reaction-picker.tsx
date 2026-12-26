@@ -1,6 +1,6 @@
 'use client';
 
-import { SmilePlus } from 'lucide-react';
+import { Check, SmilePlus } from 'lucide-react';
 import { useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { isOneEmoji } from '@/shared/lib/one-emoji';
@@ -36,7 +36,7 @@ export function ReactionPicker({ mine, disabled, onPick }: Props) {
           <SmilePlus aria-hidden className="size-4" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent aria-label={t('chat.react')} className="flex flex-col gap-2">
+      <PopoverContent aria-label={t('chat.react')} className="flex w-65 flex-col gap-2">
         <div className="flex">
           {usual.map((emoji) => (
             <Button
@@ -87,8 +87,8 @@ function AnotherEmoji({ onPick }: { onPick: (emoji: string) => void }) {
         autoComplete="off"
         enterKeyHint="done"
         end={
-          <Button type="submit" variant="ghost">
-            {t('chat.react')}
+          <Button type="submit" variant="ghost" size="icon" aria-label={t('chat.react')} title={t('chat.react')}>
+            <Check aria-hidden className="size-4" />
           </Button>
         }
       />
