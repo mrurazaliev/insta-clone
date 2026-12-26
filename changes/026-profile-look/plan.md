@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "026"
 spec: changes/026-profile-look/spec.md
 created: 2026-12-26
@@ -50,3 +50,4 @@ The profile header is laid out anew, its data stay. The server adds one yes-or-n
 ## Log
 
 - 2026-12-26 — created.
+- 2026-12-26 — approved by the user in chat, together with the spec.
