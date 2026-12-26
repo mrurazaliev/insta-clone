@@ -28,7 +28,7 @@ export function Found({ text }: { text: string }) {
         </p>
       </div>
       {/* one spinner for both while nothing has come; posts that have come stay */}
-      {(people || grid.data || !search.isFetching) && <PhotoGrid grid={grid} empty={null} />}
+      {(people || grid.data || !search.isFetching) && <PhotoGrid tall grid={grid} empty={null} />}
     </>
   );
 }
@@ -37,8 +37,8 @@ const People = ({ people }: { people: Person[] }) => (
   <ul className="flex flex-col">
     {people.map(({ username, name, avatar }) => (
       <li key={username}>
-        <Link href={`/${username}`} prefetch={false} className="flex items-center gap-3 rounded-lg p-2 hover:bg-muted">
-          <Avatar username={username} link={avatar} className="size-11" />
+        <Link href={`/${username}`} prefetch={false} className="flex items-center gap-4 rounded-lg p-2 hover:bg-muted">
+          <Avatar username={username} link={avatar} className="size-14" />
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-semibold">{username}</span>
             {name && <span className="truncate text-sm text-muted-foreground">{name}</span>}

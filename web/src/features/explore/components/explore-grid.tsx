@@ -10,5 +10,5 @@ export function ExploreGrid() {
   const t = useT();
   const explore = useGetExploreInfiniteQuery();
 
-  return <PhotoGrid grid={explore} empty={<EmptyState text={t('empty.explore.text')} action={t('empty.explore.action')} href="/reels" />} />;
+  return <PhotoGrid tall grid={explore} empty={<EmptyState text={t('empty.explore.text')} action={t('empty.explore.action')} href="/reels" />} />;
 }

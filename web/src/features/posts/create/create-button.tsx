@@ -1,8 +1,8 @@
 'use client';
 
-import { SquarePlus } from 'lucide-react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { Button } from '@/shared/ui/button';
+import { CreateIcon } from '@/shared/ui/menu-icons';
 import { useOpenCreateWindow } from './create-window';
 
 // The item of the menu: an icon, with a heading and a label while the column is open. Its name stays the same.
@@ -20,7 +20,7 @@ export function CreateMenuItem() {
         onClick={open}
         className="flex items-center justify-center gap-4 rounded-lg p-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:justify-start md:p-3"
       >
-        <SquarePlus aria-hidden className="size-6 shrink-0" />
+        <CreateIcon />
         <span className="hidden menu-open:inline">{t('create.item')}</span>
       </button>
     </div>
