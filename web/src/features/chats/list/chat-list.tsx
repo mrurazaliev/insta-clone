@@ -1,10 +1,8 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { useT } from '@/shared/lib/i18n/use-t';
 import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
 import { useWaking } from '@/shared/lib/use-waking';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
 import { Spinner } from '@/shared/ui/spinner';
@@ -21,12 +19,11 @@ type Props = {
   // whose chat stands beside the list
   opened?: string | null;
   // what to show when there are no chats
-  empty?: React.ReactNode;
+  empty: React.ReactNode;
 };
 
 // All chats of the person. The list reads itself again when something changes in any of them.
 export function ChatList({ requests, onOpen, opened, empty }: Props) {
-  const t = useT();
   const list = useGetChatsInfiniteQuery(requests ? 'requests' : 'chats');
   const { data, error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = list;
   const chats = useMemo(() => onceEach(data?.pages.flatMap((part) => part.chats) ?? []), [data]);
@@ -48,7 +45,7 @@ export function ChatList({ requests, onOpen, opened, empty }: Props) {
     <LoadState request={{ ...list, isError: isError && !data }}>
       {() =>
         chats.length === 0 ? (
-          (empty ?? <EmptyState text={t('empty.messages.text')} action={t('empty.messages.action')} href="/search" />)
+          empty
         ) : (
           <>
             <ul ref={rows}>

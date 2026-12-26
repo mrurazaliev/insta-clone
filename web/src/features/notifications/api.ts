@@ -1,5 +1,8 @@
 import { chatsApi, useLastNews } from '@/features/chats/api';
+import type { FollowState } from '@/features/profile/api';
 import { baseApi } from '@/shared/api/base-api';
+
+export type Filter = 'all' | 'following' | 'comments' | 'follows' | 'mentions';
 
 export type NotificationKind =
   | 'postLike'
@@ -12,6 +15,7 @@ export type NotificationKind =
   | 'follow'
   | 'missedCall'
   | 'messageRequest'
+  | 'mention'
   | 'missedVideoCall';
 
 export type Notification = {
@@ -27,6 +31,8 @@ export type Notification = {
   postId: string | null;
   photo: string | null;
   available: boolean;
+  // how I follow a new follower
+  follow?: FollowState;
 };
 
 // `seenTo` is the date of the newest one that was seen before this answer
@@ -34,9 +40,12 @@ type NotificationsPart = { notifications: Notification[]; next: string | null; s
 
 export const notificationsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getNotifications: build.infiniteQuery<NotificationsPart, void, string | null>({
+    getNotifications: build.infiniteQuery<NotificationsPart, Filter, string | null>({
       infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
-      query: ({ pageParam }) => (pageParam ? `notifications?after=${encodeURIComponent(pageParam)}` : 'notifications'),
+      query: ({ queryArg, pageParam }) => {
+        const asked = [queryArg !== 'all' && `filter=${queryArg}`, pageParam && `after=${encodeURIComponent(pageParam)}`].filter(Boolean);
+        return asked.length ? `notifications?${asked.join('&')}` : 'notifications';
+      },
     }),
     markSeen: build.mutation<null, string>({
       query: (to) => ({ url: 'notifications/seen', method: 'PUT', body: { to } }),

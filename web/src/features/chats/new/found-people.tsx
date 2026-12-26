@@ -80,8 +80,8 @@ export function PersonLine({ person: { username, name, avatar } }: { person: Per
     <>
       <Avatar username={username} link={avatar} className="size-11" />
       <span className="flex min-w-0 flex-1 flex-col text-sm">
-        <span className="truncate font-semibold">{username}</span>
-        {name && <span className="truncate text-muted-foreground">{name}</span>}
+        <span className="truncate font-semibold">{name || username}</span>
+        {name && <span className="truncate text-muted-foreground">{username}</span>}
       </span>
     </>
   );

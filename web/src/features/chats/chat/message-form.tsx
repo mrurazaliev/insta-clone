@@ -10,6 +10,7 @@ import { useLeaveQuestion } from '@/shared/lib/use-leave-question';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { Confirm } from '@/shared/ui/confirm';
+import { EmojiPicker } from '@/features/posts/components/emoji-picker';
 import { FilesButton } from '@/shared/ui/files-button';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import type { Chat, Message } from '../api';
@@ -25,7 +26,7 @@ type Props = {
   chat: Chat;
   // the chat stands in a window, and whoever closes it calls `leave`; without it the form holds the page
   leaveRef?: React.Ref<LeaveHandle>;
-  // it has just come in place of the buttons of a request
+  // it has just come in place of the buttons of a request, or the chat is empty
   takesFocus?: boolean;
   onSent: (message: Message) => void;
 };
@@ -62,6 +63,13 @@ export function MessageForm({ chat, leaveRef, takesFocus, onSent }: Props) {
     field.current?.focus();
   };
 
+  // in the place where the person has stopped writing
+  const insert = (emoji: string) => {
+    const element = field.current!;
+    element.setRangeText(emoji, element.selectionStart, element.selectionEnd, 'end');
+    setTyped(element.value);
+  };
+
   return (
     <form
       className="flex shrink-0 flex-col gap-2 p-3"
@@ -92,7 +100,8 @@ export function MessageForm({ chat, leaveRef, takesFocus, onSent }: Props) {
           }}
         />
       ) : (
-        <div className="flex items-end gap-1 rounded-3xl border py-1 pr-1 pl-4 focus-within:ring-2 focus-within:ring-ring">
+        <div className="flex items-end gap-1 rounded-3xl border p-1 focus-within:ring-2 focus-within:ring-ring">
+          <EmojiPicker label={t('chat.emoji')} disabled={!isIdle} onPick={insert} onClosed={() => field.current?.focus()} />
           <textarea
             ref={field}
             autoFocus={takesFocus}

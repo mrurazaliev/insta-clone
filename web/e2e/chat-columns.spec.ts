@@ -57,7 +57,7 @@ test('[025-AC3] no chat is open: what the section is for, and the way to «New m
 
   await expect(content(page).getByRole('heading', { name: 'Your messages' })).toBeVisible();
   await expect(content(page).getByText('Send photos and messages to a friend')).toBeVisible();
-  await expect(content(page).getByText('Your chats will appear here.')).toBeVisible();
+  await expect(content(page).getByText('Chats will appear here when you send or receive a message')).toBeVisible();
   await content(page).getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByRole('dialog', { name: 'New message' })).toBeVisible();
 });

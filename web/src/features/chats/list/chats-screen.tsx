@@ -10,6 +10,7 @@ import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
 import { NewMessage } from '../new/new-message';
+import { AboutRequests } from './about-requests';
 import { ChatsColumn } from './chats-column';
 
 // The section «Messages»: the list and the open chat side by side, on a narrow screen only one of them.
@@ -21,6 +22,8 @@ export function ChatsScreen({ children }: { children: React.ReactNode }) {
   // `?new` opens «New message» at once: the small window of chats leads here
   const startsNew = useSearchParams().has('new');
   const [isNewOpen, setIsNewOpen] = useState(startsNew);
+  // empty until the requests were opened once
+  const [inRequests, setInRequests] = useState<boolean>();
   const { enter, leave } = useBackGuard(() => {
     setIsNewOpen(false);
     return true;
@@ -45,11 +48,11 @@ export function ChatsScreen({ children }: { children: React.ReactNode }) {
           opened && 'hidden',
         )}
       >
-        <ChatsColumn opened={opened} onNew={openNew} />
+        <ChatsColumn opened={opened} onNew={openNew} inRequests={inRequests} onRequests={setInRequests} />
       </div>
-      <div className={cn('min-w-0 flex-1', !opened && 'hidden lg:block')}>{opened ? children : <NoChat onNew={openNew} />}</div>
+      <div className={cn('min-w-0 flex-1', !opened && 'hidden lg:block')}>{opened ? children : inRequests ? <AboutRequests /> : <NoChat onNew={openNew} />}</div>
       {isNewOpen && (
-        <Dialog title={t('chat.newMessage')} onClose={closeNew}>
+        <Dialog title={t('chat.newMessage')} centred onClose={closeNew}>
           <div className="flex min-h-0 flex-1 flex-col md:grow-0 md:basis-[28rem]">
             <NewMessage
               onChat={async (username) => {
