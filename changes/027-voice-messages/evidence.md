@@ -27,12 +27,13 @@ change: "027"
 | 027-AC15 | ✅ | browser `[027-AC15]` |
 | 027-AC16 | ✅ | server `[027-AC16]` |
 | 027-AC17 | ✅ | server and browser `[027-AC17]` |
-| 027-AC18 | ⚠️ | Chromium only; the server test `[027-AC18]` also takes AAC in MP4, recorded by Chromium in the format Safari uses. Firefox and Safari: not checked |
+| 027-AC18 | ⚠️ | Chromium and Edge: all tests of `chat-voice`; the server test `[027-AC18]` also takes AAC in MP4, recorded by Chromium in the format Safari uses. Firefox and Safari: not checked |
 
 ## Checks (26 December 2026, at `23d551a`)
 - [x] typecheck, lint and build; unit 164 (one timed out under load and passed alone)
 - [x] server: the tests of the files that 027 touches; the migrations and the schema agree
 - [x] browser: `chat-voice` and the chat tests beside it, together with the calls: 88 passed
+- [x] Edge: all of `chat-voice`, and once more on the joined code `8ccd033`, there in Chromium too
 - [ ] a walk by hand, Firefox, Safari
 - [ ] review by the reviewers of `aw`
 
