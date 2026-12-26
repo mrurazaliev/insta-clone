@@ -460,6 +460,16 @@ export const en = {
   'highlights.video': 'Video',
   'highlights.post': 'Post',
   'highlights.deleteQuestion': 'Delete this highlight? Its Stories stay in the archive.',
+
+  'activity.title': 'Your activity',
+  'activity.likes': 'Likes',
+  'activity.comments': 'Comments',
+  'activity.noLikes': 'You have not liked anything yet',
+  'activity.noComments': 'You have not commented on anything yet',
+  'problem.title': 'Report a problem',
+  'problem.field': 'Tell us what is not working',
+  'problem.send': 'Send',
+  'problem.saved': 'Thank you, your message is saved',
 };
 
 export type TextKey = keyof typeof en;

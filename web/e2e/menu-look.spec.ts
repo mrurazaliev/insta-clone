@@ -52,14 +52,14 @@ test('[033-AC4] new notifications are a red point, screen readers hear the numbe
 
 test('[033-AC5] «More» has the rows of the picture, with icons', async ({ page, account }) => {
   for (const [locale, rows] of [
-    ['en', ['Settings', 'Saved', 'Switch appearance', 'Language', 'Log out']],
-    ['ru', ['Настройки', 'Сохранённое', 'Переключить режим', 'Язык', 'Выйти']],
+    ['en', ['Settings', 'Your activity', 'Saved', 'Switch appearance', 'Language', 'Report a problem', 'Log out']],
+    ['ru', ['Настройки', 'Ваши действия', 'Сохранённое', 'Переключить режим', 'Язык', 'Сообщить о проблеме', 'Выйти']],
   ] as const) {
     await prefer(page.request, { locale });
     await page.goto('/reels');
     await more(page).click();
     await expect(list(page).getByRole('menuitem')).toHaveText([...rows]);
-    for (const [i, row] of rows.entries()) await expect(list(page).getByRole('menuitem', { name: row }).locator('svg').first()).toBeVisible({ visible: i < 4 });
+    for (const [i, row] of rows.entries()) await expect(list(page).getByRole('menuitem', { name: row }).locator('svg').first()).toBeVisible({ visible: i < rows.length - 1 });
     await expect(list(page)).not.toContainText(account!.username);
   }
 });
@@ -80,6 +80,8 @@ test('[033-AC7] appearance and language open in the same window, «Back» return
   await more(page).focus();
   await page.keyboard.press('Enter');
   await expect(list(page).getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(list(page).getByRole('menuitem', { name: 'Your activity' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(list(page).getByRole('menuitem', { name: 'Saved' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
@@ -105,7 +107,7 @@ test('[033-AC7] appearance and language open in the same window, «Back» return
   // the next time it begins with the rows
   await page.keyboard.press('Escape');
   await more(page).click();
-  await expect(list(page).getByRole('menuitem')).toHaveCount(4);
+  await expect(list(page).getByRole('menuitem')).toHaveCount(7);
 });
 
 test('[033-AC8] a choice that failed is said on the page where it was made', async ({ page }) => {

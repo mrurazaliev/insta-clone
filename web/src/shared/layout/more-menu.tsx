@@ -1,8 +1,9 @@
 'use client';
 
-import { Bookmark, ChevronLeft, Languages, Menu, Moon, Settings, type LucideIcon } from 'lucide-react';
+import { Bookmark, ChevronLeft, Heart, Languages, Menu, MessageCircleWarning, Moon, Settings, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { ProblemDialog } from '@/features/problems/components/problem-dialog';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
@@ -32,6 +33,7 @@ export function MoreMenu({ className }: { className?: string }) {
   const [page, setPage] = useState<Page | null>(null);
   // the page that was left with «Back»
   const [left, setLeft] = useState<Page | null>(null);
+  const [reporting, setReporting] = useState(false);
 
   const go = (next: Page | null) => {
     setLeft(page);
@@ -92,6 +94,12 @@ export function MoreMenu({ className }: { className?: string }) {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className={row}>
+                  <Link href="/settings/activity" prefetch={false}>
+                    <Heart aria-hidden className="size-6 shrink-0" />
+                    {t('activity.title')}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className={row}>
                   <Link href={`/${data.username}/saved`} prefetch={false}>
                     <Bookmark aria-hidden className="size-6 shrink-0" />
                     {t('saved.tab')}
@@ -113,6 +121,19 @@ export function MoreMenu({ className }: { className?: string }) {
                 {t(label)}
               </DropdownMenuItem>
             ))}
+            {data && !isError && (
+              <DropdownMenuItem
+                className={row}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  onOpenChange(false);
+                  setReporting(true);
+                }}
+              >
+                <MessageCircleWarning aria-hidden className="size-6 shrink-0" />
+                {t('problem.title')}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               className={row}
@@ -132,6 +153,7 @@ export function MoreMenu({ className }: { className?: string }) {
           </p>
         )}
       </DropdownMenuContent>
+      {reporting && <ProblemDialog onClose={() => setReporting(false)} />}
     </DropdownMenu>
   );
 }

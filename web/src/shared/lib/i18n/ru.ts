@@ -462,4 +462,14 @@ export const ru: Record<TextKey, string> = {
   'highlights.video': 'Видео',
   'highlights.post': 'Пост',
   'highlights.deleteQuestion': 'Удалить папку? Stories останутся в архиве.',
+
+  'activity.title': 'Ваши действия',
+  'activity.likes': 'Лайки',
+  'activity.comments': 'Комментарии',
+  'activity.noLikes': 'Вы пока ничего не лайкнули',
+  'activity.noComments': 'Вы пока ничего не комментировали',
+  'problem.title': 'Сообщить о проблеме',
+  'problem.field': 'Расскажите, что не работает',
+  'problem.send': 'Отправить',
+  'problem.saved': 'Спасибо, сообщение сохранено',
 };
