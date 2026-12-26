@@ -186,7 +186,7 @@ test('[005-AC14] a step back and forward keeps the photos, the shape, the crop a
   await button(page, 'Move later').click();
 
   await button(page, 'Back').click();
-  await expect(createWindow(page).getByText('Drag photos here')).toBeVisible();
+  await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
   await button(page, 'Next').click();
 
   expect(await names(page)).toEqual(['b.png', 'a.png', 'c.png']);

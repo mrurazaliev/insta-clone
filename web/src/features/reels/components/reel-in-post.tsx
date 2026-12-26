@@ -9,6 +9,7 @@ import { ReelPlayer } from './reel-player';
 import { ReelSound } from './reel-sound';
 import { useMostVisible } from './use-most-visible';
 import { usePaused } from './use-paused';
+import { usePlayable } from './use-playable';
 
 type Props = {
   post: Post;
@@ -25,6 +26,7 @@ export function ReelInPost({ post, near, silent = false, fit }: Props) {
   const isBest = useMostVisible(frame);
   const [wasBest, setWasBest] = useState(false);
   const [paused, setPaused] = usePaused(isBest);
+  const playable = usePlayable(post);
   const [muted] = useMuted();
   if (isBest && !wasBest) setWasBest(true);
 
@@ -34,10 +36,10 @@ export function ReelInPost({ post, near, silent = false, fit }: Props) {
 
   return (
     <div ref={frame} className="relative mx-auto on-video overflow-hidden bg-black text-white" style={{ aspectRatio: ratio, width }}>
-      <ReelPlayer post={post} load={load} onScreen={isBest} paused={paused} onPause={setPaused} muted={silent || muted} className="object-cover" />
+      <ReelPlayer {...playable} load={load} onScreen={isBest} paused={paused} onPause={setPaused} muted={silent || muted} className="object-cover" />
       {!silent && (
         <div className="absolute right-2 bottom-2 z-2 rounded-lg bg-black/60">
-          <ReelSound post={post} />
+          <ReelSound hasSound={post.video!.hasSound} />
         </div>
       )}
     </div>

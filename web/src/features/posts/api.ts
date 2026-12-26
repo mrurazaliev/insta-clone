@@ -3,6 +3,8 @@ import { baseApi } from '@/shared/api/base-api';
 import type { AppDispatch, RootState } from '@/shared/store/store';
 import type { Shape } from '@/shared/lib/photo-shapes';
 
+type PostVideo = { link: string; hasSound: boolean };
+
 export type Post = {
   id: string;
   // username
@@ -24,8 +26,10 @@ export type Post = {
   createdAt: string;
   // links that work for 15 minutes, in order
   photos: string[];
+  // in the same order: a slide with a video has its cover among the photos
+  videos: (PostVideo | null)[];
   // of a Reel, whose `photos` hold its cover; the link works for 15 minutes too
-  video: { link: string; hasSound: boolean } | null;
+  video: PostVideo | null;
 };
 
 type FeedPart = { posts: Post[]; next: string | null };
@@ -42,10 +46,14 @@ export const postsApi = baseApi.injectEndpoints({
       query: ({ pageParam }) => (pageParam ? `feed?after=${encodeURIComponent(pageParam)}` : 'feed'),
     }),
     getPost: build.query<Post, string>({ query: postAddress }),
-    // the same request for a photo whose link has expired: its failure must not touch the post on the screen
-    getNewLinks: build.query<string[], string>({ query: postAddress, transformResponse: (post: Post) => post.photos }),
+    // the same request for a photo or a video whose link has expired: its failure must not touch the post on the screen
+    getNewLinks: build.query<Pick<Post, 'photos' | 'videos'>, string>({ query: postAddress }),
     sendPhoto: build.mutation<{ id: string }, { photo: Blob; shape: Shape }>({
       query: ({ photo, shape }) => ({ url: `photos?shape=${shape}`, method: 'POST', body: photo, timeout: 60_000 }),
+    }),
+    // the video of a sent photo, which becomes its cover
+    sendVideo: build.mutation<{ id: string }, { photo: string; video: Blob }>({
+      query: ({ photo, video }) => ({ url: `photos/${photo}/video`, method: 'POST', body: video, timeout: 120_000 }),
     }),
     // `photos` are the ids of sent photos; the same `requestId` never makes a second post (ADR-0013)
     createPost: build.mutation<Post, NewPost>({ query: (body) => ({ url: 'posts', method: 'POST', body }) }),
@@ -61,6 +69,7 @@ export const {
   useGetFeedInfiniteQuery,
   useGetPostQuery,
   useSendPhotoMutation,
+  useSendVideoMutation,
   useCreatePostMutation,
   useUpdateCaptionMutation,
   useDeletePostMutation,

@@ -68,7 +68,7 @@ test('[005-AC4] the window opens above every section', async ({ page }) => {
     await openWindow(page, path);
 
     await expect(createWindow(page)).toBeVisible();
-    await expect(createWindow(page).getByText('Drag photos here')).toBeVisible();
+    await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
     await expect(page).toHaveURL(path);
     const { width } = (await createWindow(page).boundingBox())!;
     expect(width).toBeLessThan(900);
@@ -134,10 +134,10 @@ test('[005-AC6] each file that does not suit is named with its reason, the good 
   await expect(strip(page)).toHaveCount(2);
   expect(await names(page)).toEqual(['good.png', '10 MB.png']);
   await expect(createWindow(page).getByRole('alert').getByRole('paragraph')).toHaveText([
-    'a gif.jpg: only JPEG, PNG and WebP photos work',
+    'a gif.jpg: JPEG, PNG, WebP photos and MP4, MOV, WebM videos work',
     'heavy.png: the photo is over 10 MB',
     'large.png: the photo is over 50 megapixels',
-    "broken.png: couldn't open the photo",
+    "broken.png: couldn't open the file",
   ]);
   // above the photos: under a long list nobody would see it
   await expect(createWindow(page).getByRole('alert')).toBeInViewport({ ratio: 1 });
@@ -161,7 +161,7 @@ test('[005-AC6] when nothing suits, the choice of files stays with the reasons',
   await (await chooser).setFiles([picture('текст.png', Buffer.from('just a text'))]);
 
   await expect(dialog.getByRole('alert')).toHaveText('текст.png: подойдут только фото JPEG, PNG и WebP');
-  await expect(dialog.getByText('Перетащите сюда фото')).toBeVisible();
+  await expect(dialog.getByText('Перетащите сюда фото и видео')).toBeVisible();
 });
 
 test('[005-AC7] of 33 photos the first 30 are kept, and it is said', async ({ page }) => {
@@ -171,7 +171,7 @@ test('[005-AC7] of 33 photos the first 30 are kept, and it is said', async ({ pa
 
   await choose(page, Array.from({ length: 5 }, (_, i) => small(`${i + 29}.png`)));
 
-  await expect(createWindow(page).getByRole('alert')).toHaveText('A post can have up to 30 photos');
+  await expect(createWindow(page).getByRole('alert')).toHaveText('A post can have up to 30 photos and videos');
   expect(await names(page)).toEqual(Array.from({ length: 30 }, (_, i) => `${i + 1}.png`));
 });
 
@@ -187,7 +187,7 @@ test('[005-AC8] photos are removed one by one, after the last one the choice of 
 
   await remove.click();
   await remove.click();
-  await expect(createWindow(page).getByText('Drag photos here')).toBeVisible();
+  await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
   await expect(strip(page)).toHaveCount(0);
 
   // the same file can be chosen again

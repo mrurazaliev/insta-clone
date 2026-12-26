@@ -124,7 +124,7 @@ test('[005-AC14] from the caption back to the first step and forward again nothi
 
   await inWindow(page, 'Back').click();
   await inWindow(page, 'Back').click();
-  await expect(createWindow(page).getByText('Drag photos here')).toBeVisible();
+  await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
   await inWindow(page, 'Next').click();
   expect(await names(page)).toEqual(['striped.png', 'red.png']);
   expect(await edges(frame(page))).toEqual(seen);

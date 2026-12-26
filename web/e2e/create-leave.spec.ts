@@ -42,7 +42,7 @@ for (const [name, leave] of ways) {
 
     // the next window is empty, and «Back» leads where it did before
     await createButton(page).click();
-    await expect(createWindow(page).getByText('Drag photos here')).toBeVisible();
+    await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(createWindow(page)).toHaveCount(0);
     await page.goBack();
@@ -69,7 +69,7 @@ test('[005-AC25] a caption alone is asked about too', async ({ page }) => {
   await caption(page).fill('a quiet evening');
   await inWindow(page, 'Back').click();
   await inWindow(page, 'Remove photo').click();
-  await expect(createWindow(page).getByText('Drag photos here')).toBeVisible();
+  await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
 
   await page.keyboard.press('Escape');
 
