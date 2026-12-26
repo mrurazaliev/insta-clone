@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "028"
 spec: changes/028-calls/spec.md
 created: 2026-12-26
@@ -70,3 +70,4 @@ See the tasks.
 ## Log
 - 2026-12-26 — created.
 - 2026-12-26 — CR-018, still a draft: T7, a line about a missed call. 017 counts its lines from what people did and has no table of them, so the line comes from the message «Missed call» and goes with it.
+- 2026-12-26 — approved by Habiba in the project thread (T1 to T6); T7 confirmed by Dev 1, whose message Habiba forwarded. Taken by Dev 2.

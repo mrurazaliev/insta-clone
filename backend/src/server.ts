@@ -1,5 +1,6 @@
 import { createApp } from './app.js';
 import { logger } from './middlewares/logger.js';
+import { sweepCalls } from './services/call.service.js';
 import { deleteUnusedChatPhotos } from './services/chatPhoto.service.js';
 import { cleanInstants } from './services/instant.service.js';
 import { deleteUnusedPhotos } from './services/photo.service.js';
@@ -23,6 +24,7 @@ createApp().listen(port, (error) => {
   keepCleaning(deleteUnusedReelFiles);
   keepCleaning(deleteUnusedChatPhotos);
   keepCleaning(cleanInstants);
+  setInterval(() => void sweepCalls(), 1000);
 });
 
 // The free server sleeps when nobody comes, so it cleans when it starts too, not only every hour.

@@ -11,7 +11,10 @@ const notificationsInPart = 20;
 // the site shows «99+»
 const biggestNumber = 100;
 
-type Kind = 'postLike' | 'postComment' | 'answer' | 'commentLike' | 'repost' | 'storyLike' | 'storyComment' | 'follow';
+type Kind = 'postLike' | 'postComment' | 'answer' | 'commentLike' | 'repost' | 'storyLike' | 'storyComment' | 'follow' | 'missedCall' | 'missedVideoCall';
+// these are about a person, so there is nothing to open that could be gone
+const aboutPeople: Kind[] = ['follow', 'missedCall', 'missedVideoCall'];
+
 type Event = {
   kind: Kind;
   // tells rows with the same date apart; made of ids, but does not show them (R-054)
@@ -64,6 +67,11 @@ UNION ALL
     (to_timestamp(('x' || left(replace(f.id, '-', ''), 12))::bit(48)::bigint / 1000.0) AT TIME ZONE 'UTC')::timestamp(3), NULL, NULL, NULL
   FROM "Follow" f
   WHERE f."followedId" = ${me}
+UNION ALL
+  -- the message of a missed call: deleted there, it is gone from here too
+  SELECT CASE m.kind WHEN 'missed_call' THEN 'missedCall' ELSE 'missedVideoCall' END, m.id, m."authorId", m."createdAt", NULL, NULL, NULL
+  FROM "ChatMember" mine JOIN "Message" m ON m."chatId" = mine."chatId"
+  WHERE mine."accountId" = ${me} AND m."authorId" <> ${me} AND m.kind IN ('missed_call', 'missed_video_call') AND m."deletedAt" IS NULL
 )`;
 
 const findSeen = (accountId: string) => prisma.notificationSeen.findUnique({ where: { accountId } });
@@ -117,7 +125,7 @@ async function toRows(events: Event[], accountId: string) {
     events.map(async ({ kind, key, actorId, createdAt, postId, storyId, text }) => {
       const { username, avatarKey } = persons.get(actorId)!;
       const photo = photos.get(postId ?? storyId ?? '') ?? null;
-      const isAvailable = kind === 'follow' || photo !== null;
+      const isAvailable = aboutPeople.includes(kind) || photo !== null;
       return { key, kind, username, avatar: await avatarLink(avatarKey), createdAt, text: isAvailable ? text : null, postId: isAvailable ? postId : null, photo, available: isAvailable };
     }),
   );

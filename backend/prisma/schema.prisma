@@ -269,6 +269,8 @@ enum MessageKind {
   post
   story
   mention
+  missed_call
+  missed_video_call
 }
 
 // Two people have one chat, whoever wrote first.
