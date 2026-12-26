@@ -126,6 +126,8 @@ for (const wakes of [true, false]) {
     browser,
   }) => {
     await page.clock.install();
+    // an answer on its way would show an awake server after the time has moved
+    await page.route('**/api/chats/news', (route) => route.abort());
     await openChat(page, await newPerson(browser), account!.username);
     const server = await sleepingServer(page);
     await page.clock.fastForward(16 * 60 * seconds);

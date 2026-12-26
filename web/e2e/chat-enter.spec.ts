@@ -9,7 +9,7 @@ const open = async (page: Page, username: string) => {
   await expect(field(page)).toBeVisible();
 };
 
-test('[009-AC5] Enter sends the message, Shift+Enter begins a new line', async ({ page, account, browser }) => {
+test('[009-AC5] [025-AC10] Enter sends the message, Shift+Enter begins a new line', async ({ page, account, browser }) => {
   const boris = await newPerson(browser);
   await open(page, boris.username);
 
@@ -28,7 +28,7 @@ test('[009-AC5] Enter sends the message, Shift+Enter begins a new line', async (
   expect(await textsOf(boris.request, account!.username)).toEqual(['one\ntwo', 'three']);
 });
 
-test('[009-AC6] [009-AC16] Enter sends nothing when there is nothing to send, and adds no line', async ({ page, account, browser }) => {
+test('[009-AC6] [009-AC16] [025-AC11] [025-AC12] Enter sends nothing when there is nothing to send, and adds no line', async ({ page, account, browser }) => {
   const boris = await newPerson(browser);
   await open(page, boris.username);
 
@@ -68,7 +68,7 @@ test('[009-AC23] Enter sends a chosen photo, then the text', async ({ page, brow
   await expect(messages(page)).toHaveCount(2);
 });
 
-test('[009-AC73] in the small window Enter sends too', async ({ page, account, browser }) => {
+test('[009-AC73] [025-AC10] in the small window Enter sends too', async ({ page, account, browser }) => {
   const boris = await newPerson(browser);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/reels');

@@ -22,7 +22,7 @@ export function UnreadCount({ className }: { className?: string }) {
         aria-hidden
         // over the corner of the icon, which stands in the middle or, with names beside it, at the left
         className={cn(
-          'absolute top-1 left-1/2 min-w-5 rounded-full bg-danger px-1 text-center text-xs leading-5 font-bold text-background xl:left-6',
+          'absolute top-1 left-1/2 min-w-5 rounded-full bg-danger px-1 text-center text-xs leading-5 font-bold text-background xl:group-data-labels/menu:left-6',
           className,
         )}
       >

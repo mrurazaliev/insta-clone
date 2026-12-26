@@ -2,6 +2,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useLeaveWarning } from './use-leave-warning';
 
+// the question of the page that holds something unsent now
+let question: ((go: () => void) => void) | null = null;
+
+// For what leaves the page not by a link.
+export const askToLeave = (go: () => void) => (question ? question(go) : go());
+
 const isOurStep = (state: unknown) => !!(state as { unsent?: boolean } | null)?.unsent;
 
 // Asks before a page is left while it holds something unsent (plan 009, D14). «Back» first leads to a step of our own
@@ -62,8 +68,13 @@ export function useLeaveQuestion(unsent: boolean, { holdsPage }: { holdsPage: bo
     setWantsTo({ go: () => router.push(link.pathname + link.search + link.hash) });
   });
 
+  const ask = (go: () => void) => (unsent ? setWantsTo({ go }) : go());
+  const askNow = useEffectEvent(ask);
+
   useEffect(() => {
     if (!holdsPage) return;
+    const asks = (go: () => void) => askNow(go);
+    question = asks;
     // the page was reloaded on our step
     if (isOurStep(window.history.state)) step.current = 'in';
     const popped = (event: PopStateEvent) => onPopState(event);
@@ -71,6 +82,7 @@ export function useLeaveQuestion(unsent: boolean, { holdsPage }: { holdsPage: bo
     window.addEventListener('popstate', popped);
     window.addEventListener('click', clicked, { capture: true });
     return () => {
+      if (question === asks) question = null;
       window.removeEventListener('popstate', popped);
       window.removeEventListener('click', clicked, { capture: true });
     };
@@ -79,7 +91,7 @@ export function useLeaveQuestion(unsent: boolean, { holdsPage }: { holdsPage: bo
   useEffect(() => keepStep(), [unsent]);
 
   return {
-    ask: (go: () => void) => (unsent ? setWantsTo({ go }) : go()),
+    ask,
     isAsking: wantsTo !== null,
     stay: () => setWantsTo(null),
     // The caller throws away what is unsent right after this; then our step goes, and the person after it.
