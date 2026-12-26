@@ -1,5 +1,6 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
+import { findOpenAccount } from '../lib/openTo.js';
 import { olderThan, toPart } from '../lib/parts.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
@@ -101,12 +102,16 @@ export async function createHighlight(ownerId: string, { name, stories }: NewHig
 }
 
 export async function listHighlights(viewerId: string, author: string, after: Place) {
-  const account = await prisma.account.findUnique({ where: { username: author }, select: { id: true } });
-  if (!account) throw new ApiError('not_found');
-  if (account.id !== viewerId) throw new ApiError('not_found');
+  let ownerId: string;
+  try {
+    ownerId = await findOpenAccount(author, viewerId);
+  } catch (err) {
+    if (err instanceof ApiError && err.code === 'forbidden') throw new ApiError('not_found');
+    throw err;
+  }
 
   const found = await prisma.highlight.findMany({
-    where: { AND: [{ ownerId: account.id }, olderThan(after)] },
+    where: { AND: [{ ownerId }, olderThan(after)] },
     select: { id: true, name: true, createdAt: true },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: inPart + 1,
@@ -127,11 +132,40 @@ export async function listHighlights(viewerId: string, author: string, after: Pl
   };
 }
 
+async function openFolder(viewerId: string, id: string) {
+  const folder = await readFolder(isId(id) ? id : '');
+  const owner = await prisma.account.findUniqueOrThrow({ where: { id: folder.ownerId }, select: { username: true } });
+  try {
+    await findOpenAccount(owner.username, viewerId);
+  } catch (err) {
+    if (err instanceof ApiError && (err.code === 'forbidden' || err.code === 'not_found')) throw new ApiError('not_found');
+    throw err;
+  }
+  return folder;
+}
+
 export async function readHighlight(viewerId: string, id: string, after: Place) {
-  const folder = await readFolder(isId(id) ? id : '', after);
-  if (folder.ownerId !== viewerId) throw new ApiError('not_found');
+  await openFolder(viewerId, id);
+  const folder = await readFolder(id, after);
   const { ownerId, ...rest } = folder;
   return rest;
+}
+
+export async function readHighlightStory(viewerId: string, id: string, storyId: string) {
+  await openFolder(viewerId, id);
+  const link = isId(storyId) && (await prisma.highlightStory.findUnique({ where: { highlightId_storyId: { highlightId: id, storyId } } }));
+  if (!link) throw new ApiError('not_found');
+  const story = await prisma.story.findFirst({
+    where: { id: storyId, deletedAt: null },
+    select: { ...storyFields, files: { select: { kind: true, fileKey: true, isCover: true } } },
+  });
+  if (!story) throw new ApiError('not_found');
+  const file = story.files.find(({ isCover }) => !isCover)!;
+  const cover = story.files.find(({ isCover }) => isCover);
+  return {
+    story: await toStory(story),
+    links: { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null },
+  };
 }
 
 export async function renameHighlight(ownerId: string, id: string, name: string) {

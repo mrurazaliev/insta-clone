@@ -238,8 +238,34 @@ async function toLinks(files: { fileKey: string; isCover: boolean }[]) {
 
 // From a chat its author and everybody mentioned open a Story as often as they like, the others while it is unseen (009-AC60, AC67).
 export const openFromChat = (viewerId: string, id: string): Prisma.StoryWhereInput => ({
-  AND: [available(viewerId), { id }, { OR: [{ authorId: viewerId }, { mentions: { some: { accountId: viewerId } } }, unseen(viewerId)] }],
+  AND: [
+    { id, deletedAt: null, author: openTo(viewerId) },
+    {
+      OR: [
+        { AND: [available(viewerId), { OR: [{ authorId: viewerId }, { mentions: { some: { accountId: viewerId } } }, unseen(viewerId)] }] },
+        { highlights: { some: {} } },
+      ],
+    },
+  ],
 });
+
+// A Story the author still keeps: active, in Highlights, or expired in the archive.
+export const keptStory = (viewerId: string, id: string) =>
+  ({
+    where: {
+      AND: [
+        { id, deletedAt: null, author: openTo(viewerId) },
+        { OR: [available(viewerId), { highlights: { some: {} } }, { authorId: viewerId }] },
+      ],
+    },
+    select: { id: true, authorId: true },
+  }) satisfies Prisma.StoryFindFirstArgs;
+
+export async function findKeptStory(viewerId: string, id: string) {
+  const story = isId(id) && (await prisma.story.findFirst(keptStory(viewerId, id)));
+  if (!story) throw new ApiError('not_found');
+  return story;
+}
 
 // One Story together with its links: `readLinks` gives none for a seen one (D9).
 export async function readStoryForChat(viewerId: string, id: string) {

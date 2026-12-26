@@ -5,6 +5,7 @@ import {
   deleteHighlight,
   listHighlights,
   readHighlight,
+  readHighlightStory,
   removeHighlightStory,
   renameHighlight,
 } from '../services/highlight.service.js';
@@ -23,6 +24,10 @@ export const getHighlights: RequestHandler = async (req, res) => {
 
 export const getHighlight: RequestHandler<{ id: string }> = async (req, res) => {
   res.json(await readHighlight(req.account!.id, req.params.id, parse(placeSchema, req.query).after));
+};
+
+export const getHighlightStory: RequestHandler<{ id: string; storyId: string }> = async (req, res) => {
+  res.json(await readHighlightStory(req.account!.id, req.params.id, req.params.storyId));
 };
 
 export const patchHighlight: RequestHandler<{ id: string }> = async (req, res) => {

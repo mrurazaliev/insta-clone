@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Person } from './posts.js';
 import { startStorage } from './storage.js';
@@ -7,7 +8,9 @@ await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
 const { newPerson } = await import('./posts.js');
-const { deleteStories, hoursAgo, savedStory, watch } = await import('./stories.js');
+const { send } = await import('./chats.js');
+const { deleteStories, follow, hoursAgo, savedStory, watch } = await import('./stories.js');
+const { makePrivate } = await import('./strangers.js');
 
 vi.stubEnv('TRUST_PROXY', '1');
 const app = createApp();
@@ -133,5 +136,68 @@ describe('folders of Stories', () => {
     expect((await boris.patch(`/api/highlights/${folder.body.id}`, { name: 'No' })).status).toBe(403);
     expect((await boris.delete(`/api/highlights/${folder.body.id}`)).status).toBe(403);
     expect((await prisma.highlight.findUniqueOrThrow({ where: { id: folder.body.id } })).name).toBe('Mine');
+  });
+});
+
+describe('who sees Highlights and kept Stories', () => {
+  it('[016-AC16] [016-AC32] gives Highlights to those who may see the Stories, and lets a watched Story be opened again', async () => {
+    const story = await savedStory(anna.id);
+    const folder = await create(anna, 'Open', [story.id]);
+    await watch(story.id, boris.id);
+
+    const open = await boris.get(`/api/highlights?author=${anna.username}`);
+    const again = await boris.get(`/api/highlights/${folder.body.id}/stories/${story.id}`);
+    expect(open.status).toBe(200);
+    expect(open.body.highlights.map(({ id }: { id: string }) => id)).toEqual([folder.body.id]);
+    expect(again.status).toBe(200);
+    expect(new URL(again.body.links.file).searchParams.get('X-Amz-Expires')).toBe('900');
+    expect((await boris.get(`/api/stories/${story.id}/links`)).status).toBe(404);
+
+    await makePrivate(anna.id);
+    expect((await boris.get(`/api/highlights?author=${anna.username}`)).status).toBe(404);
+    await follow(boris.id, [anna]);
+    expect((await boris.get(`/api/highlights?author=${anna.username}`)).status).toBe(200);
+  });
+
+  it('[016-AC18] a guest gets login_required', async () => {
+    const story = await savedStory(anna.id);
+    const folder = await create(anna, 'Open', [story.id]);
+
+    for (const path of [`/api/highlights?author=${anna.username}`, `/api/highlights/${folder.body.id}`]) {
+      const res = await request(app).get(path);
+      expect([res.status, res.body.code]).toEqual([401, 'login_required']);
+    }
+    expect((await request(app).post('/api/highlights', { name: 'No', stories: [story.id] })).status).toBe(401);
+  });
+
+  it('[016-AC33] [016-AC34] after 24 hours saved comments stay, new likes are refused, and the author sees viewers', async () => {
+    const story = await savedStory(anna.id);
+    await watch(story.id, boris.id, { likedAt: new Date() });
+    await prisma.storyComment.create({ data: { storyId: story.id, authorId: boris.id, requestId: randomUUID(), text: 'kept' } });
+    await create(anna, 'Old', [story.id]);
+    await prisma.story.update({ where: { id: story.id }, data: { createdAt: hoursAgo(25) } });
+
+    const comments = await boris.get(`/api/stories/${story.id}/comments`);
+    expect(comments.status).toBe(200);
+    expect(comments.body.comments.map(({ text }: { text: string }) => text)).toEqual(['kept']);
+    expect((await boris.put(`/api/stories/${story.id}/like`)).status).toBe(404);
+    expect((await boris.post(`/api/stories/${story.id}/comments`, { requestId: randomUUID(), text: 'new' })).status).toBe(404);
+
+    const viewers = await anna.get(`/api/stories/${story.id}/viewers`);
+    expect(viewers.status).toBe(200);
+    expect(viewers.body).toMatchObject({ views: 1, likes: 1 });
+    expect((await anna.get(`/api/archive/stories/${story.id}`)).body.views).toBe(1);
+  });
+
+  it('[016-AC41] a Story in Highlights still opens from a chat after 24 hours', async () => {
+    const story = await savedStory(anna.id);
+    await watch(story.id, boris.id);
+    const message = await send(boris, anna.username, 'see', { story: story.id });
+    await create(anna, 'Chat', [story.id]);
+    await prisma.story.update({ where: { id: story.id }, data: { createdAt: hoursAgo(25) } });
+
+    const opened = await boris.get(`/api/messages/${message.body.id}/story`);
+    expect(opened.status).toBe(200);
+    expect(opened.body.story.id).toBe(story.id);
   });
 });
