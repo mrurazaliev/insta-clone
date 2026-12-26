@@ -1,5 +1,6 @@
 'use client';
 
+import { Image as ImageIcon, Send } from 'lucide-react';
 import { useId, useImperativeHandle, useRef } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { photoTypes } from '@/shared/lib/photo-file';
@@ -53,7 +54,7 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
 
   return (
     <form
-      className="flex shrink-0 flex-col gap-2 border-t p-3"
+      className="flex shrink-0 flex-col gap-2 p-3"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
@@ -67,25 +68,12 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
       )}
       {waking && <WakingMessage className="text-sm" />}
       {photo && <ChosenPhoto preview={photo.preview} disabled={!isIdle} onRemove={dropPhoto} />}
-      <div className="flex items-center gap-2">
-        <label htmlFor={id} className="mr-auto text-sm text-muted-foreground">
-          {t('chat.field')}
-        </label>
-        <FilesButton
-          accept={photoTypes}
-          variant="ghost"
-          onFiles={([file]) => file && void choose(file)}
-          reading={reading}
-          disabled={!isIdle || reading}
-        >
-          {t('chat.choosePhoto')}
-        </FilesButton>
-      </div>
-      <div className="flex items-end gap-2">
+      <div className="flex items-end gap-1 rounded-3xl border py-1 pr-1 pl-4 focus-within:ring-2 focus-within:ring-ring">
         <textarea
           ref={field}
-          id={id}
-          rows={2}
+          aria-label={t('chat.field')}
+          placeholder={t('chat.field')}
+          rows={1}
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
           onKeyDown={sendOnEnter}
@@ -93,10 +81,32 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
           readOnly={!isIdle}
           aria-invalid={tooLong}
           aria-describedby={`${id}-error`}
-          className="min-w-0 flex-1 resize-none rounded-lg border bg-muted px-3 py-2 text-base outline-none read-only:opacity-60 focus-visible:ring-2 focus-visible:ring-ring"
+          // up to five lines
+          className="field-sizing-content max-h-34 min-w-0 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground read-only:opacity-60"
         />
-        <Button type="submit" disabled={!maySend} aria-busy={!isIdle}>
-          {t('chat.send')}
+        <FilesButton
+          accept={photoTypes}
+          variant="ghost"
+          size="icon"
+          className="shrink-0 rounded-full"
+          aria-label={t('chat.choosePhoto')}
+          title={t('chat.choosePhoto')}
+          onFiles={([file]) => file && void choose(file)}
+          reading={reading}
+          disabled={!isIdle || reading}
+        >
+          <ImageIcon aria-hidden className="size-5" />
+        </FilesButton>
+        <Button
+          type="submit"
+          size="icon"
+          className="shrink-0 rounded-full"
+          aria-label={t('chat.send')}
+          title={t('chat.send')}
+          disabled={!maySend}
+          aria-busy={!isIdle}
+        >
+          <Send aria-hidden className="size-5" />
         </Button>
       </div>
       {tooLong && (

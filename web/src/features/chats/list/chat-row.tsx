@@ -2,14 +2,15 @@ import Link from 'next/link';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import { cn } from '@/shared/lib/utils';
+import { Avatar } from '@/shared/ui/avatar';
 import type { ChatInList } from '../api';
 
 // what stands in the list instead of a text
 const kinds = { photo: 'chat.photo', post: 'chat.post', mention: 'chat.mention' } as const;
 
-type Props = { chat: ChatInList; now: Date; onOpen?: (username: string) => void };
+type Props = { chat: ChatInList; now: Date; isOpen: boolean; onOpen?: (username: string) => void };
 
-export function ChatRow({ chat: { username, unread, last }, now, onOpen }: Props) {
+export function ChatRow({ chat: { username, name, avatar, unread, last }, now, isOpen, onOpen }: Props) {
   const t = useT();
   const [locale] = useLocale();
   const createdAt = new Date(last.createdAt);
@@ -17,8 +18,9 @@ export function ChatRow({ chat: { username, unread, last }, now, onOpen }: Props
 
   const content = (
     <>
+      <Avatar username={username} link={avatar} className="size-12" />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn('truncate', unread && 'font-bold')}>{username}</span>{' '}
+        <span className={cn('truncate', unread && 'font-bold')}>{name || username}</span>{' '}
         <span className={cn('flex gap-2 text-sm', unread ? 'font-bold' : 'text-muted-foreground')}>
           <span className="truncate">
             {last.own && `${t('chat.you')} `}
@@ -36,14 +38,14 @@ export function ChatRow({ chat: { username, unread, last }, now, onOpen }: Props
       )}
     </>
   );
-  const className = 'flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left hover:bg-muted';
+  const className = cn('flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-muted', isOpen && 'bg-muted');
 
   return onOpen ? (
     <button type="button" onClick={() => onOpen(username)} className={className}>
       {content}
     </button>
   ) : (
-    <Link href={`/messages/${username}`} prefetch={false} className={className}>
+    <Link href={`/messages/${username}`} prefetch={false} aria-current={isOpen ? 'page' : undefined} className={className}>
       {content}
     </Link>
   );

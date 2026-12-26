@@ -4,6 +4,7 @@ import { startStorage } from './storage.js';
 
 await startStorage();
 const { createApp } = await import('../src/app.js');
+const { prisma } = await import('../src/prisma.js');
 const { newPerson } = await import('./posts.js');
 const { emptyMessage, listChats, markRead, send } = await import('./chats.js');
 
@@ -39,11 +40,21 @@ describe('the list of chats', () => {
 
     expect((await listChats(boris)).body).toEqual({
       chats: [
-        { username: anna.username, unread: true, last: { own: false, kind: 'text', text: '👍'.repeat(100), createdAt: expect.any(String) } },
+        { username: anna.username, name: '', avatar: null, unread: true, last: { own: false, kind: 'text', text: '👍'.repeat(100), createdAt: expect.any(String) } },
       ],
       next: null,
     });
     expect((await listChats(anna)).body.chats[0].last.own).toBe(true);
+  });
+
+  it('[025-AC7] the name and the avatar of the other person', async () => {
+    await send(anna, boris.username);
+    await prisma.account.update({ where: { id: anna.id }, data: { name: 'Anna', avatarKey: 'avatars/anna.jpg' } });
+
+    const [chat] = (await listChats(boris)).body.chats;
+    expect([chat.username, chat.name]).toEqual([anna.username, 'Anna']);
+    expect(chat.avatar).toContain('avatars/anna.jpg');
+    expect((await listChats(anna)).body.chats[0]).toMatchObject({ name: '', avatar: null });
   });
 
   it('[009-AC13] marked only by messages of the other person that were not read', async () => {

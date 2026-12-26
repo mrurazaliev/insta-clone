@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useAppDispatch } from '@/shared/store/hooks';
 import { chatsApi, useGetChatQuery, type Changes, type Chat, type Message } from '../api';
 import { addOlder, mergeChanges } from '../merge-changes';
@@ -17,7 +17,10 @@ export function useChat(username: string) {
   const [older, setOlder] = useState<{ isFetching: boolean; error?: unknown }>({ isFetching: false });
   const last = useRef<Promise<unknown>>(Promise.resolve());
 
-  const change = (how: (chat: Chat) => Chat) => dispatch(chatsApi.util.updateQueryData('getChat', username, how));
+  const change = useCallback(
+    (how: (chat: Chat) => Chat) => void dispatch(chatsApi.util.updateQueryData('getChat', username, how)),
+    [dispatch, username],
+  );
 
   // Older parts and changes are read one after another: a part from before a deletion must not bring the message back.
   const inTurn = <T>(read: () => Promise<T>) => {
@@ -56,5 +59,5 @@ export function useChat(username: string) {
   // a sent message is shown at once, without waiting for the news
   const add = (message: Message) => change((held) => mergeChanges(held, { version: 0, seenTo: 0, messages: [message], gone: [] }));
 
-  return { request, chat, older, loadOlder, add };
+  return { request, chat, older, loadOlder, add, change };
 }

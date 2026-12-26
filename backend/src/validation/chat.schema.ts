@@ -20,3 +20,7 @@ export const newMessageSchema = z.union([
 ]);
 
 export type NewMessage = z.infer<typeof newMessageSchema>;
+
+// a flag, an emoji with a colour of skin and a joined one are one emoji too; the site checks the same (one-emoji.ts)
+const oneEmoji = new RegExp('^\\p{RGI_Emoji}$', 'v');
+export const reactionSchema = z.object({ emoji: z.string().max(64).regex(oneEmoji) });

@@ -32,7 +32,7 @@ export const setHidden = (page: Page, hidden: boolean) =>
 
 const content = (page: Page) => page.getByRole('main');
 export const messages = (page: Page) => content(page).getByRole('log').getByRole('listitem');
-export const field = (page: Page) => content(page).getByRole('textbox', { name: 'Write a message' });
+export const field = (page: Page) => content(page).getByRole('textbox', { name: 'Message…' });
 export const send = (page: Page) => content(page).getByRole('button', { name: 'Send', exact: true });
 
 // what the other person has in the chat

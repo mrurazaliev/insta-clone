@@ -9,10 +9,13 @@ const message = (number: number, version = number, text = `message ${number}`): 
   author: 'boris',
   kind: 'text',
   text,
+  reactions: [],
   createdAt: '2026-12-25T12:00:00.000Z',
 });
 const chat = (messages: Message[], changes: Partial<Chat> = {}): Chat => ({
   username: 'boris',
+  name: 'Boris',
+  avatar: null,
   version: Math.max(0, ...messages.map(({ version }) => version)),
   seenTo: 0,
   messages,
