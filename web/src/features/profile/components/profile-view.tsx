@@ -1,5 +1,6 @@
 'use client';
 
+import { CircleStar } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ProfileTabs, type ProfileTab } from '@/features/reposts/components/profile-tabs';
@@ -22,14 +23,9 @@ export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTa
     <div className="mx-auto max-w-4xl">
       <ProfileHeader profile={profile}>
         {profile.mine ? (
-          <>
-            <Button variant="ghost" className="bg-muted" onClick={() => setEditing(true)}>
-              {t('profile.edit')}
-            </Button>
-            <Link href={`/${profile.username}/close-friends`} className={buttonVariants({ variant: 'ghost', className: 'bg-muted' })}>
-              {t('instant.close')}
-            </Link>
-          </>
+          <Button variant="ghost" className="bg-muted" onClick={() => setEditing(true)}>
+            {t('profile.edit')}
+          </Button>
         ) : (
           <>
             <FollowButton profile={profile} className="items-stretch" />
@@ -39,6 +35,15 @@ export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTa
           </>
         )}
       </ProfileHeader>
+      {profile.mine && (
+        <Link
+          href={`/${profile.username}/close-friends`}
+          className="mx-4 mb-4 inline-flex h-9 items-center gap-2 text-sm font-semibold hover:underline"
+        >
+          <CircleStar aria-hidden className="size-5" />
+          {t('instant.close')}
+        </Link>
+      )}
       <ProfileTabs username={profile.username} open={tab} />
       {tab === 'reposts' ? <RepostGrid username={profile.username} /> : <PostGrid profile={profile} />}
     </div>
