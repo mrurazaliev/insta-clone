@@ -38,7 +38,7 @@ it('[032-AC10] posts and Reels with these words in the caption, the newest first
 
   expect(status).toBe(200);
   expect(body.posts.map(({ id }: { id: string }) => id)).toEqual([his.id, reel.id, mine.id]);
-  expect(body.posts[0]).toEqual({ id: his.id, author: boris.username, photo: expect.any(String), photos: 1, isVideo: false });
+  expect(body.posts[0]).toEqual({ id: his.id, author: boris.username, photo: expect.any(String), alt: '', photos: 1, isVideo: false });
   expect(body.posts[1].isVideo).toBe(true);
   expect(body.next).toBeNull();
 });

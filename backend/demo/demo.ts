@@ -73,7 +73,7 @@ async function addPost(authorId: string, { picture, shape, daysAgo, caption }: D
 
   if (!(await prisma.post.findFirst({ where, select: { id: true } }))) {
     const photo = await savePhoto(authorId, await readPicture(picture), shape);
-    await createPost(authorId, { requestId, shape, caption, photos: [photo] });
+    await createPost(authorId, { requestId, shape, caption, isAi: false, photos: [photo] });
   }
   // a new post has the time of now; an older one is already in its place
   const createdAt = new Date(Date.now() - daysAgo * day);
