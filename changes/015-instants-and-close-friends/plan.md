@@ -74,13 +74,13 @@ Migration later than the one of 017.
 - `en.ts`, `ru.ts`: one block of our own.
 
 ## Tasks
-- [ ] T1 — Server: close friends · AC: 015-AC1, 015-AC2, 015-AC3, 015-AC14 · files: backend/prisma/schema.prisma, backend/prisma/migrations, backend/src/services/closeFriend.service.ts, backend/src/controllers/closeFriend.controller.ts, backend/src/routes/closeFriend.routes.ts, backend/src/app.ts, backend/test/closeFriends.test.ts
-- [ ] T2 — Server: sending · AC: 015-AC6, 015-AC7, 015-AC8, 015-AC15 · files: backend/src/services/instant.service.ts, backend/src/controllers/instant.controller.ts, backend/src/routes/instant.routes.ts, backend/src/validation/instant.schema.ts, backend/src/app.ts, backend/test/sendInstant.test.ts
-- [ ] T3 — Server: the list, opening once, cleaning · AC: 015-AC9, 015-AC11, 015-AC12, 015-AC13, 015-AC14 · files: backend/src/services/instant.service.ts, backend/src/server.ts, backend/test/openInstant.test.ts
-- [ ] T4 — Site: close friends · AC: 015-AC1, 015-AC4 · files: web/src/features/instants, web/src/app/(main)/[username]/close-friends/page.tsx, web/src/features/profile/components/profile-view.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/close-friends.spec.ts
-- [ ] T5 — Site: sending · AC: 015-AC5, 015-AC7, 015-AC8, 015-AC15 · files: web/src/features/instants, web/src/features/chats/list/chats-screen.tsx, web/e2e/instant-send.spec.ts
-- [ ] T6 — Site: opening · AC: 015-AC9, 015-AC10, 015-AC11 · files: web/src/features/instants, web/e2e/instant-open.spec.ts
-- [ ] T7 — Languages, themes, widths, keyboard · AC: 015-AC16 · files: web/e2e/instants-look.spec.ts
+- [x] T1 — Server: close friends · AC: 015-AC1, 015-AC2, 015-AC3, 015-AC14 · files: backend/prisma/schema.prisma, backend/prisma/migrations, backend/src/services/closeFriend.service.ts, backend/src/controllers/closeFriend.controller.ts, backend/src/routes/closeFriend.routes.ts, backend/src/app.ts, backend/test/closeFriends.test.ts
+- [x] T2 — Server: sending · AC: 015-AC6, 015-AC7, 015-AC8, 015-AC15 · files: backend/src/services/instant.service.ts, backend/src/controllers/instant.controller.ts, backend/src/routes/instant.routes.ts, backend/src/validation/instant.schema.ts, backend/src/app.ts, backend/test/sendInstant.test.ts
+- [x] T3 — Server: the list, opening once, cleaning · AC: 015-AC9, 015-AC11, 015-AC12, 015-AC13, 015-AC14 · files: backend/src/services/instant.service.ts, backend/src/server.ts, backend/test/openInstant.test.ts
+- [x] T4 — Site: close friends · AC: 015-AC1, 015-AC4 · files: web/src/features/instants, web/src/app/(main)/[username]/close-friends/page.tsx, web/src/features/profile/components/profile-view.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/close-friends.spec.ts
+- [x] T5 — Site: sending · AC: 015-AC5, 015-AC7, 015-AC8, 015-AC15 · files: web/src/features/instants, web/src/features/chats/list/chats-screen.tsx, web/e2e/instant-send.spec.ts
+- [x] T6 — Site: opening · AC: 015-AC9, 015-AC10, 015-AC11 · files: web/src/features/instants, web/e2e/instant-open.spec.ts
+- [x] T7 — Languages, themes, widths, keyboard · AC: 015-AC16 · files: web/e2e/instants-look.spec.ts
 
 Tests are written first and seen to fail.
 

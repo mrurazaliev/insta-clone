@@ -3,6 +3,8 @@
 import { SquarePen } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import { NewInstant } from '@/features/instants/components/new-instant';
+import { WaitingInstants } from '@/features/instants/components/waiting-instants';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useBackGuard } from '@/shared/lib/use-back-guard';
 import { Button } from '@/shared/ui/button';
@@ -37,10 +39,12 @@ export function ChatsScreen() {
     <div className="mx-auto max-w-xl py-4">
       <header className="flex items-center justify-between px-4 py-2">
         <h1 className="text-xl font-semibold">{t('nav.messages')}</h1>
+        <NewInstant />
         <Button variant="ghost" size="icon" aria-label={t('chat.newMessage')} title={t('chat.newMessage')} onClick={openNew}>
           <SquarePen aria-hidden className="size-6" />
         </Button>
       </header>
+      <WaitingInstants />
       <ChatList />
       {isNewOpen && (
         <Dialog title={t('chat.newMessage')} onClose={closeNew}>

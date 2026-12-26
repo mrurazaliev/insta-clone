@@ -12,9 +12,9 @@ const answer = { username: 'anna', locale: 'en', theme: 'device' };
 const emptyHome = /^(New posts will show up here|Здесь появятся новые публикации)/;
 const widths = [360, 414, 767, 768, 1024, 1279, 1280, 1920];
 
-// the numbers of the profile are links too, and its tabs, which have no text
+// the numbers of the profile are links too, and its tabs, which have no text, and its close friends
 const button = (page: Page) =>
-  page.getByRole('main').getByRole('link').filter({ hasText: /./, hasNotText: /\d/ }).or(page.getByRole('main').getByRole('button', { name: /^(Create reel|Создать Reels)$/ }));
+  page.getByRole('main').getByRole('link').filter({ hasText: /./, hasNotText: /\d|^(Close friends|Близкие друзья)$/ }).or(page.getByRole('main').getByRole('button', { name: /^(Create reel|Создать Reels)$/ }));
 
 async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
   await prefer(page.request, { [name]: value });
