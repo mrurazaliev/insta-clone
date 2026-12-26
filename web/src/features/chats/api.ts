@@ -5,8 +5,10 @@ export type News = { unread: number; mark: number };
 
 export type MessageKind = 'text' | 'photo' | 'post' | 'story' | 'mention';
 
-export type ChatInList = {
-  username: string;
+// the other person of a chat; the link works for 15 minutes
+export type Peer = { username: string; name: string; avatar: string | null };
+
+export type ChatInList = Peer & {
   unread: boolean;
   // the first 100 characters of the text
   last: { own: boolean; kind: MessageKind; text: string | null; createdAt: string };
@@ -39,7 +41,7 @@ export type Message = {
 
 // The messages go from old to new; `next` is the number before which there are older ones, `seenTo` is how far
 // the other person has read.
-export type Chat = { username: string; version: number; seenTo: number; messages: Message[]; next: number | null };
+export type Chat = Peer & { version: number; seenTo: number; messages: Message[]; next: number | null };
 
 // what has changed since a version; `more` says that this is not all
 export type Changes = { version: number; seenTo: number; messages: Message[]; gone: string[]; more: boolean };
@@ -99,3 +101,4 @@ export const {
 
 // what the last answer said, without asking
 export const useLastNews = () => chatsApi.endpoints.getNews.useQueryState();
+export const useOpenChat = (username: string) => chatsApi.endpoints.getChat.useQueryState(username).data;

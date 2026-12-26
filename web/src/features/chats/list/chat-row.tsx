@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import { cn } from '@/shared/lib/utils';
+import { Avatar } from '@/shared/ui/avatar';
 import type { ChatInList } from '../api';
 
 // what stands in the list instead of a text
@@ -9,7 +10,7 @@ const kinds = { photo: 'chat.photo', post: 'chat.post', mention: 'chat.mention' 
 
 type Props = { chat: ChatInList; now: Date; onOpen?: (username: string) => void };
 
-export function ChatRow({ chat: { username, unread, last }, now, onOpen }: Props) {
+export function ChatRow({ chat: { username, name, avatar, unread, last }, now, onOpen }: Props) {
   const t = useT();
   const [locale] = useLocale();
   const createdAt = new Date(last.createdAt);
@@ -17,8 +18,9 @@ export function ChatRow({ chat: { username, unread, last }, now, onOpen }: Props
 
   const content = (
     <>
+      <Avatar username={username} link={avatar} className="size-12" />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn('truncate', unread && 'font-bold')}>{username}</span>{' '}
+        <span className={cn('truncate', unread && 'font-bold')}>{name || username}</span>{' '}
         <span className={cn('flex gap-2 text-sm', unread ? 'font-bold' : 'text-muted-foreground')}>
           <span className="truncate">
             {last.own && `${t('chat.you')} `}

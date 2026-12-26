@@ -9,7 +9,7 @@ const opener = (page: Page) => page.getByRole('button', { name: /^Messages/ });
 const chats = (page: Page) => page.getByRole('region', { name: 'Messages' });
 const button = (page: Page, name: string) => chats(page).getByRole('button', { name, exact: true });
 const rows = (page: Page) => chats(page).getByRole('listitem');
-const field = (page: Page) => chats(page).getByRole('textbox', { name: 'Write a message' });
+const field = (page: Page) => chats(page).getByRole('textbox', { name: 'Message…' });
 const question = (page: Page) => page.getByRole('alertdialog', { name: "Discard changes? If you leave, they won't be saved." });
 const answer = (page: Page, name: 'Discard' | 'Cancel') => question(page).getByRole('button', { name, exact: true }).click();
 const menu = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name }).click();

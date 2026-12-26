@@ -7,6 +7,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useLastNews, type Chat } from '../api';
+import { ChatStart } from './chat-start';
 import { MessageView } from './message-view';
 import type { ChangeChat } from './use-reaction';
 import { useReadMark } from './use-read-mark';
@@ -48,8 +49,9 @@ export function Messages({ chat, older, onOlder, changeChat, onGone }: Props) {
       {waking && <WakingMessage className="py-4" />}
       {older.isFetching && !waking && <Spinner className="mx-auto my-3" />}
       {!!older.error && !older.isFetching && <LoadError error={older.error} onRetry={onOlder} className="min-h-0 py-4" />}
+      {next === null && <ChatStart person={chat} />}
       {messages.length === 0 && next === null ? (
-        <p className="py-16 text-center text-muted-foreground">{t('chat.none')}</p>
+        <p className="pb-8 text-center text-muted-foreground">{t('chat.none')}</p>
       ) : (
         <ul className="flex flex-col py-3">
           {messages.map((message) => (

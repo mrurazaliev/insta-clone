@@ -80,7 +80,7 @@ test('[009-AC73] in the small window Enter sends too', async ({ page, account, b
   // the person is picked, and Enter goes on
   await page.keyboard.press('Enter');
 
-  await small.getByRole('textbox', { name: 'Write a message' }).fill('Hello');
+  await small.getByRole('textbox', { name: 'Message…' }).fill('Hello');
   await page.keyboard.press('Enter');
   await expect(small.getByRole('listitem')).toContainText(['Hello']);
   expect(await textsOf(boris.request, account!.username)).toEqual(['Hello']);

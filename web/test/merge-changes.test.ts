@@ -14,6 +14,8 @@ const message = (number: number, version = number, text = `message ${number}`): 
 });
 const chat = (messages: Message[], changes: Partial<Chat> = {}): Chat => ({
   username: 'boris',
+  name: 'Boris',
+  avatar: null,
   version: Math.max(0, ...messages.map(({ version }) => version)),
   seenTo: 0,
   messages,

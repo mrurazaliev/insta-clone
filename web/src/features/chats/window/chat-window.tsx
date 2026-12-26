@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
+import { useOpenChat } from '../api';
 import { Chat } from '../chat/chat';
+import { ChatPerson } from '../chat/chat-person';
 import type { LeaveHandle } from '../chat/message-form';
 import { ChatList } from '../list/chat-list';
 import { NewMessage } from '../new/new-message';
@@ -63,7 +65,6 @@ function OpenWindow({ view, onView, className }: { view: View; onView: (view: Vi
   // an open chat asks first, when a text in it would be lost
   const leave = (go: () => void) => (chat.current ? chat.current.leave(go) : go());
   const openChat = (username: string) => onView({ name: 'chat', username });
-  const title = { list: t('nav.messages'), new: t('chat.newMessage'), chat: view.name === 'chat' && view.username }[view.name];
 
   // the button that was pressed is gone, the search takes the focus itself
   useEffect(() => {
@@ -82,7 +83,11 @@ function OpenWindow({ view, onView, className }: { view: View; onView: (view: Vi
     >
       <header className="flex h-14 shrink-0 items-center gap-1 border-b px-2">
         {!isList && <IconButton icon={ArrowLeft} label={t('create.back')} onClick={() => leave(() => onView({ name: 'list' }))} />}
-        <h2 className={cn('min-w-0 flex-1 truncate font-semibold', isList && 'pl-2')}>{title}</h2>
+        {view.name === 'chat' ? (
+          <Person key={view.username} username={view.username} />
+        ) : (
+          <h2 className={cn('min-w-0 flex-1 truncate font-semibold', isList && 'pl-2')}>{t(isList ? 'nav.messages' : 'chat.newMessage')}</h2>
+        )}
         {isList && <IconButton icon={SquarePen} label={t('chat.newMessage')} onClick={() => onView({ name: 'new' })} />}
         <IconButton
           icon={Maximize2}
@@ -105,6 +110,12 @@ function OpenWindow({ view, onView, className }: { view: View; onView: (view: Vi
       {view.name === 'chat' && <Chat username={view.username} leaveRef={chat} />}
     </section>
   );
+}
+
+// The chat under it asks the server; until the answer only the username is known.
+function Person({ username }: { username: string }) {
+  const chat = useOpenChat(username);
+  return <ChatPerson person={chat ?? { username, name: '', avatar: null }} small />;
 }
 
 function IconButton({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
