@@ -34,9 +34,20 @@ async function toArchiveStory({ files, ...story }: Prisma.StoryGetPayload<{ sele
   return { ...story, kind: file.kind, picture: await fileLink((cover ?? file).fileKey) };
 }
 
-async function toArchivePost({ photos, reelFiles, ...post }: { id: string; createdAt: Date; photos: { smallKey: string }[]; reelFiles: { smallKey: string | null }[] }) {
+async function toArchivePost({
+  photos,
+  reelFiles,
+  _count,
+  ...post
+}: {
+  id: string;
+  createdAt: Date;
+  photos: { smallKey: string }[];
+  reelFiles: { smallKey: string | null }[];
+  _count: { photos: number };
+}) {
   const picture = reelFiles[0]?.smallKey ?? photos[0]!.smallKey;
-  return { id: post.id, createdAt: post.createdAt, picture: await fileLink(picture), photos: photos.length || 1 };
+  return { id: post.id, createdAt: post.createdAt, picture: await fileLink(picture), photos: reelFiles[0] ? 1 : _count.photos };
 }
 
 export async function readArchiveStories(ownerId: string, after: Place) {
@@ -66,6 +77,7 @@ async function readHidden(ownerId: string, kind: 'photo' | 'video', after: Place
       createdAt: true,
       photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
       reelFiles: { where: { kind: 'photo' }, select: { smallKey: true } },
+      _count: { select: { photos: true } },
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: inPart + 1,
@@ -117,7 +129,10 @@ export async function erasePublication(ownerId: string, id: string, kind: 'photo
     isId(id) &&
     (await prisma.post.findFirst({
       where: { id, authorId: ownerId, kind, deletedAt: { not: null } },
-      select: { photos: { select: { fileKey: true, smallKey: true } }, reelFiles: { select: { fileKey: true, smallKey: true } } },
+      select: {
+        photos: { select: { fileKey: true, smallKey: true, video: { select: { fileKey: true } } } },
+        reelFiles: { select: { fileKey: true, smallKey: true } },
+      },
     }));
   if (!own) throw new ApiError('not_found');
 
@@ -127,7 +142,12 @@ export async function erasePublication(ownerId: string, id: string, kind: 'photo
     prisma.post.delete({ where: { id } }),
   ]);
 
-  for (const { fileKey, smallKey } of [...own.photos, ...own.reelFiles]) {
+  for (const photo of own.photos) {
+    deleteFile(photo.fileKey).catch(() => {});
+    deleteFile(photo.smallKey).catch(() => {});
+    if (photo.video) deleteFile(photo.video.fileKey).catch(() => {});
+  }
+  for (const { fileKey, smallKey } of own.reelFiles) {
     deleteFile(fileKey).catch(() => {});
     if (smallKey) deleteFile(smallKey).catch(() => {});
   }

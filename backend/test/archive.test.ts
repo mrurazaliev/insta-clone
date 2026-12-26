@@ -7,7 +7,7 @@ import { startStorage } from './storage.js';
 const storage = await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
-const { newPerson, savedPost } = await import('./posts.js');
+const { newPerson, savedPost, videoOf, waitingPhotos } = await import('./posts.js');
 const { savedReel } = await import('./reels.js');
 const { deleteStories, hoursAgo, savedStory, waitingFile } = await import('./stories.js');
 
@@ -62,10 +62,21 @@ describe('the archive of the owner', () => {
     expect(posts.status).toBe(200);
     expect(ids(posts.body.posts)).toEqual([newPost.id, oldPost.id]);
     expect(expires(posts.body.posts[0].picture)).toBe('900');
+    expect(posts.body.posts[0].photos).toBe(1);
 
     expect(reels.status).toBe(200);
     expect(ids(reels.body.reels)).toEqual([newReel.id, oldReel.id]);
     expect(expires(reels.body.reels[0].picture)).toBe('900');
+  });
+
+  it('[016-AC26] gives the real number of photos in an archived post', async () => {
+    const post = await savedPost(anna.id, { deletedAt: new Date() });
+    await waitingPhotos(anna.id, 1, { postId: post.id, position: 1 });
+    await waitingPhotos(anna.id, 1, { postId: post.id, position: 2 });
+
+    const res = await anna.get('/api/archive/posts');
+
+    expect(res.body.posts[0].photos).toBe(3);
   });
 
   it('[016-AC7] keeps a deleted publication in the archive until the owner acts', async () => {
@@ -173,6 +184,19 @@ describe('restore and erase for good', () => {
     expect(await prisma.post.findUnique({ where: { id: reel.id } })).toBeNull();
     expect((await anna.post(`/api/archive/posts/${post.id}/restore`)).status).toBe(404);
     expect((await anna.get(`/api/posts/${post.id}`)).status).toBe(404);
+  });
+
+  it('[016-AC6] erases the video of a photo together with the post', async () => {
+    const post = await savedPost(anna.id, { deletedAt: new Date() });
+    const video = await videoOf(post.photos[0]!.id);
+    for (const key of [post.photos[0]!.fileKey, post.photos[0]!.smallKey, video.fileKey]) {
+      storage.files.set(key, { body: Buffer.from('a file'), type: 'image/jpeg', cacheControl: '' });
+    }
+
+    expect((await anna.delete(`/api/archive/posts/${post.id}`)).status).toBe(204);
+
+    await vi.waitFor(() => expect(storage.files.has(video.fileKey)).toBe(false));
+    expect(await prisma.postVideo.findUnique({ where: { photoId: post.photos[0]!.id } })).toBeNull();
   });
 
   it('[016-AC28] erases an expired Story for good and does not restore it to active', async () => {
