@@ -1,14 +1,6 @@
 import { Router } from 'express';
-import {
-  deleteFollow,
-  getFollowers,
-  getFollowing,
-  getGrid,
-  getMyProfile,
-  getProfile,
-  patchProfile,
-  putFollow,
-} from '../controllers/profile.controller.js';
+import { deleteFollow, getFollowers, getFollowing, putFollow } from '../controllers/follow.controller.js';
+import { getGrid, getMyProfile, getProfile, patchProfile } from '../controllers/profile.controller.js';
 
 const router = Router();
 

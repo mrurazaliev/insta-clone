@@ -6,7 +6,7 @@ import { useOpenStories } from '@/features/stories/viewer/viewer-provider';
 import { pluralOf, type TextKey } from '@/shared/lib/i18n';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { Avatar } from '@/shared/ui/avatar';
-import type { Profile } from '../api';
+import { isClosed, type Profile, type Side } from '../api';
 
 // `children` are the buttons of the profile: they share the whole width.
 export function ProfileHeader({ profile, children }: { profile: Profile; children: React.ReactNode }) {
@@ -25,12 +25,8 @@ export function ProfileHeader({ profile, children }: { profile: Profile; childre
             <p>
               <NumberWithWord n={profile.posts} forms="profile.postsOf" />
             </p>
-            <Link href={`/${username}/followers`} className="hover:underline">
-              <NumberWithWord n={profile.followers} forms="profile.followersOf" />
-            </Link>
-            <Link href={`/${username}/following`} className="hover:underline">
-              <NumberWithWord n={profile.following} forms="profile.followingOf" />
-            </Link>
+            <PeopleNumber profile={profile} side="followers" />
+            <PeopleNumber profile={profile} side="following" />
           </div>
           {bio && <p className="wrap-anywhere whitespace-pre-line">{bio}</p>}
         </div>
@@ -60,6 +56,18 @@ function ProfileAvatar({ profile: { username, avatar, hasStories } }: { profile:
     >
       {photo}
     </button>
+  );
+}
+
+// It opens the list, unless the list is closed to me.
+function PeopleNumber({ profile, side }: { profile: Profile; side: Side }) {
+  const number = <NumberWithWord n={profile[side]} forms={`profile.${side}Of`} />;
+
+  if (isClosed(profile)) return <p>{number}</p>;
+  return (
+    <Link href={`/${profile.username}/${side}`} className="hover:underline">
+      {number}
+    </Link>
   );
 }
 
