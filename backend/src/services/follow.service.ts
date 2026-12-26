@@ -1,5 +1,6 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
+import { acceptFrom, acceptRequests } from '../lib/messageRequests.js';
 import { findOpenAccount } from '../lib/openTo.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
@@ -54,15 +55,17 @@ export async function approveRequest(ownerId: string, username: string) {
     // it was taken back or already answered
     if (count === 0) throw new ApiError('not_found');
     await tx.follow.createMany({ data: pair, skipDuplicates: true });
+    await acceptFrom(tx, ownerId, followerId);
   });
 }
 
-// Nobody waits for an open account: everybody who has asked becomes a follower.
+// Nobody waits for an open account: everybody who has asked becomes a follower, and whoever wrote may go on.
 export async function approveAll(tx: Prisma.TransactionClient, ownerId: string) {
   const where = { followedId: ownerId };
   const asked = await tx.followRequest.findMany({ where, select: { followerId: true, followedId: true }, orderBy: { id: 'asc' } });
   await tx.follow.createMany({ data: asked, skipDuplicates: true });
   await tx.followRequest.deleteMany({ where });
+  await acceptRequests(tx, { waitsForId: ownerId });
 }
 
 // The person is not told. The second time changes nothing.

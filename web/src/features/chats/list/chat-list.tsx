@@ -14,6 +14,8 @@ import { useOnNews } from '../use-news';
 import { ChatRow } from './chat-row';
 
 type Props = {
+  // the requests of strangers instead of the chats
+  requests?: boolean;
   // opens a chat in another way than by its page
   onOpen?: (username: string) => void;
   // whose chat stands beside the list
@@ -23,9 +25,9 @@ type Props = {
 };
 
 // All chats of the person. The list reads itself again when something changes in any of them.
-export function ChatList({ onOpen, opened, empty }: Props) {
+export function ChatList({ requests, onOpen, opened, empty }: Props) {
   const t = useT();
-  const list = useGetChatsInfiniteQuery();
+  const list = useGetChatsInfiniteQuery(requests ? 'requests' : 'chats');
   const { data, error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = list;
   const chats = useMemo(() => onceEach(data?.pages.flatMap((part) => part.chats) ?? []), [data]);
   const { list: rows, furthest } = useFurthestSeen<HTMLUListElement>(chats);

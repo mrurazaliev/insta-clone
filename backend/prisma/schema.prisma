@@ -52,6 +52,7 @@ model Account {
   comments      StoryComment[]
   chatsAsFirst  Chat[]            @relation("first")
   chatsAsSecond Chat[]            @relation("second")
+  chatRequests  Chat[]            @relation("waitsFor")
   chats         ChatMember[]
   messages      Message[]
   reactions     Reaction[]
@@ -306,11 +307,15 @@ model Chat {
   createdAt   DateTime     @default(now())
   version     Int          @default(0) // grows with every change (ADR-0016)
   lastAt      DateTime? // of the last message that is left; empty: the chat is not in the lists
+  waitsForId  String? // a request to this private account, waiting or declined; empty: an ordinary chat (031)
+  waitsFor    Account?     @relation("waitsFor", fields: [waitsForId], references: [id])
+  isDeclined  Boolean      @default(false)
   members     ChatMember[]
   messages    Message[]
 
   @@unique([firstId, secondId])
   @@index([startedById, createdAt])
+  @@index([waitsForId])
 }
 
 model ChatMember {

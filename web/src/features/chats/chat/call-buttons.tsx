@@ -5,10 +5,10 @@ import { Button } from '@/shared/ui/button';
 import type { Chat } from '../api';
 
 // Only somebody with whom there is a chat already can be called (028).
-export function CallButtons({ chat: { username, name, avatar, messages } }: { chat: Chat }) {
+export function CallButtons({ chat: { username, name, avatar, messages, request } }: { chat: Chat }) {
   const t = useT();
   const { startCall } = useBetweenFeatures();
-  if (messages.length === 0) return null;
+  if (messages.length === 0 || request === 'waiting') return null;
 
   return (
     <div className="flex shrink-0">
