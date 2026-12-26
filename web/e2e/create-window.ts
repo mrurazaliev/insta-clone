@@ -24,7 +24,7 @@ export async function openWindow(page: Page, path = '/reels') {
 // chooses files with whatever button the window has for it
 export async function choose(page: Page, files: Picture[]) {
   const chooser = page.waitForEvent('filechooser');
-  await createWindow(page).getByRole('button', { name: /^(Select from device|Add photos)$/ }).click();
+  await createWindow(page).getByRole('button', { name: /^(Select from device|Add more)$/ }).click();
   await (await chooser).setFiles(files);
 }
 
