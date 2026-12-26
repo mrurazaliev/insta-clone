@@ -126,9 +126,11 @@ for (const wakes of [true, false]) {
     browser,
   }) => {
     await page.clock.install();
-    // an answer on its way would show an awake server after the time has moved
+    // an answer on its way would show an awake server after the time has moved: no news, and what was read is saved first
     await page.route('**/api/chats/news', (route) => route.abort());
+    const read = page.waitForResponse('**/api/chats/with/*/read');
     await openChat(page, await newPerson(browser), account!.username);
+    await read;
     const server = await sleepingServer(page);
     await page.clock.fastForward(16 * 60 * seconds);
     await react(page, '❤️');
