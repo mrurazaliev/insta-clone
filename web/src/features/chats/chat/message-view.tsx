@@ -6,6 +6,7 @@ import type { Message } from '../api';
 import { DeleteMessage } from './delete-message';
 import { ChatPicture } from './chat-picture';
 import { PostInChat } from './post-in-chat';
+import { MissedCall } from './missed-call';
 import { Reactions } from './reactions';
 import { StoryInChat } from './story-in-chat';
 import type { ChangeChat } from './use-reaction';
@@ -31,6 +32,7 @@ export const MessageView = memo(function MessageView({ message, own, isSeen, min
         {message.photo && <ChatPicture messageId={message.id} author={message.author} photo={message.photo} />}
         {message.kind === 'post' && <PostInChat messageId={message.id} post={message.post ?? null} />}
         {(message.kind === 'story' || message.kind === 'mention') && <StoryInChat message={message} />}
+        {(message.kind === 'missed_call' || message.kind === 'missed_video_call') && <MissedCall kind={message.kind} />}
         {message.text !== null && (
           <p
             className={cn(

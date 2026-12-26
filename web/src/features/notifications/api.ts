@@ -9,7 +9,9 @@ export type NotificationKind =
   | 'repost'
   | 'storyLike'
   | 'storyComment'
-  | 'follow';
+  | 'follow'
+  | 'missedCall'
+  | 'missedVideoCall';
 
 export type Notification = {
   key: string;
@@ -20,7 +22,7 @@ export type Notification = {
   createdAt: string;
   // the first 100 characters of a comment
   text: string | null;
-  // empty for a follow and a Story, and when the publication is unavailable
+  // empty for a follow, a missed call and a Story, and when the publication is unavailable
   postId: string | null;
   photo: string | null;
   available: boolean;

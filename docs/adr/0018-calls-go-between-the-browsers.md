@@ -1,6 +1,6 @@
 # ADR-0018: Calls go between the two browsers, the server only introduces them
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-26
 
 ## Context

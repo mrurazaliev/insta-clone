@@ -16,6 +16,8 @@ const errors = {
   attachment_gone: [409, 'It is no longer available'],
   files_missing: [409, 'Some files are not waiting for a story'],
   no_recipients: [409, 'Nobody to send it to'],
+  busy: [409, 'Already in a call'],
+  call_over: [409, 'The call is over'],
   too_large: [413, 'Request body is too large'],
   photo_rejected: [422, 'Photo rejected'],
   video_rejected: [422, 'Video rejected'],

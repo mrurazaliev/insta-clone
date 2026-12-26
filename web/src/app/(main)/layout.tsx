@@ -1,3 +1,4 @@
+import { CallProvider } from '@/features/calls/call-provider';
 import { NewsWatcher, UnreadCount } from '@/features/chats/unread-count';
 import { SendPostProvider } from '@/features/chats/send/send-post-window';
 import { ChatWindow } from '@/features/chats/window/chat-window';
@@ -12,6 +13,7 @@ import { AppShell } from '@/shared/layout/app-shell';
 
 export default function MainLayout({ children, window }: LayoutProps<'/'>) {
   return (
+    <CallProvider>
     <SendPostProvider>
       <CreateReelProvider>
         <CreateWindowProvider>
@@ -30,5 +32,6 @@ export default function MainLayout({ children, window }: LayoutProps<'/'>) {
         </CreateWindowProvider>
       </CreateReelProvider>
     </SendPostProvider>
+    </CallProvider>
   );
 }

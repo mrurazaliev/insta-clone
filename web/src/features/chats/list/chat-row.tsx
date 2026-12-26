@@ -6,7 +6,7 @@ import { Avatar } from '@/shared/ui/avatar';
 import type { ChatInList } from '../api';
 
 // what stands in the list when there is no text
-const kinds = { photo: 'chat.photo', post: 'chat.post', mention: 'chat.mention' } as const;
+const kinds = { photo: 'chat.photo', post: 'chat.post', mention: 'chat.mention', missed_call: 'call.missed', missed_video_call: 'call.missedVideo' } as const;
 
 type Props = { chat: ChatInList; now: Date; isOpen: boolean; onOpen?: (username: string) => void };
 

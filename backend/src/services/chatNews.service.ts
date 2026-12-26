@@ -1,11 +1,13 @@
 import { prisma } from '../prisma.js';
+import { readIncomingCall } from './call.service.js';
 import { countNew } from './notification.service.js';
 
 // The question of every visible tab every 3 seconds (ADR-0016): in how many chats something was not read,
-// a number that grows with every change in any of them, and how many new notifications there are (017).
+// a number that grows with every change in any of them, how many new notifications there are (017),
+// and the call that rings for this person (028).
 export async function readNews(accountId: string) {
-  const [[news], notifications] = await Promise.all([readChatNews(accountId), countNew(accountId)]);
-  return { ...news, notifications };
+  const [[news], notifications, call] = await Promise.all([readChatNews(accountId), countNew(accountId), readIncomingCall(accountId)]);
+  return { ...news, notifications, call };
 }
 
 const readChatNews = (accountId: string) => prisma.$queryRaw<[{ unread: number; mark: number }]>`
