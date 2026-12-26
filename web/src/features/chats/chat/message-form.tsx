@@ -40,13 +40,13 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
   useImperativeHandle(leaveRef, () => ({ leave: ask }));
   const tooLong = isTooLong(typed);
   const isIdle = state === 'idle';
-  const maySend = isIdle && !reading && (!!photo || (!!text && !tooLong));
+  const maySend = isIdle && !reading && !tooLong && (!!photo || !!text);
 
   const submit = async () => {
     if (maySend && (await send())) field.current?.focus();
   };
 
-  // Enter sends the photo at once
+  // a text can be added at once, or Enter sends the photo
   const choose = async (file: File) => {
     await choosePhoto(file);
     field.current?.focus();

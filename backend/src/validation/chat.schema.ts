@@ -15,15 +15,17 @@ export const readSchema = z.object({ to: z.int().min(1).max(biggest) });
 
 const none = z.undefined().optional();
 
-// a text, a photo or a post, never two of them
+const messageText = text.refine((message) => message !== '');
+
+// a text alone, or a photo or a post with a text or without
 export const newMessageSchema = z.union([
-  z.object({ requestId: z.uuid(), text: text.refine((message) => message !== ''), photo: none, post: none }),
-  z.object({ requestId: z.uuid(), photo: z.uuid(), text: none, post: none }),
-  z.object({ requestId: z.uuid(), post: z.uuid(), text: none, photo: none }),
+  z.object({ requestId: z.uuid(), text: messageText, photo: none, post: none }),
+  z.object({ requestId: z.uuid(), text: messageText.optional(), photo: z.uuid(), post: none }),
+  z.object({ requestId: z.uuid(), text: messageText.optional(), photo: none, post: z.uuid() }),
 ]);
 
 export type NewMessage = z.infer<typeof newMessageSchema>;
 
-// a flag, an emoji with a colour of skin and a joined one are one emoji too; the site checks the same (one-emoji.ts)
+// a flag, an emoji with a colour of skin and a joined one are one emoji too
 const oneEmoji = new RegExp('^\\p{RGI_Emoji}$', 'v');
 export const reactionSchema = z.object({ emoji: z.string().max(64).regex(oneEmoji) });

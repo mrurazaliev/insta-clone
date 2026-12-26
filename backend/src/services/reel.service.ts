@@ -19,7 +19,7 @@ export const createReel = (authorId: string, { video, cover, ...data }: NewReel)
 // All Reels the viewer may see, the viewer's own too, the newest first.
 export async function readReels(viewerId: string, after: Place) {
   const found = await prisma.post.findMany({
-    where: { AND: [available, { kind: 'video' }, olderThan(after)] },
+    where: { AND: [available(viewerId), { kind: 'video' }, olderThan(after)] },
     select: postFields,
     orderBy: newestFirst,
     take: reelsInPart + 1,

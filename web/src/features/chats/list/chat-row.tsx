@@ -5,7 +5,7 @@ import { cn } from '@/shared/lib/utils';
 import { Avatar } from '@/shared/ui/avatar';
 import type { ChatInList } from '../api';
 
-// what stands in the list instead of a text
+// what stands in the list when there is no text
 const kinds = { photo: 'chat.photo', post: 'chat.post', mention: 'chat.mention' } as const;
 
 type Props = { chat: ChatInList; now: Date; isOpen: boolean; onOpen?: (username: string) => void };
@@ -14,7 +14,7 @@ export function ChatRow({ chat: { username, name, avatar, unread, last }, now, i
   const t = useT();
   const [locale] = useLocale();
   const createdAt = new Date(last.createdAt);
-  const said = last.kind === 'text' || last.kind === 'story' ? last.text : t(kinds[last.kind]);
+  const said = last.kind === 'text' || last.kind === 'story' ? last.text : (last.text ?? t(kinds[last.kind]));
 
   const content = (
     <>

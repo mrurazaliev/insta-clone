@@ -61,6 +61,11 @@ model Account {
   reelFiles     ReelFile[]
   commentLikes  PostCommentLike[]
   reposts       Repost[]
+
+  // only approved followers see what the account publishes (008)
+  isPrivate        Boolean         @default(false)
+  requestsSent     FollowRequest[] @relation("asking")
+  requestsReceived FollowRequest[] @relation("asked")
 }
 
 model Session {
@@ -82,6 +87,18 @@ model Follow {
 
   @@unique([followerId, followedId])
   @@index([followerId, id])
+  @@index([followedId, id])
+}
+
+// Somebody waits for a private account to approve them. It is not a Follow: that one is always approved.
+model FollowRequest {
+  id         String  @id @default(uuid(7))
+  followerId String
+  follower   Account @relation("asking", fields: [followerId], references: [id], onDelete: Cascade)
+  followedId String
+  followed   Account @relation("asked", fields: [followedId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followedId])
   @@index([followedId, id])
 }
 

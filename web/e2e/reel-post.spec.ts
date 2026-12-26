@@ -58,7 +58,7 @@ test('[012-AC23] in the grid it is a cover with the sign of a video, and it is c
   await expect.poll(() => cover.getByRole('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   const photo = page.getByRole('main').getByRole('link', { name: /^Photo 1 of 1/ });
   await expect(photo.locator('svg')).toHaveCount(0);
-  await expect(page.getByRole('main').getByText('posts', { exact: true }).locator('..')).toHaveText('2 posts');
+  await expect(page.getByRole('main').getByText('2 posts', { exact: true })).toBeVisible();
 
   await cover.click();
   await expect(page).toHaveURL(`/p/${id}`);

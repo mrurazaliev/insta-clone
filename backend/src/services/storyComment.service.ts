@@ -30,7 +30,7 @@ const toComment = async ({ authorId, author, ...comment }: SavedComment, viewerI
 
 // Comments from the newest to the oldest, and how many there are in all.
 export async function readComments(viewerId: string, storyId: string, after: Place) {
-  const story = await findStory(storyId);
+  const story = await findStory(viewerId, storyId);
 
   const [count, found] = await Promise.all([
     prisma.storyComment.count({ where: { storyId } }),
@@ -66,7 +66,7 @@ export function createComment(authorId: string, id: string, { requestId, text }:
 }
 
 export async function deleteComment(personId: string, storyId: string, id: string) {
-  const story = await findStory(storyId);
+  const story = await findStory(personId, storyId);
   const comment = isId(id) && (await prisma.storyComment.findFirst({ where: { id, storyId }, select: { authorId: true } }));
   // it was deleted in another tab, which is what the person wants
   if (!comment) return;
