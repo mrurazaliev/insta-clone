@@ -26,10 +26,10 @@ The profile header is laid out anew, its data stay. The server adds one yes-or-n
 
 ## Tasks
 
-- [ ] T1 — Server: whether there are Stories to watch · AC: 026-AC8 · files: backend/src/services/profile.service.ts, backend/src/services/story.service.ts, backend/test/profile.test.ts
-- [ ] T2 — The header: name, numbers in one line, wide buttons · AC: 026-AC1, 026-AC2, 026-AC3, 026-AC4 · files: web/src/features/profile/components/profile-header.tsx, web/src/features/profile/components/profile-view.tsx, web/src/features/profile/components/follow-button.tsx, web/src/shared/lib/i18n/, web/e2e/profile-look.spec.ts
-- [ ] T3 — From the profile to the Stories · AC: 026-AC5, 026-AC6, 026-AC7 · files: web/src/features/profile/api.ts, web/src/features/profile/components/profile-header.tsx, web/src/features/stories/tray/circle.tsx, web/src/features/stories/ring.tsx, web/src/features/stories/viewer/viewer-provider.tsx, web/e2e/profile-look.spec.ts
-- [ ] T4 — From a sticker to the profile · AC: 026-AC9, 026-AC10 · files: web/src/features/stories/viewer/viewer.tsx, web/src/features/stories/viewer/story-media.tsx, web/src/features/stories/story-frame.tsx, web/e2e/profile-look.spec.ts
+- [x] T1 — Server: whether there are Stories to watch · AC: 026-AC8 · files: backend/src/services/profile.service.ts, backend/src/services/story.service.ts, backend/test/profile.test.ts
+- [x] T2 — The header: name, numbers in one line, wide buttons · AC: 026-AC1, 026-AC2, 026-AC3, 026-AC4 · files: web/src/features/profile/components/profile-header.tsx, web/src/features/profile/components/profile-view.tsx, web/src/features/profile/components/follow-button.tsx, web/src/shared/lib/i18n/, web/e2e/profile-look.spec.ts
+- [x] T3 — From the profile to the Stories · AC: 026-AC5, 026-AC6, 026-AC7 · files: web/src/features/profile/api.ts, web/src/features/profile/components/profile-header.tsx, web/src/features/stories/tray/circle.tsx, web/src/features/stories/ring.tsx, web/src/features/stories/viewer/viewer-provider.tsx, web/e2e/profile-look.spec.ts
+- [x] T4 — From a sticker to the profile · AC: 026-AC9, 026-AC10 · files: web/src/features/stories/viewer/viewer.tsx, web/src/features/stories/viewer/story-media.tsx, web/src/features/stories/story-frame.tsx, web/e2e/profile-look.spec.ts
 - [ ] T5 — The whole run and a look with one's own eyes on a phone and a computer · AC: all · files: changes/026-profile-look/evidence.md
 
 ## Coverage matrix
@@ -51,3 +51,6 @@ The profile header is laid out anew, its data stay. The server adds one yes-or-n
 
 - 2026-12-26 — created.
 - 2026-12-26 — approved by the user in chat, together with the spec.
+- 2026-12-26 — T3, differs from D4: the profile is asked for again after each Story that was seen or deleted (a tag of RTK Query), not when the viewer closes. A view can reach the server after the viewer has closed, and the ring would stay. So `web/src/shared/api/base-api.ts` and `web/src/features/stories/api.ts` change too.
+- 2026-12-26 — T1 and T2 got test files of their own: `backend/test/profileStories.test.ts`, `web/test/plural.test.ts`.
+- 2026-12-26 — T4: `web/e2e/viewer.spec.ts` [010-AC23] turned the Story over with a press on a sticker. 026-AC9 changes that, so the test turns over with «Next».
