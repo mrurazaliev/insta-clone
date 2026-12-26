@@ -69,12 +69,12 @@ test('[012-AC28] everything of a Reel is reached and pressed with the keyboard',
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
 
   const order = [await focused()];
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 9; i++) {
     await page.keyboard.press('Tab');
     order.push(await focused());
   }
   // nothing of the Reel below, which is not on the screen
-  expect(order).toEqual(['Pause', expect.stringContaining('anna'), 'Like', 'Comments: 0', 'Repost', 'Send in a chat', 'Save', 'Unmute', 'Next reel']);
+  expect(order).toEqual(['Pause', expect.stringContaining('anna'), 'Post options', 'Like', 'Comments: 0', 'Repost', 'Send in a chat', 'Save', 'Unmute', 'Next reel']);
 
   await page.keyboard.press('Enter');
   await expect(shownReel(page).getByText('reel 2')).toBeInViewport({ ratio: 1 });

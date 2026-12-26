@@ -43,3 +43,9 @@ story-0104.jpg | Dyaa Eldin | https://unsplash.com/photos/2fl-ocJ5MOA
 story-0106.jpg | Arvee Marie | https://unsplash.com/photos/YnfGtpt2gf4
 story-0107.jpg | Lukas Schweizer | https://unsplash.com/photos/9VWOr22LhVI
 story-0108.jpg | Florian Klauer | https://unsplash.com/photos/t1mqA3V3-7g
+
+Videos of the Reels (../reels) from Wikimedia Commons, made smaller by the site itself. File, author, licence, source.
+
+reel-0201.mp4 | Asio otus | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Hannover-Leinewelle-1-Asio.webm
+reel-0202.mp4 | Flickr 127662106@N04 | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Flamingos_at_Disney%27s_Animal_Kingdom_Lodge_(36556953892).webm
+reel-0203.mp4 | Grendelkhan | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Blue_and_yellow_macaw_eating_a_peanut.webm

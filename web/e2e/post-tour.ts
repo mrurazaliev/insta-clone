@@ -75,7 +75,8 @@ export async function tourOfPosts(page: Page, language: Language, check: (screen
   await button(t['create.select']).click();
   const bad = { name: `${'a-very-long-name-of-a-file-'.repeat(5)}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from('%PDF') };
   await (await chooser).setFiles([bad, ...Array.from({ length: 31 }, (_, i) => photo(`photo-${i}.png`))]);
-  await expect(page.getByRole('dialog').getByRole('list').last().getByRole('button')).toHaveCount(30);
+  // the browser prepares every photo first
+  await expect(page.getByRole('dialog').getByRole('list').last().getByRole('button')).toHaveCount(30, { timeout: 20_000 });
   await expect(page.getByText(t['create.tooMany'])).toBeVisible();
   await check('arranging 30 photos, some files refused');
 

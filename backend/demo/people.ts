@@ -7,14 +7,29 @@ export const password = 'demo-insta-clone';
 
 export type DemoPost = { picture: string; shape: Shape; daysAgo: number; caption: string };
 
-export type DemoStory = {
+export type DemoReel = {
+  cover: string;
+  video: string;
+  daysAgo: number;
+  caption: string; // names the author of the video too
+};
+
+export type DemoStory = (DemoFileStory | DemoPostStory) & {
+  seenBy: string[];
+  likedBy: string[]; // some of those who have seen it
+  comments: { author: string; text: string }[];
+};
+
+type DemoFileStory = {
   picture: string;
   video?: string; // then the picture is its first frame
   color: string; // behind the picture
   mention?: string;
-  seenBy: string[];
-  likedBy: string[]; // some of those who have seen it
-  comments: { author: string; text: string }[];
+  post?: undefined;
+};
+
+type DemoPostStory = {
+  post: string; // the picture of a post of somebody else
 };
 
 export type DemoPerson = {
@@ -25,6 +40,7 @@ export type DemoPerson = {
   avatar: string;
   follows: string[];
   posts: DemoPost[];
+  reels: DemoReel[];
   stories: DemoStory[];
 };
 
@@ -41,6 +57,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0069.jpg', shape: 'square', daysAgo: 12, caption: 'Рельсы всегда знают, куда ехать' },
       { picture: 'post-0062.jpg', shape: 'landscape', daysAgo: 27, caption: 'Остановились на пять минут, остались до вечера' },
     ],
+    reels: [],
     stories: [
       {
         picture: 'story-0095.jpg',
@@ -67,6 +84,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0066.jpg', shape: 'square', daysAgo: 9, caption: 'Rain in ten minutes. Worth it.' },
       { picture: 'post-0067.jpg', shape: 'portrait', daysAgo: 31, caption: 'Clouds doing all the work today' },
     ],
+    reels: [],
     stories: [
       {
         picture: 'story-0103.jpg',
@@ -89,6 +107,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0080.jpg', shape: 'landscape', daysAgo: 16, caption: 'Нашёл троих' },
       { picture: 'post-0081.jpg', shape: 'square', daysAgo: 35, caption: 'Зелёный коридор' },
     ],
+    reels: [],
     stories: [
       {
         picture: 'story-0104.jpg',
@@ -113,6 +132,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0074.jpg', shape: 'landscape', daysAgo: 22, caption: 'The city from the quiet side' },
       { picture: 'post-0068.jpg', shape: 'landscape', daysAgo: 40, caption: 'Windy. Very windy.' },
     ],
+    reels: [{ cover: 'reel-0201.jpg', video: 'reel-0201.mp4', daysAgo: 4, caption: 'Surfing in the middle of a city. Hannover, of all places\nVideo: Asio otus, CC BY-SA 3.0, Wikimedia Commons' }],
     stories: [
       {
         picture: 'story-0100.jpg',
@@ -141,6 +161,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0063.jpg', shape: 'square', daysAgo: 4, caption: 'Вторая. Или третья, кто считает' },
       { picture: 'post-0060.jpg', shape: 'square', daysAgo: 19, caption: 'Стол до того, как начался рабочий день' },
     ],
+    reels: [],
     stories: [
       {
         picture: 'story-0102.jpg',
@@ -163,6 +184,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0075.jpg', shape: 'square', daysAgo: 14, caption: 'Урожай этого года.\nДелюсь с соседями и осами' },
       { picture: 'post-0090.jpg', shape: 'landscape', daysAgo: 29, caption: 'Забор, на котором всё сушится' },
     ],
+    reels: [],
     stories: [
       {
         picture: 'story-0106.jpg',
@@ -170,6 +192,12 @@ export const people: DemoPerson[] = [
         seenBy: ['utro_s_kofe', 'tihiy.les', 'lena.dorogi'],
         likedBy: ['utro_s_kofe', 'lena.dorogi'],
         comments: [],
+      },
+      {
+        post: 'post-0083.jpg',
+        seenBy: ['tihiy.les', 'lena.dorogi', 'polya_ryzhaya'],
+        likedBy: ['tihiy.les'],
+        comments: [{ author: 'tihiy.les', text: 'Приятно, спасибо!' }],
       },
     ],
   },
@@ -184,6 +212,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0084.jpg', shape: 'square', daysAgo: 6, caption: 'Waited an hour for the lights' },
       { picture: 'post-0078.jpg', shape: 'square', daysAgo: 18, caption: 'Nobody answered, but what a door' },
     ],
+    reels: [],
     stories: [
       {
         picture: 'story-0101.jpg',
@@ -206,6 +235,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0061.jpg', shape: 'portrait', daysAgo: 8, caption: 'Триста ступенек, и вот он весь' },
       { picture: 'post-0088.jpg', shape: 'square', daysAgo: 24, caption: 'Пятница, шесть вечера' },
     ],
+    reels: [],
     stories: [],
   },
   {
@@ -216,6 +246,7 @@ export const people: DemoPerson[] = [
     avatar: 'story-0096.jpg',
     follows: ['coastline.ada', 'mark_outside'],
     posts: [{ picture: 'post-0073.jpg', shape: 'portrait', daysAgo: 10, caption: 'Still smells like summer' }],
+    reels: [],
     stories: [
       {
         picture: 'story-0096.jpg',
@@ -238,6 +269,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0085.jpg', shape: 'portrait', daysAgo: 21, caption: 'Последнее сено' },
       { picture: 'post-0071.jpg', shape: 'landscape', daysAgo: 37, caption: 'Качели с лучшим видом' },
     ],
+    reels: [{ cover: 'reel-0203.jpg', video: 'reel-0203.mp4', daysAgo: 6, caption: 'Орех не отдам\nВидео: Grendelkhan, CC BY-SA 4.0, Wikimedia Commons' }],
     stories: [
       {
         picture: 'story-0099.jpg',
@@ -267,6 +299,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0072.jpg', shape: 'square', daysAgo: 26, caption: 'Grass, vol. 48' },
       { picture: 'post-0094.jpg', shape: 'square', daysAgo: 33, caption: 'Lay down for a minute. Two hours ago.' },
     ],
+    reels: [{ cover: 'reel-0202.jpg', video: 'reel-0202.mp4', daysAgo: 9, caption: 'Everybody talks at once here\nVideo: Flickr 127662106@N04, CC BY-SA 2.0, Wikimedia Commons' }],
     stories: [
       {
         picture: 'story-0098.jpg',
@@ -288,6 +321,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0087.jpg', shape: 'landscape', daysAgo: 13, caption: 'Занято. Мной' },
       { picture: 'post-0093.jpg', shape: 'landscape', daysAgo: 38, caption: 'Болото тоже умеет быть красивым' },
     ],
+    reels: [],
     stories: [],
   },
 ];
