@@ -19,13 +19,13 @@ test('[004-AC1] my profile shows username, name and bio', async ({ page, account
 
 test('[004-AC4] without posts the number is 0 and the empty text is shown', async ({ page }) => {
   for (const [locale, label, text] of [
-    ['en', 'Posts', 'Your posts will appear here. Meanwhile, find people to follow.'],
-    ['ru', 'Публикации', 'Здесь появятся ваши публикации. Пока найдите людей, на которых хотите подписаться.'],
+    ['en', '0 posts', 'Your posts will appear here. Meanwhile, find people to follow.'],
+    ['ru', '0 публикаций', 'Здесь появятся ваши публикации. Пока найдите людей, на которых хотите подписаться.'],
   ] as const) {
     await prefer(page.request, { locale });
     await page.goto('/profile');
 
-    await expect(content(page).getByText(label, { exact: true }).locator('..')).toContainText('0');
+    await expect(content(page).getByText(label, { exact: true })).toBeVisible();
     await expect(content(page).getByText(text, { exact: true })).toBeVisible();
   }
 });
