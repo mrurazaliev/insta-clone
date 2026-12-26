@@ -11,6 +11,7 @@ export type NotificationKind =
   | 'storyComment'
   | 'follow'
   | 'missedCall'
+  | 'messageRequest'
   | 'missedVideoCall';
 
 export type Notification = {

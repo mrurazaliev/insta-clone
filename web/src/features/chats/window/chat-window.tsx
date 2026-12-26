@@ -12,10 +12,11 @@ import { Chat } from '../chat/chat';
 import { ChatPerson } from '../chat/chat-person';
 import type { LeaveHandle } from '../chat/message-form';
 import { ChatList } from '../list/chat-list';
+import { NoRequests, RequestsLine } from '../list/requests-line';
 import { NewMessage } from '../new/new-message';
 import { UnreadCount } from '../unread-count';
 
-type View = { name: 'list' } | { name: 'new' } | { name: 'chat'; username: string };
+type View = { name: 'list' } | { name: 'requests' } | { name: 'new' } | { name: 'chat'; username: string };
 
 // The small window of chats over any section of a wide screen, or the button that opens it.
 // In «Messages» and on a narrow screen it is only hidden: an unsent text stays in it.
@@ -54,7 +55,9 @@ function Opener({ ref, onOpen, className }: { ref: React.Ref<HTMLButtonElement>;
   );
 }
 
-const pageOf = (view: View) => ({ list: '/messages', new: '/messages?new', chat: `/messages/${view.name === 'chat' && view.username}` })[view.name];
+const titles = { list: 'nav.messages', requests: 'chat.requestsTitle', new: 'chat.newMessage' } as const;
+
+const pageOf = (view: View) => ({ list: '/messages', requests: '/messages', new: '/messages?new', chat: `/messages/${view.name === 'chat' && view.username}` })[view.name];
 
 function OpenWindow({ view, onView, className }: { view: View; onView: (view: View | null) => void; className: string }) {
   const t = useT();
@@ -87,7 +90,7 @@ function OpenWindow({ view, onView, className }: { view: View; onView: (view: Vi
         {view.name === 'chat' ? (
           <Person key={view.username} username={view.username} />
         ) : (
-          <h2 className={cn('min-w-0 flex-1 truncate font-semibold', isList && 'pl-2')}>{t(isList ? 'nav.messages' : 'chat.newMessage')}</h2>
+          <h2 className={cn('min-w-0 flex-1 truncate font-semibold', isList && 'pl-2')}>{t(titles[view.name])}</h2>
         )}
         {isList && <IconButton icon={SquarePen} label={t('chat.newMessage')} onClick={() => onView({ name: 'new' })} />}
         <IconButton
@@ -104,11 +107,17 @@ function OpenWindow({ view, onView, className }: { view: View; onView: (view: Vi
       </header>
       {view.name === 'list' && (
         <div className="relative min-h-0 flex-1 overflow-y-auto">
+          <RequestsLine onOpen={() => onView({ name: 'requests' })} />
           <ChatList onOpen={openChat} empty={<p className="px-8 py-16 text-center text-muted-foreground">{t('chat.noneYet')}</p>} />
         </div>
       )}
+      {view.name === 'requests' && (
+        <div className="relative min-h-0 flex-1 overflow-y-auto">
+          <ChatList key="requests" requests onOpen={openChat} empty={<NoRequests />} />
+        </div>
+      )}
       {view.name === 'new' && <NewMessage onChat={openChat} />}
-      {view.name === 'chat' && <Chat username={view.username} leaveRef={chat} />}
+      {view.name === 'chat' && <Chat username={view.username} leaveRef={chat} onDeclined={() => onView({ name: 'list' })} />}
     </section>
   );
 }

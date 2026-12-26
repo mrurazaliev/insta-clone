@@ -1,5 +1,5 @@
 import type { Route } from '@playwright/test';
-import { caption, choose, createWindow, drop, inWindow, names, openCaption, picture } from './create-window';
+import { caption, choose, createWindow, drop, inWindow, names, openCaption, picture, toCaption, toOrder } from './create-window';
 import { expect, test, type Page } from './fixtures';
 import { blue, green, png, red } from './pictures';
 import { onlyPostsOf, publish } from './posts';
@@ -214,10 +214,10 @@ test('[005-AC32] the server refuses the second photo: its name and the reason', 
   await expectKept(page);
 
   // without that photo the post is fine
-  await inWindow(page, 'Back').click();
+  await toOrder(page);
   await createWindow(page).getByRole('list').getByRole('button').nth(1).click();
   await inWindow(page, 'Remove photo').click();
-  await inWindow(page, 'Next').click();
+  await toCaption(page);
   await share(page);
   await expectOnePost(page);
 });
@@ -320,10 +320,10 @@ test('[005-AC20] a photo added after a failure is sent with the others', async (
   await expect(alert(page)).toContainText(sendFailed);
   fails = false;
 
-  await inWindow(page, 'Back').click();
+  await toOrder(page);
   await choose(page, [picture('more.png', png(50, 50))]);
   await expect(createWindow(page).getByRole('list').getByRole('button')).toHaveCount(4);
-  await inWindow(page, 'Next').click();
+  await toCaption(page);
   // the old message is about another try
   await expect(alert(page)).toHaveCount(0);
   await share(page);

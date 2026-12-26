@@ -56,8 +56,10 @@ export function useChat(username: string) {
 
   useOnNews(async () => (chat ? inTurn(() => readChanges(chat.version)) : false));
 
-  // a sent message is shown at once, without waiting for the news
-  const add = (message: Message) => change((held) => mergeChanges(held, { version: 0, seenTo: 0, messages: [message], gone: [] }));
+  const catchUp = async () => chat && inTurn(() => readChanges(chat.version));
 
-  return { request, chat, older, loadOlder, add, change };
+  // a sent message is shown at once, without waiting for the news; whoever writes accepts a request
+  const add = (message: Message) => change((held) => mergeChanges(held, { version: 0, seenTo: 0, request: null, messages: [message], gone: [] }));
+
+  return { request, chat, older, loadOlder, catchUp, add, change };
 }

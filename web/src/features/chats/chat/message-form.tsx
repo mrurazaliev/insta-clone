@@ -25,11 +25,13 @@ type Props = {
   chat: Chat;
   // the chat stands in a window, and whoever closes it calls `leave`; without it the form holds the page
   leaveRef?: React.Ref<LeaveHandle>;
+  // it has just come in place of the buttons of a request
+  takesFocus?: boolean;
   onSent: (message: Message) => void;
 };
 
 // The field for a new message, under the chat.
-export function MessageForm({ chat, leaveRef, onSent }: Props) {
+export function MessageForm({ chat, leaveRef, takesFocus, onSent }: Props) {
   const t = useT();
   const id = useId();
   const field = useRef<HTMLTextAreaElement>(null);
@@ -93,6 +95,7 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
         <div className="flex items-end gap-1 rounded-3xl border py-1 pr-1 pl-4 focus-within:ring-2 focus-within:ring-ring">
           <textarea
             ref={field}
+            autoFocus={takesFocus}
             aria-label={t('chat.field')}
             placeholder={t('chat.field')}
             rows={1}

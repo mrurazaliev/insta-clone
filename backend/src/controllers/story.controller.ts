@@ -1,4 +1,5 @@
 import type { RequestHandler } from 'express';
+import { readCardToShare } from '../services/post.service.js';
 import { createStory, eraseStory, readLinks, readStories, readTray } from '../services/story.service.js';
 import { parse } from '../validation/parse.js';
 import { authorSchema, newStorySchema, traySchema } from '../validation/story.schema.js';
@@ -7,6 +8,11 @@ import { authorSchema, newStorySchema, traySchema } from '../validation/story.sc
 export const postStory: RequestHandler = async (req, res) => {
   const { story, isNew } = await createStory(req.account!.id, parse(newStorySchema, req.body));
   res.status(isNew ? 201 : 200).json(story);
+};
+
+// what the window of a new Story shows of a post
+export const getStoryCard: RequestHandler<{ id: string }> = async (req, res) => {
+  res.json(await readCardToShare(req.account!.id, req.params.id));
 };
 
 export const getTray: RequestHandler = async (req, res) => {

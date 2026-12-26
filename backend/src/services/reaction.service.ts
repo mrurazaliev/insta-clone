@@ -23,9 +23,11 @@ async function changeReactions(accountId: string, id: string, change: (tx: Prism
     isId(id) &&
     (await prisma.message.findFirst({
       where: { id, deletedAt: null, chat: { members: { some: { accountId } } } },
-      select: { chatId: true },
+      select: { chatId: true, chat: { select: { waitsForId: true } } },
     }));
   if (!message) throw new ApiError('not_found');
+  // it would tell the sender of a request that it was seen (031-AC6)
+  if (message.chat.waitsForId === accountId) throw new ApiError('forbidden');
 
   await prisma.$transaction(async (tx) => {
     const version = await nextNumber(tx, message.chatId);

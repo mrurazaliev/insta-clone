@@ -11,7 +11,7 @@ function join(held: Message[], came: Message[]) {
 }
 
 // Puts into the open chat what has changed since its `version`.
-export function mergeChanges(chat: Chat, { version, seenTo, messages, gone }: Omit<Changes, 'more'>): Chat {
+export function mergeChanges(chat: Chat, { version, seenTo, request, messages, gone }: Omit<Changes, 'more'>): Chat {
   // a change of a message that is not loaded yet comes with its part of the history
   const { next } = chat;
   const loaded = messages.filter(({ number }) => next === null || number >= next);
@@ -20,6 +20,7 @@ export function mergeChanges(chat: Chat, { version, seenTo, messages, gone }: Om
     ...chat,
     version: Math.max(chat.version, version),
     seenTo: Math.max(chat.seenTo, seenTo),
+    request,
     messages: join(chat.messages, loaded).filter(({ id }) => !gone.includes(id)),
   };
 }

@@ -93,7 +93,8 @@ test('[009-AC55] an error: the window stays, «Try again» makes no second messa
 test('[009-AC64] no chats: only the field; nobody found; the list and the search fail', async ({ page }) => {
   const post = await publish(page.request);
   await openWindow(page, post.id);
-  await expect(window(page).getByRole('button')).toHaveCount(1);
+  // «Close» and «Add to your story», nobody to send it to
+  await expect(window(page).getByRole('button')).toHaveCount(2);
   await search(page).fill('nobody.has.this');
   await expect(window(page).getByText('No such username')).toBeVisible();
 

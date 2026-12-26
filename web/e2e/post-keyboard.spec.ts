@@ -1,4 +1,4 @@
-import { caption, createButton, createWindow, inWindow, picture } from './create-window';
+import { caption, createButton, createWindow, inWindow, looks, picture } from './create-window';
 import { expect, test } from './fixtures';
 import { tabTo } from './keyboard';
 import { deleteQuestion, editWindow, field, menuItem, postMenu, options, posts, save } from './own-post';
@@ -25,6 +25,10 @@ test('[005-AC70] a post is created, edited and deleted with the keyboard only', 
   await expect(inWindow(page, 'Next')).toBeEnabled();
   await tabTo(page, inWindow(page, 'Move later'), createWindow(page));
   await page.keyboard.press('Enter');
+  await tabTo(page, inWindow(page, 'Next'), createWindow(page));
+  await page.keyboard.press('Enter');
+  // past the filters
+  await expect(looks(page)).toBeVisible();
   await tabTo(page, inWindow(page, 'Next'), createWindow(page));
   await page.keyboard.press('Enter');
   await tabTo(page, caption(page), createWindow(page));

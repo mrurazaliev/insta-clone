@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { centred } from '@/shared/lib/crop';
-import { emptyDraft, reduceDraft, type Draft, type Photo } from '@/features/posts/create/draft';
+import { plain } from '@/shared/lib/photo-look';
+import { emptyDraft, reduceDraft, stepFrom, type Draft, type Photo } from '@/features/posts/create/draft';
 
-const photo = (id: string): Photo => ({ id, name: `${id}.jpg`, file: new File([], `${id}.jpg`), preview: `blob:${id}`, width: 400, height: 300, crop: centred, alt: '' });
+const photo = (id: string): Photo => ({ id, name: `${id}.jpg`, file: new File([], `${id}.jpg`), preview: `blob:${id}`, width: 400, height: 300, crop: centred, look: plain, alt: '' });
 const photos = (count: number, name = 'p') => Array.from({ length: count }, (_, i) => photo(`${name}${i + 1}`));
 const add = (draft: Draft, added: Photo[]) => reduceDraft(draft, { type: 'added', photos: added, problems: [] });
 const ids = (draft: Draft) => draft.photos.map(({ id }) => id);
@@ -113,5 +114,40 @@ describe('[018-AC9] what is written about a photo', () => {
     draft = reduceDraft(draft, { type: 'removed', id: 'p2' });
     draft = reduceDraft(draft, { type: 'shaped', shape: 'portrait' });
     expect(draft.photos.map(({ id, alt }) => [id, alt])).toEqual([['p3', ''], ['p1', 'a cat']]);
+  });
+});
+
+describe('[018-AC18] the look of a photo', () => {
+  const warm = { ...plain, filter: 'warm' as const, brightness: 20 };
+
+  it('is its own and stays when the photos are moved, shaped, cropped and removed', () => {
+    let draft = reduceDraft(add(emptyDraft, photos(3)), { type: 'looked', id: 'p1', look: warm });
+    draft = reduceDraft(draft, { type: 'moved', id: 'p1', to: 2 });
+    draft = reduceDraft(draft, { type: 'removed', id: 'p2' });
+    draft = reduceDraft(draft, { type: 'shaped', shape: 'portrait' });
+    draft = reduceDraft(draft, { type: 'cropped', id: 'p1', crop: moved });
+    expect(draft.photos.map(({ id, look }) => [id, look])).toEqual([['p3', plain], ['p1', warm]]);
+  });
+
+  it('is chosen between the order and the caption', () => {
+    const draft = add(emptyDraft, photos(1));
+    expect(stepFrom(draft, 1)).toBe('look');
+    expect(stepFrom({ ...draft, step: 'look' }, 1)).toBe('caption');
+    expect(stepFrom({ ...draft, step: 'caption' }, -1)).toBe('look');
+  });
+
+  const video = { cover: new Blob(), losesSound: false };
+
+  it('is not asked about when there are only videos', () => {
+    const draft = add(emptyDraft, photos(2).map((photo) => ({ ...photo, video })));
+    expect(stepFrom(draft, 1)).toBe('caption');
+    expect(stepFrom({ ...draft, step: 'caption' }, -1)).toBe('arrange');
+  });
+
+  it('begins with a photo when a video is selected', () => {
+    const [first, second] = photos(2);
+    const draft = add(emptyDraft, [{ ...first!, video }, second!]);
+    expect(draft.selected).toBe('p1');
+    expect(reduceDraft(draft, { type: 'wentTo', step: 'look' }).selected).toBe('p2');
   });
 });

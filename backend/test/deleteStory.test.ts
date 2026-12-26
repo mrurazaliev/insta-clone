@@ -50,6 +50,7 @@ const erased = ({ id, authorId, requestId, createdAt }: Awaited<ReturnType<typeo
   requestId,
   createdAt,
   color: null,
+  postId: null,
   deletedAt: expect.any(Date),
   files: [],
   mentions: [],

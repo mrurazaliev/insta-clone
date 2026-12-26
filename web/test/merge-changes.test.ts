@@ -18,11 +18,12 @@ const chat = (messages: Message[], changes: Partial<Chat> = {}): Chat => ({
   avatar: null,
   version: Math.max(0, ...messages.map(({ version }) => version)),
   seenTo: 0,
+  request: null,
   messages,
   next: null,
   ...changes,
 });
-const nothing = { version: 0, seenTo: 0, messages: [], gone: [] };
+const nothing = { version: 0, seenTo: 0, request: null, messages: [], gone: [] };
 const numbers = ({ messages }: Chat) => messages.map(({ number }) => number);
 
 describe('changes of an open chat', () => {

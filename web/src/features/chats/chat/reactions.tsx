@@ -11,6 +11,8 @@ import { useReaction, type ChangeChat } from './use-reaction';
 type Props = {
   message: Message;
   own: boolean;
+  // not in a request: its sender would see it
+  canReact: boolean;
   changeChat: ChangeChat;
   // the message was deleted before the reaction came
   onGone: (id: string) => void;
@@ -23,7 +25,7 @@ type Props = {
 const chip = 'rounded-full border bg-background px-2 py-0.5 text-sm';
 
 // A message with the button for a reaction beside it and the reactions under it. One's own is a button that removes it.
-export function Reactions({ message, own, changeChat, onGone, action, children }: Props) {
+export function Reactions({ message, own, canReact, changeChat, onGone, action, children }: Props) {
   const t = useT();
   const { mine, others, react, isIdle, waking, error } = useReaction(message, changeChat, onGone);
 
@@ -31,7 +33,7 @@ export function Reactions({ message, own, changeChat, onGone, action, children }
     <>
       <div className={cn('flex max-w-full items-center gap-1', own && 'flex-row-reverse')}>
         <div className={cn('flex min-w-0 flex-col gap-1', own ? 'items-end' : 'items-start')}>{children}</div>
-        <ReactionPicker mine={mine} disabled={!isIdle} onPick={react} />
+        {canReact && <ReactionPicker mine={mine} disabled={!isIdle} onPick={react} />}
         {action}
       </div>
       {(mine || others.length > 0) && (

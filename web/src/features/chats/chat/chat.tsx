@@ -9,6 +9,7 @@ import type { Chat as ChatData } from '../api';
 import { dropMessage } from '../merge-changes';
 import { MessageForm, type LeaveHandle } from './message-form';
 import { Messages } from './messages';
+import { RequestForm } from './request-form';
 import { useChat } from './use-chat';
 
 type Props = {
@@ -17,13 +18,15 @@ type Props = {
   leaveRef?: React.Ref<LeaveHandle>;
   // above the messages
   header?: (chat: ChatData) => React.ReactNode;
+  onDeclined: () => void;
 };
 
 // A chat with one person. It fills the column it stands in.
-export function Chat({ username, leaveRef, header }: Props) {
+export function Chat({ username, leaveRef, header, onDeclined }: Props) {
   const t = useT();
-  const { request, older, loadOlder, add, change } = useChat(username);
+  const { request, older, loadOlder, catchUp, add, change } = useChat(username);
   const [hasGone, setHasGone] = useState(false);
+  const [wasRequest, setWasRequest] = useState(false);
 
   // someone has deleted the message before the reaction came
   const drop = useCallback(
@@ -50,14 +53,26 @@ export function Chat({ username, leaveRef, header }: Props) {
               {t('chat.deleted')}
             </p>
           )}
-          <MessageForm
-            chat={chat}
-            leaveRef={leaveRef}
-            onSent={(message) => {
-              setHasGone(false);
-              add(message);
-            }}
-          />
+          {chat.request === 'waiting' ? (
+            <RequestForm
+              chat={chat}
+              onAnswered={() => {
+                setWasRequest(true);
+                return catchUp();
+              }}
+              onDeclined={onDeclined}
+            />
+          ) : (
+            <MessageForm
+              chat={chat}
+              leaveRef={leaveRef}
+              takesFocus={wasRequest}
+              onSent={(message) => {
+                setHasGone(false);
+                add(message);
+              }}
+            />
+          )}
         </>
       )}
     </LoadState>

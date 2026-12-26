@@ -173,10 +173,12 @@ it('[028-AC11] a stranger finds no call, and nobody is called without a chat', a
 });
 
 it('[028-AC11] a private account that waits for a first answer cannot be called', async () => {
-  await prisma.account.update({ where: { id: boris.id }, data: { isPrivate: true } });
-  expect((await call(anna, boris)).body.code).toBe('reply_awaited');
-  await send(boris, anna.username);
-  expect((await call(anna, boris)).status).toBe(201);
+  const vera = await newPerson(app);
+  await prisma.account.update({ where: { id: vera.id }, data: { isPrivate: true } });
+  await send(anna, vera.username);
+  expect((await call(anna, vera)).body.code).toBe('reply_awaited');
+  await send(vera, anna.username);
+  expect((await call(anna, vera)).status).toBe(201);
 });
 
 it('[028-AC11] wrong requests, and 10 calls a minute', async () => {

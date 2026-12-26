@@ -1,5 +1,5 @@
 import type { Route } from '@playwright/test';
-import { caption, choose, createButton, createWindow, inWindow, names, openCaption, openWindow, picture, strip } from './create-window';
+import { caption, choose, createButton, createWindow, inWindow, names, openCaption, openWindow, picture, strip, toOrder } from './create-window';
 import { expect, test, type Page } from './fixtures';
 import { png } from './pictures';
 import { onlyPostsOf } from './posts';
@@ -67,7 +67,7 @@ for (const [name, leave] of ways) {
 test('[005-AC25] a caption alone is asked about too', async ({ page }) => {
   await openCaption(page, [photo]);
   await caption(page).fill('a quiet evening');
-  await inWindow(page, 'Back').click();
+  await toOrder(page);
   await inWindow(page, 'Remove photo').click();
   await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
 

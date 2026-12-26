@@ -8,7 +8,10 @@ export const storyFileSchema = z.object({ kind: z.enum(['photo', 'video']) });
 // where the centre of a sticker is, in % of the frame
 const place = z.number().min(0).max(100);
 
-export const newStorySchema = z.object({
+// must not stand beside the rest of the request
+const absent = z.undefined().optional();
+
+const storyWithFile = z.object({
   requestId: z.uuid(),
   file: z.uuid(),
   cover: z.uuid().optional(), // the first frame of a video
@@ -17,7 +20,14 @@ export const newStorySchema = z.object({
     .array(z.object({ username, x: place, y: place }))
     .max(10)
     .refine((mentions) => new Set(mentions.map((mention) => mention.username)).size === mentions.length),
+  post: absent,
 });
+
+// a Story has either a file or a post (011-AC13)
+export const newStorySchema = z.union([
+  storyWithFile,
+  z.object({ requestId: z.uuid(), post: z.uuid(), file: absent, mentions: absent }),
+]);
 
 export type NewStory = z.infer<typeof newStorySchema>;
 

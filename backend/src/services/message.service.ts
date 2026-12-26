@@ -1,7 +1,6 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { nextNumber } from '../lib/inChat.js';
 import { lockAccount } from '../lib/lockAccount.js';
-import { checkMayWrite } from '../lib/mayWrite.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import type { NewMessage } from '../validation/chat.schema.js';
@@ -54,14 +53,16 @@ async function findChat(accountId: string, name: string) {
   const peer = await findPeer(accountId, name);
   const chat = await prisma.chat.findUnique({
     where: { firstId_secondId: pairOf(accountId, peer.id) },
-    select: { id: true, version: true, members: { where: { accountId: peer.id }, select: { readTo: true } } },
+    select: { id: true, version: true, waitsForId: true, isDeclined: true, members: { where: { accountId: peer.id }, select: { readTo: true } } },
   });
-  return { peer, id: chat?.id, version: chat?.version ?? 0, seenTo: chat?.members[0]?.readTo ?? 0 };
+  // only the owner knows that it is a request (031-AC10)
+  const request = chat?.waitsForId === accountId ? (chat.isDeclined ? 'declined' : 'waiting') : null;
+  return { peer, id: chat?.id, version: chat?.version ?? 0, seenTo: chat?.members[0]?.readTo ?? 0, request };
 }
 
 // The last messages, or those before a number, from old to new. A chat that nobody has started is empty.
 export async function readChat(viewerId: string, name: string, before?: number) {
-  const { peer, id, version, seenTo } = await findChat(viewerId, name);
+  const { peer, id, version, seenTo, request } = await findChat(viewerId, name);
   const found = id
     ? await prisma.message.findMany({
         where: { chatId: id, deletedAt: null, number: { lt: before } },
@@ -76,6 +77,7 @@ export async function readChat(viewerId: string, name: string, before?: number) 
     ...(await toPerson(peer)),
     version,
     seenTo,
+    request,
     messages: await Promise.all(messages.map((message) => toMessage(message, viewerId))),
     next: found.length > messagesInPart ? messages[0]!.number : null,
   };
@@ -83,7 +85,7 @@ export async function readChat(viewerId: string, name: string, before?: number) 
 
 // What has changed after `since`, in the order of the changes. With `more` the next question starts from `version`.
 export async function readChanges(viewerId: string, name: string, since: number) {
-  const { id, version, seenTo } = await findChat(viewerId, name);
+  const { id, version, seenTo, request } = await findChat(viewerId, name);
   const found = id
     ? await prisma.message.findMany({
         where: { chatId: id, version: { gt: since, lte: version } },
@@ -99,6 +101,7 @@ export async function readChanges(viewerId: string, name: string, since: number)
   return {
     version: more ? changed.at(-1)!.version : version,
     seenTo,
+    request,
     messages: await Promise.all(messages),
     gone: changed.filter(({ deletedAt }) => deletedAt).map((message) => message.id),
     more,
@@ -136,7 +139,6 @@ export async function sendMessage(authorId: string, name: string, { requestId, .
     }
 
     const chatId = await openChat(tx, authorId, peer.id);
-    await checkMayWrite(tx, authorId, peer.id, chatId);
     const number = await nextNumber(tx, chatId);
     // taken while the chat is locked, so the times go in the order of the numbers
     const createdAt = new Date();

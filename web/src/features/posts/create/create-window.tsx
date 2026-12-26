@@ -14,7 +14,9 @@ import { Dialog } from '@/shared/ui/dialog';
 import { WindowFooter } from '@/shared/ui/window-footer';
 import { showNewPost, type Post } from '../api';
 import { ArrangePhotos } from './arrange-photos';
+import { ChooseLook } from './choose-look';
 import { ChoosePhotos } from './choose-photos';
+import { stepFrom } from './draft';
 import { FileProblems } from './file-problems';
 import { useDraft } from './use-draft';
 import { usePublish } from './use-publish';
@@ -89,7 +91,7 @@ function CreateWindow({ ref, onClose, onPublished }: Props) {
     if (!isSending && !isUnknown) addFiles(files);
   });
 
-  const wentTo = (step: typeof draft.step) => () => dispatch({ type: 'wentTo', step });
+  const go = (by: 1 | -1) => dispatch({ type: 'wentTo', step: stepFrom(draft, by) });
 
   return (
     <Dialog wide={draft.step === 'caption'} title={t('create.title')} locked={isSending} onClose={() => tryClose() && onClose()}>
@@ -99,21 +101,21 @@ function CreateWindow({ ref, onClose, onPublished }: Props) {
         <>
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
             <FileProblems problems={draft.problems} tooMany={draft.tooMany} tooManyVideos={draft.tooManyVideos} />
-            {draft.step === 'choose' ? (
+            {draft.step === 'choose' && (
               <ChoosePhotos onFiles={addFiles} reading={reading} onReel={hasContent ? undefined : () => void onClose().then(openReelWindow)} />
-            ) : (
-              <ArrangePhotos draft={draft} dispatch={dispatch} onFiles={addFiles} reading={reading} />
             )}
+            {draft.step === 'arrange' && <ArrangePhotos draft={draft} dispatch={dispatch} onFiles={addFiles} reading={reading} />}
+            {draft.step === 'look' && <ChooseLook draft={draft} dispatch={dispatch} />}
           </div>
 
           {draft.photos.length > 0 && (
             <WindowFooter>
-              {draft.step === 'arrange' && (
-                <Button variant="ghost" onClick={wentTo('choose')}>
+              {draft.step !== 'choose' && (
+                <Button variant="ghost" onClick={() => go(-1)}>
                   {t('create.back')}
                 </Button>
               )}
-              <Button className="ml-auto" disabled={reading} onClick={wentTo(draft.step === 'choose' ? 'arrange' : 'caption')}>
+              <Button className="ml-auto" disabled={reading} onClick={() => go(1)}>
                 {t('create.next')}
               </Button>
             </WindowFooter>

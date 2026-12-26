@@ -20,6 +20,7 @@ export function NotificationRow({ notification, me, isNew, now }: Props) {
   const openStories = useOpenStories(me);
   const isStory = ofStory.includes(kind);
   const isCall = kind === 'missedCall' || kind === 'missedVideoCall';
+  const isChat = isCall || kind === 'messageRequest';
   const what = t(`notification.${kind}`);
 
   return (
@@ -34,7 +35,7 @@ export function NotificationRow({ notification, me, isNew, now }: Props) {
           {username}
         </Link>
         {isCall ? ': ' : ' '}
-        {isCall && (
+        {isChat && (
           <Link href={`/messages/${username}`} prefetch={false} className={wholeRow}>
             {what}
           </Link>

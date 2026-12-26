@@ -1,5 +1,5 @@
 import { photos } from './discovery';
-import { caption, createWindow, inWindow, openCaption, picture, strip } from './create-window';
+import { caption, createWindow, inWindow, openCaption, picture, strip, toCaption, toOrder } from './create-window';
 import { expect, test, webUrl, type Page } from './fixtures';
 import { choose, editWindow, field, openOwn, places, posts, save } from './own-post';
 import { png } from './pictures';
@@ -79,10 +79,10 @@ test('[018-AC9] [018-AC10] the text of a photo goes with it when the photos chan
   await openCaption(page, [picture('one.png', png(300, 300)), picture('two.png', png(300, 300))]);
   await openTexts(page);
   await textOf(page, 1).fill('a cat');
-  await inWindow(page, 'Back').click();
+  await toOrder(page);
   await inWindow(page, 'Move later').click();
   await expect(strip(page)).toHaveCount(2);
-  await inWindow(page, 'Next').click();
+  await toCaption(page);
   await openTexts(page);
   await expect(textOf(page, 1)).toHaveValue('');
   await expect(textOf(page, 2)).toHaveValue('a cat');

@@ -61,6 +61,8 @@ for (const locale of ['en', 'ru'] as const) {
       await look('order');
 
       await press(t.next);
+      await look('filters');
+      await press(t.next);
       await press(t.share);
       await expect(window.getByText(t.preparing)).toBeVisible();
       await look('preparing');
@@ -108,6 +110,7 @@ test('[029-AC19] a post with a video is made and watched with the keyboard alone
   // the video goes to the second place and back
   await press('Move later');
   await press('Move earlier');
+  await press('Next');
   await press('Next');
   await caption(page).fill('with the keyboard');
   await press('Share');

@@ -6,7 +6,7 @@ export type Mention = { username: string; x: number; y: number };
 
 export type Story = {
   id: string;
-  kind: 'photo' | 'video';
+  kind: 'photo' | 'video' | 'post';
   // of the empty place around the picture
   color: string;
   createdAt: string;
@@ -27,8 +27,11 @@ export type TrayPart = { own: boolean; ownAvatar: string | null; authors: Person
 // the Stories of one author that this person may see now, from old to new
 export type AuthorStories = { author: string; authorAvatar: string | null; own: boolean; stories: Story[] };
 
-// They work for 15 minutes; `cover` is `null` for a photo.
-export type Links = { file: string; cover: string | null };
+// what a Story shows of a post; the photo of a video is its cover
+export type PostCard = { id: string; username: string; photo: string; isVideo: boolean };
+
+// They work for 15 minutes; `cover` is `null` for a photo, and a post that this person may not see any more is `null`.
+export type Links = { file: string; cover: string | null } | { post: PostCard | null };
 
 // one part of those who have seen a Story, from the last to the first; the numbers are of all of them
 export type ViewersPart = { views: number; likes: number; viewers: (Person & { liked: boolean })[]; next: string | null };
@@ -39,7 +42,7 @@ export type Comment = { id: string; author: string; authorAvatar: string | null;
 export type CommentsPart = { count: number; comments: Comment[]; next: string | null };
 
 // `cover` is the first frame of a video
-type NewStory = Pick<Story, 'color' | 'mentions'> & { requestId: string; file: string; cover?: string };
+type NewStory = { requestId: string } & ((Pick<Story, 'color' | 'mentions'> & { file: string; cover?: string }) | { post: string });
 
 const partOf = (address: string, after: string | null) => (after ? `${address}?after=${encodeURIComponent(after)}` : address);
 
@@ -59,6 +62,8 @@ export const storiesApi = baseApi.injectEndpoints({
       transformResponse: ({ story, ...rest }: Omit<AuthorStories, 'stories'> & { story: Story; links: Links }) => ({ ...rest, stories: [story] }),
       keepUnusedDataFor: 0,
     }),
+    // the same card as in the Story, or why this post cannot be shared
+    getPostCard: build.query<PostCard, string>({ query: (id) => `posts/${id}/story-card`, keepUnusedDataFor: 0 }),
     recordView: build.mutation<null, string>({ query: (id) => ({ url: `stories/${id}/view`, method: 'PUT' }), invalidatesTags: ['Profile'] }),
     sendStoryPhoto: build.mutation<{ id: string }, Blob>({
       query: (body) => ({ url: 'story-files?kind=photo', method: 'POST', body, timeout: 60_000 }),
@@ -103,6 +108,7 @@ export const {
   useGetTrayInfiniteQuery,
   useGetStoriesQuery,
   useGetStoryOfMessageQuery,
+  useGetPostCardQuery,
   useGetUsernamesQuery,
   useSendStoryPhotoMutation,
   useSendStoryVideoMutation,

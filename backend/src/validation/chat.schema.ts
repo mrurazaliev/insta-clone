@@ -9,6 +9,8 @@ const numberInAddress = z
   .transform(Number)
   .pipe(z.int().max(biggest));
 
+// the list of chats, or of the requests
+export const listSchema = z.object({ requests: z.literal('1').optional() });
 export const beforeSchema = z.object({ before: numberInAddress.optional() });
 export const sinceSchema = z.object({ since: numberInAddress });
 export const readSchema = z.object({ to: z.int().min(1).max(biggest) });

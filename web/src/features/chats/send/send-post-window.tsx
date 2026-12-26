@@ -1,5 +1,6 @@
 'use client';
 
+import { CirclePlus } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
@@ -20,6 +21,7 @@ import { StoryMessageForm } from './story-message-form';
 // Lets a post and a text about a Story be sent in a chat from any place of the site.
 export function SendPostProvider({ children }: { children: React.ReactNode }) {
   const others = useBetweenFeatures();
+  const { addToStory } = others;
   const [postId, setPostId] = useState<string | null>(null);
   const { enter, leave } = useBackGuard(() => {
     setPostId(null);
@@ -35,16 +37,22 @@ export function SendPostProvider({ children }: { children: React.ReactNode }) {
     void leave();
   };
 
+  const openStory = () => {
+    if (!postId) return;
+    close();
+    addToStory(postId);
+  };
+
   return (
     <BetweenFeaturesProvider value={{ ...others, sendPost, StoryMessageForm }}>
       {children}
-      {postId && <SendPostWindow postId={postId} onClose={close} />}
+      {postId && <SendPostWindow postId={postId} onStory={openStory} onClose={close} />}
     </BetweenFeaturesProvider>
   );
 }
 
 // One's chats and a search of people: a click on one of them sends the post. The window stays, for another one.
-function SendPostWindow({ postId, onClose }: { postId: string; onClose: () => void }) {
+function SendPostWindow({ postId, onStory, onClose }: { postId: string; onStory: () => void; onClose: () => void }) {
   const t = useT();
   const [typed, setTyped] = useState('');
   const search = cleanSearch(typed);
@@ -75,6 +83,10 @@ function SendPostWindow({ postId, onClose }: { postId: string; onClose: () => vo
   return (
     <Dialog title={t('chat.sendPost')} onClose={onClose} locked={state === 'sending'}>
       <div className="flex min-h-0 flex-1 flex-col gap-2 p-4 md:grow-0 md:basis-[28rem]">
+        <Button variant="ghost" disabled={!isIdle} onClick={onStory} className="shrink-0 self-start">
+          <CirclePlus aria-hidden className="size-5" />
+          {t('chat.addToStory')}
+        </Button>
         <TextField
           label={t('chat.to')}
           value={typed}

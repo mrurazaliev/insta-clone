@@ -16,6 +16,8 @@ type BetweenFeatures = {
   openStory: (messageId: string, author: string) => void;
   // opens the choice of a chat for a post
   sendPost: (postId: string) => void;
+  // opens the window that puts a post into one's own Story
+  addToStory: (postId: string) => void;
   startCall: (peer: CallPeer, video: boolean) => void;
   // the news says that somebody calls
   noticeCall: (call: IncomingCall) => void;
@@ -23,6 +25,7 @@ type BetweenFeatures = {
 
 const Context = createContext<BetweenFeatures>({
   sendPost: () => {},
+  addToStory: () => {},
   openStory: () => {},
   StoryMessageForm: () => null,
   startCall: () => {},

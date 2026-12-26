@@ -37,8 +37,8 @@ describe('a chat is read', () => {
   it('[009-AC4] opening an empty one creates nothing', async () => {
     const { status, body } = await readChat(anna, boris.username);
 
-    expect([status, body]).toEqual([200, { username: boris.username, name: '', avatar: null, version: 0, seenTo: 0, messages: [], next: null }]);
-    expect((await changes(anna, boris.username, 0)).body).toEqual({ version: 0, seenTo: 0, messages: [], gone: [], more: false });
+    expect([status, body]).toEqual([200, { username: boris.username, name: '', avatar: null, version: 0, seenTo: 0, request: null, messages: [], next: null }]);
+    expect((await changes(anna, boris.username, 0)).body).toEqual({ version: 0, seenTo: 0, request: null, messages: [], gone: [], more: false });
     expect(await chatOf(anna, boris)).toBeNull();
   });
 
@@ -86,6 +86,7 @@ describe('a chat is read', () => {
       avatar: null,
       version: 2,
       seenTo: 0,
+      request: null,
       messages: [
         { ...seen, number: 1, version: 1, author: anna.username, text: 'from Anna', requestId: expect.any(String) },
         { ...seen, number: 2, version: 2, author: boris.username, text: 'from Boris' },
@@ -113,7 +114,7 @@ describe('what has changed', () => {
     const { body } = await changes(boris, anna.username, version);
 
     expect([textsIn(body.messages), body.version, body.more]).toEqual([['new'], 2, false]);
-    expect((await changes(boris, anna.username, 2)).body).toEqual({ version: 2, seenTo: 0, messages: [], gone: [], more: false });
+    expect((await changes(boris, anna.username, 2)).body).toEqual({ version: 2, seenTo: 0, request: null, messages: [], gone: [], more: false });
   });
 
   it('[009-AC10] what was missed comes in parts of 100, in the order of the chat', async () => {

@@ -11,7 +11,7 @@ const notificationsInPart = 20;
 // the site shows «99+»
 const biggestNumber = 100;
 
-type Kind = 'postLike' | 'postComment' | 'answer' | 'commentLike' | 'repost' | 'storyLike' | 'storyComment' | 'follow' | 'missedCall' | 'missedVideoCall';
+type Kind = 'postLike' | 'postComment' | 'answer' | 'commentLike' | 'repost' | 'storyLike' | 'storyComment' | 'follow' | 'missedCall' | 'missedVideoCall' | 'messageRequest';
 type Event = {
   kind: Kind;
   // tells rows with the same date apart; made of ids, but does not show them (R-054)
@@ -68,6 +68,12 @@ UNION ALL
   SELECT CASE m.kind WHEN 'missed_call' THEN 'missedCall' ELSE 'missedVideoCall' END, m.id, m."authorId", m."createdAt", NULL, NULL, NULL
   FROM "ChatMember" mine JOIN "Message" m ON m."chatId" = mine."chatId"
   WHERE mine."accountId" = ${me} AND m."authorId" <> ${me} AND m."deletedAt" IS NULL AND m.kind IN ('missed_call', 'missed_video_call')
+UNION ALL
+  SELECT 'messageRequest', m.id, m."authorId", m."createdAt", NULL, NULL, NULL
+  FROM "Chat" c JOIN LATERAL (
+    SELECT * FROM "Message" WHERE "chatId" = c.id AND "deletedAt" IS NULL ORDER BY number DESC LIMIT 1
+  ) m ON true
+  WHERE c."waitsForId" = ${me} AND NOT c."isDeclined"
 )`;
 
 const findSeen = (accountId: string) => prisma.notificationSeen.findUnique({ where: { accountId } });
@@ -121,8 +127,8 @@ async function toRows(events: Event[], accountId: string) {
     events.map(async ({ kind, key, actorId, createdAt, postId, storyId, text }) => {
       const { username, avatarKey } = persons.get(actorId)!;
       const photo = photos.get(postId ?? storyId ?? '') ?? null;
-      // a follow and a call are not about a publication
-      const isAvailable = ['follow', 'missedCall', 'missedVideoCall'].includes(kind) || photo !== null;
+      // these are not about a publication
+      const isAvailable = ['follow', 'missedCall', 'missedVideoCall', 'messageRequest'].includes(kind) || photo !== null;
       return { key, kind, username, avatar: await avatarLink(avatarKey), createdAt, text: isAvailable ? text : null, postId: isAvailable ? postId : null, photo, available: isAvailable };
     }),
   );

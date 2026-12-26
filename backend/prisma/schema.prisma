@@ -53,6 +53,7 @@ model Account {
   comments      StoryComment[]
   chatsAsFirst  Chat[]            @relation("first")
   chatsAsSecond Chat[]            @relation("second")
+  chatRequests  Chat[]            @relation("waitsFor")
   chats         ChatMember[]
   messages      Message[]
   reactions     Reaction[]
@@ -125,6 +126,7 @@ model Post {
   messages  Message[]
   reposts   Repost[]
   saves     SavedPost[]
+  stories   Story[]
 
   editedAt  DateTime? // the caption or the mark was changed (018)
   isAi      Boolean       @default(false) // the author says that AI has made it
@@ -175,6 +177,9 @@ model Story {
   color     String? // behind the picture, '#rrggbb'; empty when deleted
   createdAt DateTime       @default(now()) // shown for 24 hours, then kept for the archive
   deletedAt DateTime? // erased for good, the row stays only for the limit
+  // shown in place of a file; its picture is never copied, so it disappears with the post (011)
+  postId    String?
+  post      Post?          @relation(fields: [postId], references: [id], onDelete: SetNull)
   files     StoryFile[]
   mentions  StoryMention[]
   views     StoryView[]
@@ -328,11 +333,15 @@ model Chat {
   createdAt   DateTime     @default(now())
   version     Int          @default(0) // grows with every change (ADR-0016)
   lastAt      DateTime? // of the last message that is left; empty: the chat is not in the lists
+  waitsForId  String? // a request to this private account, waiting or declined; empty: an ordinary chat (031)
+  waitsFor    Account?     @relation("waitsFor", fields: [waitsForId], references: [id])
+  isDeclined  Boolean      @default(false)
   members     ChatMember[]
   messages    Message[]
 
   @@unique([firstId, secondId])
   @@index([startedById, createdAt])
+  @@index([waitsForId])
 }
 
 model ChatMember {

@@ -17,7 +17,7 @@ import { BesidePhoto } from '../components/beside-photo';
 import { CaptionField } from '../components/caption-field';
 import { Carousel } from '../components/photo-carousel';
 import { CroppedPhoto } from './cropped-photo';
-import type { Draft, DraftAction } from './draft';
+import { stepFrom, type Draft, type DraftAction } from './draft';
 import { FileProblems } from './file-problems';
 import type { usePublish } from './use-publish';
 
@@ -66,7 +66,7 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
   const goBack = () => {
     // the message is about what was in the window before
     clearErrors();
-    dispatch({ type: 'wentTo', step: 'arrange' });
+    dispatch({ type: 'wentTo', step: stepFrom(draft, -1) });
   };
 
   return (
