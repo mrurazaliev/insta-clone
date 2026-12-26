@@ -47,6 +47,7 @@ model Account {
   posts         Post[]
   photos        Photo[]
   stories       Story[]
+  highlights    Highlight[]
   storyFiles    StoryFile[]
   mentions      StoryMention[]
   storyViews    StoryView[]
@@ -185,10 +186,35 @@ model Story {
   views     StoryView[]
   comments  StoryComment[]
   messages  Message[]
+  highlights HighlightStory[]
 
   @@unique([authorId, requestId])
   @@index([createdAt])
   @@index([authorId, createdAt])
+}
+
+// A folder of the owner's Stories. The cover is the first Story that was added.
+model Highlight {
+  id        String           @id @default(uuid(7))
+  ownerId   String
+  owner     Account          @relation(fields: [ownerId], references: [id])
+  name      String
+  createdAt DateTime         @default(now())
+  stories   HighlightStory[]
+
+  @@index([ownerId, createdAt])
+}
+
+model HighlightStory {
+  highlightId String
+  highlight   Highlight @relation(fields: [highlightId], references: [id], onDelete: Cascade)
+  storyId     String
+  story       Story     @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  addedAt     DateTime  @default(now())
+
+  @@id([highlightId, storyId])
+  @@index([storyId])
+  @@index([highlightId, addedAt])
 }
 
 model StoryFile {

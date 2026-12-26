@@ -5,7 +5,7 @@ import { contentPolicy } from '@/shared/lib/content-policy';
 import { usernameSchema } from '@/shared/lib/username';
 
 // pages only for people who are logged in; add here a page that is not a menu section
-const closedPaths = [...sections.map((section) => section.href), '/p', '/stories', '/settings'];
+const closedPaths = [...sections.map((section) => section.href), '/p', '/stories', '/settings', '/archive', '/highlights'];
 const guestPaths = ['/login', '/register'];
 
 // they look like usernames, but browsers and search engines ask for them

@@ -6,7 +6,7 @@ import { isId } from '../validation/parse.js';
 import type { Place } from '../validation/place.js';
 import type { NewComment } from '../validation/story.schema.js';
 import { avatarLink } from './file.service.js';
-import { findStory, onStory } from './story.service.js';
+import { findKeptStory, findStory, onStory } from './story.service.js';
 
 const commentsInPart = 20;
 
@@ -30,7 +30,7 @@ const toComment = async ({ authorId, author, ...comment }: SavedComment, viewerI
 
 // Comments from the newest to the oldest, and how many there are in all.
 export async function readComments(viewerId: string, storyId: string, after: Place) {
-  const story = await findStory(viewerId, storyId);
+  const story = await findKeptStory(viewerId, storyId);
 
   const [count, found] = await Promise.all([
     prisma.storyComment.count({ where: { storyId } }),

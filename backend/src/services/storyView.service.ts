@@ -2,7 +2,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import { avatarLink } from './file.service.js';
-import { findStory, onStory } from './story.service.js';
+import { findKeptStory, findStory, onStory } from './story.service.js';
 
 const viewersInPart = 20;
 
@@ -37,7 +37,7 @@ function onForeignStory(viewerId: string, storyId: string, work: (tx: Prisma.Tra
 
 // Who has seen the Story, from the last to the first. Only its author may know (R-033).
 export async function readViewers(authorId: string, storyId: string, after?: string) {
-  const story = await findStory(authorId, storyId);
+  const story = await findKeptStory(authorId, storyId).catch(() => findStory(authorId, storyId));
   if (story.authorId !== authorId) throw new ApiError('forbidden');
 
   const last = after && (await prisma.storyView.findFirst({ where: { storyId, viewer: { username: after } } }));
