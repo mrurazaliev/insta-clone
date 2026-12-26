@@ -17,8 +17,9 @@ test('[009-AC49] a text, a photo, a reaction and deleting by keyboard; a new mes
   await page.keyboard.press('Enter');
   await expect(messages(page)).toHaveCount(2);
 
-  await tabTo(page, inMain(page, 'Choose photo'));
+  // listens in time: Enter is faster than the start of listening
   const chooser = page.waitForEvent('filechooser');
+  await tabTo(page, inMain(page, 'Choose photo'));
   await page.keyboard.press('Enter');
   await (await chooser).setFiles({ name: 'sea.png', mimeType: 'image/png', buffer: png(60, 40) });
   await expect(field(page)).toBeFocused();
