@@ -19,6 +19,7 @@ export function NotificationRow({ notification, me, isNew, now }: Props) {
   const [locale] = useLocale();
   const openStories = useOpenStories(me);
   const isStory = ofStory.includes(kind);
+  const isCall = kind === 'missedCall' || kind === 'missedVideoCall';
   const what = t(`notification.${kind}`);
 
   return (
@@ -31,7 +32,13 @@ export function NotificationRow({ notification, me, isNew, now }: Props) {
         {isNew && <span className="sr-only">{t('notification.isNew')} </span>}
         <Link href={`/${username}`} prefetch={false} className="relative z-10 font-semibold hover:underline">
           {username}
-        </Link>{' '}
+        </Link>
+        {isCall ? ': ' : ' '}
+        {isCall && (
+          <Link href={`/messages/${username}`} prefetch={false} className={wholeRow}>
+            {what}
+          </Link>
+        )}
         {postId && (
           <Link href={`/p/${postId}`} prefetch={false} className={wholeRow}>
             {what}

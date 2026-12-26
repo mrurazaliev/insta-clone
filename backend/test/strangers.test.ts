@@ -36,6 +36,13 @@ beforeEach(async () => {
 const sendPost = (from: Person, to: Person, id: string) => from.post(`/api/chats/with/${to.username}/messages`, { requestId: randomUUID(), post: id });
 const ask = (person: Person) => person.put(`/api/profiles/${owner.username}/follow`);
 
+// a new Story of the owner that mentions a person
+const publishWith = async ({ username }: Person) => {
+  const { id: file } = await waitingFile(owner.id);
+  const story = { requestId: randomUUID(), file, color: '#102030', mentions: [{ username, x: 50, y: 50 }] };
+  return (await owner.post('/api/stories', story)).body as { id: string };
+};
+
 // What a person has done before does not matter: only an approved follower is not a stranger.
 const strangers: [string, (person: Person) => Promise<unknown>][] = [
   ['has never asked', async () => {}],
@@ -148,14 +155,9 @@ describe.each(strangers)('[032-AC21] [008-AC13] [008-AC14] [008-AC15] [008-AC16]
     expect(await prisma.message.count({ where: { authorId: stranger.id } })).toBe(0);
   });
 
-  it('gets nothing of a Story that mentions them, and cannot write about it', async () => {
-    const { id: file } = await waitingFile(owner.id);
-    const mentions = [{ username: stranger.username, x: 50, y: 50 }];
-    const { id } = (await owner.post('/api/stories', { requestId: randomUUID(), file, color: '#102030', mentions })).body;
-
-    const [message] = (await readChat(stranger, owner.username)).body.messages;
-    expect(message).toMatchObject({ kind: 'mention', story: null });
-    expect((await stranger.get(`/api/messages/${message.id}/story`)).body.code).toBe('not_found');
+  it('[009-AC59] gets no message about a Story that mentions them, and cannot write about it', async () => {
+    const { id } = await publishWith(stranger);
+    expect((await readChat(stranger, owner.username)).body.messages).toEqual([]);
 
     const about = await stranger.post(`/api/chats/with/${owner.username}/messages`, { requestId: randomUUID(), story: id, text: 'nice' });
     expect([about.status, about.body.code]).toEqual([409, 'attachment_gone']);
@@ -166,4 +168,16 @@ it('[008-AC17] a follower gets the post, the Reel and the Story', async () => {
   const all = JSON.stringify(await Promise.all(addresses().map(async (address) => (await friend.get(address)).body)));
 
   for (const secret of [post.photos[0]!.fileKey, reel.video.fileKey, reel.cover.smallKey!, story.file.fileKey]) expect(all).toContain(secret);
+});
+
+it('[009-AC59] [009-AC62] a mentioned follower gets the message, and loses the Story together with the subscription', async () => {
+  await publishWith(friend);
+  const read = async () => (await readChat(friend, owner.username)).body.messages[0];
+  const message = await read();
+  expect(message).toMatchObject({ kind: 'mention', story: { author: owner.username } });
+
+  await owner.delete(`/api/followers/${friend.username}`);
+
+  expect(await read()).toMatchObject({ kind: 'mention', story: null });
+  expect((await friend.get(`/api/messages/${message.id}/story`)).body.code).toBe('not_found');
 });

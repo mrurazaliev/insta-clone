@@ -56,6 +56,7 @@ model Account {
   messages      Message[]
   reactions     Reaction[]
   chatPhotos    ChatPhoto[]
+  chatVoices    ChatVoice[]
   postLikes     PostLike[]
   postComments  PostComment[]
   reelFiles     ReelFile[]
@@ -275,6 +276,9 @@ enum MessageKind {
   post
   story
   mention
+  voice
+  missed_call
+  missed_video_call
 }
 
 // Two people have one chat, whoever wrote first.
@@ -325,6 +329,7 @@ model Message {
   deletedAt DateTime? // emptied; the row stays, so that the other tab learns about it
   reactions Reaction[]
   photo     ChatPhoto?
+  voice     ChatVoice?
 
   @@unique([authorId, requestId])
   @@unique([chatId, number])
@@ -348,6 +353,22 @@ model ChatPhoto {
   fileKey   String
   width     Int
   height    Int
+  ready     Boolean  @default(false) // the file is saved
+  createdAt DateTime @default(now())
+  messageId String?  @unique
+  message   Message? @relation(fields: [messageId], references: [id])
+
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
+}
+
+model ChatVoice {
+  id        String   @id @default(uuid(7))
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id])
+  fileKey   String
+  seconds   Int
+  bars      Int[] // how loud its parts are, from 0 to 100
   ready     Boolean  @default(false) // the file is saved
   createdAt DateTime @default(now())
   messageId String?  @unique

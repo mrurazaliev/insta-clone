@@ -1,6 +1,6 @@
 # ADR-0017: A voice message stays in the format in which it was recorded
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-26
 
 ## Context

@@ -118,6 +118,8 @@ test('[003-AC14] a section opened during the wait has its own 90 seconds', async
   await page.clock.fastForward(60 * seconds);
   await openSearch(page);
   await expect(page).toHaveURL('/search');
+  // the address changes before the section is on the screen, and its time starts there
+  await expect(content(page).getByRole('searchbox')).toBeVisible();
 
   await page.clock.fastForward(60 * seconds);
   await page.waitForTimeout(500);

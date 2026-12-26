@@ -1,8 +1,10 @@
+import { PhoneMissed } from 'lucide-react';
 import { memo } from 'react';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import { cn } from '@/shared/lib/utils';
 import type { Message } from '../api';
+import { VoiceInChat } from '../voice/voice-in-chat';
 import { DeleteMessage } from './delete-message';
 import { ChatPicture } from './chat-picture';
 import { PostInChat } from './post-in-chat';
@@ -29,8 +31,15 @@ export const MessageView = memo(function MessageView({ message, own, isSeen, min
         action={own && <DeleteMessage id={message.id} changeChat={changeChat} />}
       >
         {message.photo && <ChatPicture messageId={message.id} author={message.author} photo={message.photo} />}
+        {message.voice && <VoiceInChat messageId={message.id} voice={message.voice} own={own} />}
         {message.kind === 'post' && <PostInChat messageId={message.id} post={message.post ?? null} />}
         {(message.kind === 'story' || message.kind === 'mention') && <StoryInChat message={message} />}
+        {(message.kind === 'missed_call' || message.kind === 'missed_video_call') && (
+          <p className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-2">
+            <PhoneMissed aria-hidden className="size-4 shrink-0 text-danger" />
+            {t(message.kind === 'missed_call' ? 'chat.missedCall' : 'chat.missedVideoCall')}
+          </p>
+        )}
         {message.text !== null && (
           <p
             className={cn(

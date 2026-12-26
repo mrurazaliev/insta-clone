@@ -1,10 +1,11 @@
 import { baseApi } from '@/shared/api/base-api';
+import type { IncomingCall } from '@/shared/lib/between-features';
 
 // `unread` is the number of chats with new messages; `mark` grows with every change in any chat (ADR-0016),
-// `notifications` is how many notifications are new
-export type News = { unread: number; mark: number; notifications: number };
+// `notifications` is how many notifications are new, `call` rings for this person now
+export type News = { unread: number; mark: number; notifications: number; call: IncomingCall | null };
 
-export type MessageKind = 'text' | 'photo' | 'post' | 'story' | 'mention';
+export type MessageKind = 'text' | 'photo' | 'post' | 'story' | 'mention' | 'voice' | 'missed_call' | 'missed_video_call';
 
 // the other person of a chat; the link works for 15 minutes
 export type Peer = { username: string; name: string; avatar: string | null };
@@ -21,6 +22,9 @@ export type ChatsPart = { chats: ChatInList[]; next: string | null };
 // the link works for 15 minutes
 export type Photo = { link: string; width: number; height: number };
 
+// `bars` are 40 numbers from 0 to 100, how loud its parts are
+export type VoiceInChat = { link: string; seconds: number; bars: number[] };
+
 // `caption` is its first 100 characters
 export type PostInChat = { id: string; author: string; caption: string; photo: string | null };
 
@@ -36,6 +40,7 @@ export type Message = {
   kind: MessageKind;
   text: string | null;
   photo?: Photo;
+  voice?: VoiceInChat;
   // `null` when it is no longer available
   post?: PostInChat | null;
   // only whose it is; `null` when this person may not open it
@@ -54,8 +59,8 @@ export type Chat = Peer & { version: number; seenTo: number; messages: Message[]
 // what has changed since a version; `more` says that this is not all
 export type Changes = { version: number; seenTo: number; messages: Message[]; gone: string[]; more: boolean };
 
-// `photo` is the id of a sent file; the same `requestId` never makes a second message
-type NewMessage = { requestId: string } & ({ text: string } | { photo: string; text?: string } | { post: string; text?: string } | { story: string; text: string });
+// `photo` and `voice` are ids of sent files; the same `requestId` never makes a second message
+type NewMessage = { requestId: string } & ({ text: string } | { photo: string; text?: string } | { post: string; text?: string } | { story: string; text: string } | { voice: string; bars: number[] });
 
 const chatWith = (username: string) => `chats/with/${username}`;
 
@@ -79,6 +84,10 @@ export const chatsApi = baseApi.injectEndpoints({
     getMessage: build.query<Message, string>({ query: (id) => `messages/${id}`, keepUnusedDataFor: 0 }),
     sendChatPhoto: build.mutation<{ id: string }, Blob>({
       query: (body) => ({ url: 'chat-photos', method: 'POST', body, timeout: 60_000 }),
+    }),
+    // a browser that cannot record lightly makes several megabytes
+    sendChatVoice: build.mutation<{ id: string }, Blob>({
+      query: (body) => ({ url: 'chat-voices', method: 'POST', body, timeout: 120_000 }),
     }),
     sendMessage: build.mutation<Message, { username: string } & NewMessage>({
       query: ({ username, ...body }) => ({ url: `${chatWith(username)}/messages`, method: 'POST', body }),
@@ -106,6 +115,7 @@ export const {
   useMarkReadMutation,
   useReactMutation,
   useSendChatPhotoMutation,
+  useSendChatVoiceMutation,
   useSendMessageMutation,
 } = chatsApi;
 

@@ -11,7 +11,7 @@ import { createStory } from '../src/services/story.service.js';
 import { createComment } from '../src/services/storyComment.service.js';
 import { saveStoryFile } from '../src/services/storyFile.service.js';
 import { addLike, addView } from '../src/services/storyView.service.js';
-import { password, people, type DemoPerson, type DemoPost, type DemoStory } from './people.js';
+import { people, type DemoPerson, type DemoPost, type DemoStory } from './people.js';
 
 const day = 24 * 60 * 60_000;
 const readPicture = (name: string) => readFile(new URL(`pictures/${name}`, import.meta.url));
@@ -21,11 +21,11 @@ const emailOf = (username: string) => `${username}@demo.invalid`;
 
 // Fills the site through its own services. Every step looks first at what is already there,
 // so the script can run again, also after it was interrupted.
-export async function addDemoData() {
+export async function addDemoData(password: string) {
   await checkNames();
 
   const ids = new Map<string, string>();
-  for (const person of people) ids.set(person.username, await addPerson(person));
+  for (const person of people) ids.set(person.username, await addPerson(person, password));
   const idOf = (username: string) => ids.get(username)!;
 
   for (const { username, follows, posts, stories } of people) {
@@ -53,7 +53,7 @@ async function checkNames() {
   if (taken.length) throw new Error(`These usernames belong to other accounts: ${taken.join(', ')}. Nothing was added.`);
 }
 
-async function addPerson({ username, name, bio, locale, avatar }: DemoPerson) {
+async function addPerson({ username, name, bio, locale, avatar }: DemoPerson, password: string) {
   const email = emailOf(username);
   const account =
     (await prisma.account.findUnique({ where: { email }, select: { id: true, avatarKey: true } })) ??
