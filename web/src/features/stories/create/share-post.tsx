@@ -102,7 +102,7 @@ function SharePostWindow({ postId, onClose }: { postId: string; onClose: () => v
           </div>
           <WindowFooter>
             <Button type="submit" className="ml-auto" disabled={!card.data || isSending}>
-              {t(isSending ? 'newStory.sending' : error ? 'action.retry' : 'create.share')}
+              {t(isSending ? 'newStory.sending' : error ? 'action.retry' : 'newStory.share')}
             </Button>
           </WindowFooter>
         </form>

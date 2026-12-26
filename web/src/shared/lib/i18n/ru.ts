@@ -183,6 +183,7 @@ export const ru: Record<TextKey, string> = {
   'newStory.preparing': 'Готовим видео… {n}%',
   'newStory.notPrepared': 'Не удалось подготовить видео. Попробуйте ещё раз или выберите другое.',
   'newStory.privatePost': 'В Story можно добавить только публикацию открытого аккаунта',
+  'newStory.share': 'Поделиться',
   'newStory.sending': 'Публикуем…',
   'story.previous': 'Предыдущая',
   'story.next': 'Следующая',

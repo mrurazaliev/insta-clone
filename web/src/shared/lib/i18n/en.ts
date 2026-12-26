@@ -181,6 +181,7 @@ export const en = {
   'newStory.preparing': 'Preparing video… {n}%',
   'newStory.notPrepared': "Couldn't prepare the video. Try again or choose another one.",
   'newStory.privatePost': 'Only posts from public accounts can be added to a story',
+  'newStory.share': 'Share',
   'newStory.sending': 'Sharing…',
   'story.previous': 'Previous',
   'story.next': 'Next',

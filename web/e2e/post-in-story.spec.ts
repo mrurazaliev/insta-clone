@@ -158,8 +158,8 @@ test('[011-AC10] the Story opens from a chat with the post in it', async ({ page
 
 const widths = [360, 414, 767, 768, 1024, 1280, 1920];
 const words = {
-  en: { send: 'Send in a chat', add: 'Add to your story', window: 'New story', open: /^Open the post by/, gone: 'Post unavailable' },
-  ru: { send: 'Отправить в чат', add: 'Добавить в Story', window: 'Новая Story', open: /^Открыть публикацию/, gone: 'Публикация недоступна' },
+  en: { send: 'Send in a chat', add: 'Add to your story', window: 'New story', share: 'Share', open: /^Open the post by/, gone: 'Post unavailable' },
+  ru: { send: 'Отправить в чат', add: 'Добавить в Story', window: 'Новая Story', share: 'Поделиться', open: /^Открыть публикацию/, gone: 'Публикация недоступна' },
 };
 
 for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
@@ -180,7 +180,7 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
           return [scrollWidth - clientWidth, left < frame.left || right > frame.right || top < frame.top || bottom > frame.bottom];
         }, box);
         expect([wide, outside], `${name} ${width}px`).toEqual([0, false]);
-        if (width === 360 || width === 1280) await page.screenshot({ path: info.outputPath(`${name}-${width}.png`) });
+        if (width === 360 || width === 1280) await page.screenshot({ path: info.outputPath(`${name}-${width}.png`), animations: 'disabled' });
       }
     };
 
@@ -191,6 +191,7 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
     await page.keyboard.press('Enter');
     const window = page.getByRole('dialog', { name: t.window });
     await expect(window.getByRole('img')).toBeVisible();
+    await expect(window.getByRole('button', { name: t.share, exact: true })).toBeEnabled();
     await look('window', '[role=dialog] [data-post]');
     await page.keyboard.press('Escape');
     await expect(window).toHaveCount(0);
