@@ -79,3 +79,13 @@
 | 009-AC47 | `chat-fit.spec.ts` |
 | 009-AC48 | `chat-fit.spec.ts` |
 | 009-AC49 | `chat-keyboard.spec.ts` |
+
+A Story of a private account in a chat (008-AC14): `strangers.test.ts`, four kinds of strangers.
+
+Runs after the merge with private accounts:
+- Server, the nine files that the merge touched: 133 passed; `sendMessage` lost its process in that run (exit 3221226505, no test failed) and then passed alone twice, 18 of 18.
+- Browser, all chats, «New message», the section and private accounts: 126 passed. Unit tests 161, lint and build clean.
+- Before the merge: the viewer of Stories with its comments, likes and mentions, 127 passed; three tests of `chat-story` failed on the focus of the field, corrected, passed since.
+- The whole run of the project was not repeated here.
+
+With one's own eyes: pictures of the chat (1280 px, dark), the window «Send in a chat» and the field in the viewer (360 px, light). A cut line of a caption was found there and corrected. Not done: a walk by hand and a real screen reader; the tests check only that the messages stand in a `log`.
