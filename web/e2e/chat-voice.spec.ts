@@ -254,7 +254,7 @@ test('[027-AC8] a sleeping server: the wait is said, then the voice is sent once
   // the last answer is old, so the server is asked first
   await page.clock.fastForward(16 * 60_000);
   await send(page).click();
-  await page.waitForTimeout(500);
+  await expect.poll(() => server.count('GET /api/health')).toBe(1);
   await page.clock.fastForward(6000);
   await expect(main(page).getByText(wakingText)).toBeVisible();
   await expect(button(main(page), 'Play')).toBeVisible();
