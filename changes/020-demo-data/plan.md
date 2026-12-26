@@ -39,7 +39,7 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 - [x] T1 — Where the script may run: refuses a foreign database, a foreign storage, the published server · AC: 020-AC9 · files: backend/demo/checkPlace.ts, backend/test/demo.test.ts, backend/tsconfig.json
 - [x] T2 — People with profiles, avatars and follows; posts with dates; a second and an interrupted run · AC: 020-AC1, 020-AC2, 020-AC4, 020-AC5, 020-AC7, 020-AC8 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts
 - [x] T3 — Stories with a mention, views, likes, comments, and a short video if Chromium can make one from a picture; the command and README · AC: 020-AC3, 020-AC5, 020-AC6 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts, backend/package.json, README.md
-- [ ] T4 — The published site: its own password, the place, a failure that does not stop the publication, render.yaml and README · AC: 020-AC9, 020-AC10, 020-AC11, 020-AC12 · files: backend/demo/checkPlace.ts, backend/demo/demo.ts, backend/demo/run.ts, backend/package.json, render.yaml, README.md, backend/test/demo.test.ts, backend/test/demoSite.test.ts
+- [x] T4 — The published site: its own password, the place, a failure that does not stop the publication, render.yaml and README · AC: 020-AC9, 020-AC10, 020-AC11, 020-AC12 · files: backend/demo/checkPlace.ts, backend/demo/demo.ts, backend/demo/run.ts, backend/package.json, render.yaml, README.md, backend/test/demo.test.ts, backend/test/demoSite.test.ts
 
 ## Coverage matrix
 
@@ -68,3 +68,4 @@ After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 - 2026-12-25 — Two runs of the command on `insta_clone_viewer_test` with the storage in memory: 12 people, 38 follows, 31 posts, 12 Stories, 87 files after both. Not tried: the real storage of `insta-clone-dev`, `npm run demo` with a `backend/.env`, the site in a browser with this data.
 - 2026-12-26 — a draft of T4: the demo people on the published site, together with the change of the spec.
 - 2026-12-26 — T4 approved by the user in chat, with the spec: «Согласен, утверждаю 020, описание и план».
+- 2026-12-26 — T4: the tests of the demo files 24 of 24, types and lint clean. The command gets 10 minutes in the publication, so that a storage that hangs does not stop it. Not tried: the publication itself, and whether Render makes `DEMO_PASSWORD` for a service that exists already.
