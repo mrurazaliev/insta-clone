@@ -7,6 +7,7 @@ await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
 const { newPerson, savedPost } = await import('./posts.js');
+const { savedReel } = await import('./reels.js');
 const { chatOf, readChat } = await import('./chats.js');
 
 // every account signs up from its own address
@@ -50,6 +51,13 @@ describe('a post in a chat', () => {
     await prisma.photo.deleteMany({ where: { postId: post.id } });
     await sendPost(post.id);
     expect((await seenBy(boris, anna)).post).toEqual({ id: post.id, author: boris.username, caption: 'a caption', photo: null });
+  });
+
+  it('[009-AC53] a Reel is shown with its cover', async () => {
+    const reel = await savedReel(boris.id);
+    await sendPost(reel.id);
+    const cover = await prisma.reelFile.findFirstOrThrow({ where: { postId: reel.id, kind: 'photo' } });
+    expect((await seenBy(boris, anna)).post.photo).toContain(cover.smallKey);
   });
 
   it('[009-AC54] nothing of a deleted post is given', async () => {

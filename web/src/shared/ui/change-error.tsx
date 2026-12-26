@@ -8,6 +8,7 @@ const texts: Record<string, TextKey | undefined> = {
   connection_lost: 'error.connectionLost',
   too_many_requests: 'error.tooManyRequests',
   comment_not_found: 'comment.gone',
+  reply_awaited: 'chat.replyAwaited',
 };
 
 type Props = {

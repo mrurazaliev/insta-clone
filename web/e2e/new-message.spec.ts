@@ -34,7 +34,7 @@ test('[009-AC68] people are found by the username and by the name, with a photo'
   await expect(dialog(page).getByText('No results')).toBeVisible();
 });
 
-test('[009-AC68] the middle of a username is not its beginning', async ({ page, browser }) => {
+test('[009-AC68] [009-AC70] the middle of a username is not its beginning', async ({ page, browser }) => {
   const boris = await newPerson(browser);
   await page.goto('/messages');
   await openNew(page);

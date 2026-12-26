@@ -53,6 +53,12 @@ export const storiesApi = baseApi.injectEndpoints({
     // the viewer keeps them itself; an answer from before would show what is already watched
     getStories: build.query<AuthorStories, string>({ query: (author) => `stories?author=${encodeURIComponent(author)}`, keepUnusedDataFor: 0 }),
     getLinks: build.query<Links, string>({ query: (id) => `stories/${id}/links`, keepUnusedDataFor: 0 }),
+    // one Story from a chat, with its links: `getLinks` gives none for a watched one (plan 009, D9)
+    getStoryOfMessage: build.query<AuthorStories & { links: Links }, string>({
+      query: (messageId) => `messages/${messageId}/story`,
+      transformResponse: ({ story, ...rest }: Omit<AuthorStories, 'stories'> & { story: Story; links: Links }) => ({ ...rest, stories: [story] }),
+      keepUnusedDataFor: 0,
+    }),
     recordView: build.mutation<null, string>({ query: (id) => ({ url: `stories/${id}/view`, method: 'PUT' }), invalidatesTags: ['Profile'] }),
     sendStoryPhoto: build.mutation<{ id: string }, Blob>({
       query: (body) => ({ url: 'story-files?kind=photo', method: 'POST', body, timeout: 60_000 }),
@@ -96,6 +102,7 @@ export const storiesApi = baseApi.injectEndpoints({
 export const {
   useGetTrayInfiniteQuery,
   useGetStoriesQuery,
+  useGetStoryOfMessageQuery,
   useGetUsernamesQuery,
   useSendStoryPhotoMutation,
   useSendStoryVideoMutation,

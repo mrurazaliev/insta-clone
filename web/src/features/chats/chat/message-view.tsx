@@ -7,6 +7,7 @@ import { DeleteMessage } from './delete-message';
 import { ChatPicture } from './chat-picture';
 import { PostInChat } from './post-in-chat';
 import { Reactions } from './reactions';
+import { StoryInChat } from './story-in-chat';
 import type { ChangeChat } from './use-reaction';
 
 type Props = { message: Message; own: boolean; isSeen: boolean; minute: number; changeChat: ChangeChat; onGone: (id: string) => void };
@@ -29,6 +30,7 @@ export const MessageView = memo(function MessageView({ message, own, isSeen, min
       >
         {message.photo && <ChatPicture messageId={message.id} author={message.author} photo={message.photo} />}
         {message.kind === 'post' && <PostInChat messageId={message.id} post={message.post ?? null} />}
+        {(message.kind === 'story' || message.kind === 'mention') && <StoryInChat message={message} />}
         {message.text !== null && (
           <p
             className={cn(
