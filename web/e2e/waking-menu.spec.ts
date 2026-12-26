@@ -145,6 +145,37 @@ test('[003-AC18] another section opened during the wait does not cancel logout',
   expect(server.count('POST /api/auth/logout')).toBe(1);
 });
 
+test('[003-AC18] a section that asks the server after logout does not cancel it', async ({ page }) => {
+  const server = await openOldPage(page);
+  let endSession = () => {};
+  let refuseSection = () => {};
+  const ended = new Promise<void>((resolve) => (endSession = resolve));
+  const refused = new Promise<void>((resolve) => (refuseSection = resolve));
+  // the session ends, the section is refused, and only then the page hears about logout
+  await page.route('**/api/auth/logout', async (route) => {
+    const response = await route.fetch();
+    endSession();
+    await refused;
+    await route.fulfill({ response });
+  });
+  await page.route('**/api/explore*', async (route) => {
+    await ended;
+    const response = await route.fetch();
+    expect(response.status()).toBe(401);
+    await route.fulfill({ response });
+    // time for a mistake to show itself
+    setTimeout(refuseSection, 500);
+  });
+  await actAndWait(server, () => page.getByRole('menuitem', { name: 'Log out' }).click());
+  await page.keyboard.press('Escape');
+  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
+  await expect(page).toHaveURL('/explore');
+
+  await server.wake();
+
+  await expect(page).toHaveURL('/login');
+});
+
 test('[003-AC18] a choice made before logout is saved first, even when logout hears the server earlier', async ({ page }) => {
   const server = await openOldPage(page);
   let answerChoice = () => {};
