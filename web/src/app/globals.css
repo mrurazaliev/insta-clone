@@ -44,6 +44,7 @@
   color-scheme: dark;
   --muted: #262626;
   --muted-foreground: #a8a8a8;
+  --link: #8b97fb;
   --danger: #ff6b7a;
 }
 

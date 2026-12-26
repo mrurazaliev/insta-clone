@@ -243,4 +243,9 @@ export const ru: Record<TextKey, string> = {
   'reel.failed': 'Не удалось загрузить видео',
   'reel.noSound': 'Без звука',
   'reel.comments': 'Комментарии',
+  'repost.make': 'Репост',
+  'repost.undo': 'Отменить репост',
+  'repost.count': 'Репосты: {n}',
+  'repost.tab': 'Репосты',
+  'repost.none': 'Репостов пока нет',
 };

@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { ProfileTabs, type ProfileTab } from '@/features/reposts/components/profile-tabs';
+import { RepostGrid } from '@/features/reposts/components/repost-grid';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import type { Profile } from '../api';
@@ -10,7 +12,7 @@ import { PostGrid } from './post-grid';
 import { ProfileForm } from './profile-form';
 import { ProfileHeader } from './profile-header';
 
-export function ProfileView({ profile }: { profile: Profile }) {
+export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTab }) {
   const t = useT();
   const [editing, setEditing] = useState(false);
 
@@ -32,7 +34,8 @@ export function ProfileView({ profile }: { profile: Profile }) {
           </div>
         )}
       </ProfileHeader>
-      <PostGrid profile={profile} />
+      <ProfileTabs username={profile.username} open={tab} />
+      {tab === 'reposts' ? <RepostGrid username={profile.username} /> : <PostGrid profile={profile} />}
     </div>
   );
 }

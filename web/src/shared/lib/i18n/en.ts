@@ -241,6 +241,11 @@ export const en = {
   'reel.failed': "Couldn't load the video",
   'reel.noSound': 'No sound',
   'reel.comments': 'Comments',
+  'repost.make': 'Repost',
+  'repost.undo': 'Undo repost',
+  'repost.count': 'Reposts: {n}',
+  'repost.tab': 'Reposts',
+  'repost.none': 'No reposts yet',
 };
 
 export type TextKey = keyof typeof en;

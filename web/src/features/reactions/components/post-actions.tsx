@@ -4,6 +4,7 @@ import { Heart, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Post } from '@/features/posts/api';
+import { RepostButton } from '@/features/reposts/components/repost-button';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 import { useAppDispatch } from '@/shared/store/hooks';
@@ -65,6 +66,7 @@ export function PostActions({ post, onComment, onComments }: Props) {
             )}
           </>
         )}
+        <RepostButton post={post} onError={setError} />
       </div>
       {onComment && <p className="px-2 font-semibold">{likes}</p>}
       <ChangeError error={error} failed="error.send" gone="post.unavailable" />
