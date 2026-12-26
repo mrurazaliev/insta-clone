@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
-import { BetweenFeaturesProvider } from '@/shared/lib/between-features';
+import { BetweenFeaturesProvider, useBetweenFeatures } from '@/shared/lib/between-features';
 import { cleanText, isTooLong } from '@/shared/lib/text-rules';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useBackGuard } from '@/shared/lib/use-back-guard';
@@ -15,9 +15,11 @@ import { WakingMessage } from '@/shared/ui/waking-message';
 import { useSendMessageMutation } from '../api';
 import { ChatList } from '../list/chat-list';
 import { cleanSearch, FoundPeople, longestSearch, PersonLine, personRow } from '../new/found-people';
+import { StoryMessageForm } from './story-message-form';
 
-// Lets a post be sent in a chat from any place of the site.
+// Lets a post and a text about a Story be sent in a chat from any place of the site.
 export function SendPostProvider({ children }: { children: React.ReactNode }) {
+  const others = useBetweenFeatures();
   const [postId, setPostId] = useState<string | null>(null);
   const { enter, leave } = useBackGuard(() => {
     setPostId(null);
@@ -34,7 +36,7 @@ export function SendPostProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <BetweenFeaturesProvider value={{ sendPost }}>
+    <BetweenFeaturesProvider value={{ ...others, sendPost, StoryMessageForm }}>
       {children}
       {postId && <SendPostWindow postId={postId} onClose={close} />}
     </BetweenFeaturesProvider>
