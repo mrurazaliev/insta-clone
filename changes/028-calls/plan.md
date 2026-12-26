@@ -39,6 +39,8 @@ See the tasks.
 - [ ] T5 — Site: what goes wrong: no connection, a lost one, no access, no internet, a sleeping server · AC: 028-AC7, 028-AC8, 028-AC14 · files: web/src/features/calls/use-call.ts, web/src/features/calls/connection.ts, web/e2e/calls.spec.ts
 - [ ] T6 — The whole: the keyboard, widths, themes, languages, README, evidence · AC: 028-AC12 · files: web/e2e/calls.spec.ts, README.md, changes/028-calls/evidence.md
 
+- [ ] T7 — A missed call in «Notifications», after 017 is merged; calls do not wait for it · AC: 028-AC15 · files: backend/src/services/notification.service.ts, backend/test/notifications.test.ts, web/src/features/notifications/, web/e2e/notifications.spec.ts
+
 ## Coverage matrix
 "Server" is vitest with the database. "Browser" is Playwright: two people in two browsers with the false camera and microphone of Chromium, connected inside this computer.
 
@@ -58,6 +60,7 @@ See the tasks.
 | 028-AC12 | T6 | browser test `[028-AC12]` |
 | 028-AC13 | T1, T3 | browser test `[028-AC13]`: two tabs of one person |
 | 028-AC14 | T1, T5 | server test and browser test `[028-AC14]` |
+| 028-AC15 | T7 | server test and browser test `[028-AC15]` |
 
 ## Risks
 - A call between two real networks cannot be shown by the tests: the author and another person try it on the published site.
@@ -66,3 +69,4 @@ See the tasks.
 
 ## Log
 - 2026-12-26 — created.
+- 2026-12-26 — CR-018, still a draft: T7, a line about a missed call. 017 counts its lines from what people did and has no table of them, so the line comes from the message «Missed call» and goes with it.
