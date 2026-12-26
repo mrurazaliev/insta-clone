@@ -38,10 +38,10 @@ export async function tourOfPosts(page: Page, language: Language, check: (screen
   await check('page of a post');
 
   await button(t['post.options']).click();
-  await page.getByRole('menuitem', { name: t['action.delete'] }).hover();
+  await page.getByRole('dialog').getByRole('button', { name: t['action.delete'] }).hover();
   await waitForMotion();
   await check('menu of a post');
-  await page.getByRole('menuitem', { name: t['action.delete'] }).click();
+  await page.getByRole('dialog').getByRole('button', { name: t['action.delete'] }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: t['action.delete'] }).click();
   await expect(page.getByText(t['post.deleteFailed'])).toBeVisible();
   await waitForMotion();
@@ -49,7 +49,7 @@ export async function tourOfPosts(page: Page, language: Language, check: (screen
   await button(t['action.cancel']).click();
 
   await button(t['post.options']).click();
-  await page.getByRole('menuitem', { name: t['post.edit'] }).click();
+  await page.getByRole('dialog').getByRole('button', { name: t['post.edit'] }).click();
   await caption.fill(`${longCaption}!`);
   await button(t['post.save']).click();
   await expect(page.getByText(t['error.save'])).toBeVisible();

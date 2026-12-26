@@ -47,7 +47,7 @@ export function ReelItem({ post, load, onScreen, onComments }: Props) {
               <span className="truncate">{post.author}</span>
             </Link>
           </h2>
-          {post.own && <PostOptions post={post} />}
+          <PostOptions post={post} />
         </div>
         {post.caption && (
           <div className="max-h-[30dvh] overflow-y-auto px-3">

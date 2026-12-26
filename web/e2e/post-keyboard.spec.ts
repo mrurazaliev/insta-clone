@@ -1,7 +1,7 @@
 import { caption, createButton, createWindow, inWindow, picture } from './create-window';
 import { expect, test } from './fixtures';
 import { tabTo } from './keyboard';
-import { deleteQuestion, editWindow, field, options, posts, save } from './own-post';
+import { deleteQuestion, editWindow, field, menuItem, postMenu, options, posts, save } from './own-post';
 import { png } from './pictures';
 import { onlyPostsOf } from './posts';
 import { fakeTray } from './stories';
@@ -40,7 +40,7 @@ test('[005-AC70] a post is created, edited and deleted with the keyboard only', 
   // editing
   await tabTo(page, options(page));
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('menuitem', { name: 'Edit caption' })).toBeFocused();
+  await tabTo(page, menuItem(page, 'Edit'), postMenu(page));
   await page.keyboard.press('Enter');
   await tabTo(page, field(page), editWindow(page));
   await page.keyboard.press('Control+End');
@@ -53,9 +53,7 @@ test('[005-AC70] a post is created, edited and deleted with the keyboard only', 
 
   // deleting
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('menuitem', { name: 'Edit caption' })).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeFocused();
+  await expect(menuItem(page, 'Delete')).toBeFocused();
   await page.keyboard.press('Enter');
   const yes = deleteQuestion(page).getByRole('button', { name: 'Delete' });
   // a careless Enter does not delete anything

@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "018"
 spec: changes/018-posts-like-instagram/spec.md
 created: 2026-12-26
@@ -65,3 +65,4 @@ Four parts in the order of the spec. Each ends in a state that can be merged alo
 ## Log
 
 - 2026-12-26 — created as a draft together with the spec.
+- 2026-12-26 — approved by the user in chat, with the spec: «Согласен со всеми рекомендациями, утверждаю 018, описание и план».
