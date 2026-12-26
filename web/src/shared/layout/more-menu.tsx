@@ -1,30 +1,53 @@
 'use client';
 
-import { Menu } from 'lucide-react';
+import { Bookmark, ChevronLeft, Languages, Menu, Moon, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { useState } from 'react';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
 import { LanguageOptions } from '@/shared/ui/language-options';
 import { ThemeOptions } from '@/shared/ui/theme-options';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useMoreMenu } from './use-more-menu';
 
-// The account's name, language, theme and logout.
+type Page = 'appearance' | 'language';
+
+const pages = [
+  { id: 'appearance', icon: Moon, label: 'menu.appearance' },
+  { id: 'language', icon: Languages, label: 'language.label' },
+] as const satisfies { id: Page; icon: LucideIcon; label: string }[];
+
+const row = 'gap-3 rounded-lg p-3 text-base';
+
+// The item that had the focus is gone with its page, so the new page gives it to one of its own.
+const takeFocus = (element: HTMLElement | null) => element?.focus();
+
+// The list «More»: its rows, or in the same window the choice of the theme or the language.
 export function MoreMenu({ className }: { className?: string }) {
   const t = useT();
   const { data, isError } = useGetAccountQuery();
   const { open, onOpenChange, problem, waking, locale, chooseLocale, theme, chooseTheme, leave } = useMoreMenu();
+  const [page, setPage] = useState<Page | null>(null);
+  // the page that was left with «Back»
+  const [left, setLeft] = useState<Page | null>(null);
+
+  const go = (next: Page | null) => {
+    setLeft(page);
+    setPage(next);
+  };
 
   return (
-    <DropdownMenu open={open} onOpenChange={onOpenChange}>
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        if (!next) return;
+        setPage(null);
+        setLeft(null);
+      }}
+    >
       <DropdownMenuTrigger
         aria-label={t('menu.more')}
         title={t('menu.more')}
@@ -36,25 +59,67 @@ export function MoreMenu({ className }: { className?: string }) {
         <Menu aria-hidden className="size-6 shrink-0" />
         <span className="sr-only menu-open:not-sr-only">{t('menu.more')}</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56">
-        {/* unknown while the session cannot be checked (002-AC73) */}
-        {data && !isError && <DropdownMenuLabel className="truncate text-sm font-semibold text-foreground">{data.username}</DropdownMenuLabel>}
-        <DropdownMenuLabel>{t('language.label')}</DropdownMenuLabel>
-        <LanguageOptions value={locale} onChange={chooseLocale} keepOpen />
-        <DropdownMenuLabel>{t('theme.label')}</DropdownMenuLabel>
-        <ThemeOptions value={theme} onChange={chooseTheme} keepOpen />
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={(event) => {
-            event.preventDefault();
-            void leave();
-          }}
-        >
-          {t('menu.logout')}
-        </DropdownMenuItem>
-        {waking && <WakingMessage className="px-2 py-1.5 text-left text-sm" />}
+      <DropdownMenuContent collisionPadding={8} className="w-66 rounded-2xl p-2 [&_[role=menuitemradio]]:rounded-lg [&_[role=menuitemradio]]:p-3 [&_[role=menuitemradio]]:text-base">
+        {page ? (
+          <>
+            <DropdownMenuItem
+              ref={takeFocus}
+              className={cn(row, 'font-semibold')}
+              onSelect={(event) => {
+                event.preventDefault();
+                go(null);
+              }}
+            >
+              <ChevronLeft aria-hidden className="size-6 shrink-0" />
+              {t('menu.back')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {page === 'appearance' ? (
+              <ThemeOptions value={theme} onChange={chooseTheme} keepOpen />
+            ) : (
+              <LanguageOptions value={locale} onChange={chooseLocale} keepOpen />
+            )}
+          </>
+        ) : (
+          <>
+            {/* unknown while the session cannot be checked (002-AC73) */}
+            {data && !isError && (
+              <DropdownMenuItem asChild className={row}>
+                <Link href={`/${data.username}/saved`} prefetch={false}>
+                  <Bookmark aria-hidden className="size-6 shrink-0" />
+                  {t('saved.tab')}
+                </Link>
+              </DropdownMenuItem>
+            )}
+            {pages.map(({ id, icon: Icon, label }) => (
+              <DropdownMenuItem
+                key={id}
+                ref={id === left ? takeFocus : undefined}
+                className={row}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  go(id);
+                }}
+              >
+                <Icon aria-hidden className="size-6 shrink-0" />
+                {t(label)}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className={row}
+              onSelect={(event) => {
+                event.preventDefault();
+                void leave();
+              }}
+            >
+              {t('menu.logout')}
+            </DropdownMenuItem>
+          </>
+        )}
+        {waking && <WakingMessage className="px-3 py-1.5 text-left text-sm" />}
         {problem && (
-          <p role="alert" className="px-2 py-1.5 text-sm text-danger">
+          <p role="alert" className="px-3 py-1.5 text-sm text-danger">
             {t(problem)}
           </p>
         )}

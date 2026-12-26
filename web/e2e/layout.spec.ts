@@ -25,7 +25,7 @@ async function expectLinks(page: Page, expected: readonly string[]) {
 
 async function expectLabels(page: Page, shown: boolean) {
   for (const link of await menu(page).getByRole('link').all()) {
-    const label = await box(link.locator('span'));
+    const label = await box(link.locator(':scope > span:not([aria-hidden])').first());
     expect(label.width > 1).toBe(shown);
   }
 }

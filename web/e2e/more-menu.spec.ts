@@ -1,4 +1,4 @@
-import { chooseInMore, expect, prefer, test, webUrl, type Page } from './fixtures';
+import { chooseInMore, expect, pickInMore, prefer, test, webUrl, type Page } from './fixtures';
 
 const logoutFailed = "Couldn't log out. Try again.";
 
@@ -52,10 +52,11 @@ test('[002-AC37] in an open menu «More» has its label', async ({ page }) => {
   await expectMoreInColumn(page, [768, 1920], true);
 });
 
-test('[002-AC38] the menu shows the name, language, theme and «Log out»', async ({ page, account }) => {
-  for (const [language, button, texts] of [
-    ['en', 'More', ['Language', 'English', 'Русский', 'Theme', 'Light', 'Dark', 'Device', 'Log out']],
-    ['ru', 'Ещё', ['Язык', 'English', 'Русский', 'Тема', 'Светлая', 'Тёмная', 'Как на устройстве', 'Выйти']],
+// since 033 the name is not there, and the language and the theme have pages of their own
+test('[002-AC38] [033-AC7] the menu shows the language, the theme and «Log out»', async ({ page }) => {
+  for (const [language, button, logout, pages, back] of [
+    ['en', 'More', 'Log out', { Language: ['English', 'Русский'], 'Switch appearance': ['Light', 'Dark', 'Device'] }, 'Back'],
+    ['ru', 'Ещё', 'Выйти', { Язык: ['English', 'Русский'], 'Переключить режим': ['Светлая', 'Тёмная', 'Как на устройстве'] }, 'Назад'],
   ] as const) {
     await prefer(page.request, { locale: language });
     await page.goto('/');
@@ -63,8 +64,12 @@ test('[002-AC38] the menu shows the name, language, theme and «Log out»', asyn
     await more(page, button).click();
 
     const menu = page.getByRole('menu');
-    await expect(menu.getByText(account!.username)).toBeVisible();
-    for (const text of texts) await expect(menu.getByText(text, { exact: true })).toBeVisible();
+    await expect(menu.getByText(logout, { exact: true })).toBeVisible();
+    for (const [row, options] of Object.entries(pages)) {
+      await menu.getByRole('menuitem', { name: row }).click();
+      for (const text of options) await expect(menu.getByText(text, { exact: true })).toBeVisible();
+      await menu.getByRole('menuitem', { name: back }).click();
+    }
     await page.keyboard.press('Escape');
   }
 });
@@ -138,8 +143,9 @@ test('[002-AC34] the message stays when a theme chosen before is saved after it'
   });
   await page.goto('/reels');
   await page.getByRole('button', { name: 'More', exact: true }).click();
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
-  await page.getByRole('menuitemradio', { name: 'Light' }).click();
+  await pickInMore(page, 'Dark');
+  await pickInMore(page, 'Light');
+  await page.getByRole('menuitem', { name: 'Back' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();
   const message = page.getByRole('alert').filter({ hasText: logoutFailed });
   await expect(message).toBeVisible();

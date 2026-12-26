@@ -58,6 +58,9 @@ export const en = {
   'error.logout': "Couldn't log out. Try again.",
   'menu.more': 'More',
   'menu.logout': 'Log out',
+  'menu.appearance': 'Switch appearance',
+  'menu.back': 'Back',
+  'search.clear': 'Clear',
   // the forms of a word, see `pluralOf`
   'profile.postsOf': 'post|posts',
   'profile.followersOf': 'follower|followers',

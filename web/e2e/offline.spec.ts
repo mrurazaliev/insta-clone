@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext, type Page } from './fixtures';
+import { expect, test, type BrowserContext, type Page, pickInMore } from './fixtures';
 import { openAsking } from './sleeping-server';
 
 const message = 'No internet connection';
@@ -95,7 +95,7 @@ test('[005-AC77] a change that is being sent when the internet disappears ends a
   await page.goto('/notifications');
   await expect(content(page).getByRole('link')).toBeVisible();
   await page.getByRole('button', { name: 'More', exact: true }).click();
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await pickInMore(page, 'Dark');
   await expect.poll(() => sent).toBe(1);
 
   await context.setOffline(true);

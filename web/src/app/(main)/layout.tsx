@@ -11,6 +11,7 @@ import { CreateStoryProvider } from '@/features/stories/create/create-story';
 import { SharePostProvider } from '@/features/stories/create/share-post';
 import { ViewerProvider } from '@/features/stories/viewer/viewer-provider';
 import { AppShell } from '@/shared/layout/app-shell';
+import { OwnPhoto } from './own-photo';
 
 export default function MainLayout({ children, window }: LayoutProps<'/'>) {
   return (
@@ -23,7 +24,7 @@ export default function MainLayout({ children, window }: LayoutProps<'/'>) {
                 <CreateStoryProvider>
                   <ViewerProvider>
                     <NewsWatcher />
-                    <AppShell createItem={<CreateMenuItem />} newChats={<UnreadCount />} newNotifications={<NewCount />}>
+                    <AppShell createItem={<CreateMenuItem />} photo={<OwnPhoto />} newChats={<UnreadCount />} newNotifications={<NewCount />}>
                       {children}
                     </AppShell>
                     <ChatWindow />
