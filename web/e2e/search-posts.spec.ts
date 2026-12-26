@@ -78,7 +78,17 @@ test('[032-AC12] one half that failed says so and does not take away the other',
   await expect(main(page).getByText(loadError)).toHaveCount(1);
   await expect(photos(page)).toHaveCount(3);
   forPeople.fails = false;
+  // the photos stay while the people are asked for again
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/api/search?*', async (route) => {
+    await held;
+    await route.fallback();
+  });
   await retry.click();
+  await expect(main(page).getByText(loadError)).toHaveCount(0);
+  await expect(photos(page)).toHaveCount(3);
+  answer();
   await expect(people(page)).toHaveCount(2);
 });
 

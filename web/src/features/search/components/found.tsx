@@ -27,8 +27,8 @@ export function Found({ text }: { text: string }) {
           {people?.more && t('search.more', { n: people.people.length })}
         </p>
       </div>
-      {/* one spinner for both: the posts wait until it is known who was found */}
-      {(people || (search.isError && !search.isFetching)) && <PhotoGrid grid={grid} empty={null} />}
+      {/* one spinner for both while nothing has come; posts that have come stay */}
+      {(people || grid.data || !search.isFetching) && <PhotoGrid grid={grid} empty={null} />}
     </>
   );
 }
