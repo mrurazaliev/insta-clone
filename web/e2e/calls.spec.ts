@@ -326,7 +326,8 @@ test('[028-AC14] a sleeping server: the wait is said, and a cancelled call is no
   await page.clock.fastForward(16 * 60_000);
   await button(page.getByRole('main'), 'Call').click();
   await expect(callWindow(page)).toBeVisible();
-  await page.waitForTimeout(500);
+  // after the microphone, which takes its time
+  await expect.poll(() => server.count('GET /api/health')).toBe(1);
   await page.clock.fastForward(6000);
   await expect(callWindow(page).getByText(wakingText)).toBeVisible();
   await button(callWindow(page), 'Hang up').click();
