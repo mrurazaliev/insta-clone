@@ -3,6 +3,8 @@
 import { Search, SquarePen } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { NewInstant } from '@/features/instants/components/new-instant';
+import { WaitingInstants } from '@/features/instants/components/waiting-instants';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { Button } from '@/shared/ui/button';
@@ -27,6 +29,7 @@ export function ChatsColumn({ opened, onNew }: { opened: string | null; onNew: (
       <div className="flex shrink-0 flex-col gap-3 px-4 pt-4">
         <div className="flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-xl font-bold">{me}</p>
+          <NewInstant />
           <Button
             variant="ghost"
             size="icon"
@@ -68,7 +71,10 @@ export function ChatsColumn({ opened, onNew }: { opened: string | null; onNew: (
             </FoundPeople>
           </div>
         ) : (
-          <ChatList opened={opened} />
+          <>
+            <WaitingInstants />
+            <ChatList opened={opened} />
+          </>
         )}
       </div>
     </>

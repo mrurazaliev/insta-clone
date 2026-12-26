@@ -10,7 +10,7 @@ import { WakingMessage } from '@/shared/ui/waking-message';
 import { useAnswerRequestMutation, useGetFollowRequestsInfiniteQuery } from '../api';
 import { PeopleList } from './people-list';
 
-// Those who wait for an answer to be allowed to follow me. `children` stand here when nobody waits.
+// Those who wait for an answer to be allowed to follow me. `children`, the notifications, stand below (017).
 export function FollowRequests({ children }: { children: React.ReactNode }) {
   const t = useT();
   const list = useGetFollowRequestsInfiniteQuery();
@@ -20,20 +20,21 @@ export function FollowRequests({ children }: { children: React.ReactNode }) {
 
   return (
     <LoadState request={{ ...list, isError: isError && !data }}>
-      {({ pages }) =>
-        people.length === 0 ? (
-          children
-        ) : (
-          <section className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-6">
-            <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">
-              {t('requests.title')} <span className="text-muted-foreground">{pages[0]?.count}</span>
-            </h2>
-            <PeopleList request={list} people={people}>
-              {({ username }) => <Answer username={username} onAnswered={() => heading.current?.focus()} />}
-            </PeopleList>
-          </section>
-        )
-      }
+      {({ pages }) => (
+        <>
+          {people.length > 0 && (
+            <section className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-6">
+              <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">
+                {t('requests.title')} <span className="text-muted-foreground">{pages[0]?.count}</span>
+              </h2>
+              <PeopleList request={list} people={people}>
+                {({ username }) => <Answer username={username} onAnswered={() => heading.current?.focus()} />}
+              </PeopleList>
+            </section>
+          )}
+          {children}
+        </>
+      )}
     </LoadState>
   );
 }

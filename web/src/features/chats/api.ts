@@ -1,7 +1,8 @@
 import { baseApi } from '@/shared/api/base-api';
 
-// `unread` is the number of chats with new messages; `mark` grows with every change in any chat (ADR-0016)
-export type News = { unread: number; mark: number };
+// `unread` is the number of chats with new messages; `mark` grows with every change in any chat (ADR-0016),
+// `notifications` is how many notifications are new
+export type News = { unread: number; mark: number; notifications: number };
 
 export type MessageKind = 'text' | 'photo' | 'post' | 'story' | 'mention';
 

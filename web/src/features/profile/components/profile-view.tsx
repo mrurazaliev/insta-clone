@@ -1,5 +1,6 @@
 'use client';
 
+import { CircleStar } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ProfileTabs, type ProfileTab } from '@/features/reposts/components/profile-tabs';
@@ -34,6 +35,15 @@ export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTa
           </>
         )}
       </ProfileHeader>
+      {profile.mine && (
+        <Link
+          href={`/${profile.username}/close-friends`}
+          className="mx-4 mb-4 inline-flex h-9 items-center gap-2 text-sm font-semibold hover:underline"
+        >
+          <CircleStar aria-hidden className="size-5" />
+          {t('instant.close')}
+        </Link>
+      )}
       {isClosed(profile) ? (
         <ClosedProfile />
       ) : (
