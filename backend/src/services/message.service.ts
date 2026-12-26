@@ -180,10 +180,10 @@ export async function removeMessage(accountId: string, id: string) {
 }
 
 async function toRow(tx: Prisma.TransactionClient, authorId: string, { text, photo, post }: Omit<NewMessage, 'requestId'>) {
-  if (photo) return { kind: 'photo' } as const;
+  if (photo) return { kind: 'photo', text } as const;
   if (!post) return { kind: 'text', text } as const;
   if (!(await tx.post.findFirst({ where: { AND: [available(authorId), { id: post }] }, select: { id: true } }))) throw new ApiError('attachment_gone');
-  return { kind: 'post', postId: post } as const;
+  return { kind: 'post', postId: post, text } as const;
 }
 
 // Only a photo that is saved and waits for a message can join one.

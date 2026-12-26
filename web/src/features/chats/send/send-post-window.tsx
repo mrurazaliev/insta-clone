@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
 import { BetweenFeaturesProvider } from '@/shared/lib/between-features';
+import { cleanText, isTooLong } from '@/shared/lib/text-rules';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useBackGuard } from '@/shared/lib/use-back-guard';
 import { Button } from '@/shared/ui/button';
@@ -44,7 +45,9 @@ export function SendPostProvider({ children }: { children: React.ReactNode }) {
 function SendPostWindow({ postId, onClose }: { postId: string; onClose: () => void }) {
   const t = useT();
   const [typed, setTyped] = useState('');
-  const text = cleanSearch(typed);
+  const search = cleanSearch(typed);
+  const [note, setNote] = useState('');
+  const tooLong = isTooLong(note);
   const [sendMessage] = useSendMessageMutation();
   const { run, state, waking } = useChange();
   const [result, setResult] = useState<{ username: string; error?: unknown }>();
@@ -56,9 +59,13 @@ function SendPostWindow({ postId, onClose }: { postId: string; onClose: () => vo
     setResult(undefined);
     const requestId = requestIds.current.get(username) ?? crypto.randomUUID();
     requestIds.current.set(username, requestId);
-    const answer = await run(() => sendMessage({ username, requestId, post: postId }));
+    const answer = await run(() => sendMessage({ username, requestId, post: postId, text: cleanText(note) || undefined }));
     if (!answer) return;
-    if (!answer.error) requestIds.current.delete(username);
+    if (!answer.error) {
+      requestIds.current.delete(username);
+      // a text that was changed after a lost answer stays
+      if (cleanText(note) === (answer.data?.text ?? '')) setNote('');
+    }
     setResult({ username, error: answer.error });
   };
 
@@ -74,9 +81,9 @@ function SendPostWindow({ postId, onClose }: { postId: string; onClose: () => vo
           autoCapitalize="none"
           spellCheck={false}
         />
-        <fieldset disabled={!isIdle} className="relative min-h-0 flex-1 overflow-y-auto">
-          {text ? (
-            <FoundPeople text={text} none="chat.nobody">
+        <fieldset disabled={!isIdle || tooLong} className="relative min-h-0 flex-1 overflow-y-auto">
+          {search ? (
+            <FoundPeople text={search} none="chat.nobody">
               {(person) => (
                 <button type="button" onClick={() => void send(person.username)} className={personRow}>
                   <PersonLine person={person} />
@@ -87,6 +94,14 @@ function SendPostWindow({ postId, onClose }: { postId: string; onClose: () => vo
             <ChatList onOpen={(username) => void send(username)} empty={<></>} />
           )}
         </fieldset>
+        <TextField
+          label={t('chat.field')}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          readOnly={!isIdle}
+          autoComplete="off"
+          error={tooLong ? t('chat.long') : undefined}
+        />
         {waking && <WakingMessage className="text-sm" />}
         {result && !result.error && (
           <p role="status" className="text-center text-sm">

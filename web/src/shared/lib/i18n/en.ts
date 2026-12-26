@@ -241,8 +241,6 @@ export const en = {
   'chat.storyOf': "{username}'s story",
   'chat.seen': 'Seen',
   'chat.react': 'React',
-  'chat.anotherEmoji': 'Another emoji',
-  'chat.oneEmoji': 'Enter one emoji',
   'chat.delete': 'Delete message',
   'chat.deleteQuestion': "Delete message? It will disappear for both of you. You can't undo this.",
   'chat.deleted': 'Message deleted',
