@@ -27,7 +27,8 @@ export type Profile = {
 export const isClosed = ({ isPrivate, mine, followed }: Profile) => isPrivate && !mine && !followed;
 
 // the link to the small first photo works for 15 minutes, `photos` is how many there are; a Reel has its cover there
-export type GridPost = { id: string; photo: string; photos: number; isVideo: boolean };
+// `alt` is what the author wrote about the first photo, '' if nothing
+export type GridPost = { id: string; photo: string; alt: string; photos: number; isVideo: boolean };
 type GridPart = { posts: GridPost[]; next: string | null };
 
 export type Person = Pick<Profile, 'username' | 'name' | 'avatar'>;

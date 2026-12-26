@@ -1,9 +1,10 @@
 import type { APIRequestContext, Page, Locator } from '@playwright/test';
+import type { Picture } from './create-window';
 import { filesUrl, webUrl } from './fixtures';
 import { png } from './pictures';
 
 type Shape = 'square' | 'portrait' | 'landscape';
-type Options = { caption?: string; shape?: Shape; photos?: Buffer[] };
+type Options = { caption?: string; shape?: Shape; photos?: Buffer[]; videos?: (Picture | null)[] };
 
 export type Post = {
   id: string;
@@ -15,21 +16,31 @@ export type Post = {
   comments: number;
   reposts: number;
   reposted: boolean;
+  saved: boolean;
+  isEdited: boolean;
+  isAi: boolean;
+  alts: string[];
   repostedBy?: { username: string; others: number } | null;
   shape: Shape;
   caption: string;
   createdAt: string;
   photos: string[];
+  videos: ({ link: string; hasSound: boolean } | null)[];
   video: { link: string; hasSound: boolean } | null;
 };
 
-// Publishes a post past the window, on behalf of whoever is logged in.
-export async function publish(request: APIRequestContext, { caption = 'a quiet evening', shape = 'square', photos = [png(300, 300)] }: Options = {}) {
+// Publishes a post past the window, on behalf of whoever is logged in. The photo of a video is its cover.
+export async function publish(request: APIRequestContext, { caption = 'a quiet evening', shape = 'square', photos = [png(300, 300)], videos = [] }: Options = {}) {
   const ids: string[] = [];
-  for (const data of photos) {
+  for (const [index, data] of photos.entries()) {
     const res = await request.post(`${webUrl}/api/photos?shape=${shape}`, { data, headers: { 'Content-Type': 'image/png' } });
     if (res.status() !== 201) throw new Error(`a photo was answered ${res.status()}`);
-    ids.push((await res.json()).id);
+    const { id } = await res.json();
+    ids.push(id);
+    const video = videos[index];
+    if (!video) continue;
+    const sent = await request.post(`${webUrl}/api/photos/${id}/video`, { data: video.buffer, headers: { 'Content-Type': video.mimeType } });
+    if (sent.status() !== 201) throw new Error(`a video was answered ${sent.status()} ${await sent.text()}`);
   }
 
   const res = await request.post(`${webUrl}/api/posts`, { data: { requestId: crypto.randomUUID(), shape, caption, photos: ids } });
@@ -50,10 +61,15 @@ export const madeUpPost = (n: number, changes: Partial<Post> = {}): Post => ({
   comments: 0,
   reposts: 0,
   reposted: false,
+  saved: false,
+  isEdited: false,
+  isAi: false,
+  alts: [],
   shape: 'portrait',
   caption: `caption ${n}`,
   createdAt: new Date(Date.now() - day).toISOString(),
   photos: [`${filesUrl}/files/photo-${n}`],
+  videos: [],
   video: null,
   ...changes,
 });

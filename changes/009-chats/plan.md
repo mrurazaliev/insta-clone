@@ -286,6 +286,7 @@ The end:
 - `check.mjs analyze` says that R-087, R-093, R-098, R-112, R-113 and R-114 are not in `tz/TZ.md`. They stand in the approved CR-001, CR-003 and CR-008, which the script does not read, as with 001–010. It reports nothing else.
 
 ## Log
+- 2026-12-26 — CR-018: a mention in a Story makes a message only for those who may see that Story (009-AC59), in `mentionMessage.service.ts`; the test is in `strangers.test.ts`.
 - 2026-12-25 — created.
 - 2026-12-25 — the lead's remarks: what waits for what, the files of 004 left alone until its merge; reading is recorded in T5 and not in T11.
 - 2026-12-25 — the 11 late corrections of the spec read again against the plan: all have a task and a test. One thing for the author to know: the view is saved when a Story is shown (ADR-0015), so whoever writes about a Story and is not mentioned in it always finds «Story unavailable» beside their own message.

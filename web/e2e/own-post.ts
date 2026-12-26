@@ -6,7 +6,9 @@ export const posts = (page: Page) => page.getByRole('main').or(page.getByRole('d
 export const caption = (page: Page) => captionOf(posts(page));
 export const emptyFeed = (page: Page) => page.getByText(/Share the first one/);
 export const options = (page: Page) => page.getByRole('button', { name: 'Post options' });
-export const editWindow = (page: Page) => page.getByRole('dialog', { name: 'Edit caption' });
+export const postMenu = (page: Page) => page.getByRole('dialog', { name: 'Post options' });
+export const menuItem = (page: Page, name: string) => postMenu(page).getByRole('button', { name, exact: true });
+export const editWindow = (page: Page) => page.getByRole('dialog', { name: 'Edit', exact: true });
 export const field = (page: Page) => editWindow(page).getByRole('textbox', { name: 'Caption' });
 export const save = (page: Page) => editWindow(page).getByRole('button', { name: 'Save' });
 export const discard = (page: Page) => page.getByRole('alertdialog', { name: /^Discard changes\?/ });
@@ -25,9 +27,9 @@ export async function openOwn(page: Page, author: string, place: Place = 'feed')
   return post;
 }
 
-export async function choose(page: Page, item: 'Edit caption' | 'Delete') {
+export async function choose(page: Page, item: 'Edit' | 'Delete') {
   await options(page).click();
-  await page.getByRole('menuitem', { name: item, exact: true }).click();
+  await menuItem(page, item).click();
 }
 
 // how many requests change this post

@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
-import { changeCaption, createPost, hidePost, readFeed, readPost } from '../services/post.service.js';
+import { changePost, createPost, hidePost, readFeed, readPost } from '../services/post.service.js';
 import { parse } from '../validation/parse.js';
-import { captionSchema, feedSchema, newPostSchema } from '../validation/post.schema.js';
+import { feedSchema, newPostSchema, postChangeSchema } from '../validation/post.schema.js';
 
 // the author comes from the session, never from the request (R-055)
 export const postPost: RequestHandler = async (req, res) => {
@@ -19,8 +19,7 @@ export const getPost: RequestHandler<{ id: string }> = async (req, res) => {
 };
 
 export const patchPost: RequestHandler<{ id: string }> = async (req, res) => {
-  const { caption } = parse(captionSchema, req.body);
-  res.json(await changeCaption(req.account!.id, req.params.id, caption));
+  res.json(await changePost(req.account!.id, req.params.id, parse(postChangeSchema, req.body)));
 };
 
 export const deletePost: RequestHandler<{ id: string }> = async (req, res) => {

@@ -3,6 +3,7 @@ import { expect, prefer, test, webUrl } from './fixtures';
 import { publish } from './posts';
 import { main, otherPerson } from './reactions';
 import { fakeReposts, makeRepost, repost, tab, undo } from './reposts';
+import { menuItem } from './own-post';
 
 test('[014-AC9] the tab shows reposts, the newest first; «Back» from a publication returns to it', async ({ page, playwright }) => {
   const author = await otherPerson(playwright);
@@ -59,7 +60,7 @@ test("[014-AC12] my publication deleted above somebody's tab leaves it", async (
 
   await photos(page).first().click();
   await main(page).getByRole('button', { name: 'Post options' }).click();
-  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await menuItem(page, 'Delete').click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
   await expect(page).toHaveURL(`/${person.username}/reposts`);

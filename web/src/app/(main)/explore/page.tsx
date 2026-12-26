@@ -1,5 +1,6 @@
-import { ExploreScreen } from '@/features/explore/components/explore-screen';
+import { redirect } from 'next/navigation';
 
+// Explore stands under the field of the search since 032; old links still work.
 export default function ExplorePage() {
-  return <ExploreScreen />;
+  redirect('/search');
 }

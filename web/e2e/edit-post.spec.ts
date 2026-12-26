@@ -1,23 +1,23 @@
 import type { Route } from '@playwright/test';
 import { createAccount, expect, prefer, test, visitorAddress, webUrl, type Page } from './fixtures';
-import { caption, choose, countChanges, discard, editWindow, emptyFeed, field, openOwn, options, places, posts, save } from './own-post';
+import { caption, choose, countChanges, discard, editWindow, emptyFeed, field, menuItem, openOwn, options, places, postMenu, posts, save } from './own-post';
 import { fakeFeed, madeUpPost, madeUpPosts, publish } from './posts';
 
 const notSaved = "Couldn't save. Try again.";
 const connectionLost = "Connection lost. Try again when you're back online.";
 const alert = (page: Page) => editWindow(page).getByRole('alert');
 
-test('[005-AC56] «…» is on one\'s own post only', async ({ page, account, playwright }) => {
+test('[005-AC56] [018-AC1] only the author can edit and delete', async ({ page, account, playwright }) => {
   await openOwn(page, account!.username, 'page');
   await expect(options(page)).toHaveAttribute('title', 'Post options');
   await options(page).click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Edit caption', 'Delete']);
+  await expect(postMenu(page).getByRole('button')).toHaveText(['Delete', 'Edit', 'Copy link', 'Cancel']);
   await page.keyboard.press('Escape');
 
   await prefer(page.request, { locale: 'ru' });
   await page.reload();
   await page.getByRole('button', { name: 'Действия с публикацией' }).click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Изменить подпись', 'Удалить']);
+  await expect(page.getByRole('dialog').getByRole('button')).toHaveText(['Удалить', 'Редактировать', 'Копировать ссылку', 'Отмена']);
 
   const other = await playwright.request.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': visitorAddress() } });
   await createAccount(other);
@@ -25,14 +25,15 @@ test('[005-AC56] «…» is on one\'s own post only', async ({ page, account, pl
   await prefer(page.request, { locale: 'en' });
   await page.goto(`/p/${id}`);
   await expect(posts(page)).toBeVisible();
-  await expect(options(page)).toHaveCount(0);
+  await options(page).click();
+  await expect(postMenu(page).getByRole('button')).toHaveText(['Copy link', 'Cancel']);
 });
 
 for (const place of places) {
   test(`[005-AC57] a new caption is seen without a reload (${place})`, async ({ page, account }) => {
     const { id } = await openOwn(page, account!.username, place);
     await page.evaluate(() => Object.assign(window, { sameTab: true }));
-    await choose(page, 'Edit caption');
+    await choose(page, 'Edit');
     await expect(field(page)).toHaveValue('the old caption');
 
     await field(page).fill('  a new caption\nin two lines ');
@@ -51,13 +52,13 @@ for (const place of places) {
 
 test('[005-AC57] a caption can be taken away and written anew', async ({ page, account }) => {
   await openOwn(page, account!.username);
-  await choose(page, 'Edit caption');
+  await choose(page, 'Edit');
   await field(page).fill('');
   await save(page).click();
   await expect(editWindow(page)).toHaveCount(0);
   await expect(caption(page)).toHaveCount(0);
 
-  await choose(page, 'Edit caption');
+  await choose(page, 'Edit');
   await field(page).fill('again');
   await save(page).click();
   await expect(caption(page)).toHaveText('again');
@@ -66,7 +67,7 @@ test('[005-AC57] a caption can be taken away and written anew', async ({ page, a
 test('[005-AC76] a caption that is too long is not sent and not cut', async ({ page, account }) => {
   const { id } = await openOwn(page, account!.username);
   const sent = countChanges(page, id);
-  await choose(page, 'Edit caption');
+  await choose(page, 'Edit');
   await field(page).fill('🙂'.repeat(2201));
   await expect(editWindow(page).getByText('2201 / 2200')).toBeVisible();
 
@@ -82,7 +83,7 @@ test('[005-AC58] a failure of the server and silence: the text stays, the post k
   const { id } = await openOwn(page, account!.username);
   let answer: (route: Route) => unknown = (route) => route.fulfill({ status: 500, json: { code: 'server_error' } });
   await page.route(`**/api/posts/${id}`, (route) => answer(route));
-  await choose(page, 'Edit caption');
+  await choose(page, 'Edit');
   await field(page).fill('a new caption');
 
   await save(page).click();
@@ -113,7 +114,7 @@ test('[005-AC58] a failure of the server and silence: the text stays, the post k
 test('[005-AC77] without internet a caption is not saved, and not by itself later', async ({ page, context, account }) => {
   const { id } = await openOwn(page, account!.username);
   const sent = countChanges(page, id);
-  await choose(page, 'Edit caption');
+  await choose(page, 'Edit');
   await field(page).fill('a new caption');
   await context.setOffline(true);
   await save(page).click();
@@ -146,18 +147,18 @@ const ways = [
 
 for (const [name, leave] of ways) {
   test(`[005-AC59] ${name} asks when the caption was changed`, async ({ page, account }) => {
-    await page.goto('/explore');
+    await page.goto('/search');
     const { id } = await openOwn(page, account!.username, 'page');
     const sent = countChanges(page, id);
 
     // nothing was changed: closed at once
-    await choose(page, 'Edit caption');
+    await choose(page, 'Edit');
     await expect(field(page)).toBeVisible();
     await leave(page);
     await expect(editWindow(page)).toHaveCount(0);
     await expect(options(page)).toBeFocused();
 
-    await choose(page, 'Edit caption');
+    await choose(page, 'Edit');
     await field(page).fill('a new caption');
     await leave(page);
     await discard(page).getByRole('button', { name: 'Cancel' }).click();
@@ -172,14 +173,14 @@ for (const [name, leave] of ways) {
 
     await expect(page).toHaveURL(`/p/${id}`);
     await page.goBack();
-    await expect(page).toHaveURL('/explore');
+    await expect(page).toHaveURL('/search');
   });
 }
 
 for (const place of places) {
   test(`[005-AC64] the post was deleted in another tab meanwhile (${place})`, async ({ page, account }) => {
     const { id } = await openOwn(page, account!.username, place);
-    await choose(page, 'Edit caption');
+    await choose(page, 'Edit');
     await field(page).fill('a new caption');
     expect((await page.request.delete(`${webUrl}/api/posts/${id}`)).status()).toBe(204);
 
@@ -199,7 +200,7 @@ test('[005-AC59] [005-AC77] the window stays when newer posts push its post out 
   const feed = await fakeFeed(page, madeUpPosts(10).map((post) => ({ ...post, own: true })));
   await page.goto('/');
   await options(page).nth(9).click();
-  await page.getByRole('menuitem', { name: 'Edit caption' }).click();
+  await menuItem(page, 'Edit').click();
   await field(page).fill('a new caption');
 
   await context.setOffline(true);
@@ -214,7 +215,7 @@ test('[005-AC59] [005-AC77] the window stays when newer posts push its post out 
 
 test('[005-AC59] [005-AC77] the window stays when the page of the post cannot be asked for again', async ({ page, context, account }) => {
   const { id } = await openOwn(page, account!.username, 'page');
-  await choose(page, 'Edit caption');
+  await choose(page, 'Edit');
   await field(page).fill('a new caption');
   let asked = 0;
   await page.route(`**/api/posts/${id}`, (route) => {

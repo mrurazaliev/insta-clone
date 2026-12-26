@@ -117,7 +117,7 @@ function checkSizes(sizes: Size[], turned: boolean) {
 }
 
 // Our site always writes AAC-LC in two bytes. Anything else can hide a title or a place.
-function cleanSoundSettings(description: Uint8Array) {
+export function cleanSoundSettings(description: Uint8Array) {
   if (description.length < 2) throw new VideoRejected('broken');
   const [first, second] = description;
   const sampleRate = ((first! & 7) << 1) | (second! >> 7);

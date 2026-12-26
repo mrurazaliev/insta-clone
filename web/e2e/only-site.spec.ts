@@ -36,8 +36,8 @@ test('[003-AC23] the site never shows its key', async ({ page, request, account 
     );
   });
   await page.goto('/');
-  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
-  await expect(page).toHaveURL('/explore');
+  await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
+  await expect(page).toHaveURL('/search');
   await page.waitForLoadState('networkidle');
 
   const all = (await Promise.all(answers)).join('\n');

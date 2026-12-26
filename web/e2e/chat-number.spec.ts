@@ -17,7 +17,7 @@ async function fakeNews(page: Page, unread = 0) {
 
 test('[009-AC50] the number of chats with new messages, on any page and by itself', async ({ page, account, browser }) => {
   const [boris, vera] = [await newPerson(browser), await newPerson(browser)];
-  await page.goto('/explore');
+  await page.goto('/search');
   await expect(messagesLink(page)).toHaveAccessibleName('Messages');
 
   await sendText(boris.request, account!.username);
@@ -81,7 +81,7 @@ test('[009-AC10] the right number after the internet returns', async ({ page, co
 
 test('[009-AC10] a server that is silent or fails shows no error, and the number comes back', async ({ page }) => {
   const news = await fakeNews(page, 1);
-  await page.goto('/explore');
+  await page.goto('/search');
   await expect(messagesLink(page)).toHaveAccessibleName(withNumber(1));
 
   for (const answer of [0, 500, 401]) {
@@ -91,7 +91,7 @@ test('[009-AC10] a server that is silent or fails shows no error, and the number
     await expect(messagesLink(page)).toHaveAccessibleName(withNumber(1));
   }
   // nobody asked for it: no message, no login page
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
   await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
 
   news.answer = 200;

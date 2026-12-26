@@ -50,7 +50,7 @@ Migration `20261226160000_private_accounts`: `Account.isPrivate` with `false` by
 - [x] T5 — Site: the list of requests, taking a follower away · AC: 008-AC7, 008-AC8, 008-AC9, 008-AC10, 008-AC11, 008-AC20, 008-AC21 · files: web/src/app/(main)/notifications/page.tsx, web/src/features/profile/components/follow-requests.tsx, web/src/features/profile/components/people-screen.tsx, web/src/shared/lib/i18n/, web/e2e/follow-requests.spec.ts
 - [x] T6 — Reels under the same rule, when 012 is merged; a test that asks every route that gives posts, files or Stories as a stranger · AC: 008-AC13, 008-AC14, 008-AC15, 008-AC16 · files: backend/src/services/reel.service.ts, backend/test/strangers.test.ts
 - [x] T8 — One message to a private account, on the server and in the chat; agreed with Agent 1, before T7 · AC: 008-AC22 · files: backend/src/services/chat.service.ts, backend/src/services/message.service.ts, backend/src/middlewares/errors.ts, backend/test/privateChat.test.ts, web/src/features/chats/, web/src/shared/lib/i18n/, web/e2e/private-account.spec.ts
-- [ ] T7 — A walk on a phone and a computer, the runs, the evidence, the delta to `specs/` · AC: all · files: changes/008-private-account/evidence.md, specs/
+- [x] T7 — A walk on a phone and a computer, the runs, the evidence, the delta to `specs/` · AC: all · files: changes/008-private-account/evidence.md, specs/
 
 T1 to T3 can be merged before the site: until somebody can make an account private, nothing changes for anybody.
 

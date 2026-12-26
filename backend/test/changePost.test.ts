@@ -66,7 +66,7 @@ describe('the caption is changed', () => {
 
     await anna.patch(`/api/posts/${post.id}`, { caption: 'new', shape: 'portrait', authorId: boris.id, createdAt: '2020-01-01T00:00:00Z' });
 
-    expect(await inDatabase(post.id)).toEqual({ ...post, caption: 'new', photos: [expect.objectContaining(post.photos[0]!)] });
+    expect(await inDatabase(post.id)).toEqual({ ...post, caption: 'new', editedAt: expect.any(Date), photos: [expect.objectContaining(post.photos[0]!)] });
   });
 });
 

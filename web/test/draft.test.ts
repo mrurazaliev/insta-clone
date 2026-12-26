@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { centred } from '@/shared/lib/crop';
 import { emptyDraft, reduceDraft, type Draft, type Photo } from '@/features/posts/create/draft';
 
-const photo = (id: string): Photo => ({ id, name: `${id}.jpg`, file: new File([], `${id}.jpg`), preview: `blob:${id}`, width: 400, height: 300, crop: centred });
+const photo = (id: string): Photo => ({ id, name: `${id}.jpg`, file: new File([], `${id}.jpg`), preview: `blob:${id}`, width: 400, height: 300, crop: centred, alt: '' });
 const photos = (count: number, name = 'p') => Array.from({ length: count }, (_, i) => photo(`${name}${i + 1}`));
 const add = (draft: Draft, added: Photo[]) => reduceDraft(draft, { type: 'added', photos: added, problems: [] });
 const ids = (draft: Draft) => draft.photos.map(({ id }) => id);
@@ -103,4 +103,15 @@ it('[005-AC14] the caption stays on every step, also when all photos were remove
 
   expect(reduceDraft(written, { type: 'wentTo', step: 'arrange' }).caption).toBe('a quiet evening');
   expect(reduceDraft(written, { type: 'removed', id: 'p1' })).toEqual({ ...emptyDraft, caption: 'a quiet evening' });
+});
+
+describe('[018-AC9] what is written about a photo', () => {
+  it('stays with it when the photos are moved, removed and shaped', () => {
+    let draft = add(emptyDraft, photos(3));
+    draft = reduceDraft(draft, { type: 'described', id: 'p1', alt: 'a cat' });
+    draft = reduceDraft(draft, { type: 'moved', id: 'p1', to: 2 });
+    draft = reduceDraft(draft, { type: 'removed', id: 'p2' });
+    draft = reduceDraft(draft, { type: 'shaped', shape: 'portrait' });
+    expect(draft.photos.map(({ id, alt }) => [id, alt])).toEqual([['p3', ''], ['p1', 'a cat']]);
+  });
 });

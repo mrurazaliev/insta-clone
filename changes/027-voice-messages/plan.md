@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "027"
 spec: changes/027-voice-messages/spec.md
 created: 2026-12-26
@@ -28,10 +28,10 @@ A voice message goes the way of a photo in a chat: the file first, then the mess
 See the tasks.
 
 ## Tasks
-- [ ] T1 — Server: the file of a voice message is checked and rebuilt, 60 an hour, unused ones are deleted · AC: 027-AC9, 027-AC16, 027-AC17 · files: backend/prisma/schema.prisma, backend/prisma/migrations/20261226190000_voice_messages/migration.sql, backend/src/lib/video/rebuildVoice.ts, backend/src/lib/video/rebuildVideo.ts, backend/src/services/chatVoice.service.ts, backend/src/controllers/chatVoice.controller.ts, backend/src/routes/chatVoice.routes.ts, backend/src/app.ts, backend/src/server.ts, backend/src/middlewares/errors.ts, backend/test/chatVoices.test.ts
-- [ ] T2 — Server: a message with a voice, its deletion with the file, who gets the link · AC: 027-AC7, 027-AC8, 027-AC9, 027-AC13 · files: backend/src/validation/chat.schema.ts, backend/src/services/message.service.ts, backend/test/chatVoices.test.ts
-- [ ] T3 — Site: recording, listening to it before sending, the errors of the microphone, leaving · AC: 027-AC1, 027-AC2, 027-AC3, 027-AC4, 027-AC5, 027-AC6, 027-AC15 · files: web/src/features/chats/voice/bars.ts, web/src/features/chats/voice/use-recorder.ts, web/src/features/chats/voice/voice-form.tsx, web/src/features/chats/chat/message-form.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/test/bars.test.ts, web/e2e/chat-voice.spec.ts
-- [ ] T4 — Site: sending, the bubble in the chat, the list of chats · AC: 027-AC7, 027-AC8, 027-AC10, 027-AC11, 027-AC12, 027-AC13, 027-AC17 · files: web/src/features/chats/voice/use-send-voice.ts, web/src/features/chats/voice/voice-bubble.tsx, web/src/features/chats/chat/message-view.tsx, web/src/features/chats/list/chat-row.tsx, web/src/features/chats/api.ts, web/e2e/chat-voice.spec.ts
+- [x] T1 — Server: the file of a voice message is checked and rebuilt, 60 an hour, unused ones are deleted · AC: 027-AC9, 027-AC16, 027-AC17 · files: backend/prisma/schema.prisma, backend/prisma/migrations/20261226190000_voice_messages/migration.sql, backend/src/lib/video/rebuildVoice.ts, backend/src/lib/video/rebuildVideo.ts, backend/src/services/chatVoice.service.ts, backend/src/controllers/chatVoice.controller.ts, backend/src/routes/chatVoice.routes.ts, backend/src/app.ts, backend/src/server.ts, backend/src/middlewares/errors.ts, backend/test/chatVoices.test.ts
+- [x] T2 — Server: a message with a voice, its deletion with the file, who gets the link · AC: 027-AC7, 027-AC8, 027-AC9, 027-AC13 · files: backend/src/validation/chat.schema.ts, backend/src/services/message.service.ts, backend/test/chatVoices.test.ts
+- [x] T3 — Site: recording, listening to it before sending, the errors of the microphone, leaving · AC: 027-AC1, 027-AC2, 027-AC3, 027-AC4, 027-AC5, 027-AC6, 027-AC15 · files: web/src/features/chats/voice/bars.ts, web/src/features/chats/voice/use-recorder.ts, web/src/features/chats/voice/voice-form.tsx, web/src/features/chats/chat/message-form.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/test/bars.test.ts, web/e2e/chat-voice.spec.ts
+- [x] T4 — Site: sending, the bubble in the chat, the list of chats · AC: 027-AC7, 027-AC8, 027-AC10, 027-AC11, 027-AC12, 027-AC13, 027-AC17 · files: web/src/features/chats/voice/use-send-voice.ts, web/src/features/chats/voice/voice-bubble.tsx, web/src/features/chats/chat/message-view.tsx, web/src/features/chats/list/chat-row.tsx, web/src/features/chats/api.ts, web/e2e/chat-voice.spec.ts
 - [ ] T5 — The whole: the keyboard, widths, themes, languages, other browsers, evidence · AC: 027-AC14, 027-AC18 · files: web/e2e/chat-voice.spec.ts, changes/027-voice-messages/evidence.md
 
 ## Coverage matrix
@@ -64,3 +64,4 @@ See the tasks.
 ## Log
 - 2026-12-26 — created.
 - 2026-12-26 — CR-018, still a draft: up to 5 minutes, the look of Instagram. WAV is replaced by the format of the recording, after a trial in Chromium: recorded, rebuilt, played, moved through.
+- 2026-12-26 — T1–T4: the tests were written together with the code and first run after it, they were not seen failing before. Files more than planned: `voice/voice-in-chat.tsx` (renews the link), `shared/lib/to-time.ts` (the calls show the time too). T3, T4 and the calls (028) share commits, so they are merged together. A recording also stops when the small window is hidden with it: an unseen microphone must not stay on. T5 is open for the other browsers.

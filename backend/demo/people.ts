@@ -2,7 +2,7 @@ import type { Shape } from '../src/lib/recreatePhoto.js';
 
 // Everybody here is invented. The pictures and their authors: pictures/CREDITS.txt.
 
-// All demo accounts have this password. They live only on a developer's computer.
+// All demo accounts on a developer's computer have this password. On the published site it is DEMO_PASSWORD.
 export const password = 'demo-insta-clone';
 
 export type DemoPost = { picture: string; shape: Shape; daysAgo: number; caption: string };

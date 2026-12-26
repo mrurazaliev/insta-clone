@@ -4,7 +4,7 @@ import { startStorage } from './storage.js';
 await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
-const { newPerson, savedPost } = await import('./posts.js');
+const { mixed, newPerson, savedPost } = await import('./posts.js');
 const { savedReel } = await import('./reels.js');
 
 // every account signs up from its own address
@@ -38,7 +38,7 @@ const part = async (after = '') =>
   (await anna.get(`/api/feed${after && `?after=${encodeURIComponent(after)}`}`)).body as { posts: FeedPost[]; next: string | null };
 const shown = async () => (await part()).posts.map(({ id, repostedBy }) => [id, repostedBy]);
 
-it('[014-AC5] a repost of somebody I follow stands in the first group by its date, with the name', async () => {
+it('[014-AC5] a repost of somebody I follow stands among those I follow by its date, with the name', async () => {
   const old = await savedPost(stranger.id, { createdAt: minutesAgo(600) });
   const reel = await savedReel(stranger.id, { createdAt: minutesAgo(700) });
   const newest = await savedPost(stranger.id, { createdAt: minutesAgo(1) });
@@ -49,8 +49,8 @@ it('[014-AC5] a repost of somebody I follow stands in the first group by its dat
   expect(await shown()).toEqual([
     [old.id, { username: boris.username, others: 0 }],
     [ofBoris.id, null],
-    [reel.id, { username: vera.username, others: 0 }],
     [newest.id, null],
+    [reel.id, { username: vera.username, others: 0 }],
   ]);
   // the date under the publication is still its own
   expect((await part()).posts[0]).toMatchObject({ createdAt: old.createdAt.toISOString(), author: stranger.username });
@@ -95,22 +95,22 @@ it('[014-AC7] without reposts the publication is in its usual place', async () =
   expect(await shown()).toEqual(usual);
 });
 
-// how many entries stand in the first group: the border is inside a part, or exactly between two
-it.each([4, 10, 13, 20])('[014-AC8] parts neither repeat nor miss a publication at the border of the groups, after %i', async (first) => {
-  const expected = [];
+// how many entries are of those I follow
+it.each([4, 10, 13, 20])('[014-AC8] parts neither repeat nor miss a publication when the turns go on across them, with %i', async (first) => {
+  const [followed, strangers]: string[][] = [[], []];
   for (let i = 0; i < 24; i++) {
     const mine = i < first;
     const isRepost = mine && i % 2 === 0;
     const { id } = await savedPost(mine && !isRepost ? boris.id : stranger.id, { createdAt: minutesAgo(mine && !isRepost ? 100 + i : 1 + i) });
     if (isRepost) for (const person of [boris, vera]) await repost(person, id, minutesAgo(100 + i));
-    expected.push(id);
+    (mine ? followed : strangers)!.push(id);
   }
 
   const parts = [await part()];
   while (parts.at(-1)!.next) parts.push(await part(parts.at(-1)!.next!));
 
   expect(parts.map(({ posts }) => posts.length)).toEqual([10, 10, 4]);
-  expect(parts.flatMap(({ posts }) => posts.map(({ id }) => id))).toEqual(expected);
+  expect(parts.flatMap(({ posts }) => posts.map(({ id }) => id))).toEqual(mixed(followed!, strangers!));
 });
 
 it('[014-AC8] parts neither repeat nor miss when everything has one date', async () => {

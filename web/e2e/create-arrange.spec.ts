@@ -186,7 +186,7 @@ test('[005-AC14] a step back and forward keeps the photos, the shape, the crop a
   await button(page, 'Move later').click();
 
   await button(page, 'Back').click();
-  await expect(createWindow(page).getByText('Drag photos here')).toBeVisible();
+  await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
   await button(page, 'Next').click();
 
   expect(await names(page)).toEqual(['b.png', 'a.png', 'c.png']);
@@ -224,7 +224,7 @@ test('[005-AC89] of an animated photo the first frame is taken', async ({ page }
 test('[005-AC9] the shapes are named in Russian', async ({ page }) => {
   await prefer(page.request, { locale: 'ru' });
   await page.goto('/reels');
-  await page.getByRole('button', { name: 'Публикация', exact: true }).click();
+  await page.getByRole('button', { name: 'Создать публикацию', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Выбрать на устройстве' }).click();
   await (await chooser).setFiles([striped('a.png')]);

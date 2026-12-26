@@ -65,3 +65,22 @@ export async function show(page: Page, kind: 'img' | 'video', buffer: Buffer) {
     .toBe(true);
   return shown;
 }
+
+// A browser that cannot prepare pictures or sound.
+export const withoutEncoder = (page: Page, kind: 'VideoEncoder' | 'AudioEncoder') =>
+  page.addInitScript((name) => {
+    const encoder = window[name as 'VideoEncoder'];
+    encoder.isConfigSupported = async (config) => ({ supported: false, config });
+  }, kind);
+
+// Preparing stands still until `letPrepare`.
+export const holdPreparing = (page: Page) =>
+  page.addInitScript(() => {
+    const go = new Promise<void>((resolve) => Object.assign(window, { go: resolve }));
+    const { flush } = VideoEncoder.prototype;
+    VideoEncoder.prototype.flush = async function () {
+      await go;
+      return flush.call(this);
+    };
+  });
+export const letPrepare = (page: Page) => page.evaluate(() => (window as unknown as { go: () => void }).go());

@@ -27,6 +27,7 @@ export async function fakeReposts(page: Page, total: number) {
     author: `person.${i + 1}`,
     photo: `${filesUrl}/files/photo-${i + 1}`,
     photos: 1,
+    alt: '',
     isVideo: i % 2 === 1,
   }));
   await page.route('**/api/profiles/*/reposts*', async (route: Route) => {

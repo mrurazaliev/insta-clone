@@ -193,8 +193,8 @@ test('[010-AC25] a row that was read before the Story does not take the ring awa
   await fakeTray(page, ['boris']);
   await page.goto('/');
   await expect(authors(page)).toHaveCount(1);
-  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
-  await expect(page).toHaveURL('/explore');
+  await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
+  await expect(page).toHaveURL('/search');
   const held: Route[] = [];
   await page.route('**/api/tray*', (route) => void held.push(route));
   await page.getByRole('navigation').getByRole('link', { name: 'Home' }).click();
@@ -218,7 +218,7 @@ const ways = [
 
 for (const [name, leave] of ways) {
   test(`[010-AC35] ${name} asks before the file is lost, an empty window closes at once`, async ({ page }) => {
-    await page.goto('/explore');
+    await page.goto('/search');
     await openStoryWindow(page);
     await leave(page);
     await expect(storyWindow(page)).toHaveCount(0);
@@ -248,7 +248,7 @@ for (const [name, leave] of ways) {
     await page.keyboard.press('Escape');
     await expect(storyWindow(page)).toHaveCount(0);
     await page.goBack();
-    await expect(page).toHaveURL('/explore');
+    await expect(page).toHaveURL('/search');
   });
 }
 

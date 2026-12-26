@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import type { Post } from '@/features/posts/api';
 import { RepostButton } from '@/features/reposts/components/repost-button';
+import { SaveButton } from '@/features/saved/components/save-button';
 import { useBetweenFeatures } from '@/shared/lib/between-features';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
@@ -72,6 +73,7 @@ export function PostActions({ post, onComment, onComments }: Props) {
         <Button variant="ghost" size="icon" aria-label={t('chat.sendPost')} title={t('chat.sendPost')} onClick={() => sendPost(post.id)}>
           <Send aria-hidden className="size-6" />
         </Button>
+        <SaveButton post={post} onError={setError} />
       </div>
       {onComment && <p className="px-2 font-semibold">{likes}</p>}
       <ChangeError error={error} failed="error.send" gone="post.unavailable" />

@@ -21,8 +21,8 @@ test('[003-AC34] every section is called «Insta Clone» at any width', async ({
 
     for (const width of [360, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });
-      // the menu is icons only: on a medium screen, and beside the chats on a wide one too (025-AC1)
-      if (width === 768 || (width === 1280 && path === '/messages')) {
+      // the menu of a wide screen is icons only (032-AC1)
+      if (width >= 768) {
         await expect(page.getByRole('img', { name: 'Insta Clone', exact: true })).toBeVisible();
         await expect(page.getByTitle('Insta Clone', { exact: true })).toBeVisible();
       } else {
@@ -42,7 +42,7 @@ for (const locale of ['en', 'ru']) {
     for (const path of [...sections.map((section) => section.path), '/no-such-page']) {
       await page.goto(path);
       // the numbers, the tabs and the close friends of the profile and the time of a post are links too
-      await expect(page.getByRole('main').locator('a:not([aria-current], [href$="/reposts"], [href$="/close-friends"])').filter({ hasNotText: /\d/ })).toBeVisible();
+      await expect(page.getByRole('main').locator('a:not([aria-current], [href$="/reposts"], [href$="/saved"], [href$="/close-friends"])').filter({ hasNotText: /\d/ })).toBeVisible();
       await expectNoOriginalName(page);
     }
 

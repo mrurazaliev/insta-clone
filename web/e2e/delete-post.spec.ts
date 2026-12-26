@@ -1,6 +1,6 @@
 import type { Route } from '@playwright/test';
 import { expect, test, webUrl, type Page } from './fixtures';
-import { choose, countChanges, deleteQuestion, emptyFeed, openOwn, options, places, posts } from './own-post';
+import { choose, countChanges, deleteQuestion, emptyFeed, menuItem, openOwn, options, places, posts } from './own-post';
 import { fakeFeed, madeUpPosts, publish } from './posts';
 
 const notDeleted = "Couldn't delete. Try again.";
@@ -39,7 +39,7 @@ test('[005-AC61] a deleted post leaves the feed without a reload', async ({ page
   await page.evaluate(() => Object.assign(window, { sameTab: true }));
 
   await options(page).first().click();
-  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await menuItem(page, 'Delete').click();
   await press(page, 'Delete');
 
   await expect(deleteQuestion(page)).toHaveCount(0);
@@ -51,7 +51,7 @@ test('[005-AC61] a deleted post leaves the feed without a reload', async ({ page
 });
 
 test('[005-AC61] from its own page the person gets to Home', async ({ page, account }) => {
-  await page.goto('/explore');
+  await page.goto('/search');
   await openOwn(page, account!.username, 'page');
   await choose(page, 'Delete');
   await press(page, 'Delete');
@@ -62,7 +62,7 @@ test('[005-AC61] from its own page the person gets to Home', async ({ page, acco
   await expect(page.getByRole('main')).toBeFocused();
   // not to a page that no longer exists
   await page.goBack();
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
 });
 
 test('[005-AC61] when the shown posts are over, the next part comes', async ({ page }) => {
@@ -84,7 +84,7 @@ test('[005-AC61] when the shown posts are over, the next part comes', async ({ p
 
   for (let left = 9; left >= 0; left--) {
     await options(page).first().click();
-    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    await menuItem(page, 'Delete').click();
     await press(page, 'Delete');
     await expect(posts(page)).toHaveCount(left);
   }

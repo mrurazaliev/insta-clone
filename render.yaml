@@ -9,7 +9,8 @@ services:
     region: frankfurt
     rootDir: backend
     # the tables are updated last: a version that was not built must not touch them
-    buildCommand: npm ci --include=dev && npm run build && npm run migrate
+    # then the demo people and their fresh Stories; the site is published without them too (020-AC12)
+    buildCommand: npm ci --include=dev && npm run build && npm run migrate && (timeout 600 npm run demo || echo "Published without new demo data")
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeployTrigger: commit
@@ -23,6 +24,9 @@ services:
       - key: TRUST_PROXY
         value: "6"
       - key: SITE_KEY
+        generateValue: true
+      # the password of the demo people, not the one in the code
+      - key: DEMO_PASSWORD
         generateValue: true
       - key: DATABASE_URL
         sync: false

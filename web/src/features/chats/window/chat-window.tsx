@@ -7,6 +7,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { useOpenChat } from '../api';
+import { CallButtons } from '../chat/call-buttons';
 import { Chat } from '../chat/chat';
 import { ChatPerson } from '../chat/chat-person';
 import type { LeaveHandle } from '../chat/message-form';
@@ -115,7 +116,12 @@ function OpenWindow({ view, onView, className }: { view: View; onView: (view: Vi
 // The chat under it asks the server; until the answer only the username is known.
 function Person({ username }: { username: string }) {
   const chat = useOpenChat(username);
-  return <ChatPerson person={chat ?? { username, name: '', avatar: null }} small />;
+  return (
+    <>
+      <ChatPerson person={chat ?? { username, name: '', avatar: null }} small />
+      {chat && <CallButtons chat={chat} />}
+    </>
+  );
 }
 
 function IconButton({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {

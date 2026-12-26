@@ -40,7 +40,7 @@ async function isPhoto(file: File) {
 }
 
 // The browser turns a photo of a phone upright by itself.
-export async function openImage(file: File) {
+export async function openImage(file: Blob) {
   const url = URL.createObjectURL(file);
   try {
     return await loadImage(url);

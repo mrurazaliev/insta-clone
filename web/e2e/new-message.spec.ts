@@ -117,7 +117,7 @@ for (const [name, close] of [
   ['«Back»', (page: Page) => page.evaluate(() => history.back())],
 ] as const) {
   test(`[009-AC69] ${name} closes the window and stays in the section`, async ({ page }) => {
-    await page.goto('/explore');
+    await page.goto('/search');
     await page.goto('/messages');
     // twice: it opens empty again
     for (let i = 0; i < 2; i++) {
@@ -129,7 +129,7 @@ for (const [name, close] of [
       await expect(page).toHaveURL('/messages');
     }
     await page.goBack();
-    await expect(page).toHaveURL('/explore');
+    await expect(page).toHaveURL('/search');
   });
 }
 

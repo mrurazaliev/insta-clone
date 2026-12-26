@@ -1,5 +1,6 @@
 import { expect, prefer, test, type Page, type Route } from './fixtures';
 import { sleepingServer, wakingText } from './sleeping-server';
+import { fakeReels } from './reels';
 
 const white = 'rgb(255, 255, 255)';
 const black = 'rgb(0, 0, 0)';
@@ -45,6 +46,8 @@ test('[021-AC1] [021-AC2] it covers a section until the site has started, after 
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   page.on('pageerror', (error) => errors.push(error.message));
 
+  // Reels of other tests may have no files
+  await fakeReels(page);
   let release = await holdScripts(page);
   await open(page, '/reels');
   await expectCovered(page);
@@ -99,8 +102,8 @@ test('[021-AC3] it does not wait for a sleeping server', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('status', { name: 'Loading' })).toBeVisible();
   await page.clock.fastForward(5_000);
   await expect(page.getByRole('main').getByText(wakingText)).toBeVisible();
-  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
-  await expect(page).toHaveURL('/explore');
+  await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
+  await expect(page).toHaveURL('/search');
 });
 
 test('[021-AC1] [021-AC4] it does not come back while sections change', async ({ page }) => {
@@ -116,7 +119,7 @@ test('[021-AC1] [021-AC4] it does not come back while sections change', async ({
     Object.assign(window, { seen });
   });
 
-  for (const [name, address] of [['Explore', '/explore'], ['Reels', '/reels'], ['Home', '/']] as const) {
+  for (const [name, address] of [['Search', '/search'], ['Reels', '/reels'], ['Home', '/']] as const) {
     await page.getByRole('navigation').getByRole('link', { name }).click();
     await expect(page).toHaveURL(address);
   }
@@ -133,7 +136,7 @@ test('[021-AC5] when the scripts do not load, it goes after 5 seconds', async ({
   await expect(splash(page)).toBeHidden({ timeout: 4_000 });
   // what the server sent can be seen and pressed
   await expect(page.getByRole('main').getByRole('status', { name: 'Loading' })).toBeVisible();
-  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click({ trial: true });
+  await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click({ trial: true });
 });
 
 test.describe('without JavaScript', () => {

@@ -9,9 +9,11 @@ export const olderThan = (after: Place) =>
 export const newerThan = (after: Place) =>
   after ? { OR: [{ createdAt: { gt: after.createdAt } }, { createdAt: after.createdAt, id: { gt: after.id } }] } : {};
 
+export const placeOf = (createdAt: Date, id: string) => `${createdAt.toISOString()}_${id}`;
+
 // `found` has one row more than a part: it shows whether there is a next one.
 export function toPart<Row extends { createdAt: Date }>(found: Row[], size: number, idOf: (row: Row) => string) {
   const shown = found.slice(0, size);
   const last = shown.at(-1);
-  return { shown, next: last && found.length > size ? `${last.createdAt.toISOString()}_${idOf(last)}` : null };
+  return { shown, next: last && found.length > size ? placeOf(last.createdAt, idOf(last)) : null };
 }

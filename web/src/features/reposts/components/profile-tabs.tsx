@@ -1,19 +1,22 @@
 'use client';
 
-import { Grid3x3, Repeat2 } from 'lucide-react';
+import { Bookmark, Grid3x3, Repeat2 } from 'lucide-react';
 import Link from 'next/link';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 
-export type ProfileTab = 'posts' | 'reposts';
+export type ProfileTab = 'posts' | 'reposts' | 'saved';
 
-// The two grids of a profile. Each has an address of its own, so «Back» returns to the one that was open.
-export function ProfileTabs({ username, open }: { username: string; open: ProfileTab }) {
+type Props = { username: string; mine: boolean; open: ProfileTab };
+
+// The grids of a profile; the saved are only in one's own. Each has an address of its own, so «Back» returns to the one that was open.
+export function ProfileTabs({ username, mine, open }: Props) {
   const t = useT();
   const tabs = [
     { tab: 'posts', href: `/${username}`, label: t('repost.posts'), Icon: Grid3x3 },
     { tab: 'reposts', href: `/${username}/reposts`, label: t('repost.tab'), Icon: Repeat2 },
-  ] as const;
+    ...(mine ? [{ tab: 'saved', href: `/${username}/saved`, label: t('saved.tab'), Icon: Bookmark }] : []),
+  ];
 
   return (
     <div className="flex border-b">

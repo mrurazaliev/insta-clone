@@ -9,9 +9,9 @@ import { publishStory } from './stories';
 test('[017-AC14] from the menu it is a panel at the left, the page below stays', async ({ page, account, playwright }) => {
   const anna = await otherPerson(playwright);
   await put(anna.request, `profiles/${account!.username}/follow`);
-  for (const [width, left, wide] of [[360, 0, 360], [768, 72, 400], [1280, 240, 400], [1920, 240, 400]] as const) {
+  for (const [width, left, wide] of [[360, 0, 360], [768, 72, 400], [1280, 72, 400], [1920, 72, 400]] as const) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/explore');
+    await page.goto('/search');
     await bell(page).click();
     await expect(rows(page)).toHaveCount(1);
     await expect(page).toHaveURL('/notifications');
@@ -30,12 +30,12 @@ const ways: [string, (page: Page) => Promise<unknown>][] = [
 ];
 for (const [name, close] of ways) {
   test(`[017-AC14] ${name} closes the panel: the page and the focus are as before`, async ({ page }) => {
-    await page.goto('/explore');
+    await page.goto('/search');
     await bell(page).click();
     await expect(panel(page).getByText('Likes, comments and new followers will appear here.')).toBeVisible();
     await close(page);
     await expect(panel(page)).toHaveCount(0);
-    await expect(page).toHaveURL('/explore');
+    await expect(page).toHaveURL('/search');
     await expect(bell(page)).toBeFocused();
   });
 }
@@ -50,7 +50,7 @@ test('[017-AC14] on the page of the section the bell does not load the site agai
 });
 
 test('[017-AC14] the menu beside the panel works: a link leaves it, «More» opens above it', async ({ page }) => {
-  await page.goto('/explore');
+  await page.goto('/search');
   await bell(page).click();
   await expect(panel(page)).toBeVisible();
   await page.getByRole('button', { name: 'More', exact: true }).click();
@@ -65,7 +65,7 @@ test('[017-AC14] the menu beside the panel works: a link leaves it, «More» ope
   await page.goBack();
   await expect(panel(page)).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
   await expect(panel(page)).toHaveCount(0);
 });
 
@@ -76,7 +76,7 @@ test('[017-AC10] [017-AC14] a row opens above the page, «Back» returns to the 
   await addComment(anna.request, post.id, 'What a sea');
   await put(anna.request, `stories/${story.id}/view`);
   await put(anna.request, `stories/${story.id}/like`);
-  await page.goto('/explore');
+  await page.goto('/search');
   await bell(page).click();
 
   await rows(page).getByRole('link', { name: 'commented:' }).click();
@@ -101,7 +101,7 @@ test('[017-AC10] [017-AC14] a row opens above the page, «Back» returns to the 
 
 test('[017-AC7] [017-AC8] in the panel new rows come by themselves and are seen', async ({ page, account, playwright }) => {
   const anna = await otherPerson(playwright);
-  await page.goto('/explore');
+  await page.goto('/search');
   await bell(page).click();
   await expect(panel(page)).toBeVisible();
   await put(anna.request, `profiles/${account!.username}/follow`);
@@ -117,7 +117,7 @@ test('[017-AC14] requests to follow stand at the top of the panel, the notificat
   const boris = await another(browser);
   await follow(boris.page, account!.username);
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('/explore');
+  await page.goto('/search');
   await bell(page).click();
 
   await expect(panel(page).getByRole('heading', { name: 'Follow requests 1' })).toBeVisible();
@@ -139,7 +139,7 @@ test('[017-AC13] the panel is readable in both themes', async ({ page, playwrigh
   await addComment(anna.request, post.id, 'What a sea');
   for (const theme of ['light', 'dark']) {
     await prefer(page.request, { theme, locale: 'ru' });
-    await page.goto('/explore');
+    await page.goto('/search');
     await page.getByRole('link', { name: /^Уведомления/ }).click();
     await expect(rows(page)).toHaveCount(1);
     expect(await lowContrast(page), theme).toEqual([]);

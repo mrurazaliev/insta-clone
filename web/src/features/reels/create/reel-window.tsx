@@ -16,6 +16,7 @@ import { ChangeError } from '@/shared/ui/change-error';
 import { Confirm } from '@/shared/ui/confirm';
 import { Dialog } from '@/shared/ui/dialog';
 import { FilesButton } from '@/shared/ui/files-button';
+import { Switch } from '@/shared/ui/switch';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { WindowFooter } from '@/shared/ui/window-footer';
 import { notPrepared, usePublishReel } from './use-publish-reel';
@@ -42,7 +43,8 @@ const isRefused = (code?: string) => code === 'photo_rejected' || code === 'vide
 export function ReelWindow({ ref, onClose, onPublished }: Props) {
   const t = useT();
   const draft = useReelDraft();
-  const { chosen, cover, coverAt, moveCover, isDrawing, withSound, setWithSound, caption, setCaption, several, addFiles, reading } = draft;
+  const { chosen, cover, coverAt, moveCover, isDrawing, withSound, setWithSound, caption, setCaption, isAi, setIsAi, several, addFiles, reading } =
+    draft;
   const { publish, cancel, clearError, isSending, isUnknown, waking, percent, error } = usePublishReel(draft, onPublished);
   const [isAsking, setIsAsking] = useState(false);
   const [tooLong, setTooLong] = useState(false);
@@ -183,6 +185,7 @@ export function ReelWindow({ ref, onClose, onPublished }: Props) {
                 setCaption(text);
               }}
             />
+            <Switch label={t('post.ai')} hint={t('post.aiHint')} checked={isAi} disabled={locked} onChange={(event) => setIsAi(event.target.checked)} />
           </>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">

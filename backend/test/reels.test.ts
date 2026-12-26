@@ -60,7 +60,12 @@ describe('[012-AC6] a Reel is published by the one whose session it is', () => {
       comments: 0,
       reposts: 0,
       reposted: false,
+      saved: false,
+      isEdited: false,
+      isAi: false,
+      alts: [],
       photos: [expect.stringContaining(cover!.fileKey)],
+      videos: [null],
       video: { link: expect.stringContaining(video!.fileKey), hasSound: true },
     });
     expect((await boris.get('/api/feed')).body.posts).toEqual([]);
@@ -180,7 +185,7 @@ describe('[012-AC19] parts neither repeat nor miss a Reel', () => {
   });
 });
 
-it('[012-AC22] Reels of those I follow and mine are in the feed by date, others are not, nor in Explore', async () => {
+it('[012-AC22] Reels of those I follow and mine are in the feed, others are not, nor in Explore', async () => {
   const stranger = await newPerson(app);
   await follow(anna, boris);
   const theirs = await savedReel(boris.id, { createdAt: minutesAgo(3) });
@@ -191,8 +196,8 @@ it('[012-AC22] Reels of those I follow and mine are in the feed by date, others 
 
   const feed = await read(anna, '/api/feed');
 
-  expect(ids(feed.posts)).toEqual([mine.id, post.id, theirs.id, postOfStranger.id]);
-  expect(feed.posts.map(({ video }: { video: object | null }) => video !== null)).toEqual([true, false, true, false]);
+  expect(ids(feed.posts)).toEqual([mine.id, post.id, postOfStranger.id, theirs.id]);
+  expect(feed.posts.map(({ video }: { video: object | null }) => video !== null)).toEqual([true, false, false, true]);
   expect(ids((await read(anna, '/api/explore')).posts)).toEqual([postOfStranger.id]);
 });
 
@@ -201,8 +206,8 @@ it('[012-AC23] the cover is in the grid, and the Reel is in the number', async (
   const reel = await savedReel(boris.id);
 
   expect((await read(anna, `/api/profiles/${boris.username}/posts`)).posts).toEqual([
-    { id: reel.id, photo: expect.stringContaining(reel.cover.smallKey!), photos: 1, isVideo: true },
-    { id: post.id, photo: expect.stringContaining(post.photos[0]!.smallKey), photos: 1, isVideo: false },
+    { id: reel.id, photo: expect.stringContaining(reel.cover.smallKey!), alt: '', photos: 1, isVideo: true },
+    { id: post.id, photo: expect.stringContaining(post.photos[0]!.smallKey), alt: '', photos: 1, isVideo: false },
   ]);
   expect((await read(anna, `/api/profiles/${boris.username}`)).posts).toBe(2);
 });

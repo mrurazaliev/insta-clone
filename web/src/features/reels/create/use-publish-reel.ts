@@ -13,7 +13,7 @@ const codeOf = (error: unknown) => errorData(error).code;
 
 // Sends the draft: the video is prepared, then come the cover and the video, then the Reel once (ADR-0013).
 // `onPublished` gets no Reel when it was published by a lost request and deleted since.
-export function usePublishReel({ chosen, cover, withSound, caption }: ReelDraft, onPublished: (reel?: Post) => void) {
+export function usePublishReel({ chosen, cover, withSound, caption, isAi }: ReelDraft, onPublished: (reel?: Post) => void) {
   const [sendReelFile] = useSendReelFileMutation();
   const [createReel] = useCreateReelMutation();
   const { run, cancel, state, waking } = useChange();
@@ -63,7 +63,7 @@ export function usePublishReel({ chosen, cover, withSound, caption }: ReelDraft,
 
   const createOnce = async (video: string, cover: string) => {
     setIsCreating(true);
-    const answer = await createReel({ requestId, video, cover, caption: cleanText(caption) });
+    const answer = await createReel({ requestId, video, cover, caption: cleanText(caption), isAi });
     setIsCreating(false);
 
     const code = codeOf(answer.error);

@@ -92,13 +92,13 @@ function CreateWindow({ ref, onClose, onPublished }: Props) {
   const wentTo = (step: typeof draft.step) => () => dispatch({ type: 'wentTo', step });
 
   return (
-    <Dialog title={t('create.title')} locked={isSending} onClose={() => tryClose() && onClose()}>
+    <Dialog wide={draft.step === 'caption'} title={t('create.title')} locked={isSending} onClose={() => tryClose() && onClose()}>
       {draft.step === 'caption' ? (
         <WriteCaption draft={draft} dispatch={dispatch} publishing={publishing} reading={reading} />
       ) : (
         <>
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-            <FileProblems problems={draft.problems} tooMany={draft.tooMany} />
+            <FileProblems problems={draft.problems} tooMany={draft.tooMany} tooManyVideos={draft.tooManyVideos} />
             {draft.step === 'choose' ? (
               <ChoosePhotos onFiles={addFiles} reading={reading} onReel={hasContent ? undefined : () => void onClose().then(openReelWindow)} />
             ) : (

@@ -27,13 +27,16 @@ export async function savePhoto(ownerId: string, file: Buffer, shape: Shape) {
   return id;
 }
 
-// Deletes photos that never got into a post (005-AC24).
+// Deletes photos that never got into a post, with their videos (005-AC24, 029-AC17).
 export function deleteUnusedPhotos() {
   const waiting = (before: Date) => ({ postId: null, createdAt: { lt: before } });
   return deleteUnused({
     close: (before) => prisma.photo.updateMany({ where: waiting(before), data: { ready: false } }),
     findClosed: (before) =>
-      prisma.photo.findMany({ where: { ...waiting(before), ready: false }, select: { id: true, fileKey: true, smallKey: true } }),
+      prisma.photo.findMany({
+        where: { ...waiting(before), ready: false },
+        select: { id: true, fileKey: true, smallKey: true, video: { select: { fileKey: true } } },
+      }),
     forget: (id) => prisma.photo.deleteMany({ where: { id } }),
   });
 }

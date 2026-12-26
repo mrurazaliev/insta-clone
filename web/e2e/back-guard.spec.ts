@@ -21,7 +21,7 @@ async function closeQuestion(page: Page, username: string) {
 test('[023-AC19] a window opened right after another one stays, and «Back» closes only it', async ({ page, account }) => {
   await closeQuestion(page, account!.username);
 
-  await choose(page, 'Edit caption');
+  await choose(page, 'Edit');
   await field(page).fill('the new caption');
   await page.waitForTimeout(1_500);
   await expect(field(page)).toHaveValue('the new caption');

@@ -25,6 +25,7 @@ const messageFields = {
   createdAt: true,
   requestId: true,
   photo: { select: { fileKey: true, width: true, height: true } },
+  voice: { select: { fileKey: true, seconds: true, bars: true } },
   postId: true,
   storyId: true,
   reactions: { select: { emoji: true, account: { select: { username: true } } }, orderBy: { accountId: 'asc' } },
@@ -33,7 +34,7 @@ const messageFields = {
 type SavedMessage = Prisma.MessageGetPayload<{ select: typeof messageFields }>;
 
 // The one shape of a message in an answer. By `requestId` the author finds a message whose answer was lost (009-AC18).
-async function toMessage({ authorId, author, requestId, photo, postId, storyId, reactions, ...message }: SavedMessage, viewerId: string) {
+async function toMessage({ authorId, author, requestId, photo, voice, postId, storyId, reactions, ...message }: SavedMessage, viewerId: string) {
   return {
     ...message,
     author: author.username,
@@ -42,6 +43,7 @@ async function toMessage({ authorId, author, requestId, photo, postId, storyId, 
     // `null` stands for a post or a Story that is no longer available
     ...(message.kind === 'post' && { post: await readPostInChat(viewerId, postId) }),
     ...((message.kind === 'story' || message.kind === 'mention') && { story: await toStoryInChat(viewerId, storyId) }),
+    ...(voice && { voice: { link: await fileLink(voice.fileKey), seconds: voice.seconds, bars: voice.bars } }),
     ...(photo && { photo: { link: await fileLink(photo.fileKey), width: photo.width, height: photo.height } }),
   };
 }
@@ -141,6 +143,7 @@ export async function sendMessage(authorId: string, name: string, { requestId, .
     const place = { chatId, authorId, requestId, number, version: number, createdAt };
     const { id } = await tx.message.create({ data: { ...place, ...(await toRow(tx, authorId, peer.id, content)) } });
     if (content.photo) await attachPhoto(tx, content.photo, authorId, id);
+    if (content.voice) await attachVoice(tx, content, authorId, id);
     await tx.chat.update({ where: { id: chatId }, data: { lastAt: createdAt } });
     return { saved: await tx.message.findUniqueOrThrow({ where: { id }, select: messageFields }), isNew: true };
   });
@@ -159,7 +162,7 @@ export async function removeMessage(accountId: string, id: string) {
   if (message.authorId !== accountId) throw new ApiError('forbidden');
 
   const { chatId } = message;
-  const photo = await prisma.$transaction(async (tx) => {
+  const file = await prisma.$transaction(async (tx) => {
     const version = await nextNumber(tx, chatId);
     const { count } = await tx.message.updateMany({
       where: { id, deletedAt: null },
@@ -176,15 +179,19 @@ export async function removeMessage(accountId: string, id: string) {
     });
     await tx.chat.update({ where: { id: chatId }, data: { lastAt: last?.createdAt ?? null } });
 
-    const attached = await tx.chatPhoto.findUnique({ where: { messageId: id }, select: { fileKey: true } });
+    const where = { messageId: id };
+    const [photo, voice] = [await tx.chatPhoto.findUnique({ where }), await tx.chatVoice.findUnique({ where })];
     // the row waits for the hourly cleaning: it takes the file too when the storage fails now
-    if (attached) await tx.chatPhoto.update({ where: { messageId: id }, data: { messageId: null, ready: false } });
-    return attached;
+    const unused = { messageId: null, ready: false };
+    if (photo) await tx.chatPhoto.update({ where, data: unused });
+    if (voice) await tx.chatVoice.update({ where, data: unused });
+    return photo ?? voice;
   });
-  if (photo) await deleteFile(photo.fileKey).catch(() => {});
+  if (file) await deleteFile(file.fileKey).catch(() => {});
 }
 
-async function toRow(tx: Prisma.TransactionClient, authorId: string, peerId: string, { text, photo, post, story }: Omit<NewMessage, 'requestId'>) {
+async function toRow(tx: Prisma.TransactionClient, authorId: string, peerId: string, { text, photo, post, story, voice }: Omit<NewMessage, 'requestId'>) {
+  if (voice) return { kind: 'voice' } as const;
   if (photo) return { kind: 'photo', text } as const;
   if (story) {
     await checkStoryForMessage(tx, story, authorId, peerId);
@@ -198,5 +205,11 @@ async function toRow(tx: Prisma.TransactionClient, authorId: string, peerId: str
 // Only a photo that is saved and waits for a message can join one.
 async function attachPhoto(tx: Prisma.TransactionClient, id: string, ownerId: string, messageId: string) {
   const { count } = await tx.chatPhoto.updateMany({ where: { id, ownerId, ready: true, messageId: null }, data: { messageId } });
+  if (count === 0) throw new ApiError('files_missing');
+}
+
+// The same for a voice message; the bars come with the message and not with the file.
+async function attachVoice(tx: Prisma.TransactionClient, { voice: id, bars }: { voice: string; bars: number[] }, ownerId: string, messageId: string) {
+  const { count } = await tx.chatVoice.updateMany({ where: { id, ownerId, ready: true, messageId: null }, data: { messageId, bars } });
   if (count === 0) throw new ApiError('files_missing');
 }

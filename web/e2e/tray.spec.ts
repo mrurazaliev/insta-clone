@@ -215,8 +215,8 @@ test('[010-AC1] the row does not change under the hand when the internet returns
   await page.waitForTimeout(300);
   expect(await authorNames(page)).toEqual(['boris']);
 
-  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
-  await expect(page).toHaveURL('/explore');
+  await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
+  await expect(page).toHaveURL('/search');
   await page.getByRole('navigation').getByRole('link', { name: 'Home' }).click();
   await expect.poll(() => authorNames(page)).toEqual(['vera', 'boris']);
 });

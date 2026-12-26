@@ -35,13 +35,13 @@ test('[002-AC3] after login the wanted section opens, without one Home', async (
 
 test('[002-AC3] after registration the wanted section opens too', async ({ page }) => {
   const account = newAccount();
-  await page.goto('/register?next=/explore');
+  await page.goto('/register?next=/search');
   await page.getByLabel('Email').fill(account.email);
   await page.getByLabel('Username').fill(account.username);
   await secret(page).fill(account.password);
   await page.getByRole('button', { name: 'Sign up' }).click();
 
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
 });
 
 for (const next of ['https://example.com/', 'javascript:alert(1)']) {
