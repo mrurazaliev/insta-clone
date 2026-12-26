@@ -11,7 +11,7 @@ import { fileLink } from './file.service.js';
 const postsPerHour = 20;
 const hour = 60 * 60_000;
 const postsInPart = 10;
-export const postsInGrid = 12;
+const postsInGrid = 12;
 
 // Which posts a person may see: the only place that decides it. Closed accounts (008) will add their rule here.
 export const available = { deletedAt: null } satisfies Prisma.PostWhereInput;

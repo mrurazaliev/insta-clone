@@ -2,8 +2,10 @@ import { toPart } from '../lib/parts.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import type { Place } from '../validation/place.js';
-import { available, gridFields, postsInGrid, toGridPost } from './post.service.js';
+import { available, gridFields, toGridPost } from './post.service.js';
 import { findPost } from './postLike.service.js';
+
+const repostsInPart = 12;
 
 // Reposting or taking it back again changes nothing: the first date stays.
 export async function addRepost(accountId: string, postId: string) {
@@ -26,9 +28,9 @@ export async function readReposts(username: string, after: Place) {
     where: { account: { username }, post: available, OR: older },
     select: { postId: true, createdAt: true, post: { select: gridFields } },
     orderBy: [{ createdAt: 'desc' }, { postId: 'desc' }],
-    take: postsInGrid + 1,
+    take: repostsInPart + 1,
   });
 
-  const { shown, next } = toPart(found, postsInGrid, ({ postId }) => postId);
+  const { shown, next } = toPart(found, repostsInPart, ({ postId }) => postId);
   return { posts: await Promise.all(shown.map(({ post }) => toGridPost(post))), next };
 }
