@@ -248,6 +248,23 @@ export const en = {
   'repost.none': 'No reposts yet',
   'repost.by': 'Reposted by',
   'repost.others': 'and {n} more',
+  'instant.close': 'Close friends',
+  'instant.closeHint': 'Only you see this list. Choose from your followers.',
+  'instant.add': 'Add',
+  'instant.takeOut': 'Remove',
+  'instant.notFollower': "They don't follow you anymore",
+  'instant.new': 'New Instant',
+  'instant.take': 'Take a photo',
+  'instant.to': 'Who gets it',
+  'instant.mutual': 'Mutual follows',
+  'instant.hint': 'Each person can open it once. After 24 hours it disappears.',
+  'instant.nobody': 'There is nobody in this group yet',
+  'instant.sent': 'Instant sent',
+  'instant.list': 'New Instants',
+  'instant.waiting': 'New Instants from {username}: {n}',
+  'instant.photo': 'Instant from {username}',
+  'instant.next': 'Next Instant',
+  'instant.gone': 'Instant unavailable',
 };
 
 export type TextKey = keyof typeof en;
