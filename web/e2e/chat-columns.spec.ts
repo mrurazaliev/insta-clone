@@ -107,6 +107,8 @@ test('[025-AC5] another chat asks about an unsent text', async ({ page, account,
 test('[025-AC6] one column fails, the other works', async ({ page, account, browser }) => {
   const [boris] = await twoChats(browser, account!.username);
   await page.setViewportSize(wide);
+  // Exercise the explicit retry without the news poll recovering the list first.
+  await page.route(/\/api\/chats\/news$/, (route) => route.abort());
   const fails = (address: RegExp) =>
     page.route(address, (route) => route.fulfill({ status: 503, json: { code: 'service_unavailable', message: 'Service unavailable' } }));
 

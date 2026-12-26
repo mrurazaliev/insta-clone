@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { FollowRequests } from '@/features/profile/components/follow-requests';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -10,23 +10,30 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
 import { Spinner } from '@/shared/ui/spinner';
-import { useGetNotificationsInfiniteQuery, useMarkSeenMutation, useNewNotifications, type Filter, type Notification } from '../api';
+import { useGetNotificationsInfiniteQuery, type Filter, type Notification } from '../api';
 import { withGroups } from '../groups';
 import { Filters } from './filters';
 import { NotificationRow } from './notification-row';
+import { SeenNotifications } from './seen-notifications';
 
 // Who asks to follow me, and below what others have done, everything or only what the filter names, the newest first.
 // While it is on the screen, new ones come by themselves.
 export function NotificationsList() {
   const account = useGetAccountQuery();
   const [filter, setFilter] = useState<Filter>('all');
+  const [newest, setNewest] = useState<string>();
   // what was new when the section was opened stays marked while it is open, under every filter
   const [seenBefore, setSeenBefore] = useState<string | null>();
 
   return (
     <LoadState request={account}>
       {({ username }) => {
-        const list = <List key={filter} me={username} filter={filter} seenBefore={seenBefore} onFirst={(seenTo) => setSeenBefore((before) => (before === undefined ? seenTo : before))} />;
+        const list = (
+          <>
+            <SeenNotifications onNewest={setNewest} />
+            <List key={filter} me={username} filter={filter} newest={newest} seenBefore={seenBefore} onFirst={(seenTo) => setSeenBefore((before) => (before === undefined ? seenTo : before))} />
+          </>
+        );
         return (
           <>
             <Filters chosen={filter} onChoose={setFilter} />
@@ -38,16 +45,15 @@ export function NotificationsList() {
   );
 }
 
-type Props = { me: string; filter: Filter; seenBefore?: string | null; onFirst: (seenTo: string | null) => void };
+type Props = { me: string; filter: Filter; newest?: string; seenBefore?: string | null; onFirst: (seenTo: string | null) => void };
 
-function List({ me, filter, seenBefore, onFirst }: Props) {
+function List({ me, filter, newest, seenBefore, onFirst }: Props) {
   const t = useT();
   const list = useGetNotificationsInfiniteQuery(filter);
   const { data, error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = list;
   const notifications = useMemo(() => onceEach(data?.pages.flatMap((part) => part.notifications) ?? []), [data]);
   const { list: rows, furthest } = useFurthestSeen<HTMLUListElement>(notifications);
   const hidden = useTabHidden();
-  const [markSeen] = useMarkSeenMutation();
 
   const seenTo = data?.pages[0]?.seenTo;
   const tellFirst = useEffectEvent(onFirst);
@@ -55,19 +61,14 @@ function List({ me, filter, seenBefore, onFirst }: Props) {
     if (seenTo !== undefined) tellFirst(seenTo);
   }, [seenTo]);
 
-  // only what has been loaded and shown is seen; a filter does not show everything
-  const newest = filter === 'all' ? notifications[0]?.createdAt : undefined;
+  const refreshed = useRef(newest);
+  // A fast mark-seen can clear the counter before this list sees it. Follow the full list instead,
+  // and wait for an in-flight request to finish before asking for the newer rows.
   useEffect(() => {
-    if (newest && !hidden) void markSeen(newest);
-  }, [newest, hidden, markSeen]);
-
-  const newOnes = useNewNotifications();
-  const loadNew = useEffectEvent(() => {
-    if (data && !isFetching) void refetch();
-  });
-  useEffect(() => {
-    if (newOnes > 0 && !hidden) loadNew();
-  }, [newOnes, hidden]);
+    if (filter === 'all' || !newest || newest === refreshed.current || hidden || !data || isFetching) return;
+    refreshed.current = newest;
+    void refetch();
+  }, [filter, newest, hidden, data, isFetching, refetch]);
 
   const wantsMore = hasNextPage && furthest >= notifications.length - 3 && !isFetching && !isError;
   useEffect(() => {

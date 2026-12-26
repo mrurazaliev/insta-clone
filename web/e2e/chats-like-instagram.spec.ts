@@ -107,7 +107,7 @@ test('[034-AC13] an emoji goes to the place of the cursor, by mouse and by keybo
   await expect(messages(page)).toContainText(['Hello🔥!😀 world']);
 });
 
-for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
+for (const [locale, theme] of [['en', 'light'], ['en', 'dark'], ['ru', 'light'], ['ru', 'dark']] as const) {
   test(`[034-AC14] the chats fit every width and can be read (${locale}, ${theme})`, async ({ page, browser }) => {
     const boris = await newPerson(browser);
     expect((await boris.request.patch(`${webUrl}/api/profiles`, { data: { name: 'Boris With A Very Long Name That Does Not Fit Anywhere At All', bio: '' } })).ok()).toBe(true);

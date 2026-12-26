@@ -123,7 +123,25 @@ test('[034-AC7] requests to follow stand only under «All» and «Follows», and
   await expect(bell(page)).toHaveAccessibleName('Notifications', soon);
 });
 
-for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
+test('[034-AC7] notifications arriving while a filter is open are marked seen', async ({ page, account, browser }) => {
+  const boris = await newPerson(browser);
+  const post = await publish(page.request);
+  const unread = async () => (await (await page.request.get(`${webUrl}/api/chats/news`)).json()).notifications;
+  await page.goto('/notifications');
+  await choose(page, 'Comments');
+  await expect(main(page).getByText('Nothing here yet')).toBeVisible();
+
+  await comment(boris, post.id, 'A comment under the open filter');
+  await expect(rows(page)).toContainText('A comment under the open filter', soon);
+  await expect.poll(unread, { timeout: 8000 }).toBe(0);
+
+  // An event outside the selected filter is seen too (034-AC7).
+  await put(boris.request, `profiles/${account!.username}/follow`);
+  await expect.poll(unread, { timeout: 8000 }).toBe(0);
+  await expect(rows(page)).toHaveCount(1);
+});
+
+for (const [locale, theme] of [['en', 'light'], ['en', 'dark'], ['ru', 'light'], ['ru', 'dark']] as const) {
   test(`[034-AC14] the filters and the rows fit every width and can be read (${locale}, ${theme})`, async ({ page, account, browser }) => {
     const boris = await newPerson(browser);
     const post = await publish(page.request);
