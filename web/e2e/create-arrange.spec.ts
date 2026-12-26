@@ -224,7 +224,7 @@ test('[005-AC89] of an animated photo the first frame is taken', async ({ page }
 test('[005-AC9] the shapes are named in Russian', async ({ page }) => {
   await prefer(page.request, { locale: 'ru' });
   await page.goto('/reels');
-  await page.getByRole('button', { name: 'Публикация', exact: true }).click();
+  await page.getByRole('button', { name: 'Создать публикацию' }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Выбрать на устройстве' }).click();
   await (await chooser).setFiles([striped('a.png')]);
