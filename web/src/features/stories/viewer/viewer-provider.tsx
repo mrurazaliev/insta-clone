@@ -18,6 +18,7 @@ export function useOpenStories(username: string, fromRow = false) {
 
 // The viewer above the page it was opened from.
 export function ViewerProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [opened, setOpened] = useState<Opened>();
   const viewer = useRef<PanelHandle>(null);
   const { enter, leave } = useBackGuard(() => {
@@ -33,13 +34,18 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
 
   const close = () => {
     setOpened(undefined);
-    void leave();
+    return leave();
+  };
+
+  const visit = async (href: string) => {
+    await close();
+    router.push(href);
   };
 
   return (
     <OpenViewer value={open}>
       {children}
-      {opened && <Viewer ref={viewer} {...opened} onClose={close} />}
+      {opened && <Viewer ref={viewer} {...opened} onClose={close} onVisit={visit} />}
     </OpenViewer>
   );
 }
@@ -64,5 +70,10 @@ export function StoriesScreen({ username }: { username: string }) {
     goHome();
   };
 
-  return <Viewer ref={viewer} author={username} isPage onClose={close} />;
+  const visit = async (href: string) => {
+    await leave();
+    router.push(href);
+  };
+
+  return <Viewer ref={viewer} author={username} isPage onClose={close} onVisit={visit} />;
 }
