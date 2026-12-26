@@ -43,12 +43,12 @@ model Repost {
 ```
 
 ## Tasks
-- [ ] T1 — Server: a repost and taking it back · AC: 014-AC1, 014-AC2, 014-AC3, 014-AC13, 014-AC14, 014-AC15 · files: backend/prisma/schema.prisma, backend/prisma/migrations, backend/src/services/repost.service.ts, backend/src/controllers/repost.controller.ts, backend/src/routes/reaction.routes.ts, backend/src/services/post.service.ts, backend/test/reposts.test.ts
-- [ ] T2 — Server: reposts in the feed · AC: 014-AC5, 014-AC6, 014-AC7, 014-AC8, 014-AC12 · files: backend/src/services/post.service.ts, backend/test/feedReposts.test.ts
-- [ ] T3 — Server: the tab · AC: 014-AC9, 014-AC10, 014-AC12, 014-AC14 · files: backend/src/services/repost.service.ts, backend/src/services/post.service.ts, backend/src/routes/profile.routes.ts, backend/test/reposts.test.ts
-- [ ] T4 — Site: the button and the line above a publication · AC: 014-AC1, 014-AC3, 014-AC4, 014-AC5, 014-AC6, 014-AC15 · files: web/src/features/reactions, web/src/features/posts/api.ts, web/src/features/posts/components/post-card.tsx, web/src/features/reels/components, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/reposts.spec.ts
-- [ ] T5 — Site: the tab in a profile · AC: 014-AC9, 014-AC10, 014-AC11 · files: web/src/features/profile, web/src/app/(main)/[username]/reposts/page.tsx, web/e2e/repost-tab.spec.ts
-- [ ] T6 — Languages, themes, widths, keyboard · AC: 014-AC16 · files: web/e2e/reposts-look.spec.ts
+- [x] T1 — Server: a repost and taking it back · AC: 014-AC1, 014-AC2, 014-AC3, 014-AC13, 014-AC14, 014-AC15 · files: backend/prisma/schema.prisma, backend/prisma/migrations, backend/src/services/repost.service.ts, backend/src/controllers/repost.controller.ts, backend/src/routes/reaction.routes.ts, backend/src/services/post.service.ts, backend/test/reposts.test.ts
+- [x] T2 — Server: reposts in the feed · AC: 014-AC5, 014-AC6, 014-AC7, 014-AC8, 014-AC12 · files: backend/src/services/post.service.ts, backend/test/feedReposts.test.ts
+- [x] T3 — Server: the tab · AC: 014-AC9, 014-AC10, 014-AC12, 014-AC14 · files: backend/src/services/repost.service.ts, backend/src/services/post.service.ts, backend/src/routes/profile.routes.ts, backend/test/reposts.test.ts
+- [x] T4 — Site: the button and the line above a publication · AC: 014-AC1, 014-AC3, 014-AC4, 014-AC5, 014-AC6, 014-AC15 · files: web/src/features/reactions, web/src/features/posts/api.ts, web/src/features/posts/components/post-card.tsx, web/src/features/reels/components, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/reposts.spec.ts
+- [x] T5 — Site: the tab in a profile · AC: 014-AC9, 014-AC10, 014-AC11 · files: web/src/features/profile, web/src/app/(main)/[username]/reposts/page.tsx, web/e2e/repost-tab.spec.ts
+- [x] T6 — Languages, themes, widths, keyboard · AC: 014-AC16 · files: web/e2e/reposts-look.spec.ts
 
 Tests are written first and seen to fail.
 
