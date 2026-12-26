@@ -248,4 +248,6 @@ export const ru: Record<TextKey, string> = {
   'repost.count': 'Репосты: {n}',
   'repost.tab': 'Репосты',
   'repost.none': 'Репостов пока нет',
+  'repost.by': 'Репост:',
+  'repost.others': 'и ещё {n}',
 };

@@ -246,6 +246,8 @@ export const en = {
   'repost.count': 'Reposts: {n}',
   'repost.tab': 'Reposts',
   'repost.none': 'No reposts yet',
+  'repost.by': 'Reposted by',
+  'repost.others': 'and {n} more',
 };
 
 export type TextKey = keyof typeof en;

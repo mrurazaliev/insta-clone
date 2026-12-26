@@ -15,6 +15,7 @@ export type Post = {
   comments: number;
   reposts: number;
   reposted: boolean;
+  repostedBy?: { username: string; others: number } | null;
   shape: Shape;
   caption: string;
   createdAt: string;

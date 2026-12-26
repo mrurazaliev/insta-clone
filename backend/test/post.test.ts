@@ -53,7 +53,7 @@ describe('[005-AC67] a post has only what the page shows', () => {
     const inFeed = (await anna.get('/api/feed')).body.posts[0];
 
     expect(page.own).toBe(true);
-    expect({ ...inFeed, photos: [] }).toEqual({ ...page, photos: [] });
+    expect({ ...inFeed, photos: [] }).toEqual({ ...page, photos: [], repostedBy: null });
   });
 
   it('[004-AC19] with the avatar of the author, on the page and in the feed', async () => {

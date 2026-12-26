@@ -17,6 +17,8 @@ export type Post = {
   reposts: number;
   // by the person who looks
   reposted: boolean;
+  // only in the feed: who of those I follow reposted it last, and how many more did
+  repostedBy?: { username: string; others: number } | null;
   shape: Shape;
   caption: string;
   createdAt: string;
