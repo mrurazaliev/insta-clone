@@ -1,0 +1,59 @@
+---
+status: draft
+change: "029"
+spec: changes/029-post-video/spec.md
+created: 2026-12-26
+---
+
+# 029 — Plan
+
+## Approach
+
+A video in a post is a photo, its cover, with a video attached to it. The cover goes the way of every photo: the order, the limit of 30, the grids and the chats already work with it. Only the player, the preparing and the file of the video are new, and all three are taken from Stories and Reels.
+
+## Decisions
+
+- D1 — A table `PostVideo`, one to one with `Photo`: `photoId`, `fileKey`, `hasSound`, `ready`, `createdAt`. A Reel keeps its own table.
+- D2 — The site draws the first frame into the shape of the post with black sides and sends it as a photo. Then it sends the video for this photo.
+- D3 — A photo whose video is not ready cannot join a post. The video goes with its photo when nobody used them.
+- D4 — An answer with a post keeps `photos` as it is and gets `videos`, as long as `photos`: `{ link, hasSound }` or `null`. Whoever knows nothing about videos shows the covers.
+- D5 — The preparing is `prepareVideo` of Stories, one video at a time. What is ready and what was sent is remembered by the file, as in `use-publish-reel.ts`.
+- D6 — The player of Reels takes a link, a cover and a way to get a new link, not a whole post. Reels and slides share it.
+- D7 — Links go through `available(viewerId)` of 008, as those of photos do.
+
+## Contracts
+
+| Route | What |
+|---|---|
+| `POST /api/photos/:id/video` | the video for my waiting photo; `{ id }`; again replaces nothing and answers the same; 60 an hour |
+| `POST /api/posts` | as now; more than 5 videos: `bad_request`; a video that is not ready: `photos_missing` |
+| every post in an answer | gets `videos` |
+| a grid | `isVideo` is also true when the first slide is a video |
+
+## Tasks
+
+- [ ] T1 — Server: the table, sending a video, the checks, the cleaning, the answers · AC: 029-AC14, 029-AC15, 029-AC16, 029-AC17, 029-AC18 · files: backend/prisma/, backend/src/services/postVideo.service.ts, backend/src/services/photo.service.ts, backend/src/services/post.service.ts, backend/src/controllers/, backend/src/routes/photo.routes.ts, backend/test/postVideos.test.ts
+- [ ] T2 — Site: a video in the window of a new post: choosing, order, reasons, limits · AC: 029-AC1, 029-AC2, 029-AC3, 029-AC4, 029-AC5 · files: web/src/features/posts/create/, web/src/shared/lib/i18n/, web/e2e/post-video-create.spec.ts
+- [ ] T3 — Site: preparing and sending, the repeat, the cancel · AC: 029-AC6, 029-AC7, 029-AC8 · files: web/src/features/posts/create/, web/src/features/posts/api.ts, web/e2e/post-video-publish.spec.ts
+- [ ] T4 — Site: the slide with a video in the carousel, the icon in the grids · AC: 029-AC9, 029-AC10, 029-AC11, 029-AC12, 029-AC13, 029-AC14 · files: web/src/features/posts/components/, web/src/features/reels/components/, web/e2e/post-video-view.spec.ts
+- [ ] T5 — A walk on a phone and a computer, the runs, the evidence · AC: 029-AC19 · files: web/e2e/post-video-look.spec.ts, changes/029-post-video/evidence.md, specs/
+
+## Proof
+
+| AC | Task | How |
+|---|---|---|
+| 029-AC1, 029-AC2, 029-AC3, 029-AC4, 029-AC5 | T2 | site tests with real small videos, one broken, one too long |
+| 029-AC6, 029-AC7, 029-AC8 | T3 | site: a slow and a failing server, a lost answer, one post in the end |
+| 029-AC9, 029-AC10, 029-AC11, 029-AC12, 029-AC13 | T4 | site: which slide plays, which files were asked for, an old link |
+| 029-AC14 | T1, T4 | server: the grid and the chat; site: the icon |
+| 029-AC15, 029-AC16, 029-AC17, 029-AC18 | T1 | server tests; the address of the video joins `strangers.test.ts` |
+| 029-AC19 | T5 | widths 360 to 1920 px, both themes and languages, the keyboard |
+
+## Risks
+
+- `post.service.ts` and `photo-carousel.tsx` are shared with the reposts (014): whoever merges second joins them.
+- The player of Reels changes its shape in T4: the tests of Reels run with it.
+
+## Log
+
+- 2026-12-26 — created as a draft together with the spec.
