@@ -5,7 +5,7 @@ import { startStorage } from './storage.js';
 await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
-const { newPerson, savedPost } = await import('./posts.js');
+const { mixed, newPerson, savedPost } = await import('./posts.js');
 
 // every account signs up from its own address
 vi.stubEnv('TRUST_PROXY', '1');
@@ -44,7 +44,7 @@ it('[005-AC36] [004-AC24] the feed has the posts of everybody, my own first', as
 const follow = (follower: { id: string }, followed: { id: string }) =>
   prisma.follow.create({ data: { followerId: follower.id, followedId: followed.id } });
 
-it('[004-AC24] people I follow and myself first, then the rest, the newest first', async () => {
+it('[032-AC5] two of people I follow and mine, then one of a stranger, each from the newest', async () => {
   const [boris, vera] = [await newPerson(app), await newPerson(app)];
   await follow(anna, boris);
   // who follows me is not whom I follow
@@ -55,7 +55,7 @@ it('[004-AC24] people I follow and myself first, then the rest, the newest first
 
   const res = await anna.get('/api/feed');
 
-  expect(ids(res.body.posts)).toEqual(ids([ofBoris[0]!, own, ofBoris[1]!, ofVera[0]!, ofVera[1]!]));
+  expect(ids(res.body.posts)).toEqual(ids([ofBoris[0]!, own, ofVera[0]!, ofBoris[1]!, ofVera[1]!]));
 });
 
 it('[004-AC26] following and unfollowing change the order', async () => {
@@ -73,8 +73,8 @@ it('[004-AC26] following and unfollowing change the order', async () => {
   expect(await order()).toEqual([newer.id, older.id]);
 });
 
-// how many posts of people I follow stand before the rest: the border is inside a part, or exactly between two
-it.each([4, 10, 13, 20])('[004-AC25] parts neither repeat nor miss a post at the border of the groups, after %i', async (followed) => {
+// how many posts are of people I follow: none, few, so that they end in some part, or all
+it.each([0, 1, 4, 7, 10, 13, 20, 24])('[004-AC25] [032-AC5] [032-AC6] parts go on with the turns and neither repeat nor miss a post, with %i', async (followed) => {
   const [boris, vera] = [await newPerson(app), await newPerson(app)];
   await follow(anna, boris);
   const first = [];
@@ -87,7 +87,7 @@ it.each([4, 10, 13, 20])('[004-AC25] parts neither repeat nor miss a post at the
   while (parts.at(-1).next) parts.push((await partAfter(parts.at(-1).next)).body);
 
   expect(parts.map(({ posts }) => posts.length)).toEqual([10, 10, 4]);
-  expect(ids(parts.flatMap(({ posts }) => posts))).toEqual(ids([...first, ...rest]));
+  expect(ids(parts.flatMap(({ posts }) => posts))).toEqual(ids(mixed(first, rest)));
 });
 
 it('an empty feed is an empty list', async () => {
@@ -126,6 +126,23 @@ describe('[005-AC39] the next parts neither repeat nor miss a post', () => {
     expect(ids([...second.posts, ...third.posts])).toEqual(ids(saved.slice(10).filter((_post, i) => i !== 2)));
   });
 
+  it('[032-AC6] when they appear in both queues', async () => {
+    const boris = await newPerson(app);
+    const [mine, others]: { id: string }[][] = [[], []];
+    for (let i = 0; i < 12; i++) {
+      mine!.push(await savedPost(anna.id, { createdAt: minutesAgo(i + 1) }));
+      others!.push(await savedPost(boris.id, { createdAt: minutesAgo(i + 1) }));
+    }
+    const parts = [(await anna.get('/api/feed')).body];
+    while (parts.at(-1).next) {
+      await savedPost(anna.id);
+      await savedPost(boris.id);
+      parts.push((await partAfter(parts.at(-1).next)).body);
+    }
+
+    expect(ids(parts.flatMap(({ posts }) => posts))).toEqual(ids(mixed(mine!, others!)));
+  });
+
   it('exactly ten posts have no next part', async () => {
     for (let i = 0; i < 10; i++) await savedPost(anna.id);
 
@@ -148,12 +165,14 @@ const someId = '01a2a98e-2c9d-7562-b2d7-cd435acf9afc';
 it.each([
   '',
   'anything',
-  'mine_2026-12-24T10:00:00.000Z',
-  `mine_2026-99-99T10:00:00.000Z_${someId}`,
-  'rest_2026-12-24T10:00:00.000Z_%00',
-  // no group, and a made-up one
-  `2026-12-24T10:00:00.000Z_${someId}`,
-  `all_2026-12-24T10:00:00.000Z_${someId}`,
+  '0_2026-12-24T10:00:00.000Z',
+  `0_2026-99-99T10:00:00.000Z_${someId}__`,
+  '0___2026-12-24T10:00:00.000Z_%00',
+  // half a place, no turn, and made-up ones
+  `0__${someId}__`,
+  `2026-12-24T10:00:00.000Z_${someId}__`,
+  `3_2026-12-24T10:00:00.000Z_${someId}__`,
+  `_2026-12-24T10:00:00.000Z_${someId}__`,
 ])(
   'a wrong place in the feed, "%s", is refused',
   async (after) => {
