@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "015"
 spec: changes/015-instants-and-close-friends/spec.md
 created: 2026-12-26

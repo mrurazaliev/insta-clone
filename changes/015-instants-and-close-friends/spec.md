@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: M
 branch: work/2026-12-26-015-instants
 created: 2026-12-26
@@ -85,3 +85,4 @@ created: 2026-12-26
 ## Log
 
 - 2026-12-26 — created. Плагин `aw` не установлен, поэтому `aw:spec-reviewer` документ не проверял.
+- 2026-12-26 09:39 UTC — approved by Habiba on the decision card («Ҳа, тасдиқ мекунам»), with all 5 recommended answers.
