@@ -6,6 +6,7 @@ import { username } from '../validation/auth.schema.js';
 import { isId } from '../validation/parse.js';
 import type { NewStory, PlaceInTray } from '../validation/story.schema.js';
 import { avatarLink, deleteFile, fileLink } from './file.service.js';
+import { sendMentions } from './mentionMessage.service.js';
 
 const storiesPerHour = 20;
 const hour = 60 * 60_000;
@@ -62,12 +63,12 @@ export async function createStory(authorId: string, { requestId, file, cover, co
     const lately = await tx.story.count({ where: { authorId, createdAt: { gt: new Date(Date.now() - hour) } } });
     if (lately >= storiesPerHour) throw new ApiError('too_many_requests');
 
-    const { id } = await tx.story.create({
-      data: { authorId, requestId, color, mentions: { create: await findMentioned(tx, authorId, mentions) } },
-    });
+    const mentioned = await findMentioned(tx, authorId, mentions);
+    const { id } = await tx.story.create({ data: { authorId, requestId, color, mentions: { create: mentioned } } });
     // a video comes with its first frame, a photo without one
     await attachFile(tx, { id: file, ownerId: authorId, kind: cover ? 'video' : 'photo' }, { storyId: id });
     if (cover) await attachFile(tx, { id: cover, ownerId: authorId, kind: 'photo' }, { storyId: id, isCover: true });
+    await sendMentions(tx, authorId, id, mentioned.map(({ accountId }) => accountId));
 
     return { saved: await tx.story.findUniqueOrThrow({ where: { id }, select: storyFields(authorId) }), isNew: true };
   });
@@ -224,10 +225,38 @@ export async function readLinks(viewerId: string, id: string) {
       select: { files: { select: { fileKey: true, isCover: true } } },
     }));
   if (!story) throw new ApiError('not_found');
+  return toLinks(story.files);
+}
 
-  const file = story.files.find(({ isCover }) => !isCover)!;
-  const cover = story.files.find(({ isCover }) => isCover);
+async function toLinks(files: { fileKey: string; isCover: boolean }[]) {
+  const file = files.find(({ isCover }) => !isCover)!;
+  const cover = files.find(({ isCover }) => isCover);
   return { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null };
+}
+
+// From a chat its author and everybody mentioned open a Story as often as they like, the others while it is unseen (009-AC60, AC67).
+export const openFromChat = (viewerId: string, id: string): Prisma.StoryWhereInput => ({
+  AND: [available(), { id }, { OR: [{ authorId: viewerId }, { mentions: { some: { accountId: viewerId } } }, unseen(viewerId)] }],
+});
+
+// One Story together with its links: `readLinks` gives none for a seen one (D9).
+export async function readStoryForChat(viewerId: string, id: string) {
+  const [story, more] = await Promise.all([
+    prisma.story.findFirst({ where: openFromChat(viewerId, id), select: storyFields(viewerId) }),
+    prisma.story.findUnique({
+      where: { id },
+      select: { author: { select: { username: true, avatarKey: true } }, files: { select: { fileKey: true, isCover: true } } },
+    }),
+  ]);
+  if (!story || !more?.files.length) throw new ApiError('not_found');
+
+  return {
+    author: more.author.username,
+    authorAvatar: await avatarLink(more.author.avatarKey),
+    own: story.authorId === viewerId,
+    story: toStory(story, viewerId),
+    links: await toLinks(more.files),
+  };
 }
 
 // Everything is erased for good, for a Story that has ended too. Only a row without content stays: it counts for
