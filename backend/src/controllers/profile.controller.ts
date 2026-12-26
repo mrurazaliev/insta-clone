@@ -1,6 +1,6 @@
 import type { Request, RequestHandler, Response } from 'express';
-import { changeAvatar, findProfile, followAccount, listPeople, unfollowAccount, updateProfile } from '../services/profile.service.js';
-import { listSchema, profileSchema, usernameSchema } from '../validation/profile.schema.js';
+import { changeAvatar, findProfile, updateProfile } from '../services/profile.service.js';
+import { profileSchema, usernameSchema } from '../validation/profile.schema.js';
 import { parse } from '../validation/parse.js';
 import { readGrid } from '../services/post.service.js';
 import { readReposts } from '../services/repost.service.js';
@@ -15,37 +15,19 @@ export const getProfile: RequestHandler = async (req, res) => {
   res.json(await findProfile(usernameOf(req), req.account!.id));
 };
 
-// who changes a profile or follows comes from the session, never from the request (R-055)
+// who changes a profile comes from the session, never from the request (R-055)
 export const patchProfile: RequestHandler = async (req, res) => {
   res.json(await updateProfile(req.account!.id, parse(profileSchema, req.body)));
 };
 
-export const putFollow: RequestHandler = async (req, res) => {
-  res.json(await followAccount(usernameOf(req), req.account!.id));
-};
-
-export const deleteFollow: RequestHandler = async (req, res) => {
-  res.json(await unfollowAccount(usernameOf(req), req.account!.id));
-};
-
-const getList =
-  (side: 'followers' | 'following'): RequestHandler =>
-  async (req, res) => {
-    const { after } = parse(listSchema, req.query);
-    res.json(await listPeople(usernameOf(req), side, after));
-  };
-
-export const getFollowers = getList('followers');
-export const getFollowing = getList('following');
-
 export const getGrid: RequestHandler = async (req, res) => {
   const { after } = parse(placeSchema, req.query);
-  res.json(await readGrid(usernameOf(req), after));
+  res.json(await readGrid(req.account!.id, usernameOf(req), after));
 };
 
 export const getReposts: RequestHandler = async (req, res) => {
   const { after } = parse(placeSchema, req.query);
-  res.json(await readReposts(usernameOf(req), after));
+  res.json(await readReposts(req.account!.id, usernameOf(req), after));
 };
 
 export async function putAvatar(photo: Buffer, req: Request, res: Response) {

@@ -3,10 +3,10 @@ import { fileLink } from './file.service.js';
 
 const recommended = 5;
 
-// The most popular people the viewer does not follow yet; among equally popular ones the newer account is first.
+// The most popular people the viewer does not follow yet and has not asked; among equally popular ones the newer account is first.
 export async function recommendPeople(viewerId: string) {
   const found = await prisma.account.findMany({
-    where: { id: { not: viewerId }, followers: { none: { followerId: viewerId } } },
+    where: { id: { not: viewerId }, followers: { none: { followerId: viewerId } }, requestsReceived: { none: { followerId: viewerId } } },
     orderBy: [{ followers: { _count: 'desc' } }, { createdAt: 'desc' }, { id: 'desc' }],
     take: recommended,
     select: { username: true, name: true, avatarKey: true },

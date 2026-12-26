@@ -69,6 +69,18 @@ describe('a photo in a chat', () => {
     expect((await listChats(boris)).body.chats[0].last).toMatchObject({ kind: 'photo', text: null });
   });
 
+  it('[009-AC23] a photo and a text are one message, sent again with another text it stays the first', async () => {
+    const [photo, requestId] = [await uploaded(), randomUUID()];
+    const sendWith = (text: string) => anna.post(`/api/chats/with/${boris.username}/messages`, { requestId, photo, text });
+
+    expect((await sendWith('the sea')).body).toMatchObject({ kind: 'photo', text: 'the sea', photo: { width: 100 } });
+    const again = await sendWith('changed');
+
+    expect([again.status, again.body.text]).toEqual([200, 'the sea']);
+    expect((await chatOf(anna, boris))!.messages).toHaveLength(1);
+    expect((await listChats(boris)).body.chats[0].last).toMatchObject({ kind: 'photo', text: 'the sea' });
+  });
+
   it('a text has no photo', async () => {
     expect((await send(anna, boris.username)).body).not.toHaveProperty('photo');
   });
@@ -110,8 +122,11 @@ describe('a photo in a chat', () => {
     const { id } = await oldPhoto({ ready: false });
     for (const photo of [randomUUID(), id]) expect((await sendPhoto(photo)).body.code).toBe('files_missing');
     expect((await sendPhoto('nothing')).body.code).toBe('bad_request');
-    const both = await anna.post(`/api/chats/with/${boris.username}/messages`, { requestId: randomUUID(), text: 'a', photo: await uploaded() });
-    expect(both.body.code).toBe('bad_request');
+    const address = `/api/chats/with/${boris.username}/messages`;
+    for (const wrong of [{ text: '' }, { text: 'a'.repeat(2201) }, { post: randomUUID() }]) {
+      const refused = await anna.post(address, { requestId: randomUUID(), photo: await uploaded(), ...wrong });
+      expect(refused.body.code).toBe('bad_request');
+    }
     expect(await chatOf(anna, boris)).toBeNull();
   });
 });

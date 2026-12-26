@@ -148,6 +148,18 @@ describe('the list', () => {
   });
 });
 
+it('[017-AC11] what a private account has closed is not shown: neither the photo nor the answer there', async () => {
+  const post = await savedPost(vera.id);
+  const { id: followId } = await prisma.follow.create({ data: { followerId: anna.id, followedId: vera.id } });
+  const mine = await saveComment(anna, post.id);
+  await saveComment(boris, post.id, 'a secret', mine.id);
+  await prisma.account.update({ where: { id: vera.id }, data: { isPrivate: true } });
+  expect((await ask(anna)).notifications).toMatchObject([{ kind: 'answer', text: 'a secret', postId: post.id, available: true }]);
+
+  await prisma.follow.delete({ where: { id: followId } });
+  expect((await ask(anna)).notifications).toMatchObject([{ kind: 'answer', text: null, postId: null, photo: null, available: false }]);
+});
+
 it('[017-AC12] a guest is refused, a bad place too, and no answer has the id of an account', async () => {
   const guest = [await request(app).get('/api/notifications'), await request(app).put('/api/notifications/seen').send({ to: new Date() })];
   expect(guest.map(({ status, body }) => [status, body.code])).toEqual(Array(2).fill([401, 'login_required']));

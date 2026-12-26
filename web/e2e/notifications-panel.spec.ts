@@ -1,6 +1,7 @@
 import { lowContrast } from './contrast';
 import { expect, prefer, test, type Page } from './fixtures';
 import { bell, inPanel as rows, panel, put } from './notifications';
+import { another, follow, makePrivate } from './private';
 import { publish } from './posts';
 import { addComment, otherPerson } from './reactions';
 import { publishStory } from './stories';
@@ -107,6 +108,29 @@ test('[017-AC7] [017-AC8] in the panel new rows come by themselves and are seen'
   await expect(rows(page)).toHaveCount(1, { timeout: 5000 });
   await page.keyboard.press('Escape');
   await expect(bell(page)).toHaveAccessibleName('Notifications', { timeout: 5000 });
+});
+
+test('[017-AC14] requests to follow stand at the top of the panel, the notifications under them', async ({ page, account, browser, playwright }) => {
+  const anna = await otherPerson(playwright);
+  await put(anna.request, `profiles/${account!.username}/follow`);
+  await makePrivate(page);
+  const boris = await another(browser);
+  await follow(boris.page, account!.username);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/explore');
+  await bell(page).click();
+
+  await expect(panel(page).getByRole('heading', { name: 'Follow requests 1' })).toBeVisible();
+  await expect(rows(page)).toHaveCount(2);
+  await expect(rows(page).first()).toContainText(boris.username);
+  await expect(rows(page).last()).toContainText(`${anna.username} follows you now`);
+  expect(await panel(page).evaluate((one) => [...one.querySelectorAll('*')].every((child) => child.getBoundingClientRect().right <= 360))).toBe(true);
+
+  // the approved one is a notification then
+  await rows(page).first().getByRole('button', { name: 'Approve' }).click();
+  await expect(panel(page).getByRole('heading', { name: /^Follow requests/ })).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(2, { timeout: 5000 });
+  await expect(rows(page).first()).toContainText(`${boris.username} follows you now`);
 });
 
 test('[017-AC13] the panel is readable in both themes', async ({ page, playwright }) => {

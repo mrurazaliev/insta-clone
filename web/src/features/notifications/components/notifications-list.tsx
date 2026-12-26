@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { FollowRequests } from '@/features/profile/components/follow-requests';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
@@ -12,10 +13,18 @@ import { Spinner } from '@/shared/ui/spinner';
 import { useGetNotificationsInfiniteQuery, useMarkSeenMutation, useNewNotifications, type Notification } from '../api';
 import { NotificationRow } from './notification-row';
 
-// Everything others have done, the newest first. While it is on the screen, new ones come by themselves.
+// Who asks to follow me, and below everything others have done, the newest first. While it is on the screen, new ones come by themselves.
 export function NotificationsList() {
   const account = useGetAccountQuery();
-  return <LoadState request={account}>{({ username }) => <List me={username} />}</LoadState>;
+  return (
+    <LoadState request={account}>
+      {({ username }) => (
+        <FollowRequests>
+          <List me={username} />
+        </FollowRequests>
+      )}
+    </LoadState>
+  );
 }
 
 function List({ me }: { me: string }) {

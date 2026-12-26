@@ -7,7 +7,7 @@ import { ProfileTabs, type ProfileTab } from '@/features/reposts/components/prof
 import { RepostGrid } from '@/features/reposts/components/repost-grid';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { Button, buttonVariants } from '@/shared/ui/button';
-import type { Profile } from '../api';
+import { isClosed, type Profile } from '../api';
 import { FollowButton } from './follow-button';
 import { PostGrid } from './post-grid';
 import { ProfileForm } from './profile-form';
@@ -44,8 +44,25 @@ export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTa
           {t('instant.close')}
         </Link>
       )}
-      <ProfileTabs username={profile.username} open={tab} />
-      {tab === 'reposts' ? <RepostGrid username={profile.username} /> : <PostGrid profile={profile} />}
+      {isClosed(profile) ? (
+        <ClosedProfile />
+      ) : (
+        <>
+          <ProfileTabs username={profile.username} open={tab} />
+          {tab === 'reposts' ? <RepostGrid username={profile.username} /> : <PostGrid profile={profile} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+function ClosedProfile() {
+  const t = useT();
+
+  return (
+    <div className="flex flex-col items-center gap-1 border-t px-4 py-16 text-center">
+      <h2 className="font-semibold">{t('profile.private')}</h2>
+      <p className="text-muted-foreground">{t('profile.privateHint')}</p>
     </div>
   );
 }

@@ -100,12 +100,13 @@ export async function readNotifications(accountId: string, after: Place) {
   return { notifications: await toRows(shown, accountId), next, seenTo: seen?.seenTo ?? null };
 }
 
-// Who did it and the small photo of what it is about. What cannot be opened any more has neither a photo nor an id (R-091).
+// Who did it and the small photo of what it is about. What this person cannot open, or no longer, has
+// neither a photo nor an id (R-091), and a comment there is not shown either (008-AC14).
 async function toRows(events: Event[], accountId: string) {
   const idsOf = (name: 'postId' | 'storyId') => [...new Set(events.flatMap((event) => event[name] ?? []))];
   const [people, posts, stories] = await Promise.all([
     prisma.account.findMany({ where: { id: { in: events.map(({ actorId }) => actorId) } }, select: { id: true, username: true, avatarKey: true } }),
-    prisma.post.findMany({ where: { AND: [available, { id: { in: idsOf('postId') } }] }, select: gridFields }),
+    prisma.post.findMany({ where: { AND: [available(accountId), { id: { in: idsOf('postId') } }] }, select: gridFields }),
     Promise.all(idsOf('storyId').map(async (id) => [id, await storyPhoto(accountId, id)] as const)),
   ]);
 
@@ -117,7 +118,7 @@ async function toRows(events: Event[], accountId: string) {
       const { username, avatarKey } = persons.get(actorId)!;
       const photo = photos.get(postId ?? storyId ?? '') ?? null;
       const isAvailable = kind === 'follow' || photo !== null;
-      return { key, kind, username, avatar: await avatarLink(avatarKey), createdAt, text, postId: isAvailable ? postId : null, photo, available: isAvailable };
+      return { key, kind, username, avatar: await avatarLink(avatarKey), createdAt, text: isAvailable ? text : null, postId: isAvailable ? postId : null, photo, available: isAvailable };
     }),
   );
 }

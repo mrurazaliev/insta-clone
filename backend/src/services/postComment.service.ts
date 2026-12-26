@@ -36,8 +36,8 @@ const toComment = async ({ authorId, author, _count, likes, ...comment }: SavedC
 });
 
 // A comment of this post. Why there is none is not said.
-export async function findComment(postId: string, id: string) {
-  await findPost(postId);
+export async function findComment(viewerId: string, postId: string, id: string) {
+  await findPost(viewerId, postId);
   const comment = isId(id) && (await prisma.postComment.findFirst({ where: { id, postId }, select: { id: true, parentId: true } }));
   if (!comment) throw new ApiError('comment_not_found');
   return comment;
@@ -45,7 +45,7 @@ export async function findComment(postId: string, id: string) {
 
 // Comments from the newest to the oldest, without their answers, and how many there are in all, with the answers.
 export async function readComments(viewerId: string, postId: string, after: Place) {
-  const post = await findPost(postId);
+  const post = await findPost(viewerId, postId);
 
   const [count, found] = await Promise.all([
     prisma.postComment.count({ where: { postId } }),
@@ -63,8 +63,8 @@ export async function readComments(viewerId: string, postId: string, after: Plac
 
 // The answers to a comment from the oldest to the newest.
 export async function readAnswers(viewerId: string, postId: string, id: string, after: Place) {
-  const post = await findPost(postId);
-  const { id: parentId } = await findComment(postId, id);
+  const post = await findPost(viewerId, postId);
+  const { id: parentId } = await findComment(viewerId, postId, id);
 
   const found = await prisma.postComment.findMany({
     where: { AND: [{ parentId }, newerThan(after)] },
@@ -80,8 +80,8 @@ export async function readAnswers(viewerId: string, postId: string, id: string, 
 // The same `requestId` again gives the comment that is already there: the site repeats a request
 // when the answer was lost (ADR-0013).
 export async function createComment(authorId: string, postId: string, { requestId, text, answerTo }: NewPostComment) {
-  const post = await findPost(postId);
-  const answered = answerTo === undefined ? null : await findComment(postId, answerTo);
+  const post = await findPost(authorId, postId);
+  const answered = answerTo === undefined ? null : await findComment(authorId, postId, answerTo);
   // one level: an answer to an answer stands under the same comment
   const parentId = answered && (answered.parentId ?? answered.id);
 
@@ -107,7 +107,7 @@ export async function createComment(authorId: string, postId: string, { requestI
 }
 
 export async function deleteComment(personId: string, postId: string, id: string) {
-  const post = await findPost(postId);
+  const post = await findPost(personId, postId);
   const comment = isId(id) && (await prisma.postComment.findFirst({ where: { id, postId }, select: { authorId: true } }));
   // it was deleted in another tab, which is what the person wants
   if (!comment) return;

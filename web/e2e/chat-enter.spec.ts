@@ -53,7 +53,7 @@ test('[009-AC6] [009-AC16] [025-AC11] [025-AC12] Enter sends nothing when there 
   expect(await textsOf(boris.request, account!.username)).toEqual(['にほん']);
 });
 
-test('[009-AC23] Enter sends a chosen photo, then the text', async ({ page, browser }) => {
+test('[009-AC23] Enter sends a chosen photo with the text', async ({ page, browser }) => {
   const boris = await newPerson(browser);
   await open(page, boris.username);
   await field(page).fill('from the sea');
@@ -63,9 +63,9 @@ test('[009-AC23] Enter sends a chosen photo, then the text', async ({ page, brow
 
   await page.keyboard.press('Enter');
   await expect(messages(page).getByRole('img')).toHaveCount(1);
-  await expect(field(page)).toHaveValue('from the sea');
-  await page.keyboard.press('Enter');
-  await expect(messages(page)).toHaveCount(2);
+  await expect(messages(page)).toHaveCount(1);
+  await expect(messages(page)).toContainText('from the sea');
+  await expect(field(page)).toHaveValue('');
 });
 
 test('[009-AC73] [025-AC10] in the small window Enter sends too', async ({ page, account, browser }) => {

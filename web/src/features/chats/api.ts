@@ -53,7 +53,7 @@ export type Chat = Peer & { version: number; seenTo: number; messages: Message[]
 export type Changes = { version: number; seenTo: number; messages: Message[]; gone: string[]; more: boolean };
 
 // `photo` is the id of a sent file; the same `requestId` never makes a second message
-type NewMessage = { requestId: string; text: string } | { requestId: string; photo: string } | { requestId: string; post: string };
+type NewMessage = { requestId: string } & ({ text: string } | { photo: string; text?: string } | { post: string; text?: string });
 
 const chatWith = (username: string) => `chats/with/${username}`;
 
