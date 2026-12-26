@@ -88,7 +88,7 @@ const secrets = () => [
   story.file.fileKey,
 ];
 
-describe.each(strangers)('[008-AC13] [008-AC14] [008-AC15] [008-AC16] whoever %s', (_, become) => {
+describe.each(strangers)('[032-AC21] [008-AC13] [008-AC14] [008-AC15] [008-AC16] whoever %s', (_, become) => {
   let stranger: Person;
 
   beforeEach(async () => {
