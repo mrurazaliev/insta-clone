@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: L
 branch: work/2026-12-27-037-notes
 created: 2026-12-27

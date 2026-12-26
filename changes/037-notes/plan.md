@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "037"
 spec: changes/037-notes/spec.md
 created: 2026-12-27

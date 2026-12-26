@@ -399,7 +399,6 @@ export const ru: Record<TextKey, string> = {
   'instant.hint': 'Каждый откроет снимок один раз. Через 24 часа он исчезнет.',
   'instant.nobody': 'В этой группе пока никого нет',
   'instant.sent': 'Снимок отправлен',
-  'instant.list': 'Новые снимки',
   'instant.waiting': 'Новые снимки от {username}: {n}',
   'instant.photo': 'Снимок от {username}',
   'instant.next': 'Следующий снимок',

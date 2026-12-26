@@ -397,7 +397,6 @@ export const en = {
   'instant.hint': 'Each person can open it once. After 24 hours it disappears.',
   'instant.nobody': 'There is nobody in this group yet',
   'instant.sent': 'Instant sent',
-  'instant.list': 'New Instants',
   'instant.waiting': 'New Instants from {username}: {n}',
   'instant.photo': 'Instant from {username}',
   'instant.next': 'Next Instant',

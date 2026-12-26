@@ -44,7 +44,8 @@ export function ChatsScreen({ children }: { children: React.ReactNode }) {
     <div className="lg:flex lg:h-dvh">
       <div
         className={cn(
-          'mx-auto max-w-xl lg:mx-0 lg:flex lg:w-90 lg:shrink-0 lg:flex-col lg:border-r',
+          // as high as the screen between the bars, so the corner of the column is at its bottom
+          'mx-auto flex min-h-[calc(100dvh-7rem)] max-w-xl flex-col md:min-h-dvh lg:mx-0 lg:flex lg:min-h-0 lg:w-90 lg:shrink-0 lg:border-r',
           opened && 'hidden',
         )}
       >
