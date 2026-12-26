@@ -23,7 +23,7 @@ test('[009-AC72] the button with the number in every section opens a window, the
   const boris = await newPerson(browser);
   await sendText(boris.request, account!.username, 'Hello');
 
-  for (const path of ['/', '/search', '/explore', '/reels', '/notifications', '/profile']) {
+  for (const path of ['/', '/search', '/reels', '/notifications', '/profile']) {
     await page.goto(path);
     await expect(opener(page)).toContainText('1');
     await opener(page).click();
@@ -37,19 +37,19 @@ test('[009-AC72] the button with the number in every section opens a window, the
   await opener(page).click();
   const { x, y, width, height } = (await chats(page).boundingBox())!;
   expect([x + width, y + height].map(Math.round)).toEqual([wide.width - 24, wide.height - 24]);
-  await menu(page, 'Explore');
-  await expect(page).toHaveURL('/explore');
+  await menu(page, 'Search');
+  await expect(page).toHaveURL('/search');
   await expect(rows(page)).toHaveCount(1);
 });
 
 test('[009-AC73] a chat inside the window: read, written, back to the list, then the full page', async ({ page, account, browser }) => {
   const boris = await newPerson(browser);
   const { number } = await sendText(boris.request, account!.username, 'Hello');
-  await page.goto('/explore');
+  await page.goto('/search');
   await opener(page).click();
   await rows(page).getByRole('button').click();
 
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
   await expect(chats(page).getByRole('log').getByText('Hello')).toBeVisible();
   await expect.poll(() => seenTo(boris, account!.username)).toBe(number);
   await field(page).fill('An answer');
@@ -67,13 +67,13 @@ test('[009-AC73] a chat inside the window: read, written, back to the list, then
   await expect(page).toHaveURL(`/messages/${boris.username}`);
   await expect(page.getByRole('main').getByText('An answer')).toBeVisible();
   // it was moved to the page, so it is not open any more
-  await menu(page, 'Explore');
+  await menu(page, 'Search');
   await expect(opener(page)).toBeVisible();
 });
 
 test('[009-AC73] «New message» inside the window, and the same on the full page', async ({ page, browser }) => {
   const boris = await newPerson(browser);
-  await page.goto('/explore');
+  await page.goto('/search');
   await opener(page).click();
   await button(page, 'New message').click();
   await button(page, 'Back').click();
@@ -82,14 +82,14 @@ test('[009-AC73] «New message» inside the window, and the same on the full pag
   await rows(page).getByRole('button').click();
   await button(page, 'Chat').click();
   await expect(chats(page).getByText('No messages yet. Write the first one.')).toBeVisible();
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
 
   await button(page, 'Back').click();
   await button(page, 'Open full page').click();
   await expect(page).toHaveURL('/messages');
   await expect(page.getByRole('main').getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
 
-  await menu(page, 'Explore');
+  await menu(page, 'Search');
   await opener(page).click();
   await button(page, 'New message').click();
   await button(page, 'Open full page').click();
@@ -104,14 +104,14 @@ test('[009-AC73] «New message» inside the window, and the same on the full pag
 });
 
 test('[009-AC74] no chats: a text in the window', async ({ page }) => {
-  await page.goto('/explore');
+  await page.goto('/search');
   await opener(page).click();
   await expect(chats(page).getByText('Chats will appear here when you send or receive a message')).toBeVisible();
 });
 
 test('[009-AC75] neither the window nor its button on a narrow screen and in «Messages»', async ({ page, browser }) => {
   const { username } = await newPerson(browser);
-  await page.goto('/explore');
+  await page.goto('/search');
   await opener(page).click();
   await expect(chats(page)).toBeVisible();
   await page.setViewportSize({ ...wide, width: 1279 });
@@ -126,13 +126,13 @@ test('[009-AC75] neither the window nor its button on a narrow screen and in «M
     await expect(chats(page)).toHaveCount(0);
   }
   await page.setViewportSize({ ...wide, width: 1279 });
-  await page.goto('/explore');
+  await page.goto('/search');
   await expect(opener(page)).toHaveCount(0);
 });
 
 test('[009-AC21] an unsent text in the window: asked before it is lost, kept when the page changes', async ({ page, browser }) => {
   const { username } = await newPerson(browser);
-  await page.goto('/explore');
+  await page.goto('/search');
   const openChat = async () => {
     await button(page, 'New message').click();
     await chats(page).getByRole('textbox', { name: 'To:' }).fill(username);
@@ -151,7 +151,7 @@ test('[009-AC21] an unsent text in the window: asked before it is lost, kept whe
   await expect(field(page)).toHaveValue('not sent');
   await page.goBack();
   await page.goBack();
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
   await expect(field(page)).toHaveValue('not sent');
   expect(await page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })))).toBe(true);
 
@@ -163,7 +163,7 @@ test('[009-AC21] an unsent text in the window: asked before it is lost, kept whe
   await button(page, 'Back').click();
   await answer(page, 'Discard');
   await expect(button(page, 'New message')).toBeVisible();
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
 
   await openChat();
   await expect(field(page)).toHaveValue('');
@@ -174,7 +174,7 @@ test('[009-AC21] an unsent text in the window: asked before it is lost, kept whe
 test('[009-AC40] a chat in a window that is not shown is not read', async ({ page, account, browser }) => {
   const boris = await newPerson(browser);
   const { number } = await sendText(boris.request, account!.username, 'Hello');
-  await page.goto('/explore');
+  await page.goto('/search');
   await opener(page).click();
   await rows(page).getByRole('button').click();
   await expect.poll(() => seenTo(boris, account!.username)).toBe(number);

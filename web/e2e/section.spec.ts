@@ -5,8 +5,8 @@ import { openAsking } from './sleeping-server';
 
 // spec 001, "Sections and texts"; Home shows posts since 005 (feed.spec.ts), and Reels opens a window since 012
 const empty = [
-  { path: '/search', en: ['People you find will appear here. Meanwhile, take a look at new posts.', 'Open Explore'], ru: ['Здесь появятся люди, которых вы найдёте. Пока посмотрите новые публикации.', 'Открыть Интересное'], to: '/explore' },
-  { path: '/explore', en: ['New posts from public accounts will appear here. Meanwhile, watch short videos.', 'Open Reels'], ru: ['Здесь появятся новые посты открытых аккаунтов. Пока посмотрите короткие видео.', 'Открыть Reels'], to: '/reels' },
+  // since 032 Explore stands under the empty field
+  { path: '/search', en: ['New posts from public accounts will appear here. Meanwhile, watch short videos.', 'Open Reels'], ru: ['Здесь появятся новые посты открытых аккаунтов. Пока посмотрите короткие видео.', 'Открыть Reels'], to: '/reels' },
   { path: '/reels', en: ['Short videos will appear here. Meanwhile, take a look at new posts.', 'Create reel'], ru: ['Здесь появятся короткие видео. Пока посмотрите новые посты.', 'Создать Reels'], to: null },
   { path: '/messages', en: ['Your chats will appear here. Find someone to message.', 'Find people'], ru: ['Здесь появятся ваши переписки. Найдите человека, чтобы написать ему.', 'Найти людей'], to: '/search' },
   { path: '/notifications', en: ['Likes, comments and new followers will appear here. Meanwhile, find people to follow.', 'Find people'], ru: ['Здесь появятся лайки, комментарии и новые подписчики. Пока найдите людей, на которых хотите подписаться.', 'Найти людей'], to: '/search' },
@@ -29,19 +29,19 @@ test('[001-AC17] while the answer is awaited, a placeholder is shown, not the em
     await route.fulfill(ok);
   });
 
-  await page.goto(empty[0].path);
+  await page.goto(empty[3].path);
 
   await expect(spinner(page)).toBeVisible();
   // a turning circle of short strokes, which stands still for those who asked for less motion
   await expect(spinner(page).locator('line')).toHaveCount(12);
-  const motion = () => spinner(page).locator('svg').evaluate((circle) => getComputedStyle(circle).animationName);
-  expect(await motion()).toBe('spin');
+  const circle = spinner(page).locator('svg');
+  await expect(circle).toHaveCSS('animation-name', 'spin');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await motion()).toBe('none');
-  await expect(content(page).getByText(empty[0].en[0])).toBeHidden();
+  await expect(circle).toHaveCSS('animation-name', 'none');
+  await expect(content(page).getByText(empty[3].en[0])).toBeHidden();
 
   answer();
-  await expect(content(page).getByText(empty[0].en[0])).toBeVisible();
+  await expect(content(page).getByText(empty[3].en[0])).toBeVisible();
   await expect(spinner(page)).toBeHidden();
 });
 
@@ -94,21 +94,21 @@ for (const [name, fail] of [
 
     await expect(content(page).getByText(loadError)).toBeVisible();
     await expect(content(page).getByRole('button', { name: 'Try again' })).toBeVisible();
-    await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
-    await expect(page).toHaveURL('/explore');
+    await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
+    await expect(page).toHaveURL('/search');
   });
 }
 
 test('[001-AC21] «Try again» loads the section without reloading the page', async ({ page }) => {
   let response: typeof ok | typeof unavailable = unavailable;
   await page.route(account, (route) => route.fulfill(response));
-  await page.goto(empty[4].path);
+  await page.goto('/notifications');
   await expect(content(page).getByText(loadError)).toBeVisible();
   await page.evaluate(() => Object.assign(window, { notReloaded: true }));
 
   response = ok;
   await content(page).getByRole('button', { name: 'Try again' }).click();
 
-  await expect(content(page).getByText(empty[4].en[0])).toBeVisible();
+  await expect(content(page).getByText(empty[3].en[0])).toBeVisible();
   expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
 });

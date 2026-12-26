@@ -18,7 +18,11 @@ export function Feed() {
   const t = useT();
   const feed = useGetFeedInfiniteQuery();
   const { data, isError, isFetching, hasNextPage, fetchNextPage } = feed;
-  const posts = useMemo(() => data?.pages.flatMap((part) => part.posts) ?? [], [data]);
+  // a post can come again after its author was followed or unfollowed between two parts
+  const posts = useMemo(() => {
+    const all = data?.pages.flatMap((part) => part.posts) ?? [];
+    return all.filter(({ id }, index) => all.findIndex((post) => post.id === id) === index);
+  }, [data]);
   const { list, furthest } = useFurthestSeen<HTMLDivElement>(posts);
 
   const wantsMore = hasNextPage && furthest >= posts.length - 3 && !isFetching && !isError;
@@ -36,7 +40,7 @@ export function Feed() {
             <CreateButton />
           </Message>
         ) : (
-          <div className="mx-auto max-w-[470px] md:py-6">
+          <div className="mx-auto max-w-feed md:py-6">
             <div ref={list} className="flex flex-col divide-y">
               {posts.map((post, index) => (
                 <PostCard key={post.id} post={post} near={index <= furthest ? 'seen' : index === furthest + 1 ? 'next' : 'far'} folded />

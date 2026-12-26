@@ -5,7 +5,7 @@ import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadState } from '@/shared/ui/load-state';
-import type { Peer } from '../api';
+import type { Chat as ChatData } from '../api';
 import { dropMessage } from '../merge-changes';
 import { MessageForm, type LeaveHandle } from './message-form';
 import { Messages } from './messages';
@@ -16,7 +16,7 @@ type Props = {
   // with it the chat stands in a window: only what closes the window asks about an unsent text
   leaveRef?: React.Ref<LeaveHandle>;
   // above the messages
-  header?: (person: Peer) => React.ReactNode;
+  header?: (chat: ChatData) => React.ReactNode;
 };
 
 // A chat with one person. It fills the column it stands in.

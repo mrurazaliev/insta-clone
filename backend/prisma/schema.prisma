@@ -56,11 +56,13 @@ model Account {
   messages      Message[]
   reactions     Reaction[]
   chatPhotos    ChatPhoto[]
+  chatVoices    ChatVoice[]
   postLikes     PostLike[]
   postComments  PostComment[]
   reelFiles     ReelFile[]
   commentLikes  PostCommentLike[]
   reposts       Repost[]
+  savedPosts    SavedPost[]
   instants      Instant[]
   instantsForMe InstantRecipient[]
   seenNews      NotificationSeen?
@@ -121,6 +123,10 @@ model Post {
   comments  PostComment[]
   messages  Message[]
   reposts   Repost[]
+  saves     SavedPost[]
+
+  editedAt  DateTime? // the caption or the mark was changed (018)
+  isAi      Boolean       @default(false) // the author says that AI has made it
 
   // a Reel is a post with a video (012)
   kind      PostKind   @default(photo)
@@ -143,10 +149,21 @@ model Photo {
   postId    String?
   post      Post?    @relation(fields: [postId], references: [id])
   position  Int?
+  alt       String   @default("") // what the author wrote for those who cannot see it
+  video     PostVideo? // then the photo is its cover (029)
 
   @@unique([postId, position])
   @@index([ownerId, createdAt])
   @@index([createdAt])
+}
+
+model PostVideo {
+  photoId   String   @id
+  photo     Photo    @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  fileKey   String
+  hasSound  Boolean
+  ready     Boolean  @default(false) // the file is saved
+  createdAt DateTime @default(now())
 }
 
 model Story {
@@ -269,6 +286,9 @@ enum MessageKind {
   post
   story
   mention
+  voice
+  missed_call
+  missed_video_call
 }
 
 // Two people have one chat, whoever wrote first.
@@ -319,6 +339,7 @@ model Message {
   deletedAt DateTime? // emptied; the row stays, so that the other tab learns about it
   reactions Reaction[]
   photo     ChatPhoto?
+  voice     ChatVoice?
 
   @@unique([authorId, requestId])
   @@unique([chatId, number])
@@ -342,6 +363,22 @@ model ChatPhoto {
   fileKey   String
   width     Int
   height    Int
+  ready     Boolean  @default(false) // the file is saved
+  createdAt DateTime @default(now())
+  messageId String?  @unique
+  message   Message? @relation(fields: [messageId], references: [id])
+
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
+}
+
+model ChatVoice {
+  id        String   @id @default(uuid(7))
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id])
+  fileKey   String
+  seconds   Int
+  bars      Int[] // how loud its parts are, from 0 to 100
   ready     Boolean  @default(false) // the file is saved
   createdAt DateTime @default(now())
   messageId String?  @unique
@@ -377,6 +414,18 @@ model ReelFile {
 
 // One person reposts a publication once, as with likes (014).
 model Repost {
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([postId, accountId])
+  @@index([accountId, createdAt])
+}
+
+// One person saves a publication for oneself; the author is not told (032).
+model SavedPost {
   postId    String
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   accountId String

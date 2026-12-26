@@ -23,7 +23,7 @@ export function PostPhoto({ post, index, load }: { post: Post; index: number; lo
   const renew = async () => {
     setState({ step: 'renewing' });
     const { data } = await dispatch(postsApi.endpoints.getNewLinks.initiate(post.id, { forceRefetch: true, subscribe: false }));
-    const link = data?.[index];
+    const link = data?.photos[index];
     setState(link ? { step: 'loading', link, isNew: true } : { step: 'failed' });
   };
 
@@ -39,7 +39,7 @@ export function PostPhoto({ post, index, load }: { post: Post; index: number; lo
         // eslint-disable-next-line @next/next/no-img-element -- a private link that changes: Next.js cannot prepare it
         <img
           src={state.link}
-          alt={t('post.photo', { n: index + 1, total: post.photos.length, username: post.author })}
+          alt={post.alts[index] || t('post.photo', { n: index + 1, total: post.photos.length, username: post.author })}
           draggable={false}
           onLoad={() => setState({ ...state, step: 'shown' })}
           onError={() => (state.isNew ? setState({ step: 'failed' }) : void renew())}

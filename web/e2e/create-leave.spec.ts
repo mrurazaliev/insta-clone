@@ -9,7 +9,7 @@ const question = (page: Page) => page.getByRole('alertdialog', { name: "Discard 
 const answer = (page: Page, name: 'Discard' | 'Cancel') => question(page).getByRole('button', { name, exact: true }).click();
 // the page that was open before, to see where «Back» leads
 const openAfterExplore = async (page: Page) => {
-  await page.goto('/explore');
+  await page.goto('/search');
   await openWindow(page);
 };
 
@@ -42,11 +42,11 @@ for (const [name, leave] of ways) {
 
     // the next window is empty, and «Back» leads where it did before
     await createButton(page).click();
-    await expect(createWindow(page).getByText('Drag photos here')).toBeVisible();
+    await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(createWindow(page)).toHaveCount(0);
     await page.goBack();
-    await expect(page).toHaveURL('/explore');
+    await expect(page).toHaveURL('/search');
   });
 
   test(`[005-AC25] ${name} closes an empty window at once`, async ({ page }) => {
@@ -60,7 +60,7 @@ for (const [name, leave] of ways) {
     await expect(page).toHaveURL('/reels');
     await expect(createButton(page)).toBeFocused();
     await page.goBack();
-    await expect(page).toHaveURL('/explore');
+    await expect(page).toHaveURL('/search');
   });
 }
 
@@ -69,7 +69,7 @@ test('[005-AC25] a caption alone is asked about too', async ({ page }) => {
   await caption(page).fill('a quiet evening');
   await inWindow(page, 'Back').click();
   await inWindow(page, 'Remove photo').click();
-  await expect(createWindow(page).getByText('Drag photos here')).toBeVisible();
+  await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
 
   await page.keyboard.press('Escape');
 
@@ -133,7 +133,7 @@ test('[005-AC84] «Back» while the post is being sent changes nothing', async (
   await onlyPostsOf(page, account!.username);
   const held: Route[] = [];
   await page.route('**/api/photos*', (route) => void held.push(route));
-  await page.goto('/explore');
+  await page.goto('/search');
   await openCaption(page, [photo]);
   await inWindow(page, 'Share').click();
   await expect.poll(() => held.length).toBe(1);
@@ -154,7 +154,7 @@ test('[005-AC84] «Back» while the post is being sent changes nothing', async (
   await page.goBack();
   await expect(page).toHaveURL('/reels');
   await page.goBack();
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
 });
 
 test('[005-AC70] the question is answered from the keyboard, the focus goes back', async ({ page }) => {

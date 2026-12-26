@@ -2,6 +2,7 @@ import { lowContrast } from './contrast';
 import { expect, prefer, test, webUrl, type Page } from './fixtures';
 import { onlyPostsOf, publish } from './posts';
 import { addComment, comments, field, otherPerson } from './reactions';
+import { menuItem } from './own-post';
 
 const postWindow = (page: Page) => page.getByRole('dialog', { name: /^(Post|Публикация)$/ });
 const gridPhoto = (page: Page, id: string) => page.locator(`main a[href="/p/${id}"]`);
@@ -26,7 +27,7 @@ test('[023-AC1] from the feed, Explore and a profile a post opens above the page
   const foreign = await publish(other.request);
   await onlyPostsOf(page, account!.username);
 
-  for (const [path, id] of [['/', own.id], ['/explore', foreign.id], [`/${account!.username}`, own.id]] as const) {
+  for (const [path, id] of [['/', own.id], ['/search', foreign.id], [`/${account!.username}`, own.id]] as const) {
     await page.goto(path);
     await gridPhoto(page, id).first().click();
     await expect(postWindow(page)).toBeVisible();
@@ -88,7 +89,7 @@ test('[023-AC5] a post deleted in the window is gone from the page below', async
   const { id } = await openFromProfile(page, account!.username, 2);
 
   await page.getByRole('button', { name: 'Post options' }).click();
-  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await menuItem(page, 'Delete').click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
   await expect(postWindow(page)).toHaveCount(0);

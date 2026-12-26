@@ -38,10 +38,15 @@ describe('[005-AC67] a post has only what the page shows', () => {
       comments: 0,
       reposts: 0,
       reposted: false,
+      saved: false,
+      isEdited: false,
+      isAi: false,
+      alts: ['', ''],
       shape: 'portrait',
       caption: 'Hello',
       createdAt: createdAt.toISOString(),
       photos: [expect.stringContaining(photos[0]!.fileKey), expect.stringContaining(second!.fileKey)],
+      videos: [null, null],
       video: null,
     });
   });

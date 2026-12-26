@@ -1,6 +1,19 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* the menu of a wide screen shows its names: under the mouse, with the keyboard in it, or while its list «More» is open */
+@custom-variant menu-open {
+  .menu:has(:focus-visible) &,
+  .menu:has([data-state='open']) & {
+    @slot;
+  }
+  @media (hover: hover) {
+    .menu:hover & {
+      @slot;
+    }
+  }
+}
+
 /* `dark:` follows the chosen theme and, for "Device", the device */
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
@@ -46,6 +59,11 @@
   --muted-foreground: #a8a8a8;
   --link: #8b97fb;
   --danger: #ff6b7a;
+}
+
+/* the column of Home: the row of Stories and the feed */
+@theme {
+  --container-feed: 520px;
 }
 
 @theme inline {

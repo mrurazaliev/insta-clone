@@ -69,12 +69,12 @@ test('[012-AC28] everything of a Reel is reached and pressed with the keyboard',
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
 
   const order = [await focused()];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 9; i++) {
     await page.keyboard.press('Tab');
     order.push(await focused());
   }
   // nothing of the Reel below, which is not on the screen
-  expect(order).toEqual(['Pause', expect.stringContaining('anna'), 'Like', 'Comments: 0', 'Repost', 'Send in a chat', 'Unmute', 'Next reel']);
+  expect(order).toEqual(['Pause', expect.stringContaining('anna'), 'Post options', 'Like', 'Comments: 0', 'Repost', 'Send in a chat', 'Save', 'Unmute', 'Next reel']);
 
   await page.keyboard.press('Enter');
   await expect(shownReel(page).getByText('reel 2')).toBeInViewport({ ratio: 1 });
@@ -91,7 +91,7 @@ test('[012-AC28] a Reel in the feed fits and is readable in both themes', async 
       await page.setViewportSize({ width, height: 800 });
       const { x, width: wide } = (await page.locator('video').boundingBox())!;
       expect(x).toBeGreaterThanOrEqual(0);
-      expect(wide).toBe(Math.min(width, 470));
+      expect(wide).toBe(Math.min(width, 520));
       expect(await lowContrast(page), `${theme} ${width}px`).toEqual([]);
     }
   }

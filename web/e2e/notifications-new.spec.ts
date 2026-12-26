@@ -10,7 +10,7 @@ test('[017-AC6] [017-AC7] the number comes by itself, opening the section takes 
   const anna = await otherPerson(playwright);
   const post = await publish(page.request);
   await put(anna.request, `posts/${post.id}/like`);
-  await page.goto('/explore');
+  await page.goto('/search');
   await expect(bell(page)).toHaveAccessibleName(withNumber(1), soon);
   await addComment(anna.request, post.id, 'What a sea');
   await expect(bell(page)).toHaveAccessibleName(withNumber(2), soon);
@@ -41,7 +41,7 @@ test('[017-AC7] only what came after the last look is marked as new', async ({ p
   await page.goto('/notifications');
   expect((await seen).status()).toBe(204);
 
-  await page.goto('/explore');
+  await page.goto('/search');
   await addComment(anna.request, post.id, 'What a sea');
   await page.goto('/notifications');
   await expect(rows(page)).toHaveCount(2);
@@ -91,7 +91,7 @@ for (const width of [360, 900, 1400]) {
   test(`[017-AC6] «99+» fits into the menu at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.route('**/api/chats/news', (route) => route.fulfill({ json: { unread: 0, mark: 0, notifications: 100 } }));
-    await page.goto('/explore');
+    await page.goto('/search');
     await expect(bell(page).getByText('99+', { exact: true })).toBeInViewport({ ratio: 1 });
     await expect(bell(page)).toHaveAccessibleName(withNumber('99+'));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

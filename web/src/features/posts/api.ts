@@ -3,6 +3,8 @@ import { baseApi } from '@/shared/api/base-api';
 import type { AppDispatch, RootState } from '@/shared/store/store';
 import type { Shape } from '@/shared/lib/photo-shapes';
 
+type PostVideo = { link: string; hasSound: boolean };
+
 export type Post = {
   id: string;
   // username
@@ -17,20 +19,33 @@ export type Post = {
   reposts: number;
   // by the person who looks
   reposted: boolean;
+  // by the person who looks; nobody else knows it
+  saved: boolean;
   // only in the feed: who of those I follow reposted it last, and how many more did
   repostedBy?: { username: string; others: number } | null;
   shape: Shape;
   caption: string;
   createdAt: string;
+  // the caption or the mark was changed after publishing
+  isEdited: boolean;
+  // the author says that AI has made it
+  isAi: boolean;
+  // what the author wrote about each photo, '' if nothing; a Reel has none
+  alts: string[];
   // links that work for 15 minutes, in order
   photos: string[];
+  // in the same order: a slide with a video has its cover among the photos
+  videos: (PostVideo | null)[];
   // of a Reel, whose `photos` hold its cover; the link works for 15 minutes too
-  video: { link: string; hasSound: boolean } | null;
+  video: PostVideo | null;
 };
 
 type FeedPart = { posts: Post[]; next: string | null };
 
-type NewPost = Pick<Post, 'shape' | 'caption' | 'photos'> & { requestId: string };
+type NewPost = Pick<Post, 'shape' | 'caption' | 'isAi' | 'alts' | 'photos'> & { requestId: string };
+
+// what the author can change after publishing
+export type PostChange = Pick<Post, 'caption' | 'isAi' | 'alts'>;
 
 const postAddress = (id: string) => `posts/${encodeURIComponent(id)}`;
 
@@ -42,15 +57,19 @@ export const postsApi = baseApi.injectEndpoints({
       query: ({ pageParam }) => (pageParam ? `feed?after=${encodeURIComponent(pageParam)}` : 'feed'),
     }),
     getPost: build.query<Post, string>({ query: postAddress }),
-    // the same request for a photo whose link has expired: its failure must not touch the post on the screen
-    getNewLinks: build.query<string[], string>({ query: postAddress, transformResponse: (post: Post) => post.photos }),
+    // the same request for a photo or a video whose link has expired: its failure must not touch the post on the screen
+    getNewLinks: build.query<Pick<Post, 'photos' | 'videos'>, string>({ query: postAddress }),
     sendPhoto: build.mutation<{ id: string }, { photo: Blob; shape: Shape }>({
       query: ({ photo, shape }) => ({ url: `photos?shape=${shape}`, method: 'POST', body: photo, timeout: 60_000 }),
     }),
+    // the video of a sent photo, which becomes its cover
+    sendVideo: build.mutation<{ id: string }, { photo: string; video: Blob }>({
+      query: ({ photo, video }) => ({ url: `photos/${photo}/video`, method: 'POST', body: video, timeout: 120_000 }),
+    }),
     // `photos` are the ids of sent photos; the same `requestId` never makes a second post (ADR-0013)
     createPost: build.mutation<Post, NewPost>({ query: (body) => ({ url: 'posts', method: 'POST', body }) }),
-    updateCaption: build.mutation<Post, { id: string; caption: string }>({
-      query: ({ id, caption }) => ({ url: postAddress(id), method: 'PATCH', body: { caption } }),
+    changePost: build.mutation<Post, { id: string } & PostChange>({
+      query: ({ id, ...body }) => ({ url: postAddress(id), method: 'PATCH', body }),
     }),
     // a post that is already deleted is no error
     deletePost: build.mutation<null, string>({ query: (id) => ({ url: postAddress(id), method: 'DELETE' }) }),
@@ -61,8 +80,9 @@ export const {
   useGetFeedInfiniteQuery,
   useGetPostQuery,
   useSendPhotoMutation,
+  useSendVideoMutation,
   useCreatePostMutation,
-  useUpdateCaptionMutation,
+  useChangePostMutation,
   useDeletePostMutation,
 } = postsApi;
 
@@ -103,16 +123,14 @@ export const showNewPost = (post: Post) => (dispatch: AppDispatch, getState: () 
 
 export const hidePost = (id: string) => changeLists((pages) => removeFrom(pages, id));
 
-export const showCaption = (id: string, caption: string) => (dispatch: AppDispatch) => {
-  const change = (post?: Post) => {
-    if (post) post.caption = caption;
-  };
+export const showChange = ({ id, caption, isAi, isEdited, alts }: Post) => (dispatch: AppDispatch) => {
+  const change = (post?: Post) => void (post && Object.assign(post, { caption, isAi, isEdited, alts }));
   dispatch(changeLists((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
   dispatch(postsApi.util.updateQueryData('getPost', id, change));
 };
 
 // The likes, the reposts and the number of comments, as the server or the person has changed them (006-AC5).
-export const showReactions = (id: string, reactions: Partial<Pick<Post, 'likes' | 'liked' | 'comments' | 'reposts' | 'reposted'>>) => (dispatch: AppDispatch) => {
+export const showReactions = (id: string, reactions: Partial<Pick<Post, 'likes' | 'liked' | 'comments' | 'reposts' | 'reposted' | 'saved'>>) => (dispatch: AppDispatch) => {
   const change = (post?: Post) => void (post && Object.assign(post, reactions));
   dispatch(changeLists((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
 

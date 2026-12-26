@@ -2,8 +2,13 @@ import { ratios, type Shape } from '@/shared/lib/photo-shapes';
 import { visiblePart } from '@/shared/lib/crop';
 import type { Photo } from './draft';
 
-// The part of the photo that will be in the post. It fills its parent, which has the same shape.
+// The part of the photo that will be in the post; a video is whole, with black sides. It fills its parent, which has the same shape.
 export function CroppedPhoto({ photo, shape }: { photo: Photo; shape: Shape }) {
+  if (photo.video) {
+    // eslint-disable-next-line @next/next/no-img-element -- a frame of a file of this device
+    return <img src={photo.preview} alt="" draggable={false} className="pointer-events-none size-full bg-black object-contain" />;
+  }
+
   const part = visiblePart(photo, ratios[shape], photo.crop);
   const percent = (value: number, of: number) => `${(value / of) * 100}%`;
 

@@ -140,8 +140,8 @@ test('[003-AC18] another section opened during the wait does not cancel logout',
   const server = await openOldPage(page);
   await actAndWait(server, () => page.getByRole('menuitem', { name: 'Log out' }).click());
   await page.keyboard.press('Escape');
-  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
-  await expect(page).toHaveURL('/explore');
+  await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
+  await expect(page).toHaveURL('/search');
 
   await server.wake();
 
@@ -172,8 +172,8 @@ test('[003-AC18] a section that asks the server after logout does not cancel it'
   });
   await actAndWait(server, () => page.getByRole('menuitem', { name: 'Log out' }).click());
   await page.keyboard.press('Escape');
-  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
-  await expect(page).toHaveURL('/explore');
+  await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
+  await expect(page).toHaveURL('/search');
 
   await server.wake();
 

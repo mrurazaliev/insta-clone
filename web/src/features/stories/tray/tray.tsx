@@ -22,7 +22,7 @@ export function Tray() {
   const failed = tray.isError && !tray.isFetching;
 
   return (
-    <section aria-label={t('tray.label')} aria-busy={!data && !failed} className="mx-auto h-28 w-full max-w-[470px]">
+    <section aria-label={t('tray.label')} aria-busy={!data && !failed} className="mx-auto h-28 w-full max-w-feed">
       {data ? <Circles parts={data.pages} tray={tray} /> : failed ? <TrayError onRetry={tray.refetch} /> : <TraySpinner />}
     </section>
   );
