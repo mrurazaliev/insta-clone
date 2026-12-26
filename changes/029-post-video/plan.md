@@ -38,10 +38,10 @@ A video in a post is a photo, its cover, with a video attached to it. The cover 
 ## Tasks
 
 - [x] T1 — Server: the table, sending a video, the checks, the cleaning, the answers · AC: 029-AC14, 029-AC15, 029-AC16, 029-AC17, 029-AC18 · files: backend/prisma/, backend/src/services/postVideo.service.ts, backend/src/services/photo.service.ts, backend/src/services/post.service.ts, backend/src/lib/deleteUnused.ts, backend/src/controllers/, backend/src/routes/photo.routes.ts, backend/test/postVideos.test.ts
-- [ ] T2 — Site: a video in the window of a new post: choosing, order, reasons, limits · AC: 029-AC1, 029-AC2, 029-AC3, 029-AC4, 029-AC5 · files: web/src/features/posts/create/, web/src/shared/lib/i18n/, web/e2e/post-video-create.spec.ts
-- [ ] T3 — Site: preparing and sending, the repeat, the cancel · AC: 029-AC6, 029-AC7, 029-AC8 · files: web/src/features/posts/create/, web/src/features/posts/api.ts, web/e2e/post-video-publish.spec.ts
-- [ ] T4 — Site: the slide with a video in the carousel, the icon in the grids · AC: 029-AC9, 029-AC10, 029-AC11, 029-AC12, 029-AC13, 029-AC14 · files: web/src/features/posts/components/, web/src/features/reels/components/, web/src/features/profile/components/grid-photo.tsx, web/e2e/post-video-view.spec.ts
-- [ ] T5 — A walk on a phone and a computer, the runs, the evidence · AC: 029-AC19 · files: web/e2e/post-video-look.spec.ts, changes/029-post-video/evidence.md, specs/
+- [x] T2 — Site: a video in the window of a new post: choosing, order, reasons, limits · AC: 029-AC1, 029-AC2, 029-AC3, 029-AC4, 029-AC5 · files: web/src/features/posts/create/, web/src/shared/lib/i18n/, web/e2e/post-video-create.spec.ts
+- [x] T3 — Site: preparing and sending, the repeat, the cancel · AC: 029-AC6, 029-AC7, 029-AC8 · files: web/src/features/posts/create/, web/src/features/posts/api.ts, web/e2e/post-video-publish.spec.ts
+- [x] T4 — Site: the slide with a video in the carousel, the icon in the grids · AC: 029-AC9, 029-AC10, 029-AC11, 029-AC12, 029-AC13, 029-AC14 · files: web/src/features/posts/components/, web/src/features/reels/components/, web/src/features/profile/components/grid-photo.tsx, web/e2e/post-video-view.spec.ts
+- [x] T5 — A walk on a phone and a computer, the runs, the evidence · AC: 029-AC19 · files: web/e2e/post-video-look.spec.ts, changes/029-post-video/evidence.md, specs/
 
 ## Proof
 
@@ -69,3 +69,5 @@ A video in a post is a photo, its cover, with a video attached to it. The cover 
 - 2026-12-26 — the whole server run in three parts, each with a new database: 960 tests passed, one failed. `strangers.test.ts` waits that a new follower with an open account is not among the 5 recommended people; in a nearly empty database it is. Alone, in the filled database, the file passes (21 of 21). It has nothing to do with 029.
 - 2026-12-26 — paused by the lead on the user's word: calls (028) come first. The code of T2, T3 and T4, the test of T5 (`post-video-look.spec.ts`) and the texts in `specs/` are committed as work in progress. Types and lint were clean without `post-video-look.spec.ts`; no browser test has run on this code.
 - To run first when it goes on: `post-video`, `create-`, `reel`, `story-create`, `story-video`. On the old code all 20 tests of `post-video-create`, `post-video-publish` and `post-video-view` failed (AC1 to AC14); since then [029-AC14] sends `tall.mp4`, because the server refuses a video of 1920 px. Old tests of the window have new words only: the drop text, «Add more», the reasons for a file.
+- 2026-12-26 — the joined branch at 23740ea is merged on the user's word («Да, влить»), bcaddf0. The merge was committed before its type check had really run; the check was clean right after.
+- 2026-12-26 — T2 to T5 are ready. The code of T2, T3 and T4 is one commit (a3514ab), not one for each task, because of the pause. Beyond the file lists: `stories/create/read-file.ts` and `shared/lib/photo-file.ts` (opening a file is shared), the helpers `e2e/create-window.ts`, `videos.ts` and `posts.ts`, new words in older `create-*` tests, and two tests of the joined branch that did not know «Save» and the new name of the button (`reels-look`, `create-arrange`).

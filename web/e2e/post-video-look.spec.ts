@@ -47,7 +47,7 @@ for (const locale of ['en', 'ru'] as const) {
         for (const width of [360, 1280]) {
           await page.setViewportSize({ width, height: 800 });
           expect(await lowContrast(page), `${step} ${width}px`).toEqual([]);
-          await info.attach(`${step} ${width}`, { body: await page.screenshot(), contentType: 'image/png' });
+          await page.screenshot({ path: info.outputPath(`${step}-${width}.png`) });
         }
       };
 
@@ -86,7 +86,7 @@ for (const locale of ['en', 'ru'] as const) {
         for (const width of [360, 1280]) {
           await page.setViewportSize({ width, height: 800 });
           expect(await lowContrast(page), `${path} ${width}px`).toEqual([]);
-          await info.attach(`post ${path.length} ${width}`, { body: await page.screenshot(), contentType: 'image/png' });
+          await page.screenshot({ path: info.outputPath(`${path === '/' ? 'feed' : 'post'}-${width}.png`) });
         }
       }
     });
