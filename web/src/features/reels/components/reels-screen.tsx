@@ -97,11 +97,11 @@ export function ReelsScreen() {
                 </div>
               )}
             </div>
-            <div className="absolute top-1/2 right-3 z-3 flex -translate-y-1/2 flex-col gap-2">
+            <div className="absolute top-1/2 right-3 z-3 hidden -translate-y-1/2 flex-col gap-2 md:flex">
               <Arrow label={t('reel.previous')} icon={ChevronUp} disabled={current === 0} onClick={() => go(-1)} />
               <Arrow label={t('reel.next')} icon={ChevronDown} disabled={current >= posts.length - (hasEnd ? 0 : 1)} onClick={() => go(1)} />
             </div>
-            <CreateReelButton className="absolute top-3 right-3 z-3" />
+            <CreateReelButton className="absolute top-3 left-3 z-3 max-md:h-11 md:right-3 md:left-auto" />
             {discussed && (
               <Dialog title={t('reel.comments')} onClose={comments.close}>
                 {/* on a phone all of this scrolls, on a wider screen only the list */}

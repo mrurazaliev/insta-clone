@@ -1,15 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useEffectEvent } from 'react';
 import type { Post } from '@/features/posts/api';
-import { PostCaption } from '@/features/posts/components/post-caption';
-import { PostMarks } from '@/features/posts/components/post-marks';
-import { PostOptions } from '@/features/posts/components/post-options';
-import { PostActions } from '@/features/reactions/components/post-actions';
 import { useMuted } from '@/features/stories/viewer/use-sound';
-import { Avatar } from '@/shared/ui/avatar';
 import { isForPage } from './keys';
+import { ReelActions } from './reel-actions';
+import { ReelAuthor } from './reel-author';
 import { ReelPlayer } from './reel-player';
 import { ReelSound } from './reel-sound';
 import { usePaused } from './use-paused';
@@ -17,7 +13,8 @@ import { usePlayable } from './use-playable';
 
 type Props = { post: Post; load: 'nothing' | 'cover' | 'video'; onScreen: boolean; onComments: () => void };
 
-// One Reel of the section, as high as the screen. What is written on it is light on dark in both themes.
+// One Reel of the section, as high as the screen, light on dark in both themes. A phone has everything over the video,
+// a wider screen beside it.
 export function ReelItem({ post, load, onScreen, onComments }: Props) {
   const playable = usePlayable(post);
   const [muted] = useMuted();
@@ -39,33 +36,23 @@ export function ReelItem({ post, load, onScreen, onComments }: Props) {
   return (
     <article
       inert={!onScreen}
-      className="relative mx-auto h-full w-full snap-start snap-always on-video overflow-hidden bg-black text-white md:aspect-9/16 md:w-auto"
+      className="relative h-full w-full snap-start snap-always on-video overflow-hidden bg-black text-white md:grid md:grid-cols-[minmax(7.5rem,1fr)_minmax(0,calc((100dvh-2rem)*9/16))_minmax(7.5rem,1fr)] md:items-center md:gap-x-4 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,calc((100dvh-2rem)*9/16))_minmax(16rem,1fr)]"
     >
-      <ReelPlayer {...playable} load={load} onScreen={onScreen} paused={paused} onPause={setPaused} muted={muted} />
-      <div className="absolute inset-x-0 bottom-0 z-2 bg-black/60 pb-1 text-sm">
-        <div className="flex h-12 items-center justify-between gap-2 pr-1 pl-3">
-          <h2 className="min-w-0 font-semibold">
-            <Link href={`/${post.author}`} prefetch={false} className="flex items-center gap-2 rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-white">
-              <Avatar username={post.author} link={post.authorAvatar} className="size-8" />
-              <span className="truncate">{post.author}</span>
-            </Link>
-          </h2>
-          <PostOptions post={post} />
+      <div className="relative h-full md:col-start-2 md:aspect-9/16 md:h-auto">
+        <div className="absolute inset-0 overflow-hidden md:rounded-lg">
+          <ReelPlayer {...playable} load={load} onScreen={onScreen} paused={paused} onPause={setPaused} muted={muted} circled />
         </div>
-        {post.caption && (
-          <div className="max-h-[30dvh] overflow-y-auto px-3">
-            <PostCaption text={post.caption} folded />
-          </div>
-        )}
-        <p className="flex flex-wrap gap-x-3 px-3 pt-1 text-xs empty:hidden">
-          <PostMarks post={post} />
-        </p>
-        <div className="flex items-start justify-between">
-          <PostActions post={post} onComments={onComments} />
-          <div className="mt-1 flex h-10 items-center pr-1">
-            <ReelSound hasSound={post.video!.hasSound} />
-          </div>
+        {/* at the bottom are the buttons of a phone */}
+        <div className="absolute top-3 right-3 z-3 rounded-full bg-black/60 md:top-auto md:bottom-3">
+          <ReelSound hasSound={post.video!.hasSound} className="max-md:size-11" />
         </div>
+        {/* over the video, and from xl at its left */}
+        <div className="absolute inset-x-0 bottom-0 z-2 bg-black/60 py-2 pr-16 pl-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-12 before:bg-linear-to-t before:from-black/60 md:rounded-b-lg xl:right-full xl:left-auto xl:mr-4 xl:w-56 xl:bg-transparent xl:p-0 xl:before:hidden">
+          <ReelAuthor post={post} mayFollow={!post.own && load === 'video'} />
+        </div>
+      </div>
+      <div className="absolute right-1 bottom-2 z-2 md:static md:col-start-3 md:self-end md:justify-self-start md:pb-6">
+        <ReelActions post={post} onComments={onComments} />
       </div>
     </article>
   );
