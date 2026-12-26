@@ -66,6 +66,7 @@ model Account {
   commentLikes  PostCommentLike[]
   reposts       Repost[]
   savedPosts    SavedPost[]
+  problemReports ProblemReport[]
   instants      Instant[]
   instantsForMe InstantRecipient[]
   seenNews      NotificationSeen?
@@ -281,6 +282,7 @@ model PostLike {
   createdAt DateTime @default(now())
 
   @@id([postId, accountId])
+  @@index([accountId, createdAt])
 }
 
 model PostComment {
@@ -300,6 +302,7 @@ model PostComment {
   @@unique([authorId, requestId])
   @@index([postId, createdAt])
   @@index([parentId, createdAt])
+  @@index([authorId, createdAt])
 }
 
 model PostCommentLike {
@@ -517,4 +520,17 @@ model NotificationSeen {
   accountId String   @id
   account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   seenTo    DateTime
+}
+
+// A message about a problem on the site. Nobody reads it until there is an admin panel (040).
+model ProblemReport {
+  id        String   @id @default(uuid(7))
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  requestId String
+  text      String
+  createdAt DateTime @default(now())
+
+  @@unique([accountId, requestId])
+  @@index([accountId, createdAt])
 }
