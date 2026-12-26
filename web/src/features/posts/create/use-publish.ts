@@ -45,8 +45,8 @@ export function usePublish(draft: Draft, onPublished: (post?: Post) => void) {
     setRefused(undefined);
   };
 
-  // a photo that was moved or got another shape since is another file
-  const keyOf = ({ id, crop }: Photo) => JSON.stringify([id, draft.shape, crop]);
+  // a photo that was moved, got another shape or another look since is another file
+  const keyOf = ({ id, crop, look }: Photo) => JSON.stringify([id, draft.shape, crop, look]);
 
   // One at a time. Says whether all of them are ready.
   const prepareVideos = async (signal: AbortSignal) => {

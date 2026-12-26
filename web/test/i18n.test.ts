@@ -96,6 +96,9 @@ const postTexts = {
   'post.linkCopied': ['Link copied', 'Ссылка скопирована'],
   'post.linkNotCopied': ["Couldn't copy the link.", 'Не удалось скопировать ссылку.'],
   'post.emoji': ['Emoji', 'Эмодзи'],
+  'look.filters': ['Filters', 'Фильтры'],
+  'look.settings': ['Adjust', 'Настройки'],
+  'look.reset': ['Reset', 'Сбросить'],
   'post.edited': ['Edited', 'Отредактировано'],
   'post.ai': ['AI content', 'ИИ-контент'],
   'post.aiHint': [

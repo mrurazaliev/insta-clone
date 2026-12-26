@@ -69,3 +69,4 @@ Four parts in the order of the spec. Each ends in a state that can be merged alo
 - 2026-12-26 — T2, T3 and T4 have their browser tests together in `post-details.spec.ts` instead of three files.
 - 2026-12-26 — 029 is merged. A video in a post has no alternative text («Rules»): its field is not shown, the photos keep their numbers.
 - 2026-12-26 — T6: only the function `photo-look.ts` with its tests is ready. The filters and the settings are not in the window; they wait for the next publication, by the order of the lead.
+- 2026-12-26 — T6: the step with the filters stands between the order and the caption («Шаг окна» in the spec). With videos alone it is left out. The browser tests that go to the caption pass one step more. Written without a browser run: the ticks and the evidence come after it.
