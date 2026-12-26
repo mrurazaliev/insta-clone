@@ -50,17 +50,17 @@ export async function toPost({ authorId, author, photos, _count, reelFiles, ...p
 
 const captionInChat = 100;
 
-export const postInChat = {
+const postInChat = {
   id: true,
-  deletedAt: true,
   author: { select: { username: true } },
   caption: true,
   photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
 } satisfies Prisma.PostSelect;
 
-// What a chat shows of a post; nothing of one that may no longer be seen (009-AC54).
-export async function toPostInChat(post: Prisma.PostGetPayload<{ select: typeof postInChat }> | null) {
-  if (!post || post.deletedAt) return null;
+// What a chat shows of a post; nothing of one that this person may not see, or no longer (009-AC54, 008-AC14).
+export async function readPostInChat(viewerId: string, id: string | null) {
+  const post = id && (await prisma.post.findFirst({ where: { AND: [available(viewerId), { id }] }, select: postInChat }));
+  if (!post) return null;
   const photo = post.photos[0];
   return {
     id: post.id,

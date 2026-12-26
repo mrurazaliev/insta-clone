@@ -7,7 +7,7 @@ import type { NewMessage } from '../validation/chat.schema.js';
 import { isId } from '../validation/parse.js';
 import { findPeer, openChat, pairOf, toPerson } from './chat.service.js';
 import { deleteFile, fileLink } from './file.service.js';
-import { available, postInChat, toPostInChat } from './post.service.js';
+import { available, readPostInChat } from './post.service.js';
 
 const messagesInPart = 30;
 const changesInPart = 100;
@@ -23,21 +23,21 @@ const messageFields = {
   createdAt: true,
   requestId: true,
   photo: { select: { fileKey: true, width: true, height: true } },
-  post: { select: postInChat },
+  postId: true,
   reactions: { select: { emoji: true, account: { select: { username: true } } }, orderBy: { accountId: 'asc' } },
 } satisfies Prisma.MessageSelect;
 
 type SavedMessage = Prisma.MessageGetPayload<{ select: typeof messageFields }>;
 
 // The one shape of a message in an answer. By `requestId` the author finds a message whose answer was lost (009-AC18).
-async function toMessage({ authorId, author, requestId, photo, post, reactions, ...message }: SavedMessage, viewerId: string) {
+async function toMessage({ authorId, author, requestId, photo, postId, reactions, ...message }: SavedMessage, viewerId: string) {
   return {
     ...message,
     author: author.username,
     reactions: reactions.map(({ account, emoji }) => ({ author: account.username, emoji })),
     ...(authorId === viewerId && { requestId }),
     // `null` stands for a post that is no longer available
-    ...(message.kind === 'post' && { post: await toPostInChat(post) }),
+    ...(message.kind === 'post' && { post: await readPostInChat(viewerId, postId) }),
     ...(photo && { photo: { link: await fileLink(photo.fileKey), width: photo.width, height: photo.height } }),
   };
 }
