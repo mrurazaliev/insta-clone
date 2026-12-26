@@ -19,7 +19,7 @@ export async function openAsking(page: Page, address: string) {
 }
 
 // Opens the site and waits until the opening screen has gone: it stands over the first page while that has no answers (CR-023).
-export async function openSite(page: Page, address = '/search') {
+export async function openSite(page: Page, address = '/profile') {
   const requests = unanswered(page);
   await openAsking(page, address);
   await expect(page.locator('.splash')).toHaveCount(0);
@@ -27,9 +27,9 @@ export async function openSite(page: Page, address = '/search') {
   await expect.poll(() => requests.size).toBe(0);
 }
 
-// Goes to another section without a reload, as a link does.
+// Goes to another section without a reload, as a link does. «Notifications» would open as a panel over the page.
 export async function goInside(page: Page, address: string) {
-  const asked = page.waitForRequest('**/api/account');
+  const asked = page.waitForRequest((request) => /\/api\/(?!chats\/news)/.test(request.url()));
   await page.evaluate((to) => (window as unknown as { next: { router: { push: (to: string) => void } } }).next.router.push(to), address);
   await asked;
 }

@@ -115,7 +115,7 @@ test('[021-AC2] it stays until every part of Home has its answer, then the page 
   expect(await page.getByRole('main').getByRole('status', { name: 'Loading' }).count()).toBe(0);
 });
 
-test('[021-AC3] [021-AC5] [021-AC8] it waits for a sleeping server and says so once', async ({ page }) => {
+test('[021-AC3] [021-AC5] [021-AC8] it waits for a sleeping server and says so once', async ({ page }, info) => {
   const server = await sleepingServer(page);
   await page.goto('/');
   await expect(splash(page)).toBeVisible();
@@ -129,6 +129,10 @@ test('[021-AC3] [021-AC5] [021-AC8] it waits for a sleeping server and says so o
   const icon = (await splash(page).locator('svg').boundingBox())!;
   const text = (await page.getByText(wakingText).filter({ visible: true }).boundingBox())!;
   expect(text.y).toBeGreaterThan(icon.y + icon.height);
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.screenshot({ path: info.outputPath(`waking-${width}.png`) });
+  }
 
   await server.wake();
   await expect(splash(page)).toHaveCount(0, { timeout: 15_000 });

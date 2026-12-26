@@ -26,13 +26,14 @@ async function expectCircle(place: Locator, words: string | RegExp) {
   expect(width * height).toBeLessThanOrEqual(1);
 }
 
-test('[010-AC106] a post on its way: a circle, and the words for a screen reader only', async ({ page }) => {
+test('[010-AC106] a post on its way: a circle, and the words for a screen reader only', async ({ page }, info) => {
   const held = await hold(page, '**/api/photos*');
   await openCaption(page, [red]);
   await inWindow(page, 'Share').click();
   await expect.poll(() => held.length).toBe(1);
   await expectCircle(createWindow(page), 'Sharing… 0 of 1');
   await expect(inWindow(page, 'Cancel')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('post.png') });
 });
 
 test('[010-AC106] a Story on its way: a circle', async ({ page }) => {
@@ -64,7 +65,7 @@ test('[010-AC106] a Reel: the same circle while the video is prepared and while 
   await expectCircle(reelWindow(page), 'Sharing…');
 });
 
-test('[010-AC106] a post that goes into a Story: the circle stands in the button, which keeps its width', async ({ page, browser }) => {
+test('[010-AC106] a post that goes into a Story: the circle stands in the button, which keeps its width', async ({ page, browser }, info) => {
   const anna = await another(browser);
   const { id } = await publish(anna.page.request);
   await page.goto(`/p/${id}`);
@@ -82,6 +83,7 @@ test('[010-AC106] a post that goes into a Story: the circle stands in the button
     await expect.poll(() => held.length).toBe(1);
     await expectCircle(button, 'Sharing…');
     expect((await button.boundingBox())!.width).toBe(width);
+    await page.screenshot({ path: info.outputPath(`${name}.png`) });
     await held[0]!.fulfill({ status: 500, json: { code: 'server_error' } });
     await expect(button).toBeEnabled();
     await page.unroute('**/api/stories');
