@@ -6,6 +6,7 @@ import { onlySite } from './middlewares/onlySite.js';
 import { requireAccount } from './middlewares/requireAccount.js';
 import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
+import archiveRouter from './routes/archive.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
 import avatarRouter from './routes/avatar.routes.js';
 import { chatRouter } from './routes/chat.routes.js';
@@ -84,6 +85,7 @@ export function createApp() {
   app.use('/api/close-friends', closeFriendRouter);
   app.use('/api/instants', instantRouter);
   app.use('/api/notifications', notificationRouter);
+  app.use('/api/archive', archiveRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);

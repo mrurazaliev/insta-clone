@@ -1,0 +1,106 @@
+import type { Prisma } from '../generated/prisma/client.js';
+import { olderThan, toPart } from '../lib/parts.js';
+import { ApiError } from '../middlewares/errors.js';
+import { prisma } from '../prisma.js';
+import { isId } from '../validation/parse.js';
+import type { Place } from '../validation/place.js';
+import { fileLink } from './file.service.js';
+import { postFields, toPost } from './post.service.js';
+
+const storyLifetime = 24 * 60 * 60_000;
+const inPart = 12;
+
+const expired = (ownerId: string) =>
+  ({
+    authorId: ownerId,
+    deletedAt: null,
+    createdAt: { lte: new Date(Date.now() - storyLifetime) },
+  }) satisfies Prisma.StoryWhereInput;
+
+const hidden = (ownerId: string, kind: 'photo' | 'video') =>
+  ({ authorId: ownerId, kind, deletedAt: { not: null } }) satisfies Prisma.PostWhereInput;
+
+const storyPicture = {
+  id: true,
+  color: true,
+  createdAt: true,
+  files: { select: { kind: true, fileKey: true, isCover: true } },
+} satisfies Prisma.StorySelect;
+
+async function toArchiveStory({ files, ...story }: Prisma.StoryGetPayload<{ select: typeof storyPicture }>) {
+  const file = files.find(({ isCover }) => !isCover)!;
+  const cover = files.find(({ isCover }) => isCover);
+  return { ...story, kind: file.kind, picture: await fileLink((cover ?? file).fileKey) };
+}
+
+async function toArchivePost({ photos, reelFiles, ...post }: { id: string; createdAt: Date; photos: { smallKey: string }[]; reelFiles: { smallKey: string | null }[] }) {
+  const picture = reelFiles[0]?.smallKey ?? photos[0]!.smallKey;
+  return { id: post.id, createdAt: post.createdAt, picture: await fileLink(picture), photos: photos.length || 1 };
+}
+
+export async function readArchiveStories(ownerId: string, after: Place) {
+  const found = await prisma.story.findMany({
+    where: { AND: [expired(ownerId), olderThan(after)] },
+    select: storyPicture,
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: inPart + 1,
+  });
+  const { shown, next } = toPart(found, inPart, ({ id }) => id);
+  return { stories: await Promise.all(shown.map(toArchiveStory)), next };
+}
+
+export async function readArchivePosts(ownerId: string, after: Place) {
+  return readHidden(ownerId, 'photo', after, 'posts');
+}
+
+export async function readArchiveReels(ownerId: string, after: Place) {
+  return readHidden(ownerId, 'video', after, 'reels');
+}
+
+async function readHidden(ownerId: string, kind: 'photo' | 'video', after: Place, key: 'posts' | 'reels') {
+  const found = await prisma.post.findMany({
+    where: { AND: [hidden(ownerId, kind), olderThan(after)] },
+    select: {
+      id: true,
+      createdAt: true,
+      photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
+      reelFiles: { where: { kind: 'photo' }, select: { smallKey: true } },
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: inPart + 1,
+  });
+  const { shown, next } = toPart(found, inPart, ({ id }) => id);
+  return { [key]: await Promise.all(shown.map(toArchivePost)), next };
+}
+
+export async function readArchiveStory(ownerId: string, id: string) {
+  const story =
+    isId(id) &&
+    (await prisma.story.findFirst({
+      where: { AND: [expired(ownerId), { id }] },
+      select: {
+        ...storyPicture,
+        mentions: { select: { account: { select: { username: true } }, x: true, y: true }, orderBy: { accountId: 'asc' } },
+        _count: { select: { comments: true, views: true } },
+      },
+    }));
+  if (!story) throw new ApiError('not_found');
+
+  const file = story.files.find(({ isCover }) => !isCover)!;
+  const cover = story.files.find(({ isCover }) => isCover);
+  const { files, mentions, _count, ...rest } = story;
+  return {
+    ...rest,
+    kind: file.kind,
+    mentions: mentions.map(({ account, x, y }) => ({ username: account.username, x, y })),
+    comments: _count.comments,
+    views: _count.views,
+    links: { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null },
+  };
+}
+
+export async function readArchivePost(ownerId: string, id: string, kind: 'photo' | 'video') {
+  const post = isId(id) && (await prisma.post.findFirst({ where: { AND: [hidden(ownerId, kind), { id }] }, select: postFields }));
+  if (!post) throw new ApiError('not_found');
+  return toPost(post, ownerId);
+}
