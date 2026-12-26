@@ -30,16 +30,15 @@ type Props = { ref: React.Ref<ReelWindowHandle>; onClose: () => void; onPublishe
 // say nothing to the author.
 const reasons: Record<string, TextKey | undefined> = {
   type: 'newReel.type',
-  horizontal: 'newReel.horizontal',
   noVideo: 'newReel.noVideo',
   videoWeight: 'newStory.videoWeight',
   videoLength: 'newStory.videoLength',
 };
-const refusals: Record<string, TextKey | undefined> = { length: 'newStory.videoLength', horizontal: 'newReel.horizontal' };
+const refusals: Record<string, TextKey | undefined> = { length: 'newStory.videoLength' };
 
 const isRefused = (code?: string) => code === 'photo_rejected' || code === 'video_rejected';
 
-// The window of a new Reel: one upright video with its cover, the sound and the caption.
+// The window of a new Reel: one video with its cover, the sound and the caption.
 export function ReelWindow({ ref, onClose, onPublished }: Props) {
   const t = useT();
   const draft = useReelDraft();

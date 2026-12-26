@@ -1,6 +1,7 @@
 'use client';
 
 import { Play } from 'lucide-react';
+import { useState } from 'react';
 import { useTabHidden } from '@/features/stories/viewer/use-progress';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
@@ -14,21 +15,30 @@ type Props = Playable & {
   paused: boolean;
   onPause: (paused: boolean) => void;
   muted: boolean;
-  // how the picture fills the frame
-  className: 'object-contain' | 'object-cover';
+  // an upright video fills the whole frame; another one is always seen whole
+  fill?: boolean;
 };
 
 // The cover, the video above it and a press that stops and starts it. It fills the frame it stands in.
-export function ReelPlayer({ cover, load, onScreen, paused, onPause, muted, className, ...playable }: Props) {
+export function ReelPlayer({ cover, load, onScreen, paused, onPause, muted, fill = false, ...playable }: Props) {
   const t = useT();
   const tabHidden = useTabHidden();
+  const [isUpright, setIsUpright] = useState(true);
+  const fit = fill && isUpright ? 'object-cover' : 'object-contain';
   const label = t(paused ? 'story.play' : 'story.pause');
 
   return (
     <>
       {load !== 'nothing' && (
         // eslint-disable-next-line @next/next/no-img-element -- a private link that changes: Next.js cannot prepare it
-        <img src={cover} alt="" draggable={false} className={cn('absolute inset-0 size-full', className)} />
+        <img
+          src={cover}
+          alt=""
+          draggable={false}
+          // the cover is a frame of the video
+          onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => setIsUpright(naturalHeight > naturalWidth)}
+          className={cn('absolute inset-0 size-full', fit)}
+        />
       )}
       {/* before the video, so the error of the video lies above it */}
       <button
@@ -40,7 +50,7 @@ export function ReelPlayer({ cover, load, onScreen, paused, onPause, muted, clas
         {paused && <Play aria-hidden className="size-16 fill-current drop-shadow-lg" />}
       </button>
       {load === 'video' && (
-        <ReelVideo {...playable} playing={onScreen && !paused && !tabHidden} muted={muted} onRefused={() => onPause(true)} className={className} />
+        <ReelVideo {...playable} playing={onScreen && !paused && !tabHidden} muted={muted} onRefused={() => onPause(true)} className={fit} />
       )}
     </>
   );
