@@ -24,3 +24,10 @@ change: "034"
 | 034-AC12 | ✅ | chats `[034-AC12]` |
 | 034-AC13 | ✅ | chats `[034-AC13]` |
 | 034-AC14 | ✅ | bell and chats `[034-AC14]`: 360 to 1920 px, themes, languages, the keyboard; [notifications](evidence/notifications.png) |
+
+## Checks (27 December 2026, at `225b55c`, with the joined branch `34f30fe`)
+- [x] typecheck, lint and build; unit 190 (one timed out beside the build and passed alone)
+- [x] server: 56 of 56 in the seven files that the change touches; no migration
+- [x] browser: 281 of 281, the new tests, all of the chats, the calls, the notifications, the menu, mentions, captions
+- [ ] the whole run on the joined code: by the lead
+- [ ] a walk by hand, on a phone too; review by the reviewers of `aw`
