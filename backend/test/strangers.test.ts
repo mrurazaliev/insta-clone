@@ -85,7 +85,7 @@ const addresses = () => [
   `/api/stories/${story.id}/comments`,
   `/api/stories/${story.id}/viewers`,
   ...['', '/posts', '/reposts', '/followers', '/following'].map((part) => `/api/profiles/${owner.username}${part}`),
-  ...[post.id, reel.id].flatMap((id) => [`/api/posts/${id}`, `/api/posts/${id}/comments`]),
+  ...[post.id, reel.id].flatMap((id) => [`/api/posts/${id}`, `/api/posts/${id}/comments`, `/api/posts/${id}/story-card`]),
 ];
 
 const secrets = () => [

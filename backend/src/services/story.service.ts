@@ -8,11 +8,14 @@ import { isId } from '../validation/parse.js';
 import type { NewStory, PlaceInTray } from '../validation/story.schema.js';
 import { avatarLink, deleteFile, fileLink } from './file.service.js';
 import { sendMentions } from './mentionMessage.service.js';
+import { findPostToShare, readPostInStory } from './post.service.js';
 
 const storiesPerHour = 20;
 const hour = 60 * 60_000;
 const storyLifetime = 24 * hour;
 const authorsInPart = 20;
+// behind a post: the site cannot read the colours of a picture from the storage
+const colorOfPost = '#262626';
 
 // Which Stories exist for a person, their author too. Together with `unseen` it is the only place
 // that decides who sees what (ADR-0015).
@@ -42,7 +45,8 @@ type SavedStory = Prisma.StoryGetPayload<{ select: ReturnType<typeof storyFields
 function toStory({ authorId, files, mentions, views, _count, ...story }: SavedStory, viewerId: string) {
   return {
     ...story,
-    kind: files[0]!.kind,
+    // a Story without a file shows a post
+    kind: files[0]?.kind ?? ('post' as const),
     mentions: mentions.map(({ account, x, y }) => ({ username: account.username, x, y })),
     liked: views.some(({ likedAt }) => likedAt),
     comments: _count.comments,
@@ -52,7 +56,7 @@ function toStory({ authorId, files, mentions, views, _count, ...story }: SavedSt
 
 // The Story, its files and mentions are saved together or not at all. The same `requestId` again gives
 // the Story that is already there: the site repeats a request when the answer was lost (ADR-0013).
-export async function createStory(authorId: string, { requestId, file, cover, color, mentions }: NewStory) {
+export async function createStory(authorId: string, { requestId, ...content }: NewStory) {
   const { saved, isNew } = await lockAccount(authorId, async (tx) => {
     const earlier = await tx.story.findUnique({ where: { authorId_requestId: { authorId, requestId } }, select: { id: true } });
     if (earlier) {
@@ -64,17 +68,31 @@ export async function createStory(authorId: string, { requestId, file, cover, co
     const lately = await tx.story.count({ where: { authorId, createdAt: { gt: new Date(Date.now() - hour) } } });
     if (lately >= storiesPerHour) throw new ApiError('too_many_requests');
 
-    const mentioned = await findMentioned(tx, authorId, mentions);
-    const { id } = await tx.story.create({ data: { authorId, requestId, color, mentions: { create: mentioned } } });
-    // a video comes with its first frame, a photo without one
-    await attachFile(tx, { id: file, ownerId: authorId, kind: cover ? 'video' : 'photo' }, { storyId: id });
-    if (cover) await attachFile(tx, { id: cover, ownerId: authorId, kind: 'photo' }, { storyId: id, isCover: true });
-    await sendMentions(tx, authorId, id, mentioned.map(({ accountId }) => accountId));
-
+    const id = content.file === undefined
+      ? await savePostStory(tx, authorId, requestId, content.post)
+      : await saveFileStory(tx, authorId, requestId, content);
     return { saved: await tx.story.findUniqueOrThrow({ where: { id }, select: storyFields(authorId) }), isNew: true };
   });
 
   return { story: toStory(saved, authorId), isNew };
+}
+
+async function savePostStory(tx: Prisma.TransactionClient, authorId: string, requestId: string, post: string) {
+  const { id: postId } = await findPostToShare(tx, authorId, post);
+  const { id } = await tx.story.create({ data: { authorId, requestId, color: colorOfPost, postId } });
+  return id;
+}
+
+type FileStory = Omit<Extract<NewStory, { file: string }>, 'requestId'>;
+
+async function saveFileStory(tx: Prisma.TransactionClient, authorId: string, requestId: string, { file, cover, color, mentions }: FileStory) {
+  const mentioned = await findMentioned(tx, authorId, mentions);
+  const { id } = await tx.story.create({ data: { authorId, requestId, color, mentions: { create: mentioned } } });
+  // a video comes with its first frame, a photo without one
+  await attachFile(tx, { id: file, ownerId: authorId, kind: cover ? 'video' : 'photo' }, { storyId: id });
+  if (cover) await attachFile(tx, { id: cover, ownerId: authorId, kind: 'photo' }, { storyId: id, isCover: true });
+  await sendMentions(tx, authorId, id, mentioned.map(({ accountId }) => accountId));
+  return id;
 }
 
 // Only a file that is saved and waits for a Story can join one.
@@ -88,7 +106,7 @@ async function attachFile(
 }
 
 // The site offers only names that exist, without the author's own.
-async function findMentioned(tx: Prisma.TransactionClient, authorId: string, mentions: NewStory['mentions']) {
+async function findMentioned(tx: Prisma.TransactionClient, authorId: string, mentions: FileStory['mentions']) {
   const accounts = await tx.account.findMany({
     where: { username: { in: mentions.map(({ username }) => username) }, id: { not: authorId } },
     select: { id: true, username: true },
@@ -223,14 +241,18 @@ export async function readLinks(viewerId: string, id: string) {
     isId(id) &&
     (await prisma.story.findFirst({
       where: { AND: [available(viewerId), { id }, { OR: [{ authorId: viewerId }, unseen(viewerId)] }] },
-      select: { files: { select: { fileKey: true, isCover: true } } },
+      select: contentFields,
     }));
   if (!story) throw new ApiError('not_found');
-  return toLinks(story.files);
+  return toLinks(viewerId, story);
 }
 
-async function toLinks(files: { fileKey: string; isCover: boolean }[]) {
-  const file = files.find(({ isCover }) => !isCover)!;
+const contentFields = { postId: true, files: { select: { fileKey: true, isCover: true } } } satisfies Prisma.StorySelect;
+
+// A post is looked for anew every time: it may be deleted or closed since then (011-AC8).
+async function toLinks(viewerId: string, { postId, files }: Prisma.StoryGetPayload<{ select: typeof contentFields }>) {
+  const file = files.find(({ isCover }) => !isCover);
+  if (!file) return { post: await readPostInStory(viewerId, postId) };
   const cover = files.find(({ isCover }) => isCover);
   return { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null };
 }
@@ -246,17 +268,17 @@ export async function readStoryForChat(viewerId: string, id: string) {
     prisma.story.findFirst({ where: openFromChat(viewerId, id), select: storyFields(viewerId) }),
     prisma.story.findUnique({
       where: { id },
-      select: { author: { select: { username: true, avatarKey: true } }, files: { select: { fileKey: true, isCover: true } } },
+      select: { author: { select: { username: true, avatarKey: true } }, ...contentFields },
     }),
   ]);
-  if (!story || !more?.files.length) throw new ApiError('not_found');
+  if (!story || !more) throw new ApiError('not_found');
 
   return {
     author: more.author.username,
     authorAvatar: await avatarLink(more.author.avatarKey),
     own: story.authorId === viewerId,
     story: toStory(story, viewerId),
-    links: await toLinks(more.files),
+    links: await toLinks(viewerId, more),
   };
 }
 
@@ -272,7 +294,7 @@ export async function eraseStory(authorId: string, id: string) {
 
   await prisma.$transaction([
     // goes first: it waits for those who are adding something, and nobody can add anything after it (see onStory)
-    prisma.story.updateMany({ where: { id, deletedAt: null }, data: { deletedAt: new Date(), color: null } }),
+    prisma.story.updateMany({ where: { id, deletedAt: null }, data: { deletedAt: new Date(), color: null, postId: null } }),
     prisma.storyMention.deleteMany({ where: { storyId: id } }),
     prisma.storyView.deleteMany({ where: { storyId: id } }),
     prisma.storyComment.deleteMany({ where: { storyId: id } }),

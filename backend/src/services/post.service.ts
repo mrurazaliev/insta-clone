@@ -86,6 +86,49 @@ export async function readPostInChat(viewerId: string, id: string | null) {
   };
 }
 
+// What a Story shows of a post: its first slide, a video as its cover (011).
+const postInStory = {
+  id: true,
+  kind: true,
+  author: { select: { username: true, isPrivate: true } },
+  photos: { select: { fileKey: true, video: { select: { photoId: true } } }, orderBy: { position: 'asc' }, take: 1 },
+  // the cover of a Reel
+  reelFiles: { where: { kind: 'photo' }, select: { fileKey: true } },
+} satisfies Prisma.PostSelect;
+
+const onePostInStory = (viewerId: string, id: string) =>
+  ({ where: { AND: [available(viewerId), { id }] }, select: postInStory }) satisfies Prisma.PostFindFirstArgs;
+
+type PostInStory = Prisma.PostGetPayload<{ select: typeof postInStory }>;
+
+async function toCard({ id, kind, author, photos, reelFiles }: PostInStory) {
+  return {
+    id,
+    username: author.username,
+    photo: await fileLink((photos[0] ?? reelFiles[0])!.fileKey),
+    isVideo: kind === 'video' || Boolean(photos[0]?.video),
+  };
+}
+
+// `null` stands for a post that is no longer available to this person.
+export async function readPostInStory(viewerId: string, id: string | null) {
+  const post = id && (await prisma.post.findFirst(onePostInStory(viewerId, id)));
+  return post ? toCard(post) : null;
+}
+
+// Whoever watches the Story may be a stranger to the author, so a post of a private account is not shared, even by its author.
+function checkToShare(post: PostInStory | null) {
+  if (!post) throw new ApiError('attachment_gone');
+  if (post.author.isPrivate) throw new ApiError('forbidden');
+  return post;
+}
+
+export const readCardToShare = async (sharerId: string, id: string) =>
+  toCard(checkToShare(await prisma.post.findFirst(onePostInStory(sharerId, id))));
+
+export const findPostToShare = async (tx: Prisma.TransactionClient, sharerId: string, id: string) =>
+  checkToShare(await tx.post.findFirst(onePostInStory(sharerId, id)));
+
 const toVideo = async (file?: { fileKey: string; hasSound: boolean } | null) =>
   file ? { link: await fileLink(file.fileKey), hasSound: file.hasSound } : null;
 

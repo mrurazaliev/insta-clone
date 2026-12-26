@@ -35,7 +35,7 @@ A Story gets a link to a post instead of a file. The picture is never copied: wh
 
 ## Tasks
 
-- [ ] T1 — Server: the link to a post, sharing, watching, deleting · AC: 011-AC2, 011-AC4, 011-AC5, 011-AC8, 011-AC9, 011-AC10, 011-AC11, 011-AC12, 011-AC13 · files: backend/prisma/, backend/src/services/story.service.ts, backend/src/services/post.service.ts, backend/src/validation/story.schema.ts, backend/src/controllers/, backend/src/routes/, backend/test/postInStory.test.ts
+- [x] T1 — Server: the link to a post, sharing, watching, deleting · AC: 011-AC2, 011-AC4, 011-AC5, 011-AC8, 011-AC9, 011-AC10, 011-AC11, 011-AC12, 011-AC13 · files: backend/prisma/, backend/src/services/story.service.ts, backend/src/services/post.service.ts, backend/src/validation/story.schema.ts, backend/src/controllers/, backend/src/routes/, backend/test/postInStory.test.ts
 - [ ] T2 — Site: «Add to your story», the frame, the sending and its errors · AC: 011-AC1, 011-AC2, 011-AC3, 011-AC4, 011-AC5 · files: web/src/features/stories/create/, web/src/features/stories/api.ts, web/src/features/chats/send/send-post-window.tsx, web/src/shared/lib/between-features.tsx, web/src/shared/lib/i18n/, web/e2e/post-in-story.spec.ts
 - [ ] T3 — Site: the post in the viewer, the way to its page, «Post unavailable» · AC: 011-AC6, 011-AC7, 011-AC8, 011-AC10 · files: web/src/features/stories/story-frame.tsx, web/src/features/stories/viewer/, web/e2e/post-in-story.spec.ts
 - [ ] T4 — A walk on a phone and a computer, the runs, the evidence · AC: 011-AC14 · files: web/e2e/post-in-story-look.spec.ts, changes/011-post-in-story/evidence.md, specs/
@@ -61,3 +61,6 @@ A Story gets a link to a post instead of a file. The picture is never copied: wh
 
 - 2026-12-26 — created as a draft together with the spec.
 - 2026-12-26 — the user approved in the chat of this session («Утверждаю всё»): the spec with all four recommended answers, and this plan.
+- 2026-12-26 — T1 is ready. All 11 new tests failed first. Beyond its file list: `deleteStory.test.ts` (an erased row has one more empty column, `postId`) and `strangers.test.ts` (the card among the addresses). In the nearly empty database `strangers.test.ts` failed once more for the reason in the Log of 029; in the filled one it passes.
+- 2026-12-26 — the browser tests of T2 and T3 were written and committed before the code, but were not seen failing: the browser was busy with the run of another session, and the work is due tonight.
+- 2026-12-26 — D6 in the code: the window has a provider of its own, `stories/create/share-post.tsx`, above the one of «Send» in `app/(main)/layout.tsx`, because «Send» has to reach it.

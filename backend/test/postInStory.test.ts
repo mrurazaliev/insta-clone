@@ -42,9 +42,9 @@ describe('sharing', () => {
 
     const username = anna.username;
     expect(answers.map(({ body }) => body)).toEqual([
-      { id: post.id, username, photo: expect.stringContaining(post.photos[0]!.fileKey), isVideo: false, isReel: false },
-      { id: withVideo.id, username, photo: expect.stringContaining(withVideo.photos[0]!.fileKey), isVideo: true, isReel: false },
-      { id: reel.id, username, photo: expect.stringContaining(reel.cover.fileKey), isVideo: true, isReel: true },
+      { id: post.id, username, photo: expect.stringContaining(post.photos[0]!.fileKey), isVideo: false },
+      { id: withVideo.id, username, photo: expect.stringContaining(withVideo.photos[0]!.fileKey), isVideo: true },
+      { id: reel.id, username, photo: expect.stringContaining(reel.cover.fileKey), isVideo: true },
     ]);
   });
 
