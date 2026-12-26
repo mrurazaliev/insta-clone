@@ -23,10 +23,11 @@ export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTa
       <ProfileHeader profile={profile}>
         {profile.mine ? (
           <>
-            <Button variant="ghost" className="bg-muted" onClick={() => setEditing(true)}>
+            {/* in Russian this name takes two lines on a narrow phone */}
+            <Button variant="ghost" className="h-auto min-h-9 self-stretch bg-muted py-1" onClick={() => setEditing(true)}>
               {t('profile.edit')}
             </Button>
-            <Link href={`/${profile.username}/close-friends`} className={buttonVariants({ variant: 'ghost', className: 'bg-muted' })}>
+            <Link href={`/${profile.username}/close-friends`} className={buttonVariants({ variant: 'ghost', className: 'h-auto min-h-9 self-stretch bg-muted py-1' })}>
               {t('instant.close')}
             </Link>
           </>
