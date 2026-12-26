@@ -105,13 +105,14 @@ export async function readArchiveStory(ownerId: string, id: string) {
   const file = story.files.find(({ isCover }) => !isCover);
   if (!file) throw new ApiError('not_found');
   const cover = story.files.find(({ isCover }) => isCover);
-  const { files, mentions, _count, ...rest } = story;
   return {
-    ...rest,
+    id: story.id,
+    color: story.color,
+    createdAt: story.createdAt,
     kind: file.kind,
-    mentions: mentions.map(({ account, x, y }) => ({ username: account.username, x, y })),
-    comments: _count.comments,
-    views: _count.views,
+    mentions: story.mentions.map(({ account, x, y }) => ({ username: account.username, x, y })),
+    comments: story._count.comments,
+    views: story._count.views,
     links: { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null },
   };
 }

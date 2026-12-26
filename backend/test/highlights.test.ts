@@ -191,7 +191,7 @@ describe('who sees Highlights and kept Stories', () => {
       const res = await request(app).get(path);
       expect([res.status, res.body.code]).toEqual([401, 'login_required']);
     }
-    expect((await request(app).post('/api/highlights', { name: 'No', stories: [story.id] })).status).toBe(401);
+    expect((await request(app).post('/api/highlights').send({ name: 'No', stories: [story.id] })).status).toBe(401);
   });
 
   it('[016-AC33] [016-AC34] after 24 hours saved comments stay, new likes are refused, and the author sees viewers', async () => {

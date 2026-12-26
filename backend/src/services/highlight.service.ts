@@ -149,8 +149,7 @@ async function openFolder(viewerId: string, id: string) {
 export async function readHighlight(viewerId: string, id: string, after: Place) {
   await openFolder(viewerId, id);
   const folder = await readFolder(id, after);
-  const { ownerId, ...rest } = folder;
-  return rest;
+  return { id: folder.id, name: folder.name, createdAt: folder.createdAt, cover: folder.cover, stories: folder.stories, next: folder.next };
 }
 
 export async function readHighlightStory(viewerId: string, id: string, storyId: string) {
