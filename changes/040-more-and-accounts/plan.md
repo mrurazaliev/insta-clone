@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "040"
 spec: changes/040-more-and-accounts/spec.md
 created: 2026-12-27
