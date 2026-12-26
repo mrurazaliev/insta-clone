@@ -60,6 +60,7 @@ model Account {
   postComments  PostComment[]
   reelFiles     ReelFile[]
   commentLikes  PostCommentLike[]
+  reposts       Repost[]
 }
 
 model Session {
@@ -97,6 +98,7 @@ model Post {
   likes     PostLike[]
   comments  PostComment[]
   messages  Message[]
+  reposts   Repost[]
 
   // a Reel is a post with a video (012)
   kind      PostKind   @default(photo)
@@ -349,4 +351,16 @@ model ReelFile {
   @@unique([postId, kind])
   @@index([ownerId, createdAt])
   @@index([createdAt])
+}
+
+// One person reposts a publication once, as with likes (014).
+model Repost {
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([postId, accountId])
+  @@index([accountId, createdAt])
 }

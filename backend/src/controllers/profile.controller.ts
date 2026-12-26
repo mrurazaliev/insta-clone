@@ -3,6 +3,7 @@ import { changeAvatar, findProfile, followAccount, listPeople, unfollowAccount, 
 import { listSchema, profileSchema, usernameSchema } from '../validation/profile.schema.js';
 import { parse } from '../validation/parse.js';
 import { readGrid } from '../services/post.service.js';
+import { readReposts } from '../services/repost.service.js';
 import { placeSchema } from '../validation/place.js';
 const usernameOf = (req: Request) => parse(usernameSchema, req.params.username);
 
@@ -40,6 +41,11 @@ export const getFollowing = getList('following');
 export const getGrid: RequestHandler = async (req, res) => {
   const { after } = parse(placeSchema, req.query);
   res.json(await readGrid(usernameOf(req), after));
+};
+
+export const getReposts: RequestHandler = async (req, res) => {
+  const { after } = parse(placeSchema, req.query);
+  res.json(await readReposts(usernameOf(req), after));
 };
 
 export async function putAvatar(photo: Buffer, req: Request, res: Response) {

@@ -11,7 +11,7 @@ import { fileLink } from './file.service.js';
 const postsPerHour = 20;
 const hour = 60 * 60_000;
 const postsInPart = 10;
-const postsInGrid = 12;
+export const postsInGrid = 12;
 
 // Which posts a person may see: the only place that decides it. Closed accounts (008) will add their rule here.
 export const available = { deletedAt: null } satisfies Prisma.PostWhereInput;
@@ -24,7 +24,7 @@ export const postFields = {
   caption: true,
   createdAt: true,
   photos: { select: { fileKey: true }, orderBy: { position: 'asc' } },
-  _count: { select: { likes: true, comments: true } },
+  _count: { select: { likes: true, comments: true, reposts: true } },
   reelFiles: { select: { kind: true, fileKey: true, hasSound: true } },
 } satisfies Prisma.PostSelect;
 
@@ -32,7 +32,8 @@ type SavedPost = Prisma.PostGetPayload<{ select: typeof postFields }>;
 
 // The one shape of a post in an answer (005-AC67). The links work for 15 minutes.
 export async function toPost({ authorId, author, photos, _count, reelFiles, ...post }: SavedPost, viewerId: string) {
-  const like = await prisma.postLike.findUnique({ where: { postId_accountId: { postId: post.id, accountId: viewerId } } });
+  const mine = { where: { postId_accountId: { postId: post.id, accountId: viewerId } } };
+  const [like, repost] = await Promise.all([prisma.postLike.findUnique(mine), prisma.repost.findUnique(mine)]);
   return {
     ...post,
     author: author.username,
@@ -41,6 +42,8 @@ export async function toPost({ authorId, author, photos, _count, reelFiles, ...p
     likes: _count.likes,
     liked: like !== null,
     comments: _count.comments,
+    reposts: _count.reposts,
+    reposted: repost !== null,
     // the cover of a Reel stands where the photos of a post do, so whoever knows nothing about videos shows a picture
     photos: await Promise.all([...photos, ...reelFiles.filter(({ kind }) => kind === 'photo')].map(({ fileKey }) => fileLink(fileKey))),
     video: await toVideo(reelFiles.find(({ kind }) => kind === 'video')),
@@ -118,33 +121,37 @@ export async function readFeed(viewerId: string, after: PlaceOnHome) {
   return { posts: await Promise.all(shown.map((post) => toPost(post, viewerId))), next: next && `${group}_${next}` };
 }
 
-// One part of a grid, of the posts that suit `where`: the small first photo or the cover, and how many photos there are.
+// what a grid shows of a post: the small first photo or the cover, and how many photos there are
+export const gridFields = {
+  id: true,
+  createdAt: true,
+  author: { select: { username: true } },
+  photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
+  _count: { select: { photos: true } },
+  reelFiles: { where: { kind: 'photo' }, select: { smallKey: true } },
+} satisfies Prisma.PostSelect;
+
+export async function toGridPost({ id, author, photos, _count, reelFiles: [cover] }: Prisma.PostGetPayload<{ select: typeof gridFields }>) {
+  return {
+    id,
+    author: author.username,
+    photo: await fileLink(cover?.smallKey ?? photos[0]!.smallKey),
+    photos: cover ? 1 : _count.photos,
+    isVideo: cover !== undefined,
+  };
+}
+
+// One part of a grid, of the posts that suit `where`.
 export async function readGridPart(where: Prisma.PostWhereInput, after: Place) {
   const found = await prisma.post.findMany({
     where: { AND: [available, olderThan(after), where] },
-    select: {
-      id: true,
-      createdAt: true,
-      author: { select: { username: true } },
-      photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
-      _count: { select: { photos: true } },
-      reelFiles: { where: { kind: 'photo' }, select: { smallKey: true } },
-    },
+    select: gridFields,
     orderBy: newestFirst,
     take: postsInGrid + 1,
   });
 
   const { shown, next } = toPart(found, postsInGrid, ({ id }) => id);
-  const posts = await Promise.all(
-    shown.map(async ({ id, author, photos, _count, reelFiles: [cover] }) => ({
-      id,
-      author: author.username,
-      photo: await fileLink(cover?.smallKey ?? photos[0]!.smallKey),
-      photos: cover ? 1 : _count.photos,
-      isVideo: cover !== undefined,
-    })),
-  );
-  return { posts, next };
+  return { posts: await Promise.all(shown.map(toGridPost)), next };
 }
 
 // the grid of a profile, where everybody knows the author
