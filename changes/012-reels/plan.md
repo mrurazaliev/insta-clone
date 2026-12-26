@@ -1,5 +1,5 @@
 ---
-status: approved
+status: draft
 change: "012"
 spec: changes/012-reels/spec.md
 created: 2026-12-25

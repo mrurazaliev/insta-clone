@@ -11,7 +11,7 @@ export type ProfileTab = 'posts' | 'reposts';
 export function ProfileTabs({ username, open }: { username: string; open: ProfileTab }) {
   const t = useT();
   const tabs = [
-    { tab: 'posts', href: `/${username}`, label: t('profile.posts'), Icon: Grid3x3 },
+    { tab: 'posts', href: `/${username}`, label: t('repost.posts'), Icon: Grid3x3 },
     { tab: 'reposts', href: `/${username}/reposts`, label: t('repost.tab'), Icon: Repeat2 },
   ] as const;
 

@@ -43,10 +43,12 @@ type Props = {
   // it was opened by a link: there is no page behind it to go back to
   isPage?: boolean;
   onClose: () => void;
+  // closes it and opens this page
+  onVisit: (href: string) => void;
 };
 
 // The screen where Stories are watched, open while it is rendered.
-export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }: Props) {
+export function Viewer({ ref, author, fromRow = false, isPage = false, onClose, onVisit }: Props) {
   const t = useT();
   const focus = useReturnFocus();
   const { state, step, dispatch, request } = useViewing(author, fromRow);
@@ -204,7 +206,15 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
                 <StoryFrame color={item.story.color} className="w-[min(100%,calc(100dvh*9/16))] text-foreground scheme-dark">
                   {/* the next one of the same author loads behind the open one (010-AC62) */}
                   {items.slice(open, open + 2).map((near) => (
-                    <StoryMedia key={near.story.id} item={near} open={near === item} onLinks={onLinks} onGone={onGone} onReady={setReady} />
+                    <StoryMedia
+                      key={near.story.id}
+                      item={near}
+                      open={near === item}
+                      onLinks={onLinks}
+                      onGone={onGone}
+                      onReady={setReady}
+                      onVisit={onVisit}
+                    />
                   ))}
                 </StoryFrame>
                 <PressArea onHold={setHeld} onPress={go} />

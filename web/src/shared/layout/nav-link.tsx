@@ -25,7 +25,7 @@ export function NavLink({ section, count, className }: Props) {
     >
       <Icon aria-hidden className="size-6 shrink-0" strokeWidth={active ? 2.75 : 2} />
       {/* on narrow screens the name is read by screen readers, but not drawn */}
-      <span className={cn('sr-only xl:not-sr-only', active && 'font-bold')}>{name}</span>
+      <span className={cn('sr-only xl:group-data-labels/menu:not-sr-only', active && 'font-bold')}>{name}</span>
       {count}
     </Link>
   );

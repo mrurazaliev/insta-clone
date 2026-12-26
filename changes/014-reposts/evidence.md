@@ -35,7 +35,8 @@ Browser tests: `web/e2e/reposts.spec.ts`, `repost-feed.spec.ts`, `repost-tab.spe
 - [x] browser tests, the whole suite once, in Chromium of Playwright on Linux: 820 of 835 passed. Of the 15 that failed:
   - 5 were tests of others that met the new button and tabs; after the changes below their three files passed, 22 of 22;
   - 10 fail in the same way without 014 (`changes/012-reels/evidence.md`): 8 prepare video, and `auth-screens` 002-AC8 and `viewer-once` 010-AC61
-- [ ] Edge, a real phone, Safari and Firefox: not run
+- [x] Edge 159 on Windows (Intel), `81260ca`, the 13 files that touch reposts, Reels, profiles and publications: 96 of 96 passed
+- [ ] a real phone, Safari and Firefox: not run
 - [ ] review: the reviewers of `aw` did not run, the plugin is not installed
 
 The server tests and those of the button and the tab were seen to fail before the code. The site tests of the line in the feed and of the look were written together with the code or after it.
