@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useChange } from '@/shared/api/use-change';
@@ -17,11 +17,10 @@ import {
   useAddHighlightStoryMutation,
   useDeleteHighlightMutation,
   useGetHighlightInfiniteQuery,
-  useGetHighlightStoryQuery,
   useGetHighlightsInfiniteQuery,
-  useRemoveHighlightStoryMutation,
   useRenameHighlightMutation,
 } from '../api';
+import { HighlightViewer } from './highlight-viewer';
 import { HighlightsRow } from './highlights-row';
 import { PickWait, StoryPick, usePickStories } from './story-pick';
 
@@ -34,10 +33,15 @@ export function HighlightScreen({ id }: { id: string }) {
   const stories = useMemo(() => folder.data?.pages.flatMap((part) => part.stories) ?? [], [folder.data]);
   const own = useGetHighlightsInfiniteQuery(account.data?.username ?? '', { skip: !account.data });
   const mine = own.data?.pages.some((part) => part.highlights.some((item) => item.id === id)) ?? false;
-  const [opened, setOpened] = useState<string>();
+  const [opened, setOpened] = useState<number>();
   const [renaming, setRenaming] = useState(false);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const { hasNextPage, isFetching, isError, fetchNextPage } = folder;
+
+  useEffect(() => {
+    if (hasNextPage && !isFetching && !isError) void fetchNextPage();
+  }, [hasNextPage, isFetching, isError, fetchNextPage]);
 
   if (errorData(folder.error).code === 'not_found' || errorData(folder.error).code === 'forbidden') {
     return (
@@ -71,9 +75,9 @@ export function HighlightScreen({ id }: { id: string }) {
             )}
           </div>
           <ul className="grid grid-cols-3 gap-1">
-            {stories.map((story) => (
+            {stories.map((story, n) => (
               <li key={story.id}>
-                <button type="button" onClick={() => setOpened(story.id)} className="relative block aspect-9/16 w-full overflow-hidden bg-muted">
+                <button type="button" onClick={() => setOpened(n)} className="relative block aspect-9/16 w-full overflow-hidden bg-muted">
                   {story.picture && (
                     // eslint-disable-next-line @next/next/no-img-element -- a private link that changes
                     <img src={story.picture} alt="" className="size-full object-cover" />
@@ -83,63 +87,12 @@ export function HighlightScreen({ id }: { id: string }) {
               </li>
             ))}
           </ul>
-          {opened && <HighlightStory id={id} storyId={opened} mine={mine} onClose={() => setOpened(undefined)} />}
+          {opened !== undefined && account.data && (
+            <HighlightViewer id={id} stories={stories} start={opened} mine={mine} author={account.data.username} onClose={() => setOpened(undefined)} />
+          )}
           {renaming && first && <RenameForm id={id} name={first.name} onClose={() => setRenaming(false)} />}
           {adding && <AddStory id={id} taken={stories.map(({ id: storyId }) => storyId)} onClose={() => setAdding(false)} />}
           {removing && <DeleteFolder id={id} onGone={() => router.replace('/')} onClose={() => setRemoving(false)} />}
-        </div>
-      )}
-    </LoadState>
-  );
-}
-
-function HighlightStory({ id, storyId, mine, onClose }: { id: string; storyId: string; mine: boolean; onClose: () => void }) {
-  const t = useT();
-  const request = useGetHighlightStoryQuery({ id, storyId });
-  const [remove] = useRemoveHighlightStoryMutation();
-  const { run, state } = useChange();
-  const [error, setError] = useState<unknown>();
-
-  if (errorData(request.error).code === 'not_found') {
-    return (
-      <Message text={t('highlights.unavailable')}>
-        <Button onClick={onClose}>{t('action.close')}</Button>
-      </Message>
-    );
-  }
-
-  const takeOut = async () => {
-    setError(undefined);
-    const result = await run(() => remove({ id, storyId }));
-    if (!result) return;
-    setError(result.error);
-    if (!result.error) onClose();
-  };
-
-  return (
-    <LoadState request={request}>
-      {({ story, links }) => (
-        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/90 p-4">
-          <div className="relative aspect-9/16 w-full max-w-sm overflow-hidden" style={{ backgroundColor: story.color ?? '#000' }}>
-            {links.file &&
-              (story.kind === 'video' ? (
-                <video src={links.file} poster={links.cover ?? undefined} controls className="size-full object-contain" />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element -- a private link that changes
-                <img src={links.file} alt="" className="size-full object-contain" />
-              ))}
-          </div>
-          <ChangeError error={error} failed="highlights.failed" gone="highlights.unavailable" />
-          <div className="mt-3 flex gap-2">
-            <Button variant="ghost" className="text-white" onClick={onClose}>
-              {t('action.close')}
-            </Button>
-            {mine && (
-              <Button onClick={() => void takeOut()} disabled={state !== 'idle'}>
-                {t('highlights.remove')}
-              </Button>
-            )}
-          </div>
         </div>
       )}
     </LoadState>

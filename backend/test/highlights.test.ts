@@ -120,7 +120,7 @@ describe('folders of Stories', () => {
     const opened = await anna.get(`/api/highlights/${mixed.body.id}/stories/${bare.id}`);
     expect(opened.status).toBe(200);
     expect(opened.body.story).toMatchObject({ id: bare.id, kind: 'post' });
-    expect(opened.body.links.file).toBeNull();
+    expect(opened.body.links).toEqual({ post: null });
 
     const listed = await anna.get(`/api/highlights?author=${anna.username}`);
     expect(listed.status).toBe(200);

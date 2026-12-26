@@ -1,3 +1,4 @@
+import type { Links } from '@/features/stories/api';
 import { baseApi } from '@/shared/api/base-api';
 
 export type HighlightStory = {
@@ -12,7 +13,7 @@ export type HighlightStory = {
 export type HighlightCover = { story: string; picture: string | null } | null;
 export type Highlight = { id: string; name: string; createdAt: string; cover: HighlightCover; stories: HighlightStory[]; next: string | null };
 export type HighlightRowItem = { id: string; name: string; cover: HighlightCover };
-export type HighlightStoryView = { story: HighlightStory; links: { file: string | null; cover: string | null } };
+export type HighlightStoryView = { story: HighlightStory; links: Links };
 
 type HighlightsPart = { highlights: HighlightRowItem[]; next: string | null };
 

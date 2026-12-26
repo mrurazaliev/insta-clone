@@ -184,7 +184,9 @@ export async function readHighlightStory(viewerId: string, id: string, storyId: 
   const cover = story.files.find(({ isCover }) => isCover);
   return {
     story: await toStory(story, viewerId),
-    links: file ? { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null } : { file: null, cover: null },
+    links: file
+      ? { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null }
+      : { post: await readPostInStory(viewerId, story.postId) },
   };
 }
 
