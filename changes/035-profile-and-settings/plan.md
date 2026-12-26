@@ -33,7 +33,7 @@ Migration `20261227010000_website`: `Account.website`, text, default `''`. Exist
 
 ## Tasks
 
-- [ ] T1 — The website on the server, and saving any part of a profile · AC: 035-AC15, 035-AC16 · files: backend/prisma/, backend/src/validation/profile.schema.ts, backend/src/services/profile.service.ts, backend/test/website.test.ts
+- [x] T1 — The website on the server, and saving any part of a profile · AC: 035-AC15, 035-AC16 · files: backend/prisma/, backend/src/validation/profile.schema.ts, backend/src/services/profile.service.ts, backend/test/website.test.ts
 - [ ] T2 — The page of settings with the list; close friends, language and theme in it · AC: 035-AC6, 035-AC7, 035-AC12, 035-AC13, 035-AC14 · files: web/src/app/(main)/settings/, web/src/features/settings/, web/src/features/instants/components/close-friends-screen.tsx, web/src/app/(main)/[username]/close-friends/page.tsx, web/src/proxy.ts, web/src/shared/lib/i18n/, web/e2e/settings.spec.ts, web/e2e/close-friends.spec.ts
 - [ ] T3 — Editing the profile in the settings, with the website · AC: 035-AC8, 035-AC9, 035-AC10, 035-AC15, 035-AC16 · files: web/src/features/profile/, web/src/features/settings/, web/e2e/settings-profile.spec.ts, web/e2e/profile.spec.ts, web/e2e/avatar.spec.ts
 - [ ] T4 — The private account in the settings · AC: 035-AC11 · files: web/src/features/settings/, web/e2e/settings-privacy.spec.ts, web/e2e/private-account.spec.ts, web/e2e/follow-requests.spec.ts
