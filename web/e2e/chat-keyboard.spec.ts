@@ -64,6 +64,7 @@ test('[009-AC49] a post and a text about a Story by keyboard', async ({ page, ac
   await page.goto(`/stories/${anna.username}`);
   await tabTo(page, page.getByRole('button', { name: 'Message the author' }));
   await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Message the author' }).getByRole('textbox')).toBeFocused();
   await page.keyboard.type('nice');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: 'Message the author' })).toHaveCount(0);
