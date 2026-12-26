@@ -7,7 +7,7 @@ import type { NewMessage } from '../validation/chat.schema.js';
 import { isId } from '../validation/parse.js';
 import { findPeer, openChat, pairOf, toPerson } from './chat.service.js';
 import { deleteFile, fileLink } from './file.service.js';
-import { available, postInChat, toPostInChat } from './post.service.js';
+import { available, readPostInChat } from './post.service.js';
 
 const messagesInPart = 30;
 const changesInPart = 100;
@@ -23,21 +23,21 @@ const messageFields = {
   createdAt: true,
   requestId: true,
   photo: { select: { fileKey: true, width: true, height: true } },
-  post: { select: postInChat },
+  postId: true,
   reactions: { select: { emoji: true, account: { select: { username: true } } }, orderBy: { accountId: 'asc' } },
 } satisfies Prisma.MessageSelect;
 
 type SavedMessage = Prisma.MessageGetPayload<{ select: typeof messageFields }>;
 
 // The one shape of a message in an answer. By `requestId` the author finds a message whose answer was lost (009-AC18).
-async function toMessage({ authorId, author, requestId, photo, post, reactions, ...message }: SavedMessage, viewerId: string) {
+async function toMessage({ authorId, author, requestId, photo, postId, reactions, ...message }: SavedMessage, viewerId: string) {
   return {
     ...message,
     author: author.username,
     reactions: reactions.map(({ account, emoji }) => ({ author: account.username, emoji })),
     ...(authorId === viewerId && { requestId }),
     // `null` stands for a post that is no longer available
-    ...(message.kind === 'post' && { post: await toPostInChat(post) }),
+    ...(message.kind === 'post' && { post: await readPostInChat(viewerId, postId) }),
     ...(photo && { photo: { link: await fileLink(photo.fileKey), width: photo.width, height: photo.height } }),
   };
 }
@@ -134,7 +134,7 @@ export async function sendMessage(authorId: string, name: string, { requestId, .
     // taken while the chat is locked, so the times go in the order of the numbers
     const createdAt = new Date();
     const place = { chatId, authorId, requestId, number, version: number, createdAt };
-    const { id } = await tx.message.create({ data: { ...place, ...(await toRow(tx, content)) } });
+    const { id } = await tx.message.create({ data: { ...place, ...(await toRow(tx, authorId, content)) } });
     if (content.photo) await attachPhoto(tx, content.photo, authorId, id);
     await tx.chat.update({ where: { id: chatId }, data: { lastAt: createdAt } });
     return { saved: await tx.message.findUniqueOrThrow({ where: { id }, select: messageFields }), isNew: true };
@@ -179,11 +179,11 @@ export async function removeMessage(accountId: string, id: string) {
   if (photo) await deleteFile(photo.fileKey).catch(() => {});
 }
 
-async function toRow(tx: Prisma.TransactionClient, { text, photo, post }: Omit<NewMessage, 'requestId'>) {
-  if (photo) return { kind: 'photo' } as const;
+async function toRow(tx: Prisma.TransactionClient, authorId: string, { text, photo, post }: Omit<NewMessage, 'requestId'>) {
+  if (photo) return { kind: 'photo', text } as const;
   if (!post) return { kind: 'text', text } as const;
-  if (!(await tx.post.findFirst({ where: { AND: [available, { id: post }] }, select: { id: true } }))) throw new ApiError('attachment_gone');
-  return { kind: 'post', postId: post } as const;
+  if (!(await tx.post.findFirst({ where: { AND: [available(authorId), { id: post }] }, select: { id: true } }))) throw new ApiError('attachment_gone');
+  return { kind: 'post', postId: post, text } as const;
 }
 
 // Only a photo that is saved and waits for a message can join one.

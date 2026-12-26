@@ -38,6 +38,13 @@ describe('a post in a chat', () => {
     expect(shown.photo).toContain(post.photos[0]!.smallKey);
   });
 
+  it('[009-AC52] [009-AC53] a post with a text is one message, the text stays when the post is gone', async () => {
+    const post = await savedPost(boris.id);
+    expect((await sendPost(post.id, randomUUID(), { text: 'look' })).body).toMatchObject({ kind: 'post', text: 'look', post: { id: post.id } });
+    await remove(post.id);
+    expect(await seenBy(boris, anna)).toMatchObject({ text: 'look', post: null });
+  });
+
   it('[009-AC53] a post without a photo is shown without it', async () => {
     const post = await savedPost(boris.id);
     await prisma.photo.deleteMany({ where: { postId: post.id } });
@@ -65,7 +72,7 @@ describe('a post in a chat', () => {
       expect([refused.status, refused.body.code]).toEqual([409, 'attachment_gone']);
     }
     expect((await sendPost('x')).status).toBe(400);
-    expect((await sendPost(post.id, randomUUID(), { text: 'both' })).status).toBe(400);
+    expect((await sendPost(post.id, randomUUID(), { photo: randomUUID() })).status).toBe(400);
     expect((await chatOf(anna, boris))?.messages).toHaveLength(1);
   });
 });

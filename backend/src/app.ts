@@ -11,6 +11,7 @@ import avatarRouter from './routes/avatar.routes.js';
 import { chatRouter } from './routes/chat.routes.js';
 import chatPhotoRouter from './routes/chatPhoto.routes.js';
 import feedRouter from './routes/feed.routes.js';
+import followRouter from './routes/follow.routes.js';
 import healthRouter from './routes/health.routes.js';
 import { messageRouter } from './routes/message.routes.js';
 import profileRouter from './routes/profile.routes.js';
@@ -66,6 +67,7 @@ export function createApp() {
   app.use('/api/auth', closedAuthRouter);
   app.use('/api/account', accountRouter);
   app.use('/api/profiles', profileRouter);
+  app.use('/api', followRouter);
   app.use('/api/feed', feedRouter);
   app.use('/api/posts', postRouter);
   app.use('/api/posts', reactionRouter(limits));

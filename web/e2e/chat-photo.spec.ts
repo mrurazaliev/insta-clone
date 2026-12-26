@@ -52,32 +52,54 @@ test('[009-AC51] a chosen photo is shown, replaced and removed; the other person
   await expect(send(page)).toBeDisabled();
 });
 
-test('[009-AC23] a tall and a wide photo are whole at both, the typed text stays', async ({ page, account, browser }) => {
+test('[009-AC23] a tall and a wide photo are whole at both, with the typed text in the same message', async ({ page, account, browser }) => {
   const boris = await newPerson(browser);
   await open(page, boris.username);
-  await field(page).fill('from the sea');
-
   for (const [i, size] of ([[30, 300], [900, 60]] as const).entries()) {
     await choose(page, 'sea.png', png(size[0], size[1]));
+    await field(page).fill(`from the sea ${i}`);
     await send(page).click();
     await expect(messages(page)).toHaveCount(i + 1);
     await expect(chosen(page)).toHaveCount(0);
+    await expect(field(page)).toHaveValue('');
     await expect(pictures(page).last()).toBeInViewport();
   }
-  await expect(field(page)).toHaveValue('from the sea');
 
   const his = await boris.context.newPage();
   await his.goto(`/messages/${account!.username}`);
   for (const reader of [page, his]) {
+    await expect(messages(reader)).toHaveCount(2);
     for (const i of [0, 1]) {
+      await expect(messages(reader).nth(i)).toContainText(`from the sea ${i}`);
       const [shown, real] = await shapeOf(reader, i);
       expect(Math.abs(shown! / real! - 1)).toBeLessThan(0.1);
     }
   }
   await expect(pictures(his).first()).toHaveAccessibleName(`Photo from ${account!.username}`);
+});
 
+test('[009-AC23] a text changed after a lost answer stays in the field, and there is no second message', async ({ page, browser }) => {
+  const boris = await newPerson(browser);
+  await page.route('**/api/chats/news', (route) => route.abort());
+  await open(page, boris.username);
+  await page.route(sending, async (route) => {
+    await route.fetch();
+    await route.abort();
+  });
+  await choose(page);
+  await field(page).fill('first');
   await send(page).click();
-  await expect(messages(page).last()).toContainText('from the sea');
+  await expect(content(page).getByRole('alert')).toHaveText(failed);
+  await expect(field(page)).toHaveValue('first');
+
+  await page.unroute(sending);
+  await field(page).fill('second');
+  await send(page).click();
+  await expect(messages(page)).toHaveCount(1);
+  await expect(messages(page)).toContainText('first');
+  await expect(chosen(page)).toHaveCount(0);
+  await expect(field(page)).toHaveValue('second');
+  expect(await textsOf(page.request, boris.username)).toEqual(['first']);
 });
 
 const unsuitable = [
