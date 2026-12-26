@@ -2,6 +2,7 @@ import { openFile, videoTypes } from '@/features/stories/create/read-file';
 import type { FileProblem } from '@/features/stories/create/draft';
 import { centred } from '@/shared/lib/crop';
 import { photoTypes } from '@/shared/lib/photo-file';
+import { plain } from '@/shared/lib/photo-look';
 import type { Photo } from './draft';
 
 // what the file dialog offers
@@ -15,7 +16,7 @@ export async function readPhoto(file: File): Promise<Photo | FileProblem> {
     const { video, ...photo } = opened;
     // the window shows only the first frame
     if (video) URL.revokeObjectURL(video.url);
-    return { id: crypto.randomUUID(), name: file.name, file, ...photo, crop: centred, alt: '', video };
+    return { id: crypto.randomUUID(), name: file.name, file, ...photo, crop: centred, look: plain, alt: '', video };
   } catch {
     // also a folder, or a file that is gone
     return 'broken';

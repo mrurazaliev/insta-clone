@@ -1,5 +1,6 @@
 import { centred, type Crop } from '@/shared/lib/crop';
 import type { ChosenVideo, FileProblem } from '@/features/stories/create/draft';
+import type { Look } from '@/shared/lib/photo-look';
 import type { Shape } from '@/shared/lib/photo-shapes';
 
 // a file that did not suit, by its name
@@ -14,15 +15,16 @@ export type Photo = {
   preview: string;
   width: number;
   height: number;
-  // of a photo only: a video is seen whole
+  // of a photo only: a video is seen whole and as it is
   crop: Crop;
+  look: Look;
   // what it shows, for those who cannot see it
   alt: string;
   video?: Pick<ChosenVideo, 'cover' | 'losesSound'>;
 };
 
 export type Draft = {
-  step: 'choose' | 'arrange' | 'caption';
+  step: 'choose' | 'arrange' | 'look' | 'caption';
   // one for all photos and videos
   shape: Shape;
   photos: Photo[];
@@ -42,6 +44,7 @@ export type DraftAction =
   | { type: 'selected'; id: string }
   | { type: 'shaped'; shape: Shape }
   | { type: 'cropped'; id: string; crop: Crop }
+  | { type: 'looked'; id: string; look: Look }
   | { type: 'moved'; id: string; to: number }
   | { type: 'wrote'; caption: string }
   | { type: 'marked'; isAi: boolean }
@@ -63,6 +66,12 @@ export const emptyDraft: Draft = {
   tooMany: false,
   tooManyVideos: false,
 };
+
+// The next step (1) or the one before (-1). Videos have no look, so with them alone nothing is asked about it.
+export function stepFrom({ step, photos }: Draft, by: 1 | -1): Draft['step'] {
+  const steps: Draft['step'][] = photos.every(({ video }) => video) ? ['choose', 'arrange', 'caption'] : ['choose', 'arrange', 'look', 'caption'];
+  return steps[steps.indexOf(step) + by] ?? step;
+}
 
 // Everything that is put together in the window of a new post.
 export function reduceDraft(draft: Draft, action: DraftAction): Draft {
@@ -98,6 +107,9 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
     case 'cropped':
       return { ...draft, photos: draft.photos.map((photo) => (photo.id === action.id ? { ...photo, crop: action.crop } : photo)) };
 
+    case 'looked':
+      return { ...draft, photos: draft.photos.map((photo) => (photo.id === action.id ? { ...photo, look: action.look } : photo)) };
+
     case 'moved': {
       const from = draft.photos.findIndex((photo) => photo.id === action.id);
       if (from === -1 || from === action.to || !draft.photos[action.to]) return draft;
@@ -115,7 +127,12 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
     case 'described':
       return { ...draft, photos: draft.photos.map((photo) => (photo.id === action.id ? { ...photo, alt: action.alt } : photo)) };
 
-    case 'wentTo':
-      return { ...draft, step: action.step, problems: [], tooMany: false, tooManyVideos: false };
+    case 'wentTo': {
+      const { photos } = draft;
+      // the step with the filters begins at a photo
+      const isVideo = photos.find(({ id }) => id === draft.selected)?.video;
+      const selected = action.step === 'look' && isVideo ? photos.find(({ video }) => !video)?.id : draft.selected;
+      return { ...draft, step: action.step, selected, problems: [], tooMany: false, tooManyVideos: false };
+    }
   }
 }
