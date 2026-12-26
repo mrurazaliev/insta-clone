@@ -60,6 +60,9 @@ export const ru: Record<TextKey, string> = {
   'error.logout': 'Не удалось выйти. Попробуйте ещё раз.',
   'menu.more': 'Ещё',
   'menu.logout': 'Выйти',
+  'menu.appearance': 'Переключить режим',
+  'menu.back': 'Назад',
+  'search.clear': 'Очистить',
   // the forms of a word, see `pluralOf`
   'profile.postsOf': 'публикация|публикации|публикаций',
   'profile.followersOf': 'подписчик|подписчика|подписчиков',

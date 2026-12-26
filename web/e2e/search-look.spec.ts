@@ -50,6 +50,8 @@ test('[007-AC15] search and Explore work from the keyboard', async ({ page, requ
   // Enter does not reload the page or lose the text
   await page.keyboard.press('Enter');
   await expect(searchField(page)).toHaveValue(username);
+  // since 033 the cross stands between them
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(people(page).getByRole('link')).toBeFocused();
   await page.keyboard.press('Enter');

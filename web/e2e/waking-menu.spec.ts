@@ -1,4 +1,4 @@
-import { expect, test, webUrl, type Page } from './fixtures';
+import { expect, pickInMore as choose, test, webUrl, type Page } from './fixtures';
 import { openAsking, sleepingServer, unanswered } from './sleeping-server';
 
 test.describe.configure({ mode: 'parallel' });
@@ -10,7 +10,6 @@ const menu = (page: Page) => page.getByRole('menu');
 // a new language is on the screen at once, so the message can be in either
 const waking = (page: Page) => menu(page).getByText(/^(The server is waking up\.|Сервер просыпается\.) /);
 const alert = (page: Page, text: string) => menu(page).getByRole('alert').filter({ hasText: text });
-const choose = (page: Page, name: string) => page.getByRole('menuitemradio', { name, exact: true }).click();
 // asks the real server past the page, as if from another device
 const saved = async (page: Page) => (await page.request.get(`${webUrl}/api/account`)).json();
 

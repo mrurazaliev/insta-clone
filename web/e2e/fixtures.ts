@@ -49,9 +49,21 @@ export const test = base.extend<Fixtures>({
   account: [async ({ context, guest }, provide) => provide(guest ? null : await signUp(context)), { auto: true }],
 });
 
-// picks a language or theme in the menu «More», then closes it
+// picks a language or theme in the open menu «More»; each stands on its own page there
+export async function pickInMore(page: Page, choice: string) {
+  const option = page.getByRole('menuitemradio', { name: choice, exact: true });
+  const back = page.getByRole('menuitem', { name: /^(Back|Назад)$/ });
+  if (!(await option.isVisible())) {
+    if (await back.isVisible()) await back.click();
+    const row = /^(English|Русский)$/.test(choice) ? /^(Language|Язык)$/ : /^(Switch appearance|Переключить режим)$/;
+    await page.getByRole('menuitem', { name: row }).click();
+  }
+  await option.click();
+}
+
+// the same from a closed menu, which is closed again
 export async function chooseInMore(page: Page, choice: string) {
   await page.getByRole('button', { name: /^(More|Ещё)$/ }).click();
-  await page.getByRole('menuitemradio', { name: choice, exact: true }).click();
+  await pickInMore(page, choice);
   await page.keyboard.press('Escape');
 }

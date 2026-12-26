@@ -88,11 +88,12 @@ test('[017-AC9] a list that failed is not seen, the number stays', async ({ page
 });
 
 for (const width of [360, 900, 1400]) {
-  test(`[017-AC6] «99+» fits into the menu at ${width} px`, async ({ page }) => {
+  // since 033 a point stands there, the number is only heard
+  test(`[017-AC6] [033-AC4] the point fits into the menu at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.route('**/api/chats/news', (route) => route.fulfill({ json: { unread: 0, mark: 0, notifications: 100 } }));
     await page.goto('/search');
-    await expect(bell(page).getByText('99+', { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(bell(page).locator('[data-dot]')).toBeInViewport({ ratio: 1 });
     await expect(bell(page)).toHaveAccessibleName(withNumber('99+'));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

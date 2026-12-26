@@ -1,4 +1,4 @@
-import { chooseInMore, createAccount, expect, password, test, webUrl, type Page } from './fixtures';
+import { chooseInMore, createAccount, expect, password, pickInMore, test, webUrl, type Page } from './fixtures';
 
 test.use({ guest: true });
 
@@ -73,7 +73,7 @@ test.describe('a person who is logged in', () => {
 
         // the menu stays open, the failure is said in it
         await page.getByRole('button', { name: 'More', exact: true }).click();
-        await page.getByRole('menuitemradio', { name: choice, exact: true }).click();
+        await pickInMore(page, choice);
 
         await expect(page.getByRole('alert').filter({ hasText: saveFailed })).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute(attribute, before);
@@ -95,9 +95,9 @@ test.describe('a person who is logged in', () => {
     });
     await page.goto('/reels');
     await page.getByRole('button', { name: 'More', exact: true }).click();
-    await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+    await pickInMore(page, 'Dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark', { timeout: 500 });
-    await page.getByRole('menuitemradio', { name: 'Light' }).click();
+    await pickInMore(page, 'Light');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light', { timeout: 500 });
 
     await expect.poll(() => answered).toBe(2);
