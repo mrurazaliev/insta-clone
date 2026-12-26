@@ -1,5 +1,5 @@
 ---
-status: approved
+status: draft
 change: "020"
 spec: changes/020-demo-data/spec.md
 created: 2026-12-25
@@ -21,6 +21,10 @@ A script beside the server, `backend/demo/`, calls the services that the site it
 - D6 — The storage is known by its host. The host of `insta-clone-dev` stands in the script; it is no secret, every link to a photo contains it. The tests use the storage in memory at 127.0.0.1, which is allowed too.
 - D7 — Chats can come later as one more step at the end of `demo.ts`.
 
+- D8 — The published server is known by `NODE_ENV=production`, as now. There `checkPlace` asks for `DEMO_PASSWORD` instead of a local address, and the accounts get this password.
+- D9 — `render.yaml` runs the command after `npm run migrate` and goes on when it fails. `DEMO_PASSWORD` has `generateValue: true`. The documentation of Render does not say plainly that a value is made for a service that exists already; if it is not, the command says so and the user types it in on Render.
+- D10 — The pictures and the script are read from the repository during the build. `dist/` stays without them.
+
 ## Contracts
 
 `npm --prefix backend run demo`. No new API, no change of tables, no new packages.
@@ -35,6 +39,7 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 - [x] T1 — Where the script may run: refuses a foreign database, a foreign storage, the published server · AC: 020-AC9 · files: backend/demo/checkPlace.ts, backend/test/demo.test.ts, backend/tsconfig.json
 - [x] T2 — People with profiles, avatars and follows; posts with dates; a second and an interrupted run · AC: 020-AC1, 020-AC2, 020-AC4, 020-AC5, 020-AC7, 020-AC8 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts
 - [x] T3 — Stories with a mention, views, likes, comments, and a short video if Chromium can make one from a picture; the command and README · AC: 020-AC3, 020-AC5, 020-AC6 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts, backend/package.json, README.md
+- [ ] T4 — The published site: its own password, the place, a failure that does not stop the publication, render.yaml and README · AC: 020-AC9, 020-AC10, 020-AC11, 020-AC12 · files: backend/demo/checkPlace.ts, backend/demo/demo.ts, backend/demo/run.ts, backend/package.json, render.yaml, README.md, backend/test/demo.test.ts, backend/test/demoSite.test.ts
 
 ## Coverage matrix
 
@@ -43,6 +48,7 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 | 020-AC1, AC2, AC4, AC5, AC7, AC8 | T2 | tests `[020-ACn] …` on the test database and the storage in memory |
 | 020-AC3, AC5, AC6 | T3 | the same; for AC6 the dates of the Stories are moved back by a day |
 | 020-AC9 | T1 | tests with foreign addresses |
+| 020-AC10, AC11, AC12 | T4 | tests of the place, the password and the ending of the command; render.yaml is read by eye, the first publication by its log |
 
 After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 
@@ -60,3 +66,4 @@ After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 - 2026-12-25 — T3: instead of D4, the script looks at every Story by itself: the end of its `requestId` tells the picture. Otherwise a run that stopped between two Stories of one person would never add the second. The command is `backend/demo/run.ts`. The clip was made with Chromium and `mediabunny` from `story-0104.jpg`: 6 seconds, 720 × 1280, no sound.
 - 2026-12-25 — T3: after the red commit the test of AC6 got a check that there were Stories at all, without it it passed for nothing. The tests of AC7 and AC8 now clean up after a failure too.
 - 2026-12-25 — Two runs of the command on `insta_clone_viewer_test` with the storage in memory: 12 people, 38 follows, 31 posts, 12 Stories, 87 files after both. Not tried: the real storage of `insta-clone-dev`, `npm run demo` with a `backend/.env`, the site in a browser with this data.
+- 2026-12-26 — a draft of T4: the demo people on the published site, together with the change of the spec.
