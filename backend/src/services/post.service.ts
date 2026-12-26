@@ -55,17 +55,19 @@ export const postInChat = {
   author: { select: { username: true } },
   caption: true,
   photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
+  // the cover of a Reel
+  reelFiles: { where: { kind: 'photo' }, select: { smallKey: true } },
 } satisfies Prisma.PostSelect;
 
 // What a chat shows of a post; nothing of one that may no longer be seen (009-AC54).
 export async function toPostInChat(post: Prisma.PostGetPayload<{ select: typeof postInChat }> | null) {
   if (!post || post.deletedAt) return null;
-  const photo = post.photos[0];
+  const smallKey = (post.photos[0] ?? post.reelFiles[0])?.smallKey;
   return {
     id: post.id,
     author: post.author.username,
     caption: [...post.caption].slice(0, captionInChat).join(''),
-    photo: photo ? await fileLink(photo.smallKey) : null,
+    photo: smallKey ? await fileLink(smallKey) : null,
   };
 }
 
