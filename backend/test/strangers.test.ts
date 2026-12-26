@@ -70,7 +70,7 @@ const addresses = () => [
   `/api/stories/${story.id}/links`,
   `/api/stories/${story.id}/comments`,
   `/api/stories/${story.id}/viewers`,
-  ...['', '/posts', '/followers', '/following'].map((part) => `/api/profiles/${owner.username}${part}`),
+  ...['', '/posts', '/reposts', '/followers', '/following'].map((part) => `/api/profiles/${owner.username}${part}`),
   ...[post.id, reel.id].flatMap((id) => [`/api/posts/${id}`, `/api/posts/${id}/comments`]),
 ];
 
@@ -112,6 +112,21 @@ describe.each(strangers)('[008-AC13] [008-AC14] [008-AC15] [008-AC16] whoever %s
     const one = (await stranger.get(`/api/messages/${chat.messages[0].id}`)).body;
     for (const message of [...chat.messages, ...later.messages, one]) expect(message).toMatchObject({ kind: 'post', post: null });
     expect((await readChat(friend, stranger.username)).body.messages[0].post).toMatchObject({ id: post.id });
+  });
+
+  it('gets nothing of a post or a Reel that a follower has reposted, and cannot repost it', async () => {
+    await follow(stranger.id, [friend]);
+    for (const { id } of [post, reel]) {
+      expect((await friend.put(`/api/posts/${id}/repost`)).status).toBe(200);
+      expect((await stranger.put(`/api/posts/${id}/repost`)).status).toBe(404);
+    }
+
+    for (const address of ['/api/feed', `/api/profiles/${friend.username}/reposts`]) {
+      expect((await stranger.get(address)).body.posts.map(({ id }: { id: string }) => id), address).not.toEqual(expect.arrayContaining([post.id]));
+      expect(JSON.stringify((await stranger.get(address)).body), address).not.toContain(reel.id);
+    }
+    const seen = (await owner.get(`/api/profiles/${friend.username}/reposts`)).body.posts;
+    expect(seen.map(({ id }: { id: string }) => id)).toEqual([reel.id, post.id]);
   });
 
   it('cannot send them to anybody', async () => {

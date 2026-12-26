@@ -75,7 +75,7 @@ const wishes = new Map<string, boolean>();
 
 // The heart changes at once. Requests about one thing go one after another, so the last wish wins on the server too.
 // Comes back with the error when the like was not saved.
-async function changeLike(id: string, { liked, likes }: Likes, show: (now: Likes) => void, save: (liked: boolean) => Promise<Saved>) {
+export async function changeLike(id: string, { liked, likes }: Likes, show: (now: Likes) => void, save: (liked: boolean) => Promise<Saved>) {
   show({ liked: !liked, likes: likes + (liked ? -1 : 1) });
 
   const isSaving = wishes.has(id);

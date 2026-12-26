@@ -1,6 +1,7 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { nextNumber } from '../lib/inChat.js';
 import { lockAccount } from '../lib/lockAccount.js';
+import { checkMayWrite } from '../lib/mayWrite.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import type { NewMessage } from '../validation/chat.schema.js';
@@ -133,6 +134,7 @@ export async function sendMessage(authorId: string, name: string, { requestId, .
     }
 
     const chatId = await openChat(tx, authorId, peer.id);
+    await checkMayWrite(tx, authorId, peer.id, chatId);
     const number = await nextNumber(tx, chatId);
     // taken while the chat is locked, so the times go in the order of the numbers
     const createdAt = new Date();

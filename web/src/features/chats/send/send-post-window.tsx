@@ -56,6 +56,7 @@ function SendPostWindow({ postId, onClose }: { postId: string; onClose: () => vo
   // when an answer was lost, the same person does not get the post twice (009-AC55)
   const requestIds = useRef(new Map<string, string>());
   const isIdle = state === 'idle';
+  const { code } = errorData(result?.error);
 
   const send = async (username: string) => {
     setResult(undefined);
@@ -110,13 +111,14 @@ function SendPostWindow({ postId, onClose }: { postId: string; onClose: () => vo
             {t('chat.sent')}
           </p>
         )}
-        {errorData(result?.error).code === 'attachment_gone' ? (
+        {code === 'attachment_gone' ? (
           <p role="alert" className="text-center text-sm text-danger">
             {t('chat.postUnavailable')}
           </p>
         ) : (
           <ChangeError error={result?.error} failed="error.send">
-            <Button onClick={() => void send(result!.username)}>{t('action.retry')}</Button>
+            {/* only an answer of that person helps */}
+            {code !== 'reply_awaited' && <Button onClick={() => void send(result!.username)}>{t('action.retry')}</Button>}
           </ChangeError>
         )}
       </div>
