@@ -1,4 +1,4 @@
-import { chooseInMore, expect, test, webUrl, type Page } from './fixtures';
+import { chooseInMore, expect, signUp, test, webUrl, type Page } from './fixtures';
 import { serverError } from './panels';
 import { main } from './reactions';
 import { publishStory } from './stories';
@@ -83,6 +83,18 @@ test('[016-AC11] [016-AC12] [016-AC13] [016-AC15] stories can be added, taken ou
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click();
   expect((await page.request.get(`${webUrl}/api/highlights/${folder.id}`)).status()).toBe(404);
   expect((await page.request.get(`${webUrl}/api/stories?author=${(await (await page.request.get(`${webUrl}/api/account`)).json()).username}`)).status()).toBe(200);
+});
+
+test('[016-AC16] a foreign folder names its owner and does not show the owner buttons', async ({ page, context, account }) => {
+  const { folder } = await makeFolder(page, 'Trip');
+
+  await context.clearCookies();
+  await signUp(context);
+  await page.goto(`/highlights/${folder.id}`);
+  await expect(main(page).getByRole('heading', { name: 'Trip' })).toBeVisible();
+  await expect(main(page).getByRole('button', { name: 'Rename', exact: true })).toHaveCount(0);
+  await main(page).locator('ul button').first().click();
+  await expect(page.getByRole('dialog').getByRole('img', { name: `Photo by ${account!.username}` })).toBeVisible();
 });
 
 test('[016-AC24] Highlights texts are in Russian when that language is chosen', async ({ page }) => {

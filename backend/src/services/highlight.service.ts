@@ -70,6 +70,7 @@ async function readFolder(id: string, viewerId: string, after?: Place) {
     select: {
       id: true,
       ownerId: true,
+      owner: { select: { username: true } },
       name: true,
       createdAt: true,
       stories: firstStory,
@@ -89,6 +90,7 @@ async function readFolder(id: string, viewerId: string, after?: Place) {
   return {
     id: folder.id,
     ownerId: folder.ownerId,
+    author: folder.owner.username,
     name: folder.name,
     createdAt: folder.createdAt,
     cover: await coverOf(folder.stories[0]),
@@ -169,7 +171,16 @@ async function openFolder(viewerId: string, id: string) {
 export async function readHighlight(viewerId: string, id: string, after: Place) {
   await openFolder(viewerId, id);
   const folder = await readFolder(id, viewerId, after);
-  return { id: folder.id, name: folder.name, createdAt: folder.createdAt, cover: folder.cover, stories: folder.stories, next: folder.next };
+  return {
+    id: folder.id,
+    name: folder.name,
+    createdAt: folder.createdAt,
+    cover: folder.cover,
+    stories: folder.stories,
+    next: folder.next,
+    author: folder.author,
+    own: folder.ownerId === viewerId,
+  };
 }
 
 export async function readHighlightStory(viewerId: string, id: string, storyId: string) {

@@ -189,6 +189,16 @@ describe('who sees Highlights and kept Stories', () => {
     expect(new URL(again.body.links.file).searchParams.get('X-Amz-Expires')).toBe('900');
     expect((await boris.get(`/api/stories/${story.id}/links`)).status).toBe(404);
 
+    const own = await anna.get(`/api/highlights/${folder.body.id}`);
+    const foreign = await boris.get(`/api/highlights/${folder.body.id}`);
+    expect(own.status).toBe(200);
+    expect(foreign.status).toBe(200);
+    expect(own.body).toMatchObject({ author: anna.username, own: true });
+    expect(foreign.body).toMatchObject({ author: anna.username, own: false });
+    expect(own.body.ownerId).toBeUndefined();
+    expect(foreign.body.ownerId).toBeUndefined();
+    expect(own.body.id).toBe(folder.body.id);
+
     await makePrivate(anna.id);
     expect((await boris.get(`/api/highlights?author=${anna.username}`)).status).toBe(404);
     await follow(boris.id, [anna]);

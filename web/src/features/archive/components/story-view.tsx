@@ -19,14 +19,7 @@ export function StoryView({ id, onClose }: { id: string; onClose: () => void }) 
   const { run, state } = useChange();
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<unknown>();
-
-  if (errorData(request.error).code === 'not_found') {
-    return (
-      <Message text={t('story.unavailable')}>
-        <Button onClick={onClose}>{t('action.close')}</Button>
-      </Message>
-    );
-  }
+  const gone = errorData(request.error).code === 'not_found';
 
   const eraseNow = async () => {
     setError(undefined);
@@ -37,37 +30,43 @@ export function StoryView({ id, onClose }: { id: string; onClose: () => void }) 
   };
 
   return (
-    <LoadState request={request}>
-      {(story) => (
-        <Dialog title={t('archive.story')} onClose={onClose}>
-          <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto p-4">
-            <div className="relative aspect-9/16 w-full max-w-sm overflow-hidden" style={{ backgroundColor: story.color ?? '#000' }}>
-              {story.kind === 'video' ? (
-                <video src={story.links.file} poster={story.links.cover ?? undefined} controls className="size-full object-contain" />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element -- a private link that changes
-                <img src={story.links.file} alt={t('archive.story')} className="size-full object-contain" />
+    <Dialog title={t('archive.story')} onClose={onClose}>
+      {gone ? (
+        <Message text={t('story.unavailable')}>
+          <Button onClick={onClose}>{t('action.close')}</Button>
+        </Message>
+      ) : (
+        <LoadState request={request}>
+          {(story) => (
+            <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto p-4">
+              <div className="relative aspect-9/16 w-full max-w-sm overflow-hidden" style={{ backgroundColor: story.color ?? '#000' }}>
+                {story.kind === 'video' ? (
+                  <video src={story.links.file} poster={story.links.cover ?? undefined} controls className="size-full object-contain" />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element -- a private link that changes
+                  <img src={story.links.file} alt={t('archive.story')} className="size-full object-contain" />
+                )}
+              </div>
+              <p className="mt-3 text-sm">{t('story.seen', { n: story.views })}</p>
+              <div className="mt-3 flex gap-2">
+                <Button onClick={() => setAsking(true)}>{t('archive.erase')}</Button>
+              </div>
+              {asking && (
+                <Confirm
+                  question={t('archive.eraseQuestion')}
+                  action={t('archive.erase')}
+                  locked={state === 'sending'}
+                  waiting={state === 'waiting'}
+                  onConfirm={() => void eraseNow()}
+                  onCancel={() => setAsking(false)}
+                >
+                  <ChangeError error={error} failed="archive.failed" gone="story.unavailable" />
+                </Confirm>
               )}
             </div>
-            <p className="mt-3 text-sm">{t('story.seen', { n: story.views })}</p>
-            <div className="mt-3 flex gap-2">
-              <Button onClick={() => setAsking(true)}>{t('archive.erase')}</Button>
-            </div>
-            {asking && (
-              <Confirm
-                question={t('archive.eraseQuestion')}
-                action={t('archive.erase')}
-                locked={state === 'sending'}
-                waiting={state === 'waiting'}
-                onConfirm={() => void eraseNow()}
-                onCancel={() => setAsking(false)}
-              >
-                <ChangeError error={error} failed="archive.failed" gone="story.unavailable" />
-              </Confirm>
-            )}
-          </div>
-        </Dialog>
+          )}
+        </LoadState>
       )}
-    </LoadState>
+    </Dialog>
   );
 }

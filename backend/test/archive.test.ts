@@ -69,6 +69,17 @@ describe('the archive of the owner', () => {
     expect(expires(reels.body.reels[0].picture)).toBe('900');
   });
 
+  it('[016-AC26] an archived post still gives the video of a photo', async () => {
+    const post = await savedPost(anna.id, { deletedAt: new Date() });
+    const video = await videoOf(post.photos[0]!.id);
+
+    const res = await anna.get(`/api/archive/posts/${post.id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.videos).toEqual([{ link: expect.stringContaining(video.fileKey), hasSound: true }]);
+    expect(expires(res.body.videos[0].link)).toBe('900');
+  });
+
   it('[016-AC26] gives the real number of photos in an archived post', async () => {
     const post = await savedPost(anna.id, { deletedAt: new Date() });
     await waitingPhotos(anna.id, 1, { postId: post.id, position: 1 });
@@ -181,6 +192,11 @@ describe('restore and erase for good', () => {
     expect(liveReel.body.likes).toBe(1);
     expect(ids((await anna.get('/api/archive/posts')).body.posts)).toEqual([]);
     expect(ids((await anna.get('/api/archive/reels')).body.reels)).toEqual([]);
+
+    const newer = await savedPost(anna.id, { createdAt: hoursAgo(1) });
+    const older = [reel.id, post.id].toSorted().toReversed();
+    const grid = await anna.get(`/api/profiles/${anna.username}/posts`);
+    expect(ids(grid.body.posts)).toEqual([newer.id, ...older]);
   });
 
   it('[016-AC6] erases a deleted post and a Reel so they cannot be restored', async () => {

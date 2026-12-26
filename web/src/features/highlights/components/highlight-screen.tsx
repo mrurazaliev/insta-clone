@@ -4,12 +4,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
-import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
-import { useGetHighlightInfiniteQuery, useGetHighlightsInfiniteQuery } from '../api';
+import { useGetHighlightInfiniteQuery } from '../api';
 import { AddStory } from './add-story';
 import { DeleteFolder } from './delete-folder';
 import { FolderGrid } from './folder-grid';
@@ -20,12 +19,10 @@ import { RenameForm } from './rename-form';
 export function HighlightScreen({ id }: { id: string }) {
   const t = useT();
   const router = useRouter();
-  const account = useGetAccountQuery();
   const folder = useGetHighlightInfiniteQuery(id);
   const first = folder.data?.pages[0];
   const stories = useMemo(() => folder.data?.pages.flatMap((part) => part.stories) ?? [], [folder.data]);
-  const own = useGetHighlightsInfiniteQuery(account.data?.username ?? '', { skip: !account.data });
-  const mine = own.data?.pages.some((part) => part.highlights.some((item) => item.id === id)) ?? false;
+  const mine = first?.own ?? false;
   const [opened, setOpened] = useState<number>();
   const [renaming, setRenaming] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -50,7 +47,7 @@ export function HighlightScreen({ id }: { id: string }) {
     <LoadState request={{ ...folder, isError: folder.isError && !folder.data }}>
       {() => (
         <div className="mx-auto max-w-4xl">
-          {account.data && mine && <HighlightsRow author={account.data.username} />}
+          {mine && first && <HighlightsRow author={first.author} />}
           <div className="flex items-center justify-between px-4 py-3">
             <h1 className="text-xl font-semibold">{first?.name}</h1>
             {mine && (
@@ -68,8 +65,8 @@ export function HighlightScreen({ id }: { id: string }) {
             )}
           </div>
           <FolderGrid stories={stories} onOpen={setOpened} />
-          {opened !== undefined && account.data && (
-            <HighlightViewer id={id} stories={stories} start={opened} mine={mine} author={account.data.username} onClose={() => setOpened(undefined)} />
+          {opened !== undefined && first && (
+            <HighlightViewer id={id} stories={stories} start={opened} mine={mine} author={first.author} onClose={() => setOpened(undefined)} />
           )}
           {renaming && first && <RenameForm id={id} name={first.name} onClose={() => setRenaming(false)} />}
           {adding && <AddStory id={id} taken={stories.map(({ id: storyId }) => storyId)} onClose={() => setAdding(false)} />}

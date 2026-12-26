@@ -1,9 +1,10 @@
-import { postsApi, showNewPost, type Post } from '@/features/posts/api';
-import { profileApi, type GridPost } from '@/features/profile/api';
+import { postsApi, type Post } from '@/features/posts/api';
+import { profileApi } from '@/features/profile/api';
 import { reelsApi } from '@/features/reels/api';
 import { accountApi } from '@/shared/api/account-api';
 import { baseApi } from '@/shared/api/base-api';
 import type { AppDispatch, RootState } from '@/shared/store/store';
+import { placeByDate } from './place-by-date';
 
 export type ArchiveStory = { id: string; kind: 'photo' | 'video'; createdAt: string; picture: string; color: string | null };
 export type ArchivePost = { id: string; createdAt: string; picture: string; photos: number };
@@ -74,31 +75,22 @@ export const archiveApi = baseApi.enhanceEndpoints({ addTagTypes: ['Archive'] })
   }),
 });
 
-const asGrid = (post: Post): GridPost => ({
-  id: post.id,
-  photo: post.photos[0] ?? '',
-  alt: post.alts[0] ?? '',
-  photos: post.photos.length,
-  isVideo: Boolean(post.video) || post.videos.some(Boolean),
-});
-
-// The restored publication is on Home, in Reels and on the profile without asking those pages again.
+// The restored publication keeps its date, so it takes that place in the lists that are already loaded.
 function showRestored(dispatch: AppDispatch, getState: () => RootState, post: Post, kind: 'posts' | 'reels') {
-  dispatch(showNewPost(post));
+  const putInFeed = () => dispatch(postsApi.util.updateQueryData('getFeed', undefined, ({ pages }) => placeByDate(pages, post)));
+  putInFeed();
+  void dispatch(postsApi.util.getRunningQueryThunk('getFeed', undefined))?.then(putInFeed);
   if (kind === 'reels') {
-    dispatch(
-      reelsApi.util.updateQueryData('getReels', undefined, ({ pages }) => {
-        if (pages[0] && !pages[0].posts.some(({ id }) => id === post.id)) pages[0].posts.unshift(post);
-      }),
-    );
+    const putInReels = () => dispatch(reelsApi.util.updateQueryData('getReels', undefined, ({ pages }) => placeByDate(pages, post)));
+    putInReels();
+    void dispatch(reelsApi.util.getRunningQueryThunk('getReels', undefined))?.then(putInReels);
   }
   const username = accountApi.endpoints.getAccount.select()(getState()).data?.username;
   if (!username) return;
-  dispatch(
-    profileApi.util.updateQueryData('getGrid', username, ({ pages }) => {
-      if (pages[0] && !pages[0].posts.some(({ id }) => id === post.id)) pages[0].posts.unshift(asGrid(post));
-    }),
-  );
+  // the grid has no dates, so a loaded grid is asked again and the server puts the post by its date
+  if (profileApi.endpoints.getGrid.select(username)(getState()).data) {
+    void dispatch(profileApi.endpoints.getGrid.initiate(username, { subscribe: false, forceRefetch: true }));
+  }
   for (const name of [undefined, username]) {
     dispatch(
       profileApi.util.updateQueryData('getProfile', name, (profile) => {
