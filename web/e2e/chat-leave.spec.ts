@@ -7,7 +7,7 @@ const menu = (page: Page, name: string) => page.getByRole('navigation').getByRol
 
 // the chat is opened from «Explore» and the list, to see where «Back» leads
 async function openChat(page: Page, username: string) {
-  await page.goto('/explore');
+  await page.goto('/search');
   await page.goto(`/messages/${username}`);
   await expect(field(page)).toBeVisible();
 }
@@ -21,7 +21,7 @@ async function pressArrow(page: Page) {
 const ways = [
   ['a link of the menu', (page: Page) => menu(page, 'Reels'), '/reels'],
   ['the arrow', pressArrow, '/messages'],
-  ['«Back»', (page: Page) => page.evaluate(() => history.back()), '/explore'],
+  ['«Back»', (page: Page) => page.evaluate(() => history.back()), '/search'],
 ] as const;
 
 for (const [name, leave, to] of ways) {
@@ -73,7 +73,7 @@ test('[009-AC21] after «Discard» «Back» leads to the chat once', async ({ pa
   await expect(page).toHaveURL(`/messages/${username}`);
   await expect(field(page)).toHaveValue('');
   await page.goBack();
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
 });
 
 test('[009-AC21] closing another window over the chat asks nothing', async ({ page, browser }) => {

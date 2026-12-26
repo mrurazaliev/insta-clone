@@ -10,7 +10,7 @@ test('[005-AC70] a post is created, edited and deleted with the keyboard only', 
   await onlyPostsOf(page, account!.username);
   // the Stories of the other tests would stand between the menu and the post
   await fakeTray(page, []);
-  await page.goto('/explore');
+  await page.goto('/search');
   const main = page.getByRole('main');
 
   // creating

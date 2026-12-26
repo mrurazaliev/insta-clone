@@ -91,7 +91,7 @@ test('[012-AC28] a Reel in the feed fits and is readable in both themes', async 
       await page.setViewportSize({ width, height: 800 });
       const { x, width: wide } = (await page.locator('video').boundingBox())!;
       expect(x).toBeGreaterThanOrEqual(0);
-      expect(wide).toBe(Math.min(width, 470));
+      expect(wide).toBe(Math.min(width, 520));
       expect(await lowContrast(page), `${theme} ${width}px`).toEqual([]);
     }
   }

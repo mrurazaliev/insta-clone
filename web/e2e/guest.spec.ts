@@ -80,8 +80,8 @@ test('[002-AC50] neither the password nor the session appears in an address', as
   await page.getByLabel('Password', { exact: true }).fill(password);
   await loginButton(page).click();
   await expect(page).toHaveURL('/reels');
-  await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
-  await expect(page).toHaveURL('/explore');
+  await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
+  await expect(page).toHaveURL('/search');
 
   // a form sent before the scripts load
   const plain = await browser.newContext({ javaScriptEnabled: false });

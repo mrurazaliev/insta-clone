@@ -90,15 +90,16 @@ describe('after one run', () => {
     expect([Math.min(...ages) >= 1, Math.max(...ages) > 35, Math.max(...ages) < 42]).toEqual([true, true, true]);
   });
 
-  it('[020-AC4] whoever logs in sees the people they follow and themselves first', async () => {
+  it('[020-AC4] whoever logs in sees the people they follow and themselves first, two before each stranger', async () => {
     for (const { username, follows, posts } of people) {
       const { id } = await prisma.account.findUniqueOrThrow({ where: { username } });
       const near = people.filter((person) => follows.includes(person.username)).flatMap((person) => person.posts).length + posts.length;
       const feed = await readFeed(id, undefined);
-      const first = feed.posts.slice(0, near).map(({ author }) => author);
+      // the order of R-068 since 032, while there are posts of the followed
+      const isNear = feed.posts.slice(0, Math.floor(near / 2) * 3).map(({ author }) => author === username || follows.includes(author));
 
-      expect(first.length).toBeGreaterThan(3);
-      expect(first.every((author) => author === username || follows.includes(author))).toBe(true);
+      expect(isNear.length).toBeGreaterThan(3);
+      expect(isNear).toEqual(isNear.map((_, i) => i % 3 !== 2));
       expect((await login(app, username, password)).status).toBe(200);
     }
   });

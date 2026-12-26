@@ -27,6 +27,7 @@ import storyFileRouter from './routes/storyFile.routes.js';
 import trayRouter from './routes/tray.routes.js';
 import usernameRouter from './routes/username.routes.js';
 import recommendationRouter from './routes/recommendation.routes.js';
+import savedRouter from './routes/saved.routes.js';
 import closeFriendRouter from './routes/closeFriend.routes.js';
 import notificationRouter from './routes/notification.routes.js';
 import { instantPhotoRouter, instantRouter } from './routes/instant.routes.js';
@@ -79,6 +80,7 @@ export function createApp() {
   app.use('/api/tray', trayRouter);
   app.use('/api/usernames', usernameRouter);
   app.use('/api/recommendations', recommendationRouter);
+  app.use('/api/saved', savedRouter);
   app.use('/api/chats', chatRouter(limits));
   app.use('/api/messages', messageRouter(limits));
   app.use('/api/close-friends', closeFriendRouter);

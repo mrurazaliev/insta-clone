@@ -51,7 +51,7 @@ test('[005-AC61] a deleted post leaves the feed without a reload', async ({ page
 });
 
 test('[005-AC61] from its own page the person gets to Home', async ({ page, account }) => {
-  await page.goto('/explore');
+  await page.goto('/search');
   await openOwn(page, account!.username, 'page');
   await choose(page, 'Delete');
   await press(page, 'Delete');
@@ -62,7 +62,7 @@ test('[005-AC61] from its own page the person gets to Home', async ({ page, acco
   await expect(page.getByRole('main')).toBeFocused();
   // not to a page that no longer exists
   await page.goBack();
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
 });
 
 test('[005-AC61] when the shown posts are over, the next part comes', async ({ page }) => {

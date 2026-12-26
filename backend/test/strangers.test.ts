@@ -63,12 +63,14 @@ const addresses = () => [
   '/api/reels',
   '/api/tray',
   '/api/recommendations',
+  '/api/saved',
   '/api/follow-requests',
   '/api/close-friends',
   '/api/instants',
   '/api/notifications',
   '/api/chats',
   `/api/search?text=${owner.username}`,
+  `/api/search/posts?text=${owner.username}`,
   `/api/stories?author=${owner.username}`,
   `/api/stories/${story.id}/links`,
   `/api/stories/${story.id}/comments`,
@@ -89,7 +91,7 @@ const secrets = () => [
   story.file.fileKey,
 ];
 
-describe.each(strangers)('[008-AC13] [008-AC14] [008-AC15] [008-AC16] whoever %s', (_, become) => {
+describe.each(strangers)('[032-AC21] [008-AC13] [008-AC14] [008-AC15] [008-AC16] whoever %s', (_, become) => {
   let stranger: Person;
 
   beforeEach(async () => {
@@ -130,6 +132,12 @@ describe.each(strangers)('[008-AC13] [008-AC14] [008-AC15] [008-AC16] whoever %s
     }
     const seen = (await owner.get(`/api/profiles/${friend.username}/reposts`)).body.posts;
     expect(seen.map(({ id }: { id: string }) => id)).toEqual([reel.id, post.id]);
+  });
+
+  it('cannot save them, and gets nothing of what was saved while it was open', async () => {
+    await prisma.savedPost.createMany({ data: [post, reel].map(({ id }) => ({ postId: id, accountId: stranger.id })) });
+    for (const { id } of [post, reel]) expect((await stranger.put(`/api/posts/${id}/save`)).status).toBe(404);
+    expect((await stranger.get('/api/saved')).body).toEqual({ posts: [], next: null });
   });
 
   it('cannot send them to anybody', async () => {

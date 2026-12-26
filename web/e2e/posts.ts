@@ -15,6 +15,7 @@ export type Post = {
   comments: number;
   reposts: number;
   reposted: boolean;
+  saved: boolean;
   repostedBy?: { username: string; others: number } | null;
   shape: Shape;
   caption: string;
@@ -50,6 +51,7 @@ export const madeUpPost = (n: number, changes: Partial<Post> = {}): Post => ({
   comments: 0,
   reposts: 0,
   reposted: false,
+  saved: false,
   shape: 'portrait',
   caption: `caption ${n}`,
   createdAt: new Date(Date.now() - day).toISOString(),

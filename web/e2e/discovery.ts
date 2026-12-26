@@ -15,13 +15,14 @@ type Person = { username: string; name: string; avatar: string | null };
 export const madeUpPeople = (count: number, name = 'Somebody'): Person[] =>
   Array.from({ length: count }, (_, i) => ({ username: `person.${i + 1}`, name, avatar: null }));
 
-// Answers the search with this. The test can change it, and sees what was asked for.
+// Answers the search of people with this, and finds no posts. The test can change it, and sees what was asked for.
 export async function fakeSearch(page: Page, answer: { people: Person[]; more: boolean }) {
   const server = { answer, asked: [] as string[], fails: false };
   await page.route('**/api/search*', async (route: Route) => {
     server.asked.push(new URL(route.request().url()).searchParams.get('text')!);
     await (server.fails ? serverError(route) : route.fulfill({ json: server.answer }));
   });
+  await page.route('**/api/search/posts*', (route: Route) => route.fulfill({ json: { posts: [], next: null } }));
   return server;
 }
 
