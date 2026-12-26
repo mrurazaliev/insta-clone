@@ -1,5 +1,6 @@
 import type { Prisma, StoryKind } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
+import { openTo } from '../lib/openTo.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import { username } from '../validation/auth.schema.js';
@@ -14,9 +15,9 @@ const storyLifetime = 24 * hour;
 const authorsInPart = 20;
 
 // Which Stories exist for a person, their author too. Together with `unseen` it is the only place
-// that decides who sees what (ADR-0015): 004 and 008 will add their rules here.
-const available = () =>
-  ({ deletedAt: null, createdAt: { gt: new Date(Date.now() - storyLifetime) } }) satisfies Prisma.StoryWhereInput;
+// that decides who sees what (ADR-0015).
+const available = (viewerId: string) =>
+  ({ deletedAt: null, createdAt: { gt: new Date(Date.now() - storyLifetime) }, author: openTo(viewerId) }) satisfies Prisma.StoryWhereInput;
 
 // Stories of others that this person has not seen, or had not seen at an earlier moment.
 const unseen = (viewerId: string, at?: Date) =>
@@ -55,7 +56,7 @@ export async function createStory(authorId: string, { requestId, file, cover, co
   const { saved, isNew } = await lockAccount(authorId, async (tx) => {
     const earlier = await tx.story.findUnique({ where: { authorId_requestId: { authorId, requestId } }, select: { id: true } });
     if (earlier) {
-      const saved = await tx.story.findFirst({ where: { AND: [available(), earlier] }, select: storyFields(authorId) });
+      const saved = await tx.story.findFirst({ where: { AND: [available(authorId), earlier] }, select: storyFields(authorId) });
       if (!saved) throw new ApiError('not_found');
       return { saved, isNew: false };
     }
@@ -111,15 +112,15 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
     by: 'authorId',
     where: {
       AND: [
-        available(),
+        available(viewerId),
         unseen(viewerId, readAt),
         { createdAt: { lte: readAt } },
         {
           author: {
-            // only the people one follows; by name the Stories stay open to everybody (R-032)
+            // only the people one follows; by name the Stories are open to everybody whom the account is open to (R-032)
             followers: { some: { followerId: viewerId } },
             // something must still be left to show
-            stories: { some: { AND: [available(), unseen(viewerId)] } },
+            stories: { some: { AND: [available(viewerId), unseen(viewerId)] } },
           },
         },
       ],
@@ -139,7 +140,7 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
   const shown = found.slice(0, authorsInPart);
   const last = shown.at(-1);
   const [own, viewer, accounts] = await Promise.all([
-    prisma.story.findFirst({ where: { AND: [available(), { authorId: viewerId }] }, select: { id: true } }),
+    prisma.story.findFirst({ where: { AND: [available(viewerId), { authorId: viewerId }] }, select: { id: true } }),
     prisma.account.findUniqueOrThrow({ where: { id: viewerId }, select: { avatarKey: true } }),
     prisma.account.findMany({ where: { id: { in: shown.map(({ authorId }) => authorId) } }, select: { id: true, username: true, avatarKey: true } }),
   ]);
@@ -163,7 +164,7 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
 // Whether `readStories` has something to give to this person.
 export async function hasStories(viewerId: string, authorId: string) {
   const toWatch = authorId === viewerId ? { authorId } : { AND: [{ authorId }, unseen(viewerId)] };
-  return (await prisma.story.findFirst({ where: { AND: [available(), toWatch] }, select: { id: true } })) !== null;
+  return (await prisma.story.findFirst({ where: { AND: [available(viewerId), toWatch] }, select: { id: true } })) !== null;
 }
 
 // The author gets all of their active Stories, everybody else those they have not seen.
@@ -174,7 +175,7 @@ export async function readStories(viewerId: string, author: string) {
 
   const own = account.id === viewerId;
   const stories = await prisma.story.findMany({
-    where: { AND: [available(), { authorId: account.id }, own ? {} : unseen(viewerId)] },
+    where: { AND: [available(viewerId), { authorId: account.id }, own ? {} : unseen(viewerId)] },
     select: storyFields(viewerId),
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
   });
@@ -190,11 +191,11 @@ export async function readStories(viewerId: string, author: string) {
 }
 
 // A Story that can still be liked and discussed, whether the person has seen it or not (010-AC68).
-const oneStory = (id: string) =>
-  ({ where: { AND: [available(), { id }] }, select: { id: true, authorId: true } }) satisfies Prisma.StoryFindFirstArgs;
+export const oneStory = (viewerId: string, id: string) =>
+  ({ where: { AND: [available(viewerId), { id }] }, select: { id: true, authorId: true } }) satisfies Prisma.StoryFindFirstArgs;
 
-export async function findStory(id: string) {
-  const story = isId(id) && (await prisma.story.findFirst(oneStory(id)));
+export async function findStory(viewerId: string, id: string) {
+  const story = isId(id) && (await prisma.story.findFirst(oneStory(viewerId, id)));
   if (!story) throw new ApiError('not_found');
   return story;
 }
@@ -210,7 +211,7 @@ export function onStory<T>(
 
   return lockAccount(personId, async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "Story" WHERE id = ${id} FOR SHARE`;
-    const story = await tx.story.findFirst(oneStory(id));
+    const story = await tx.story.findFirst(oneStory(personId, id));
     if (!story) throw new ApiError('not_found');
     return work(tx, story);
   });
@@ -221,7 +222,7 @@ export async function readLinks(viewerId: string, id: string) {
   const story =
     isId(id) &&
     (await prisma.story.findFirst({
-      where: { AND: [available(), { id }, { OR: [{ authorId: viewerId }, unseen(viewerId)] }] },
+      where: { AND: [available(viewerId), { id }, { OR: [{ authorId: viewerId }, unseen(viewerId)] }] },
       select: { files: { select: { fileKey: true, isCover: true } } },
     }));
   if (!story) throw new ApiError('not_found');
@@ -236,7 +237,7 @@ async function toLinks(files: { fileKey: string; isCover: boolean }[]) {
 
 // From a chat its author and everybody mentioned open a Story as often as they like, the others while it is unseen (009-AC60, AC67).
 export const openFromChat = (viewerId: string, id: string): Prisma.StoryWhereInput => ({
-  AND: [available(), { id }, { OR: [{ authorId: viewerId }, { mentions: { some: { accountId: viewerId } } }, unseen(viewerId)] }],
+  AND: [available(viewerId), { id }, { OR: [{ authorId: viewerId }, { mentions: { some: { accountId: viewerId } } }, unseen(viewerId)] }],
 });
 
 // One Story together with its links: `readLinks` gives none for a seen one (D9).
@@ -265,7 +266,7 @@ export async function eraseStory(authorId: string, id: string) {
   const own = isId(id) && (await prisma.story.findFirst({ where: { id, authorId }, select: { files: { select: { fileKey: true } } } }));
   if (!own) {
     // a Story that this person cannot see is «not found»
-    await findStory(id);
+    await findStory(authorId, id);
     throw new ApiError('forbidden');
   }
 

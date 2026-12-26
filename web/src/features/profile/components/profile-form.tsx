@@ -17,13 +17,14 @@ import { AvatarField } from './avatar-field';
 export function ProfileForm({ profile, onClose }: { profile: Profile; onClose: () => void }) {
   const t = useT();
   const bioId = useId();
+  const privateId = useId();
   const [updateProfile, { error, isLoading }] = useUpdateProfileMutation();
   const waking = useWaking(isLoading);
   // the avatar and the text go one after another: a late answer would bring back the old one
   const [avatarBusy, setAvatarBusy] = useState(false);
   const { register, handleSubmit, formState } = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { name: profile.name, bio: profile.bio },
+    defaultValues: { name: profile.name, bio: profile.bio, isPrivate: profile.isPrivate },
   });
 
   const save = async (values: ProfileValues) => {
@@ -59,6 +60,21 @@ export function ProfileForm({ profile, onClose }: { profile: Profile; onClose: (
             {bioError}
           </p>
         )}
+      </div>
+      <div className="flex flex-col gap-1">
+        <label className="flex cursor-pointer items-center justify-between gap-4">
+          {t('profile.privateAccount')}
+          <input
+            type="checkbox"
+            role="switch"
+            aria-describedby={privateId}
+            className="relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-muted-foreground transition-colors outline-none before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-background before:transition-transform checked:bg-primary checked:before:translate-x-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            {...register('isPrivate')}
+          />
+        </label>
+        <p id={privateId} className="text-sm text-muted-foreground">
+          {t('profile.privateAccountHint')}
+        </p>
       </div>
       {error && (
         <p role="alert" className="text-center text-sm text-danger">
