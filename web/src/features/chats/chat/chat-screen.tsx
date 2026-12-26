@@ -18,7 +18,8 @@ export function ChatScreen({ username }: { username: string }) {
       <Chat
         username={username}
         header={(chat) => (
-          <header className="flex shrink-0 items-center gap-2 border-b p-2">
+          // a long name is cut, it does not make the column wider
+          <header className="flex shrink-0 items-center gap-2 border-b p-2 contain-inline-size">
             <Link href="/messages" aria-label={t('nav.messages')} className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'shrink-0 lg:hidden' })}>
               <ArrowLeft aria-hidden className="size-5" />
             </Link>

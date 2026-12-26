@@ -2,7 +2,7 @@ import { allow, answer, button, connected, devicesOf, falseDevices, friendWithBr
 import { messages } from './chats';
 import { expect, test, type Page, type Route } from './fixtures';
 import { connectionLost, serverError } from './panels';
-import { sleepingServer, wakingText } from './sleeping-server';
+import { sleepingServer, unanswered, wakingText } from './sleeping-server';
 
 test.use({ launchOptions: falseDevices });
 test.describe.configure({ timeout: 60_000 });
@@ -146,11 +146,14 @@ test('[028-AC14] a sleeping server: the microphone is off while it wakes up, and
   await allow(context);
   const boris = await friendWithBrowser(browser, account!.username);
   await page.clock.install();
+  const requests = unanswered(page);
   await openChat(page, boris.username);
+  await expect.poll(() => requests.size).toBe(0);
   const server = await sleepingServer(page);
   // the site takes the server for a sleeping one after a while without answers
   await page.clock.fastForward(20 * 60_000);
   await press(page, 'Call');
+  await expect.poll(() => server.count('GET /api/health')).toBe(1);
   await page.clock.fastForward(6000);
   await expect(talk(page).getByText(wakingText)).toBeVisible();
   expect(await devicesOf(page)).toEqual([]);
