@@ -46,6 +46,11 @@ The server tests and those of the button and the tab were seen to fail before th
 - `reels-look`: «Repost» stands between the comments and the sound in the order of the keyboard.
 - `name`, `sweep`: the link of an empty section is looked for without the tabs of a profile. The checks are the same.
 
+## Joined with 010 at `9d23510` (26 December 2026)
+- «Repost» stands before the new «Send in a chat».
+- `reel-post` and `reels-look` failed on the joined 010 as well: they did not know the new line of numbers in a profile and the new button. Both are brought up to date here.
+- The whole suite was run once on the top of the three branches 014, 015 and 017, see `changes/017-notifications/evidence.md` of that branch.
+
 ## Decided while building
 - The tabs of a profile are icons with names for screen readers.
 - `changeLike` of `features/reactions/api.ts` is exported and used for reposts too, so «the last wish wins» is written once.
