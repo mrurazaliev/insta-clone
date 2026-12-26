@@ -80,6 +80,10 @@ export async function tourOfPosts(page: Page, language: Language, check: (screen
   await check('arranging 30 photos, some files refused');
 
   await button(t['create.next']).click();
+  await page.getByRole('dialog').getByText(t['filter.old'], { exact: true }).click();
+  await check('filters and settings');
+
+  await button(t['create.next']).click();
   await caption.fill(longCaption);
   await page.route('**/api/photos*', (route) => route.fulfill({ status: 500, json: { code: 'server_error' } }));
   await button(t['create.share']).click();
