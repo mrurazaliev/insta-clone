@@ -15,6 +15,7 @@ const errors = {
   photos_missing: [409, 'Some photos are not waiting for a post'],
   attachment_gone: [409, 'It is no longer available'],
   files_missing: [409, 'Some files are not waiting for a story'],
+  no_recipients: [409, 'Nobody to send it to'],
   too_large: [413, 'Request body is too large'],
   photo_rejected: [422, 'Photo rejected'],
   video_rejected: [422, 'Video rejected'],

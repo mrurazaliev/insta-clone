@@ -51,6 +51,10 @@ The server tests and those of the button and the tab were seen to fail before th
 - `reel-post` and `reels-look` failed on the joined 010 as well: they did not know the new line of numbers in a profile and the new button. Both are brought up to date here.
 - The whole suite was run once on the top of the three branches 014, 015 and 017, see `changes/017-notifications/evidence.md` of that branch.
 
+## Joined with 010 at `a708d73`, which has private accounts (26 December 2026)
+- Reposts follow `available(viewerId)` and `findOpenAccount`: tests `[014-AC14]` in `privateReposts`.
+- The tabs are not shown in a profile that is closed to the viewer.
+
 ## Decided while building
 - The tabs of a profile are icons with names for screen readers.
 - `changeLike` of `features/reactions/api.ts` is exported and used for reposts too, so «the last wish wins» is written once.

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { bell, panel } from './notifications';
 import { sections } from './sections';
 
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Main menu' });
@@ -98,4 +99,20 @@ test('[032-AC4] under 768 px there is no column', async ({ page }) => {
   await expect(menu(page)).toHaveCount(1);
   await expect(column(page)).toBeHidden();
   expect((await place(page)).x).toBe(0);
+});
+
+test('[032-AC2] the menu opens above the panel of notifications, which stands beside the narrow menu', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/search');
+  await bell(page).click();
+  await expect(panel(page)).toBeVisible();
+  await page.mouse.move(900, 500);
+  await isOpen(page, false);
+  expect((await panel(page).boundingBox())!.x).toBe(72);
+
+  await link(page, 'Home').hover();
+  await isOpen(page, true);
+  // at a place that belongs to both
+  expect(await column(page).evaluate((menu) => menu.contains(document.elementFromPoint(200, 300)))).toBe(true);
+  expect((await panel(page).boundingBox())!.x).toBe(72);
 });

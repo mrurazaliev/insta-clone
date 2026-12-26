@@ -5,6 +5,8 @@ import { another, fails, follow, makePrivate } from './private';
 const content = (page: Page) => page.getByRole('main');
 const heading = (page: Page) => content(page).getByRole('heading', { name: /^(Follow requests|Запросы на подписку)/ });
 const rows = (page: Page) => content(page).getByRole('listitem');
+// below them stand the notifications, and an approved person is one of those (017)
+const requests = (page: Page) => content(page).locator('section').getByRole('listitem');
 const question = (page: Page) => page.getByRole('alertdialog');
 const noRequests = (page: Page) => content(page).getByText('Likes, comments and new followers will appear here.');
 const person = (i: number) => ({ username: `person.${i}`, name: `Name ${i}`, avatar: null });
@@ -51,11 +53,11 @@ test('[008-AC8] [008-AC9] an approved person sees everything, a declined one see
   await page.goto('/notifications');
 
   await rows(page).filter({ hasText: good.username }).getByRole('button', { name: 'Approve' }).click();
-  await expect(rows(page)).toHaveCount(1);
+  await expect(requests(page)).toHaveCount(1);
   await expect(heading(page)).toHaveText('Follow requests 1');
   await expect(heading(page)).toBeFocused();
-  await rows(page).getByRole('button', { name: 'Decline' }).click();
-  await expect(noRequests(page)).toBeVisible();
+  await requests(page).getByRole('button', { name: 'Decline' }).click();
+  await expect(heading(page)).toBeHidden();
 
   await good.page.goto(`/${account!.username}`);
   await expect(content(good.page).getByRole('button', { name: 'Unfollow' })).toBeVisible();
@@ -164,5 +166,5 @@ test('[008-AC21] a request is answered from the keyboard', async ({ page, browse
   await expect(rows(page).getByRole('button', { name: 'Approve' })).toBeFocused();
   await page.keyboard.press('Enter');
 
-  await expect(noRequests(page)).toBeVisible();
+  await expect(heading(page)).toBeHidden();
 });

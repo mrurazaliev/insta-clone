@@ -4,7 +4,7 @@ import { expect, prefer, test, webUrl, type Page } from './fixtures';
 import { sendFailed, serverError } from './panels';
 import { onlyPostsOf, publish } from './posts';
 import { main, otherPerson } from './reactions';
-import { fakeReels, madeUpReel, shownReel } from './reels';
+import { fakeReels, madeUpReel, publishReel, shownReel } from './reels';
 
 const address = '**/api/posts/*/save';
 const save = (page: Page) => main(page).getByRole('button', { name: 'Save', exact: true });
@@ -82,6 +82,27 @@ test('[032-AC16] my tab shows what I saved, the last first; taken back above it,
   await page.goBack();
   await expect(photos(page)).toHaveCount(1);
   await expect(photos(page).first()).toHaveAttribute('href', `/p/${second.id}`);
+});
+
+test('[032-AC16] photos and Reels stand in the tab together, and each opens', async ({ page, account, playwright }) => {
+  const author = await otherPerson(playwright);
+  const post = await publish(author.request);
+  const reel = await publishReel(author.request);
+  for (const { id } of [post, reel]) await page.request.put(`${webUrl}/api/posts/${id}/save`);
+  const address = `/${account!.username}/saved`;
+  await page.goto(address);
+
+  await expect(photos(page)).toHaveCount(2);
+  await expect(photos(page).first().getByRole('img')).toHaveAccessibleName(`Video by ${author.username}`);
+  await photos(page).first().click();
+  await expect(page).toHaveURL(`/p/${reel.id}`);
+  await expect(main(page).last().locator('video')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(address);
+
+  await photos(page).last().click();
+  await expect(page).toHaveURL(`/p/${post.id}`);
+  await expect(main(page).last().getByRole('img', { name: `Photo 1 of 1 by ${author.username}` })).toBeVisible();
 });
 
 test('[032-AC16] an empty tab says what it is for, in both languages', async ({ page, account }) => {

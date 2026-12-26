@@ -8,20 +8,21 @@ import { sectionOpened } from '@/shared/store/server-slice';
 import { LogoIcon, Wordmark } from '@/shared/ui/logo';
 import { MoreMenu } from './more-menu';
 import { NavLink } from './nav-link';
-import { sections } from './sections';
+import { sections, type SectionId } from './sections';
 
 // Phones have no room for all the icons below: notifications move to the top bar.
 const bottomSections = sections.filter((section) => section.id !== 'notifications');
 const notifications = sections.filter((section) => section.id === 'notifications');
 
 // The layout changes by CSS only: bars above and below, or from md (768 px) a column of icons, which opens with names.
-// `createItem` and `newChats`, the number at «Messages», come from the layout: `shared` does not know the features.
-type Props = { createItem: React.ReactNode; newChats: React.ReactNode; children: React.ReactNode };
+// `createItem` and the numbers at «Messages» and «Notifications» come from the layout: `shared` does not know the features.
+type Props = { createItem: React.ReactNode; newChats: React.ReactNode; newNotifications: React.ReactNode; children: React.ReactNode };
 
-export function AppShell({ createItem, newChats, children }: Props) {
+export function AppShell({ createItem, newChats, newNotifications, children }: Props) {
   const t = useT();
   const path = usePathname();
   const dispatch = useAppDispatch();
+  const counts: Partial<Record<SectionId, React.ReactNode>> = { messages: newChats, notifications: newNotifications };
 
   // every section waits for a sleeping server for its own 90 seconds (003-AC14)
   useEffect(() => {
@@ -44,7 +45,7 @@ export function AppShell({ createItem, newChats, children }: Props) {
         <div className="flex items-center">
           {createItem}
           {notifications.map((section) => (
-            <NavLink key={section.id} section={section} className="p-2" />
+            <NavLink key={section.id} section={section} count={counts[section.id]} className="p-2" />
           ))}
           <MoreMenu className="p-2" />
         </div>
@@ -58,7 +59,7 @@ export function AppShell({ createItem, newChats, children }: Props) {
           </div>
           <nav aria-label={t('nav.label')} className="flex flex-1 flex-col gap-1">
             {sections.map((section) => (
-              <NavLink key={section.id} section={section} count={section.id === 'messages' && newChats} />
+              <NavLink key={section.id} section={section} count={counts[section.id]} />
             ))}
           </nav>
           <div className="flex flex-col gap-1">
@@ -76,7 +77,7 @@ export function AppShell({ createItem, newChats, children }: Props) {
         className="fixed inset-x-0 bottom-0 z-10 flex h-14 items-center justify-around border-t bg-background md:hidden"
       >
         {bottomSections.map((section) => (
-          <NavLink key={section.id} section={section} count={section.id === 'messages' && newChats} />
+          <NavLink key={section.id} section={section} count={counts[section.id]} />
         ))}
       </nav>
     </div>

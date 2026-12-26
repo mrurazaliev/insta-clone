@@ -6,7 +6,7 @@ const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
 const { newPerson, savedPost } = await import('./posts.js');
 const { savedReel } = await import('./reels.js');
-const { follow, savedStory } = await import('./stories.js');
+const { follow, savedStory, waitingFile } = await import('./stories.js');
 const { changes, readChat } = await import('./chats.js');
 const { makePrivate } = await import('./strangers.js');
 const { randomUUID } = await import('node:crypto');
@@ -65,6 +65,9 @@ const addresses = () => [
   '/api/recommendations',
   '/api/saved',
   '/api/follow-requests',
+  '/api/close-friends',
+  '/api/instants',
+  '/api/notifications',
   '/api/chats',
   `/api/search?text=${owner.username}`,
   `/api/search/posts?text=${owner.username}`,
@@ -143,6 +146,19 @@ describe.each(strangers)('[032-AC21] [008-AC13] [008-AC14] [008-AC15] [008-AC16]
       expect([status, body.code]).toEqual([409, 'attachment_gone']);
     }
     expect(await prisma.message.count({ where: { authorId: stranger.id } })).toBe(0);
+  });
+
+  it('gets nothing of a Story that mentions them, and cannot write about it', async () => {
+    const { id: file } = await waitingFile(owner.id);
+    const mentions = [{ username: stranger.username, x: 50, y: 50 }];
+    const { id } = (await owner.post('/api/stories', { requestId: randomUUID(), file, color: '#102030', mentions })).body;
+
+    const [message] = (await readChat(stranger, owner.username)).body.messages;
+    expect(message).toMatchObject({ kind: 'mention', story: null });
+    expect((await stranger.get(`/api/messages/${message.id}/story`)).body.code).toBe('not_found');
+
+    const about = await stranger.post(`/api/chats/with/${owner.username}/messages`, { requestId: randomUUID(), story: id, text: 'nice' });
+    expect([about.status, about.body.code]).toEqual([409, 'attachment_gone']);
   });
 });
 
