@@ -57,11 +57,6 @@ export function HighlightViewer({ id, stories, start, mine, author, onClose }: P
   }, []);
 
   useEffect(() => {
-    setViewers(false);
-    setReady(0);
-  }, [story?.id]);
-
-  useEffect(() => {
     if (!story) onClose();
   }, [story, onClose]);
 
@@ -71,6 +66,8 @@ export function HighlightViewer({ id, stories, start, mine, author, onClose }: P
     const next = open + step;
     if (next < 0) return;
     if (next >= stories.length) return onClose();
+    setViewers(false);
+    setReady(0);
     setOpen(next);
   };
 
