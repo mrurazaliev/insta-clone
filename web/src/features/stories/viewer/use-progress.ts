@@ -27,7 +27,7 @@ export function useProgress(running: boolean, duration: number, onEnd: () => voi
 }
 
 // The same for a video, which is played here: it goes and stands still together with its bar.
-export function useVideoProgress(video: HTMLVideoElement | undefined, running: boolean, onEnd: () => void) {
+export function useVideoProgress(video: HTMLVideoElement | undefined, running: boolean, onEnd: () => void, onRefused: () => void) {
   const [share, setShare] = useState(0);
   const end = useEffectEvent(onEnd);
 
@@ -42,8 +42,10 @@ export function useVideoProgress(video: HTMLVideoElement | undefined, running: b
 
   useEffect(() => {
     if (!video || !running) return;
-    // a browser that saves power can refuse; then «Pause» and «Play» start it
-    video.play().catch(() => {});
+    // a browser that saves power can refuse; a pause that comes too early is an error here too
+    video.play().catch((error: DOMException) => {
+      if (error.name === 'NotAllowedError') onRefused();
+    });
     let frame = requestAnimationFrame(function follow() {
       setShare(video.currentTime / video.duration || 0);
       frame = requestAnimationFrame(follow);
@@ -52,7 +54,7 @@ export function useVideoProgress(video: HTMLVideoElement | undefined, running: b
       cancelAnimationFrame(frame);
       video.pause();
     };
-  }, [video, running]);
+  }, [video, running, onRefused]);
 
   return share;
 }
