@@ -89,4 +89,5 @@ created: 2026-12-26
 - 2026-12-26 09:41 UTC — approved by Habiba on the decision card («Ҳа, тасдиқ мекунам»), with all 5 recommended answers.
 - 2026-12-26 09:47 UTC — the colleague, forwarded by Habiba: follow requests are a component of their own, `FollowRequests` in `features/profile/components/follow-requests.tsx`, made by them; this list stands under it.
 - 2026-12-26 — found while building: a deleted Story leaves no rows, see Known limits. Habiba has to know, 017-AC11 says otherwise about it.
-- 2026-12-26 10:57 UTC — the colleague's request, forwarded by Habiba: the section opens as a panel at the left with a cross, `FollowRequests` stands at its top. 017-AC14 is added from these words. That the direct address stays a page is our choice, [ASSUMPTION], like the window of a post (023).
+- 2026-12-26 10:57 UTC — the colleague's request, forwarded by Habiba: the section opens as a panel at the left with a cross, `FollowRequests` stands at its top. 017-AC14 is added from these words. That the direct address stays a page is our choice, like the window of a post (023).
+- 2026-12-26 11:18 UTC — Habiba approved the new wording with the panel (017-AC14) on the decision card («Ҳа, тасдиқ мекунам»).
