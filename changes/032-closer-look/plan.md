@@ -33,12 +33,12 @@ Seven small tasks, each a commit that can be merged alone. First the ones that t
 
 ## Tasks
 
-- [ ] T1 — The menu of icons that opens above the page · AC: 032-AC1, 032-AC2, 032-AC3, 032-AC4 · files: web/src/shared/layout/, web/e2e/menu.spec.ts
-- [ ] T2 — The width of the feed, and the recommendations that scroll away · AC: 032-AC7, 032-AC8 · files: web/src/app/(main)/page.tsx, web/src/features/posts/components/feed.tsx, web/src/features/stories/tray/tray.tsx, web/e2e/home-look.spec.ts
-- [ ] T3 — Posts of strangers between those of the followed · AC: 032-AC5, 032-AC6, 032-AC21 · files: backend/src/services/post.service.ts, backend/src/validation/post.schema.ts, backend/test/mixedFeed.test.ts
-- [ ] T4 — Search finds posts and Reels; Explore under the empty field · AC: 032-AC9, 032-AC10, 032-AC11, 032-AC12, 032-AC13, 032-AC21 · files: backend/src/services/search.service.ts, backend/src/controllers/search.controller.ts, backend/src/routes/search.routes.ts, backend/test/searchPosts.test.ts, web/src/features/search/, web/src/features/explore/, web/src/app/(main)/explore/page.tsx, web/src/shared/layout/sections.ts, web/e2e/search-posts.spec.ts
-- [ ] T5 — After the reposts: saving, the button and the tab · AC: 032-AC14, 032-AC15, 032-AC16, 032-AC17, 032-AC18, 032-AC21 · files: backend/prisma/, backend/src/services/save.service.ts, backend/src/routes/, backend/test/saved.test.ts, web/src/features/saved/, web/src/features/reactions/components/post-actions.tsx, web/src/features/reposts/components/profile-tabs.tsx, web/e2e/saved.spec.ts
-- [ ] T6 — After the reposts: the tabs and the first steps of a profile · AC: 032-AC19, 032-AC20 · files: web/src/features/profile/components/, web/e2e/first-steps.spec.ts
+- [x] T1 — The menu of icons that opens above the page · AC: 032-AC1, 032-AC2, 032-AC3, 032-AC4 · files: web/src/shared/layout/, web/e2e/menu.spec.ts
+- [x] T2 — The width of the feed, and the recommendations that scroll away · AC: 032-AC7, 032-AC8 · files: web/src/app/(main)/page.tsx, web/src/features/posts/components/feed.tsx, web/src/features/stories/tray/tray.tsx, web/e2e/home-look.spec.ts
+- [x] T3 — Posts of strangers between those of the followed · AC: 032-AC5, 032-AC6, 032-AC21 · files: backend/src/services/post.service.ts, backend/src/validation/post.schema.ts, backend/test/mixedFeed.test.ts
+- [x] T4 — Search finds posts and Reels; Explore under the empty field · AC: 032-AC9, 032-AC10, 032-AC11, 032-AC12, 032-AC13, 032-AC21 · files: backend/src/services/search.service.ts, backend/src/controllers/search.controller.ts, backend/src/routes/search.routes.ts, backend/test/searchPosts.test.ts, web/src/features/search/, web/src/features/explore/, web/src/app/(main)/explore/page.tsx, web/src/shared/layout/sections.ts, web/e2e/search-posts.spec.ts
+- [x] T5 — After the reposts: saving, the button and the tab · AC: 032-AC14, 032-AC15, 032-AC16, 032-AC17, 032-AC18, 032-AC21 · files: backend/prisma/, backend/src/services/save.service.ts, backend/src/routes/, backend/test/saved.test.ts, web/src/features/saved/, web/src/features/reactions/components/post-actions.tsx, web/src/features/reposts/components/profile-tabs.tsx, web/e2e/saved.spec.ts
+- [x] T6 — After the reposts: the tabs and the first steps of a profile · AC: 032-AC19, 032-AC20 · files: web/src/features/profile/components/, web/e2e/first-steps.spec.ts
 - [ ] T7 — A walk on a phone and a computer, the runs, the evidence · AC: 032-AC22 · files: web/e2e/closer-look.spec.ts, changes/032-closer-look/evidence.md, specs/
 
 ## Proof
@@ -66,3 +66,6 @@ Seven small tasks, each a commit that can be merged alone. First the ones that t
 - 2026-12-26 — created as a draft together with the spec.
 - 2026-12-26 — approved by the user in chat, with the spec and CR-017: «Согласен со всеми рекомендациями, утверждаю 032».
 - 2026-12-26 — the reposts are already merged. The order from the lead: T1, T2, T4, T3, then T5 and T6. T1 also touches `create-button.tsx` and `unread-count.tsx`, which know the width of the menu.
+- 2026-12-26 — T3: the tests of the order stand in `feed.test.ts` and `feedReposts.test.ts`, where the old order was tested, so there is no `mixedFeed.test.ts`. The mixing is a function of its own, `backend/src/lib/takeInTurn.ts`.
+- 2026-12-26 — T4: the grids of the profile, the reposts, Explore and the search repeated one code. It is now `photo-grid.tsx`, and the saved posts use it too.
+- 2026-12-26 — T6: under the first steps the profile keeps its old text and «Find people» (001-AC18).
