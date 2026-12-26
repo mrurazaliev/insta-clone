@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: M
 branch: work/2026-12-26-029-post-video
 created: 2026-12-26

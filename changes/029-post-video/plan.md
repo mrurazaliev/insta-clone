@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "029"
 spec: changes/029-post-video/spec.md
 created: 2026-12-26
@@ -64,3 +64,4 @@ A video in a post is a photo, its cover, with a video attached to it. The cover 
 
 - 2026-12-26 — created as a draft together with the spec.
 - 2026-12-26 — compared with the joined branch at 98c1662 (private accounts, reposts, chats, notifications): D7 is wider, D8 to D12 are new, the risks are up to date. Still a draft.
+- 2026-12-26 — the user approved in the chat of this session («Утверждаю всё»): the spec with all five recommended answers, this plan, CR-016 and the merge of the joined branch into this one.
