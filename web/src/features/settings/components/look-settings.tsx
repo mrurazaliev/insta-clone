@@ -30,20 +30,22 @@ type ChoiceProps<T> = { name: string; options: readonly T[]; labelOf: (option: T
 
 function Choice<T extends string>({ name, options, labelOf, value, onChange }: ChoiceProps<T>) {
   return (
-    <fieldset className="flex flex-col divide-y rounded-2xl border">
+    <fieldset>
       <legend className="pb-2 font-semibold">{name}</legend>
-      {options.map((option) => (
-        <label key={option} className="flex cursor-pointer items-center justify-between gap-4 p-4">
-          {labelOf(option)}
-          <input
-            type="radio"
-            name={name}
-            checked={option === value}
-            onChange={() => onChange(option)}
-            className="size-5 accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          />
-        </label>
-      ))}
+      <div className="flex flex-col divide-y rounded-2xl border">
+        {options.map((option) => (
+          <label key={option} className="flex cursor-pointer items-center justify-between gap-4 p-4">
+            {labelOf(option)}
+            <input
+              type="radio"
+              name={name}
+              checked={option === value}
+              onChange={() => onChange(option)}
+              className="size-5 accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            />
+          </label>
+        ))}
+      </div>
     </fieldset>
   );
 }

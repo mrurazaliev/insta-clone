@@ -83,7 +83,7 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
       for (const section of sections) {
         await openSection(page, section.path);
         await check(`${section.path} ${theme} ${width}`);
-        if (section.path !== '/') await checkHovered(button(page), `hovered button of ${section.path} ${theme} ${width}`);
+        if (section.path !== '/') await checkHovered(button(page).first(), `hovered button of ${section.path} ${theme} ${width}`);
       }
 
       await page.getByRole('button', { name: 'More', exact: true }).click();

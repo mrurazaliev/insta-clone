@@ -24,7 +24,7 @@ export function ProfileOptions() {
       >
         <Settings aria-hidden className="size-6" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-64">
+      <DropdownMenuContent align="start" collisionPadding={12} className="w-76">
         <DropdownMenuItem asChild>
           <Link href="/settings" className={row}>{t('settings.open')}</Link>
         </DropdownMenuItem>

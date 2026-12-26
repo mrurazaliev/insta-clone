@@ -16,7 +16,7 @@ export function AvatarField({ profile: { username, avatar: link }, avatar, disab
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-muted p-4">
       <div className="flex items-center gap-4">
-        <Avatar username={username} link={link} className="size-14" />
+        <Avatar username={username} link={link} className="size-14 bg-background" />
         <p className="min-w-0 flex-1 truncate font-semibold">{username}</p>
         <FilesButton
           className="h-11 md:h-9"
