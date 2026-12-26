@@ -136,6 +136,8 @@ describe('[010-AC39] what is not a video MP4 with H.264 and AAC is refused by it
     ['without its last byte', () => clip.subarray(0, -1)],
     ['a damaged middle', async () => changed(await makeVideo(largest, { pictures: seconds(10) }), (copy) => copy.fill(0, 4000, 6000))],
     ['a piece that no video has', () => makeVideo(clip, { data: withPiece(31, 'something') })],
+    ['the settings of a video in layers', () => makeVideo(clip, { data: withPiece(15, 'something') })],
+    ['a picture of another layer', () => makeVideo(clip, { data: withPiece(20, 'something') })],
     ['a piece that ends after its picture', () => makeVideo(clip, { data: (data) => data.subarray(0, -1) })],
     ['a picture without a picture', () => makeVideo(clip, { data: () => withPiece(6, 'text')(new Uint8Array()) })],
     ['a header that says it lasts longer', () => sayingItLasts(clip, 57_600 * 5)],
@@ -269,6 +271,16 @@ describe('[010-AC42] an accepted video is put together anew', () => {
     const { input } = await openVideo(rebuilt);
     expect((await input.getTracks()).map((track) => track.type)).toEqual(['video', 'audio']);
     expect((await openVideo(rebuilt)).pictures.packets).toHaveLength(10);
+  });
+
+  it('a mark of layers that Intel cards put in front of a picture stays behind', async () => {
+    const file = await makeVideo(clip, { data: withPiece(14, 'SecretMark') });
+    expect(file.includes('SecretMark')).toBe(true);
+
+    const rebuilt = await rebuildVideo(file);
+
+    expect(rebuilt.includes('SecretMark')).toBe(false);
+    expect(bytes((await openVideo(rebuilt)).pictures.packets)).toEqual(bytes((await openVideo(clip)).pictures.packets));
   });
 
   it('extra bytes after the picture settings stay behind', async () => {

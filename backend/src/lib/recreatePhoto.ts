@@ -35,10 +35,12 @@ export async function recreatePhoto(file: Buffer, shape: Shape) {
   return { large, small };
 }
 
-// The same for a Story: the whole photo, upright, inside the frame.
+// The same for a Story and a chat: the whole photo, upright, inside the frame. Also its new size.
 export async function recreateWholePhoto(file: Buffer) {
   const { photo } = await openPhoto(file);
-  return toJpeg(photo.autoOrient().resize({ ...frame, fit: 'inside', withoutEnlargement: true }));
+  const whole = photo.autoOrient().resize({ ...frame, fit: 'inside', withoutEnlargement: true });
+  const { data, info } = await orBroken(jpegOf(whole).toBuffer({ resolveWithObject: true }));
+  return { photo: data, width: info.width, height: info.height };
 }
 
 async function openPhoto(file: Buffer) {
@@ -53,7 +55,8 @@ async function openPhoto(file: Buffer) {
   return { photo, width, height };
 }
 
-const toJpeg = (photo: Sharp) => orBroken(photo.flatten({ background: 'white' }).jpeg({ quality: 82 }).toBuffer());
+const jpegOf = (photo: Sharp) => photo.flatten({ background: 'white' }).jpeg({ quality: 82 });
+const toJpeg = (photo: Sharp) => orBroken(jpegOf(photo).toBuffer());
 
 // The name and the declared type of a file can lie, its first bytes are what we go by.
 function isPhoto(file: Buffer) {

@@ -31,8 +31,8 @@ it('[004-AC1] the grid and the number have the posts of this person that are not
 
   expect(res.body).toEqual({
     posts: [
-      { id: newer.id, photo: expect.stringContaining(newer.photos[0]!.smallKey), photos: 1 },
-      { id: older.id, photo: expect.stringContaining(older.photos[0]!.smallKey), photos: 1 },
+      { id: newer.id, photo: expect.stringContaining(newer.photos[0]!.smallKey), photos: 1, isVideo: false },
+      { id: older.id, photo: expect.stringContaining(older.photos[0]!.smallKey), photos: 1, isVideo: false },
     ],
     next: null,
   });

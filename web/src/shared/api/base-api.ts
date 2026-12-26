@@ -13,7 +13,7 @@ import { patience, untilAnswered } from './until-answered';
 
 const send = fetchBaseQuery({ baseUrl: '/api', timeout: 10_000 });
 
-type Extra = Parameters<BaseQueryFn>[2];
+type Extra = Parameters<typeof send>[2];
 type Result = Awaited<ReturnType<typeof send>>;
 
 const serverState = (api: BaseQueryApi) => (api.getState() as { server: ServerState }).server;
@@ -101,8 +101,13 @@ async function change(args: string | FetchArgs, api: BaseQueryApi, extra: Extra)
 // here a session that ended, or never was, is an ordinary thing (002-AC66, 003-AC13)
 const forGuests = ['logout', 'getVisitor'];
 
+// A quiet question is not asked by the person: it is sent once, waits for nobody and never leads to the login page (ADR-0016).
+type Options = { quiet?: boolean };
+
 // An ended session is handled here, once, for every request of the site (ADR-0006).
-const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extra) => {
+const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, Options> = async (args, api, extra) => {
+  if (extra?.quiet) return sendOnce(args, api, extra);
+
   const result = await (api.type === 'query' ? read : change)(args, api, extra);
   if (errorData(result.error).code !== 'login_required' || forGuests.includes(api.endpoint)) return result;
 

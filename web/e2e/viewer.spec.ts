@@ -294,6 +294,7 @@ test('[010-AC54] while the file loads there is a placeholder, the time starts af
   await expect.poll(() => held.length).toBe(1);
 
   await expect(viewer(page).locator('[data-state="loading"]')).toBeVisible();
+  await expect(viewer(page).locator('[data-state="loading"] line')).toHaveCount(12);
   await page.waitForTimeout(500);
   expect(await bars(page)).toEqual([0]);
 

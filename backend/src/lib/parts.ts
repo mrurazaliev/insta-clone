@@ -5,6 +5,10 @@ import type { Place } from '../validation/place.js';
 export const olderThan = (after: Place) =>
   after ? { OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }] } : {};
 
+// The same for lists from the oldest to the newest.
+export const newerThan = (after: Place) =>
+  after ? { OR: [{ createdAt: { gt: after.createdAt } }, { createdAt: after.createdAt, id: { gt: after.id } }] } : {};
+
 // `found` has one row more than a part: it shows whether there is a next one.
 export function toPart<Row extends { createdAt: Date }>(found: Row[], size: number, idOf: (row: Row) => string) {
   const shown = found.slice(0, size);

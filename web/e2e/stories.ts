@@ -50,6 +50,9 @@ export async function fakeTray(page: Page, names: string[], isOwn = false) {
   const row = {
     names,
     own: isOwn,
+    // links by name; nobody else has an avatar
+    avatars: {} as Record<string, string>,
+    ownAvatar: null as string | null,
     // the places the page has asked for: '' is the beginning
     asked: [] as string[],
     fails: false,
@@ -61,7 +64,8 @@ export async function fakeTray(page: Page, names: string[], isOwn = false) {
     if (row.fails) return route.fulfill({ status: 500, json: { code: 'server_error' } });
     const start = Number(after);
     const next = start + 20;
-    await route.fulfill({ json: { own: row.own, authors: row.names.slice(start, next), next: row.names.length > next ? String(next) : null } });
+    const authors = row.names.slice(start, next).map((username) => ({ username, avatar: row.avatars[username] ?? null }));
+    await route.fulfill({ json: { own: row.own, ownAvatar: row.ownAvatar, authors, next: row.names.length > next ? String(next) : null } });
   });
 
   return row;
@@ -143,7 +147,7 @@ export async function fakeStories(page: Page, counts: Record<string, number>, ow
     server.authors.push(author);
     const found = server.stories[author] ?? [];
     if (found.length === 0) return route.fulfill({ status: 404, json: { code: 'not_found' } });
-    await route.fulfill({ json: { author, own: author === own, stories: found } });
+    await route.fulfill({ json: { author, authorAvatar: row.avatars[author] ?? null, own: author === own, stories: found } });
   });
   await page.route('**/api/stories/*/links', async (route) => {
     const id = new URL(route.request().url()).pathname.split('/')[3]!;

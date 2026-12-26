@@ -148,7 +148,7 @@ test('[002-AC34] the message stays when a theme chosen before is saved after it'
 });
 
 test('[002-AC66] logout with a session that already ended shows login without an error', async ({ page, context, request }) => {
-  await page.goto('/reels');
+  await page.goto('/notifications');
   await expect(page.getByRole('main').getByRole('link')).toBeVisible();
   const { value } = (await context.cookies()).find((cookie) => cookie.name === 'session')!;
   await request.post(`${webUrl}/api/auth/logout`, { headers: { Cookie: `session=${value}` } });

@@ -1,6 +1,6 @@
 import type { Route } from '@playwright/test';
 import { createAccount, expect, prefer, test, visitorAddress, webUrl, type Page } from './fixtures';
-import { choose, countChanges, discard, editWindow, emptyFeed, field, openOwn, options, places, posts, save } from './own-post';
+import { caption, choose, countChanges, discard, editWindow, emptyFeed, field, openOwn, options, places, posts, save } from './own-post';
 import { fakeFeed, madeUpPost, madeUpPosts, publish } from './posts';
 
 const notSaved = "Couldn't save. Try again.";
@@ -39,12 +39,12 @@ for (const place of places) {
     await save(page).click();
 
     await expect(editWindow(page)).toHaveCount(0);
-    await expect(posts(page).getByRole('paragraph')).toHaveText('a new caption\nin two lines');
+    await expect(caption(page)).toHaveText('a new caption\nin two lines');
     // the same post in the other place
     if (place === 'feed') await posts(page).locator('a:has(time)').click();
     else await page.getByRole('link', { name: 'Home', exact: true }).first().click();
     await expect(page).toHaveURL(place === 'feed' ? `/p/${id}` : '/');
-    await expect(posts(page).getByRole('paragraph')).toHaveText('a new caption\nin two lines');
+    await expect(caption(page)).toHaveText('a new caption\nin two lines');
     expect(await page.evaluate(() => 'sameTab' in window)).toBe(true);
   });
 }
@@ -55,12 +55,12 @@ test('[005-AC57] a caption can be taken away and written anew', async ({ page, a
   await field(page).fill('');
   await save(page).click();
   await expect(editWindow(page)).toHaveCount(0);
-  await expect(posts(page).getByRole('paragraph')).toHaveCount(0);
+  await expect(caption(page)).toHaveCount(0);
 
   await choose(page, 'Edit caption');
   await field(page).fill('again');
   await save(page).click();
-  await expect(posts(page).getByRole('paragraph')).toHaveText('again');
+  await expect(caption(page)).toHaveText('again');
 });
 
 test('[005-AC76] a caption that is too long is not sent and not cut', async ({ page, account }) => {
@@ -107,7 +107,7 @@ test('[005-AC58] a failure of the server and silence: the text stays, the post k
   answer = (route) => route.fallback();
   await save(page).click();
   await expect(editWindow(page)).toHaveCount(0);
-  await expect(posts(page).getByRole('paragraph')).toHaveText('a new caption');
+  await expect(caption(page)).toHaveText('a new caption');
 });
 
 test('[005-AC77] without internet a caption is not saved, and not by itself later', async ({ page, context, account }) => {
@@ -135,7 +135,7 @@ test('[005-AC77] without internet a caption is not saved, and not by itself late
   expect(sent).toEqual(['PATCH']);
 
   await save(page).click();
-  await expect(posts(page).getByRole('paragraph')).toHaveText('a new caption');
+  await expect(caption(page)).toHaveText('a new caption');
 });
 
 const ways = [
@@ -166,7 +166,7 @@ for (const [name, leave] of ways) {
     await leave(page);
     await discard(page).getByRole('button', { name: 'Discard' }).click();
     await expect(editWindow(page)).toHaveCount(0);
-    await expect(posts(page).getByRole('paragraph')).toHaveText('the old caption');
+    await expect(caption(page)).toHaveText('the old caption');
     await expect(options(page)).toBeFocused();
     expect(sent).toEqual([]);
 

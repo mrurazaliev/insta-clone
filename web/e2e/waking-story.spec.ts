@@ -22,8 +22,9 @@ async function openReady(page: Page) {
 // The person looks at the photo for so long that the server falls asleep.
 async function openLong(page: Page) {
   await openReady(page);
+  const server = await sleepingServer(page);
   await page.clock.fastForward(16 * 60 * seconds);
-  return sleepingServer(page);
+  return server;
 }
 
 type Server = Awaited<ReturnType<typeof sleepingServer>>;

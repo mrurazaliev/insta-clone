@@ -30,28 +30,36 @@ enum StoryKind {
 }
 
 model Account {
-  id           String         @id @default(uuid(7))
-  email        String         @unique // lower case
-  username     String         @unique // lower case
-  name         String         @default("") // up to 64 characters
-  bio          String         @default("") // up to 150 characters
-  avatarKey    String? // the file in the storage
-  passwordHash String
-  locale       Locale
-  theme        Theme
-  createdAt    DateTime       @default(now())
-  sessions     Session[]
-  following    Follow[]       @relation("follower")
-  followers    Follow[]       @relation("followed")
-  posts        Post[]
-  photos       Photo[]
-  stories      Story[]
-  storyFiles   StoryFile[]
-  mentions     StoryMention[]
-  storyViews   StoryView[]
-  comments     StoryComment[]
-  postLikes    PostLike[]
-  postComments PostComment[]
+  id            String            @id @default(uuid(7))
+  email         String            @unique // lower case
+  username      String            @unique // lower case
+  name          String            @default("") // up to 64 characters
+  bio           String            @default("") // up to 150 characters
+  avatarKey     String? // the file in the storage
+  passwordHash  String
+  locale        Locale
+  theme         Theme
+  createdAt     DateTime          @default(now())
+  sessions      Session[]
+  following     Follow[]          @relation("follower")
+  followers     Follow[]          @relation("followed")
+  posts         Post[]
+  photos        Photo[]
+  stories       Story[]
+  storyFiles    StoryFile[]
+  mentions      StoryMention[]
+  storyViews    StoryView[]
+  comments      StoryComment[]
+  chatsAsFirst  Chat[]            @relation("first")
+  chatsAsSecond Chat[]            @relation("second")
+  chats         ChatMember[]
+  messages      Message[]
+  reactions     Reaction[]
+  chatPhotos    ChatPhoto[]
+  postLikes     PostLike[]
+  postComments  PostComment[]
+  reelFiles     ReelFile[]
+  commentLikes  PostCommentLike[]
 }
 
 model Session {
@@ -77,17 +85,22 @@ model Follow {
 }
 
 model Post {
-  id        String    @id @default(uuid(7))
+  id        String        @id @default(uuid(7))
   authorId  String
-  author    Account   @relation(fields: [authorId], references: [id])
+  author    Account       @relation(fields: [authorId], references: [id])
   requestId String // one sending makes one post, however often it is repeated (ADR-0013)
   shape     Shape
   caption   String
-  createdAt DateTime  @default(now())
+  createdAt DateTime      @default(now())
   deletedAt DateTime? // hidden, but kept for the archive
   photos    Photo[]
   likes     PostLike[]
   comments  PostComment[]
+  messages  Message[]
+
+  // a Reel is a post with a video (012)
+  kind      PostKind   @default(photo)
+  reelFiles ReelFile[]
 
   @@unique([authorId, requestId])
   @@index([createdAt, id])
@@ -124,6 +137,7 @@ model Story {
   mentions  StoryMention[]
   views     StoryView[]
   comments  StoryComment[]
+  messages  Message[]
 
   @@unique([authorId, requestId])
   @@index([createdAt])
@@ -197,15 +211,142 @@ model PostLike {
 }
 
 model PostComment {
-  id        String   @id @default(uuid(7))
+  id        String            @id @default(uuid(7))
   postId    String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post      Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
   authorId  String
-  author    Account  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  author    Account           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   requestId String // one sending makes one comment
   text      String
-  createdAt DateTime @default(now())
+  createdAt DateTime          @default(now())
+  parentId  String? // an answer stands under this comment
+  parent    PostComment?      @relation("answers", fields: [parentId], references: [id], onDelete: Cascade)
+  answers   PostComment[]     @relation("answers")
+  likes     PostCommentLike[]
 
   @@unique([authorId, requestId])
   @@index([postId, createdAt])
+  @@index([parentId, createdAt])
+}
+
+model PostCommentLike {
+  commentId String
+  comment   PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@id([commentId, accountId])
+}
+
+enum MessageKind {
+  text
+  photo
+  post
+  story
+  mention
+}
+
+// Two people have one chat, whoever wrote first.
+model Chat {
+  id          String       @id @default(uuid(7))
+  firstId     String // the smaller id of the two
+  first       Account      @relation("first", fields: [firstId], references: [id])
+  secondId    String
+  second      Account      @relation("second", fields: [secondId], references: [id])
+  startedById String? // counts for the limit of new chats; empty when a mention started it
+  createdAt   DateTime     @default(now())
+  version     Int          @default(0) // grows with every change (ADR-0016)
+  lastAt      DateTime? // of the last message that is left; empty: the chat is not in the lists
+  members     ChatMember[]
+  messages    Message[]
+
+  @@unique([firstId, secondId])
+  @@index([startedById, createdAt])
+}
+
+model ChatMember {
+  chatId    String
+  chat      Chat    @relation(fields: [chatId], references: [id])
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id])
+  readTo    Int     @default(0) // the number of the last message that was read
+
+  @@id([chatId, accountId])
+  @@index([accountId])
+}
+
+model Message {
+  id        String      @id @default(uuid(7))
+  chatId    String
+  chat      Chat        @relation(fields: [chatId], references: [id])
+  authorId  String
+  author    Account     @relation(fields: [authorId], references: [id])
+  requestId String // one sending makes one message
+  kind      MessageKind
+  text      String?
+  postId    String?
+  post      Post?       @relation(fields: [postId], references: [id])
+  storyId   String?
+  story     Story?      @relation(fields: [storyId], references: [id])
+  number    Int // its place in the chat
+  version   Int // the number of its last change
+  createdAt DateTime
+  deletedAt DateTime? // emptied; the row stays, so that the other tab learns about it
+  reactions Reaction[]
+  photo     ChatPhoto?
+
+  @@unique([authorId, requestId])
+  @@unique([chatId, number])
+  @@index([chatId, version])
+}
+
+model Reaction {
+  messageId String
+  message   Message @relation(fields: [messageId], references: [id])
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id])
+  emoji     String
+
+  @@id([messageId, accountId])
+}
+
+model ChatPhoto {
+  id        String   @id @default(uuid(7))
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id])
+  fileKey   String
+  width     Int
+  height    Int
+  ready     Boolean  @default(false) // the file is saved
+  createdAt DateTime @default(now())
+  messageId String?  @unique
+  message   Message? @relation(fields: [messageId], references: [id])
+
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
+}
+
+enum PostKind {
+  photo
+  video
+}
+
+// The video of a Reel and its cover. They are sent before the Reel, like photos before a post (ADR-0013).
+model ReelFile {
+  id        String   @id @default(uuid(7))
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id])
+  kind      PostKind // the photo is the cover
+  fileKey   String
+  smallKey  String? // of a cover, up to 480 px wide, for grids
+  hasSound  Boolean  @default(false) // of a video
+  ready     Boolean  @default(false) // everything is saved
+  createdAt DateTime @default(now())
+  postId    String?
+  post      Post?    @relation(fields: [postId], references: [id])
+
+  @@unique([postId, kind])
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
 }

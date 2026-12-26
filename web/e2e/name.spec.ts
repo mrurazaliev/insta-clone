@@ -1,5 +1,7 @@
+import { fakeExplore } from './discovery';
 import { expect, prefer, test, type Page } from './fixtures';
 import { fakeFeed, madeUpPost } from './posts';
+import { fakeReels, madeUpReel } from './reels';
 import { sections } from './sections';
 
 const original = /instagram/i;
@@ -32,6 +34,8 @@ for (const locale of ['en', 'ru']) {
   test(`[003-AC35] no section says the name of the original (${locale})`, async ({ page }) => {
     await prefer(page.request, { locale });
     await fakeFeed(page, [madeUpPost(1)]);
+    await fakeExplore(page, 1);
+    await fakeReels(page, [madeUpReel(1)]);
 
     for (const path of [...sections.map((section) => section.path), '/no-such-page']) {
       await page.goto(path);

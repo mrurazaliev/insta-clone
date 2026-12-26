@@ -7,7 +7,10 @@ import { Button } from '@/shared/ui/button';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useFollowMutation, type Profile } from '../api';
 
-export function FollowButton({ profile: { username, followed } }: { profile: Profile }) {
+// `describedBy` is the id of the name, for a list with many of these buttons.
+type Props = { profile: Pick<Profile, 'username' | 'followed'>; describedBy?: string };
+
+export function FollowButton({ profile: { username, followed }, describedBy }: Props) {
   const t = useT();
   const [follow, { error, isLoading }] = useFollowMutation();
   const waking = useWaking(isLoading);
@@ -18,6 +21,7 @@ export function FollowButton({ profile: { username, followed } }: { profile: Pro
         variant={followed ? 'ghost' : 'default'}
         className={followed ? 'bg-muted' : undefined}
         disabled={isLoading}
+        aria-describedby={describedBy}
         onClick={() => void follow({ username, follow: !followed })}
       >
         {t(followed ? 'profile.unfollow' : 'profile.follow')}

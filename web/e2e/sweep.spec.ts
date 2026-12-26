@@ -1,8 +1,11 @@
 import { expect, prefer, test, type Locator, type Page } from './fixtures';
 import { lowContrast } from './contrast';
+import { fakeExplore } from './discovery';
 import { tourOfPosts } from './post-tour';
 import { fakeFeed } from './posts';
+import { fakeReels } from './reels';
 import { sections } from './sections';
+import { tourOfStories } from './story-tour';
 
 const account = '**/api/account';
 const answer = { username: 'anna', locale: 'en', theme: 'device' };
@@ -10,7 +13,8 @@ const emptyHome = /^(New posts will show up here|Здесь появятся н�
 const widths = [360, 414, 767, 768, 1024, 1279, 1280, 1920];
 
 // the numbers of the profile are links too
-const button = (page: Page) => page.getByRole('main').getByRole('link').filter({ hasNotText: /\d/ });
+const button = (page: Page) =>
+  page.getByRole('main').getByRole('link').filter({ hasNotText: /\d/ }).or(page.getByRole('main').getByRole('button', { name: /^(Create reel|Создать Reels)$/ }));
 
 async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
   await prefer(page.request, { [name]: value });
@@ -26,6 +30,8 @@ test('[001-AC7] no screen scrolls sideways from 360 to 1920 px', async ({ page }
   test.setTimeout(120_000);
   await page.route(account, (route) => route.fulfill({ status: 200, json: answer }));
   await fakeFeed(page, []);
+  await fakeExplore(page, 0);
+  await fakeReels(page);
 
   for (const language of ['en', 'ru']) {
     await setCookie(page, 'locale', language);
@@ -47,6 +53,8 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
   let up = true;
   await page.route(account, (route) => route.fulfill(up ? { status: 200, json: answer } : { status: 503, json: { code: 'service_unavailable' } }));
   const feed = await fakeFeed(page, []);
+  await fakeExplore(page, 0);
+  await fakeReels(page);
   const check = async (screen: string) => expect(await lowContrast(page), screen).toEqual([]);
 
   const checkHovered = async (button: Locator, screen: string) => {
@@ -153,7 +161,7 @@ test('[001-AC16] the menu «More» with its error is readable in both themes', a
 
   for (const theme of ['light', 'dark']) {
     await setCookie(page, 'theme', theme);
-    await openSection(page, '/reels');
+    await openSection(page, '/notifications');
     await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Log out' }).click();
     await expect(page.getByRole('alert').filter({ hasText: "Couldn't log out" })).toBeVisible();
@@ -164,41 +172,74 @@ test('[001-AC16] the menu «More» with its error is readable in both themes', a
   }
 });
 
+// what does not fit on the page: how much it scrolls sideways, and the parts of the upper window that stick out
+const problemsOf = (page: Page) =>
+  page.evaluate(() => {
+    const page = document.documentElement;
+    const window = [...document.querySelectorAll('[role=dialog], [role=alertdialog], [role=menu]')].at(-1);
+    const wide = [...(window ?? document.querySelector('main')!).querySelectorAll('*')].filter((element) => {
+      const { left, right, width } = element.getBoundingClientRect();
+      // a photo is wider than its frame on purpose, and a list of photos can be scrolled
+      return width > 1 && element.tagName !== 'IMG' && !element.closest('ul, ol') && (left < -1 || right > page.clientWidth + 1);
+    });
+    return [page.scrollWidth - page.clientWidth, ...wide.map((element) => element.outerHTML.slice(0, 120))];
+  });
+
+async function expectToFit(page: Page, screen: string) {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    // a menu moves to its place a moment after the width changes
+    await expect.poll(() => problemsOf(page), `${screen} ${width}px`).toEqual([0]);
+  }
+}
+
 for (const language of ['en', 'ru'] as const) {
   test(`[005-AC69] posts and their windows fit into 360 to 1920 px (${language})`, async ({ page }) => {
     test.setTimeout(90_000);
+    await tourOfPosts(page, language, (screen) => expectToFit(page, screen));
+  });
 
-    await tourOfPosts(page, language, async (screen) => {
-      for (const width of widths) {
-        await page.setViewportSize({ width, height: 800 });
-        // the page itself, and every button of the window or the page can be reached
-        // a menu moves to its place a moment after the width changes
-        const problems = () => page.evaluate(() => {
-          const page = document.documentElement;
-          const window = [...document.querySelectorAll('[role=dialog], [role=alertdialog], [role=menu]')].at(-1);
-          const wide = [...(window ?? document.querySelector('main')!).querySelectorAll('*')].filter((element) => {
-            const { left, right, width } = element.getBoundingClientRect();
-            // a photo is wider than its frame on purpose, and a list of photos can be scrolled
-            return width > 1 && element.tagName !== 'IMG' && !element.closest('ul, ol') && (left < -1 || right > page.clientWidth + 1);
-          });
-          return [page.scrollWidth - page.clientWidth, ...wide.map((element) => element.outerHTML.slice(0, 120))];
-        });
-        await expect.poll(problems, `${screen} ${width}px`).toEqual([0]);
+  test(`[010-AC103] [010-AC104] Stories, their window and the viewer fit into 360 to 1920 px (${language})`, async ({ page, account }) => {
+    test.setTimeout(120_000);
+    await tourOfStories(page, account!.username, language, async (screen) => {
+      await expectToFit(page, screen);
+      if (screen === 'window' || screen === 'viewer') {
+        for (const width of [360, 767]) {
+          await page.setViewportSize({ width, height: 800 });
+          await expect.poll(() => page.getByRole('dialog').boundingBox(), `${screen} ${width}px`).toEqual({ x: 0, y: 0, width, height: 800 });
+        }
+      }
+      if (!screen.startsWith('viewer')) return;
+      for (const [width, height] of [[360, 640], [768, 1024], [1280, 720], [1920, 1080]] as const) {
+        await page.setViewportSize({ width, height });
+        // the picture takes the whole frame
+        const frame = await page.locator('[data-state="ready"] img').first().evaluate((picture) => picture.getBoundingClientRect().toJSON());
+        expect(frame.width / frame.height, `${screen} ${width}px`).toBeCloseTo(9 / 16, 2);
+        expect(Math.min(frame.left, frame.top), `${screen} ${width}px`).toBeGreaterThanOrEqual(0);
+        expect(frame.right, `${screen} ${width}px`).toBeLessThanOrEqual(width);
+        expect(frame.bottom, `${screen} ${width}px`).toBeLessThanOrEqual(height);
       }
     });
   });
 }
 
 for (const theme of ['light', 'dark'] as const) {
+  const readable = async (page: Page, screen: string) => {
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await lowContrast(page), `${screen} ${width}px`).toEqual([]);
+    }
+  };
+
   test(`[001-AC16] posts and their windows are readable (${theme})`, async ({ page }) => {
     test.setTimeout(90_000);
     await setCookie(page, 'theme', theme);
+    await tourOfPosts(page, 'en', (screen) => readable(page, screen));
+  });
 
-    await tourOfPosts(page, 'en', async (screen) => {
-      for (const width of [360, 1280]) {
-        await page.setViewportSize({ width, height: 800 });
-        expect(await lowContrast(page), `${screen} ${width}px`).toEqual([]);
-      }
-    });
+  test(`[001-AC16] Stories, their window and the viewer are readable (${theme})`, async ({ page, account }) => {
+    test.setTimeout(90_000);
+    await setCookie(page, 'theme', theme);
+    await tourOfStories(page, account!.username, 'en', (screen) => readable(page, screen));
   });
 }

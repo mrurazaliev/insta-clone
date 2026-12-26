@@ -14,6 +14,8 @@ type Props = {
   // when it has loaded
   video?: HTMLVideoElement;
   onEnd: () => void;
+  // the browser does not let the video start by itself
+  onRefused: () => void;
 };
 
 // A bar for each Story of the author. The buttons say the same to those who cannot see them.
@@ -30,14 +32,14 @@ export function Bars({ total, open, turn, kind, ...time }: Props) {
   );
 }
 
-type Time = Pick<Props, 'running' | 'video' | 'onEnd'>;
+type Time = Pick<Props, 'running' | 'video' | 'onEnd' | 'onRefused'>;
 
 const PhotoBar = ({ running, onEnd }: Time) => <Bar share={useProgress(running, photoTime, onEnd)} />;
 
-const VideoBar = ({ running, video, onEnd }: Time) => <Bar share={useVideoProgress(video, running, onEnd)} />;
+const VideoBar = ({ running, video, onEnd, onRefused }: Time) => <Bar share={useVideoProgress(video, running, onEnd, onRefused)} />;
 
 const Bar = ({ share }: { share: number }) => (
-  <span data-bar className="h-0.5 min-w-0 flex-1 overflow-hidden rounded-full bg-foreground/30">
-    <span className="block h-full bg-foreground" style={{ width: `${share * 100}%` }} />
+  <span data-bar className="h-0.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/40">
+    <span className="block h-full bg-white" style={{ width: `${share * 100}%` }} />
   </span>
 );

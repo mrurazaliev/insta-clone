@@ -18,19 +18,22 @@ export type Story = {
   views?: number;
 };
 
+// Every avatar is a link that works for 15 minutes, `null` when there is none.
+type Person = { username: string; avatar: string | null };
+
 // `own` says that the person has active Stories; the authors are those with Stories not seen yet
-export type TrayPart = { own: boolean; authors: string[]; next: string | null };
+export type TrayPart = { own: boolean; ownAvatar: string | null; authors: Person[]; next: string | null };
 
 // the Stories of one author that this person may see now, from old to new
-export type AuthorStories = { author: string; own: boolean; stories: Story[] };
+export type AuthorStories = { author: string; authorAvatar: string | null; own: boolean; stories: Story[] };
 
 // They work for 15 minutes; `cover` is `null` for a photo.
 export type Links = { file: string; cover: string | null };
 
 // one part of those who have seen a Story, from the last to the first; the numbers are of all of them
-export type ViewersPart = { views: number; likes: number; viewers: { username: string; liked: boolean }[]; next: string | null };
+export type ViewersPart = { views: number; likes: number; viewers: (Person & { liked: boolean })[]; next: string | null };
 
-export type Comment = { id: string; author: string; text: string; createdAt: string; mayDelete: boolean };
+export type Comment = { id: string; author: string; authorAvatar: string | null; text: string; createdAt: string; mayDelete: boolean };
 
 // one part of the comments, from new to old; `count` is of all of them
 export type CommentsPart = { count: number; comments: Comment[]; next: string | null };
@@ -106,7 +109,9 @@ export const {
 } = storiesApi;
 
 // An author can come again with the next part, when they deleted their newest Story meanwhile.
-export const authorsIn = (parts: TrayPart[]) => [...new Set(parts.flatMap((part) => part.authors))];
+export const authorsIn = (parts: TrayPart[]) => [
+  ...new Map(parts.flatMap((part) => part.authors.map((author) => [author.username, author] as const))).values(),
+];
 
 // These change the row on this tab without asking the server.
 
@@ -130,7 +135,7 @@ const changeOwnRing = (own: boolean) =>
 // nobody else changes their place (010-AC3)
 export const hideAuthors = (names: string[]) =>
   changeTray((parts) => {
-    for (const part of parts) part.authors = part.authors.filter((author) => !names.includes(author));
+    for (const part of parts) part.authors = part.authors.filter(({ username }) => !names.includes(username));
   });
 
 // These change the open list of comments without asking the server. Done twice, they change it once.
@@ -138,9 +143,16 @@ export const hideAuthors = (names: string[]) =>
 const changeComments = (storyId: string, change: (parts: CommentsPart[]) => void) => (dispatch: AppDispatch) => {
   const apply = () => dispatch(storiesApi.util.updateQueryData('getComments', storyId, ({ pages }) => change(pages)));
   apply();
-  // a part that is on its way will come back with the old list
-  void dispatch(storiesApi.util.getRunningQueryThunk('getComments', storyId))?.then(apply);
+  // A part that is on its way will come back with the old list. Nobody knows whether its number is old too,
+  // so the list is asked for once more.
+  void dispatch(storiesApi.util.getRunningQueryThunk('getComments', storyId))?.then(() => {
+    apply();
+    askAgain(dispatch, storyId);
+  });
 };
+
+const askAgain = (dispatch: AppDispatch, storyId: string) =>
+  void dispatch(storiesApi.endpoints.getComments.initiate(storyId, { subscribe: false, forceRefetch: true }));
 
 const isIn = (parts: CommentsPart[], id: string) => parts.some((part) => part.comments.some((comment) => comment.id === id));
 
@@ -153,9 +165,7 @@ export const showNewComment = (storyId: string, comment: Comment) => (dispatch: 
     }),
   );
   // a list that could not be loaded has no place for the comment: ask for it again
-  if (!storiesApi.endpoints.getComments.select(storyId)(getState()).data) {
-    void dispatch(storiesApi.endpoints.getComments.initiate(storyId, { subscribe: false, forceRefetch: true }));
-  }
+  if (!storiesApi.endpoints.getComments.select(storyId)(getState()).data) askAgain(dispatch, storyId);
 };
 
 export const hideComment = (storyId: string, id: string) =>

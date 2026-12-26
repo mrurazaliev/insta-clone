@@ -52,7 +52,7 @@ const actions = [
 async function openOldPage(page: Page) {
   const server = await sleepingServer(page);
   await server.wake();
-  await openAsking(page, '/reels');
+  await openAsking(page, '/notifications');
   await expect(page.getByRole('main').getByRole('link')).toBeVisible();
   server.fallAsleep();
   await page.clock.fastForward(20 * 60 * seconds);
@@ -70,7 +70,7 @@ async function actAndWait(server: Server, act: () => Promise<void>) {
 }
 
 async function expectAsBefore(page: Page) {
-  await expect(page).toHaveURL('/reels');
+  await expect(page).toHaveURL('/notifications');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'device');
 }

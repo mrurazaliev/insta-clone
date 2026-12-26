@@ -1,5 +1,5 @@
-import { SectionScreen } from '@/shared/ui/section-screen';
+import { ExploreScreen } from '@/features/explore/components/explore-screen';
 
 export default function ExplorePage() {
-  return <SectionScreen section="explore" />;
+  return <ExploreScreen />;
 }

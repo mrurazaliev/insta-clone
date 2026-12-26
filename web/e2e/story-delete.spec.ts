@@ -2,7 +2,7 @@ import type { Route } from '@playwright/test';
 import { expect, test, webUrl, type Page } from './fixtures';
 import { fakeFeed } from './posts';
 import { sleepingServer, wakingText } from './sleeping-server';
-import { bars, fakeStories, hasRing, inViewer, openFromRow, own, publishStory, savedStories, viewer } from './stories';
+import { bars, expectOpen, fakeStories, hasRing, inViewer, openFromRow, own, publishStory, savedStories, viewer } from './stories';
 
 const seconds = 1000;
 const notDeleted = "Couldn't delete. Try again.";
@@ -53,6 +53,55 @@ test('[010-AC90] there is no «…» on the Story of another person', async ({ p
   await openFromRow(page, 'boris');
   await expect(inViewer(page, 'Pause')).toBeVisible();
   await expect(options(page)).toHaveCount(0);
+});
+
+// Opens the first of two own Stories while its link is still on the way. `vanish` answers that it is not there any more.
+async function openVanishing(page: Page) {
+  const server = await fakeStories(page, { me: 2 }, 'me');
+  const held: Route[] = [];
+  await page.route('**/api/stories/me-1/links', (route) => void held.push(route));
+  await page.route('**/api/account', async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, json: { ...(await res.json()), username: 'me' } });
+  });
+  await page.goto('/');
+  await own(page).click();
+  await expect.poll(() => held.length).toBe(1);
+  const vanish = async () => {
+    server.gone.push('me-1');
+    await held[0]!.fulfill({ status: 404, json: { code: 'not_found' } });
+  };
+  return vanish;
+}
+
+test('[010-AC91] a Story that vanishes under the question takes the question with it: the next one is not deleted', async ({ page }) => {
+  const deleted: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'DELETE') deleted.push(request.url());
+  });
+  const vanish = await openVanishing(page);
+  await ask(page);
+
+  await vanish();
+
+  await expect(question(page)).toHaveCount(0);
+  await expectOpen(page, 'me-2');
+  expect(deleted).toEqual([]);
+  // it does not stand still for a question that is gone
+  await expect.poll(() => filled(page)).toBeGreaterThan(0.05);
+});
+
+test('[010-AC80] a Story that vanishes under its comments closes them: a comment does not go to the next one', async ({ page }) => {
+  await page.route('**/api/stories/*/comments*', (route) => route.fulfill({ json: { comments: [], count: 0, next: null } }));
+  const vanish = await openVanishing(page);
+  await inViewer(page, 'Comments: 0').click();
+  const comments = page.getByRole('dialog', { name: 'Comments: 0' });
+  await comments.getByRole('textbox').fill('about the first one');
+
+  await vanish();
+
+  await expect(comments).toHaveCount(0);
+  await expectOpen(page, 'me-2');
 });
 
 test('[010-AC53] the bar stands still while the menu or the question is open', async ({ page }) => {
@@ -134,6 +183,27 @@ test('[010-AC93] a failure of the server and no internet: the Story stays, it ca
   await expectClosed(page);
 });
 
+test('[010-AC56] [010-AC91] «Back» while the Story is being deleted closes the viewer, and it is deleted', async ({ page, account }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const [id] = await openOwn(page, 1);
+  const held: Route[] = [];
+  await page.route(`**/api/stories/${id}`, (route) => void held.push(route));
+  await ask(page);
+  await press(page, 'Delete');
+  await expect.poll(() => held.length).toBe(1);
+
+  await page.evaluate(() => history.back());
+  await expectClosed(page);
+  await expect(page).toHaveURL('/');
+  await expect(own(page)).toBeVisible();
+
+  await held[0]!.fallback();
+  await expect.poll(() => savedIds(page, account!.username)).toEqual([]);
+  await expect.poll(() => hasRing(own(page))).toBe(false);
+  expect(errors).toEqual([]);
+});
+
 for (const [ac, how, status] of [
   ['010-AC93', 'was already deleted in another tab', 204],
   ['010-AC94', 'ended while the question was open', 404],
@@ -154,8 +224,8 @@ for (const wakes of [true, false]) {
     await page.clock.install();
     const [id] = await openOwn(page, 1);
     await ask(page);
-    await page.clock.fastForward(16 * 60 * seconds);
     const server = await sleepingServer(page);
+    await page.clock.fastForward(16 * 60 * seconds);
     await press(page, 'Delete');
     await expect.poll(() => server.count('GET /api/health')).toBe(1);
     await page.clock.fastForward((wakes ? 5 : 91) * seconds);

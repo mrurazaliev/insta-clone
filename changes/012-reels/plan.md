@@ -57,13 +57,13 @@ model ReelFile {
 ```
 
 ## Tasks
-- [ ] T1 — Server: files of Reels, their check and cleaning · AC: 012-AC11, 012-AC12, 012-AC13, 012-AC14, 012-AC27 · files: backend/prisma/schema.prisma, backend/prisma/migrations, backend/src/services/reelFile.service.ts, backend/src/controllers/reelFile.controller.ts, backend/src/routes/reelFile.routes.ts, backend/src/validation/reel.schema.ts, backend/src/app.ts, backend/src/server.ts, backend/test/reelFiles.test.ts
-- [ ] T2 — Server: creating and reading Reels, also in the feed, the grid and Explore · AC: 012-AC6, 012-AC8, 012-AC13, 012-AC19, 012-AC22, 012-AC23, 012-AC25, 012-AC27 · files: backend/src/services/reel.service.ts, backend/src/controllers/reel.controller.ts, backend/src/routes/reel.routes.ts, backend/src/services/post.service.ts, backend/src/app.ts, backend/test/reels.test.ts
-- [ ] T3 — Site: the window with the video, the cover, the sound and the caption · AC: 012-AC1, 012-AC2, 012-AC3, 012-AC4, 012-AC5, 012-AC10 · files: web/src/features/reels/create, web/src/features/stories/create/video/prepare-video.ts, web/src/features/posts/create/choose-photos.tsx, web/src/app/(main)/layout.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/reel-create.spec.ts
-- [ ] T4 — Site: preparing, sending, cancelling and repeating · AC: 012-AC4, 012-AC6, 012-AC7, 012-AC8, 012-AC9 · files: web/src/features/reels/api.ts, web/src/features/reels/create/use-publish-reel.ts, web/src/features/posts/api.ts, web/e2e/reel-publish.spec.ts
-- [ ] T5 — Site: the Reels page · AC: 012-AC15, 012-AC16, 012-AC17, 012-AC18, 012-AC19, 012-AC20, 012-AC21, 012-AC26 · files: web/src/features/reels/components, web/src/app/(main)/reels/page.tsx, web/e2e/reels.spec.ts
-- [ ] T6 — Site: a Reel in the feed, on its page and in grids · AC: 012-AC22, 012-AC23, 012-AC24, 012-AC25, 012-AC26 · files: web/src/features/posts/api.ts, web/src/features/posts/components/post-card.tsx, web/src/features/profile/components/grid-photo.tsx, web/src/features/profile/api.ts, web/e2e/reel-post.spec.ts
-- [ ] T7 — Languages, themes, widths, keyboard; tests that use `/reels` as an empty page · AC: 012-AC28 · files: web/e2e/reels-look.spec.ts, web/e2e
+- [x] T1 — Server: files of Reels, their check and cleaning · AC: 012-AC11, 012-AC12, 012-AC13, 012-AC14, 012-AC27 · files: backend/prisma/schema.prisma, backend/prisma/migrations, backend/src/services/reelFile.service.ts, backend/src/controllers/reelFile.controller.ts, backend/src/routes/reelFile.routes.ts, backend/src/validation/reel.schema.ts, backend/src/app.ts, backend/src/server.ts, backend/test/reelFiles.test.ts
+- [x] T2 — Server: creating and reading Reels, also in the feed, the grid and Explore · AC: 012-AC6, 012-AC8, 012-AC13, 012-AC19, 012-AC22, 012-AC23, 012-AC25, 012-AC27 · files: backend/src/services/reel.service.ts, backend/src/controllers/reel.controller.ts, backend/src/routes/reel.routes.ts, backend/src/services/post.service.ts, backend/src/app.ts, backend/test/reels.test.ts
+- [x] T3 — Site: the window with the video, the cover, the sound and the caption · AC: 012-AC1, 012-AC2, 012-AC3, 012-AC4, 012-AC5, 012-AC10 · files: web/src/features/reels/create, web/src/features/stories/create/video/prepare-video.ts, web/src/features/posts/create/choose-photos.tsx, web/src/app/(main)/layout.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/reel-create.spec.ts
+- [x] T4 — Site: preparing, sending, cancelling and repeating · AC: 012-AC4, 012-AC6, 012-AC7, 012-AC8, 012-AC9 · files: web/src/features/reels/api.ts, web/src/features/reels/create/use-publish-reel.ts, web/src/features/posts/api.ts, web/e2e/reel-publish.spec.ts
+- [x] T5 — Site: the Reels page · AC: 012-AC15, 012-AC16, 012-AC17, 012-AC18, 012-AC19, 012-AC20, 012-AC21, 012-AC26 · files: web/src/features/reels/components, web/src/app/(main)/reels/page.tsx, web/e2e/reels.spec.ts
+- [x] T6 — Site: a Reel in the feed, on its page and in grids · AC: 012-AC22, 012-AC23, 012-AC24, 012-AC25, 012-AC26 · files: web/src/features/posts/api.ts, web/src/features/posts/components/post-card.tsx, web/src/features/profile/components/grid-photo.tsx, web/src/features/profile/api.ts, web/e2e/reel-post.spec.ts
+- [x] T7 — Languages, themes, widths, keyboard; tests that use `/reels` as an empty page · AC: 012-AC28 · files: web/e2e/reels-look.spec.ts, web/e2e
 
 Tests are written first and seen to fail. If time runs out, T1–T5 already give Reels that can be published and watched; T6 must follow before a merge, because the feed would show a Reel as its cover only.
 
@@ -102,7 +102,8 @@ Tests are written first and seen to fail. If time runs out, T1–T5 already give
 ## Risks
 - Many tests of the other developer open `/reels` as an empty section (`waking-section`, `offline`, `create-choose`, `files`, `guest`). They will need an empty answer of the server; what they check must not become weaker.
 - `post.service.ts`, `post-card.tsx`, `posts/api.ts` and `choose-photos.tsx` belong to the other developer: his agreement comes before the code.
-- The date of the migration must be later than all others, also those of the chats: chosen when T1 starts.
+- Chats will change `post.service.ts`, `photo.service.ts`, `post-card.tsx` and `(main)/layout.tsx` too: our lines there stay few and in one block. Whoever merges second runs all tests.
+- Tests of Story videos fail on this computer (Edge 159, Intel Iris Xe) and pass on the other one (AMD Radeon). The cause must be known before the code of Reels.
 - Safari, Firefox and real phones were not tried with prepared videos (ADR-0014).
 - There is one day left. T1–T6 are the feature, T7 is the last thing to be made shorter.
 
@@ -110,3 +111,4 @@ Tests are written first and seen to fail. If time runs out, T1–T5 already give
 - 2026-12-25 — created as a draft before the approval of the spec.
 - 2026-12-25 18:46 UTC — approved by Habiba on the decision card («Ҳа, утверждаю spec, plan и CR-011»), with all 7 recommended answers. Code starts after 007 is finished and the other developer agrees to the changes in shared files.
 - 2026-12-25 18:47 UTC — the brief of the other developer agrees with the spec. The order of work follows it, nothing is left out: first the window with the caption and the first frame as the cover, sending and the Reels page (T1–T5), then the feed, the profile, likes and comments (T6), then choosing the cover and switching the sound off (012-AC3, 012-AC4 of T3), then T7. `features/posts` may be changed freely; for `schema.prisma`, `app.ts`, `server.ts`, `post.service.ts` and `features/stories` the list was sent and waits for an answer.
+- 2026-12-25 18:50 UTC — the other developer agreed to the list of shared files. The migration is `20261226120000_reels`. `photos` of a Reel keeps the cover, so a Reel in a chat is a picture at once. `prepare-video.ts` gets one optional parameter, nothing changes for Stories.

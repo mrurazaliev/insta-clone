@@ -186,7 +186,57 @@ test('[010-AC55] muted at first, then with sound for the next ones too, and mute
   expect((await state(page)).muted).toBe(true);
 });
 
+test('[010-AC55] the sound stays on when the viewer is closed and opened again', async ({ page }) => {
+  await fakeVideos(page, { boris: 3 }, [30, 30]);
+  await openFromRow(page, 'boris');
+  await isPlaying(page);
+  await inViewer(page, 'Unmute').click();
+  await inViewer(page, 'Close').click();
+  await expect(viewer(page)).toHaveCount(0);
+
+  // the page stays, so the choice does too
+  await page.getByRole('button', { name: "boris's stories" }).click();
+  await isPlaying(page);
+  expect((await state(page)).muted).toBe(false);
+});
+
 const expired = { status: 403, body: 'expired' };
+
+test('[010-AC60] [010-AC65] a video that fails before it has played is not seen: it gets a new link', async ({ page }) => {
+  // the browser knows how long the video is, but its pictures do not come
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = () => new Promise(() => {});
+    Object.assign(window, { letPlay: () => (HTMLMediaElement.prototype.play = play) });
+  });
+  const server = await fakeVideos(page, { boris: 1 }, [30]);
+  await openFromRow(page, 'boris');
+  await expect(viewer(page).locator('[data-state=ready]')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(server.views).toEqual([]);
+
+  await page.evaluate(() => (window as unknown as { letPlay: () => void }).letPlay());
+  await video(page).evaluate((element) => element.dispatchEvent(new Event('error')));
+  await isPlaying(page);
+  expect(server.links).toEqual(['boris-1', 'boris-1']);
+  await expect.poll(() => server.views).toEqual(['boris-1']);
+});
+
+test('[010-AC52] a browser that refuses to start a video shows «Play», and it starts the video', async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      HTMLMediaElement.prototype.play = play;
+      return Promise.reject(new DOMException('it saves power', 'NotAllowedError'));
+    };
+  });
+  await fakeVideos(page, { boris: 1 }, [30]);
+  await openFromRow(page, 'boris');
+
+  await inViewer(page, 'Play').click();
+  await isPlaying(page);
+  await expect(inViewer(page, 'Pause')).toBeVisible();
+});
 
 test('[010-AC60] an expired link of a video is changed for a new one; when that fails too, it is said', async ({ page }) => {
   const server = await fakeVideos(page, { boris: 1 }, [30]);

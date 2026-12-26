@@ -1,4 +1,4 @@
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { APIRequestContext, Page, Locator } from '@playwright/test';
 import { filesUrl, webUrl } from './fixtures';
 import { png } from './pictures';
 
@@ -17,6 +17,7 @@ export type Post = {
   caption: string;
   createdAt: string;
   photos: string[];
+  video: { link: string; hasSound: boolean } | null;
 };
 
 // Publishes a post past the window, on behalf of whoever is logged in.
@@ -48,6 +49,7 @@ export const madeUpPost = (n: number, changes: Partial<Post> = {}): Post => ({
   caption: `caption ${n}`,
   createdAt: new Date(Date.now() - day).toISOString(),
   photos: [`${filesUrl}/files/photo-${n}`],
+  video: null,
   ...changes,
 });
 
@@ -103,3 +105,6 @@ export async function onlyPostsOf(page: Page, author: string) {
     }
   });
 }
+
+// the caption of a post, not a text among its comments
+export const captionOf = (post: Locator) => post.locator('p.whitespace-pre-wrap');

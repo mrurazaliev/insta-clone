@@ -25,6 +25,11 @@ export const newCommentSchema = z.object({ requestId: z.uuid(), text: text.refin
 
 export type NewComment = z.infer<typeof newCommentSchema>;
 
+// `answerTo` is a comment or an answer; one that no comment can have is answered like a deleted one
+export const newPostCommentSchema = newCommentSchema.extend({ answerTo: z.string().optional() });
+
+export type NewPostComment = z.infer<typeof newPostCommentSchema>;
+
 // a name that no account can have is answered like one that nobody has (010-AC58)
 export const authorSchema = z.object({ author: z.string() });
 
@@ -34,11 +39,15 @@ export const traySchema = z.object({
   after: z
     .string()
     .transform((text) => {
-      const [readAt, createdAt, authorId] = text.split('_');
-      return { readAt, createdAt, authorId };
+      // a name can have «_» too
+      const [readAt, createdAt, ...name] = text.split('_');
+      return { readAt, createdAt, author: name.join('_') };
     })
-    .pipe(z.object({ readAt: time, createdAt: time, authorId: z.uuid() }))
+    .pipe(z.object({ readAt: time, createdAt: time, author: username }))
     .optional(),
 });
 
 export type PlaceInTray = z.infer<typeof traySchema>['after'];
+
+// A place in the list of viewers is the name of the last one who was shown: nothing else is told about people (010-AC101).
+export const viewersSchema = z.object({ after: username.optional() });

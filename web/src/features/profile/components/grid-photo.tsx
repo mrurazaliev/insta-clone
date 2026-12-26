@@ -1,6 +1,6 @@
 'use client';
 
-import { Images } from 'lucide-react';
+import { Clapperboard, Images } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -26,12 +26,13 @@ export function GridPhoto({ post, username, renew }: Props) {
         // eslint-disable-next-line @next/next/no-img-element -- a private link that changes: Next.js cannot prepare it
         <img
           src={post.photo}
-          alt={t('post.photo', { n: 1, total: post.photos, username })}
+          alt={post.isVideo ? t('story.video', { username }) : t('post.photo', { n: 1, total: post.photos, username })}
           loading="lazy"
           onError={() => void renewLink()}
           className="size-full object-cover"
         />
       )}
+      {post.isVideo && <Clapperboard aria-hidden className="absolute top-2 right-2 size-5 text-white drop-shadow" />}
       {post.photos > 1 && <Images aria-hidden className="absolute top-2 right-2 size-5 text-white drop-shadow" />}
     </Link>
   );

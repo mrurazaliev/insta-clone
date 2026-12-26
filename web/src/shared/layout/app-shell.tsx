@@ -15,8 +15,10 @@ const bottomSections = sections.filter((section) => section.id !== 'notification
 const notifications = sections.filter((section) => section.id === 'notifications');
 
 // The layout changes by CSS only: below md (768 px), md, and xl (1280 px).
-// `createItem` comes from the layout: `shared` does not know the features.
-export function AppShell({ createItem, children }: { createItem: React.ReactNode; children: React.ReactNode }) {
+// `createItem` and `newChats`, the number at «Messages», come from the layout: `shared` does not know the features.
+type Props = { createItem: React.ReactNode; newChats: React.ReactNode; children: React.ReactNode };
+
+export function AppShell({ createItem, newChats, children }: Props) {
   const t = useT();
   const path = usePathname();
   const dispatch = useAppDispatch();
@@ -55,7 +57,7 @@ export function AppShell({ createItem, children }: { createItem: React.ReactNode
         </div>
         <nav aria-label={t('nav.label')} className="flex flex-1 flex-col gap-1">
           {sections.map((section) => (
-            <NavLink key={section.id} section={section} className="xl:justify-start" />
+            <NavLink key={section.id} section={section} count={section.id === 'messages' && newChats} className="xl:justify-start" />
           ))}
         </nav>
         <div className="flex flex-col gap-1">
@@ -72,7 +74,7 @@ export function AppShell({ createItem, children }: { createItem: React.ReactNode
         className="fixed inset-x-0 bottom-0 z-10 flex h-14 items-center justify-around border-t bg-background md:hidden"
       >
         {bottomSections.map((section) => (
-          <NavLink key={section.id} section={section} />
+          <NavLink key={section.id} section={section} count={section.id === 'messages' && newChats} />
         ))}
       </nav>
     </div>

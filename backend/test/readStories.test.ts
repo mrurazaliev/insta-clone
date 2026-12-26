@@ -85,6 +85,7 @@ describe('[010-AC100] a Story has only what the viewer shows', () => {
 
     expect(res.body).toEqual({
       author: anna.username,
+      authorAvatar: null,
       own: false,
       stories: [
         {

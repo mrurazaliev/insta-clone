@@ -139,6 +139,9 @@ test.describe('a like', () => {
   });
 });
 
+// the first letter stands in place of the avatar
+const withLetter = (username: string) => `${username.charAt(0).toUpperCase()}${username}`;
+
 test.describe('who has seen the Story', () => {
   test('[010-AC69] [010-AC76] the author sees names, hearts and numbers, and has no «Like»', async ({ page, playwright, account }) => {
     const { id } = await publishStory(page.request);
@@ -154,7 +157,7 @@ test.describe('who has seen the Story', () => {
     await expect(list).toHaveAccessibleName('Seen by 2');
     await expect(list.getByText('Likes: 1', { exact: true })).toBeVisible();
     // the last one who came is the first one
-    await expect(list.getByRole('listitem')).toHaveText([second.username, first.username]);
+    await expect(list.getByRole('listitem')).toHaveText([second.username, first.username].map(withLetter));
     const hearts = list.getByRole('listitem').getByRole('img', { name: 'Like', exact: true });
     await expect(hearts).toHaveCount(1);
     await expect(list.getByRole('listitem').filter({ hasText: first.username }).getByRole('img')).toBeVisible();
@@ -174,7 +177,7 @@ test.describe('who has seen the Story', () => {
     await request.put(`${webUrl}/api/stories/${id}/view`);
 
     await seenBy(page, 0).click();
-    await expect(viewersPanel(page).getByRole('listitem')).toHaveText([username]);
+    await expect(viewersPanel(page).getByRole('listitem')).toHaveText([withLetter(username)]);
     await expect(viewersPanel(page)).toHaveAccessibleName('Seen by 1');
     await page.keyboard.press('Escape');
 

@@ -13,12 +13,12 @@ const tries = [1, 0.6, 0.3];
 const maxLength = 60.9;
 
 // Makes of a chosen video the one that the server takes: MP4 with H.264 and AAC, up to 10 MB.
-// The sound is left out when the browser cannot make it. Throws when nothing came out or `signal` stopped it.
-export async function prepareVideo(file: File, signal: AbortSignal, onPercent: (percent: number) => void) {
+// The sound is left out when the browser cannot make it or `withSound` is false. Throws when nothing came out or `signal` stopped it.
+export async function prepareVideo(file: File, signal: AbortSignal, onPercent: (percent: number) => void, withSound = true) {
   const input = openInput(file);
   try {
     for (const share of tries) {
-      const result = await convert(input, share, signal, onPercent);
+      const result = await convert(input, share, signal, onPercent, withSound);
       if (result.byteLength <= maxResult) return new Blob([result], { type: 'video/mp4' });
     }
     throw new Error('the video is still too heavy');
@@ -27,9 +27,9 @@ export async function prepareVideo(file: File, signal: AbortSignal, onPercent: (
   }
 }
 
-async function convert(input: Input, share: number, signal: AbortSignal, onPercent: (percent: number) => void) {
+async function convert(input: Input, share: number, signal: AbortSignal, onPercent: (percent: number) => void, withSound: boolean) {
   const video = (await input.getPrimaryVideoTrack())!;
-  const sound = await input.getPrimaryAudioTrack();
+  const sound = withSound ? await input.getPrimaryAudioTrack() : null;
   const { start, length } = await timesOf(video, sound);
   const bitrate = Math.round(Math.min(maxBitrate, (maxResult * 8 * caution) / length) * share);
   const { averagePacketRate } = await video.computePacketStats(100);

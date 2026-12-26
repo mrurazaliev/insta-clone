@@ -8,16 +8,24 @@ import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
 import avatarRouter from './routes/avatar.routes.js';
+import { chatRouter } from './routes/chat.routes.js';
+import chatPhotoRouter from './routes/chatPhoto.routes.js';
 import feedRouter from './routes/feed.routes.js';
 import healthRouter from './routes/health.routes.js';
+import messageRouter from './routes/message.routes.js';
 import profileRouter from './routes/profile.routes.js';
 import photoRouter from './routes/photo.routes.js';
 import postRouter from './routes/post.routes.js';
 import { reactionRouter } from './routes/reaction.routes.js';
+import exploreRouter from './routes/explore.routes.js';
+import searchRouter from './routes/search.routes.js';
+import reelRouter from './routes/reel.routes.js';
+import reelFileRouter from './routes/reelFile.routes.js';
 import { storyRouter } from './routes/story.routes.js';
 import storyFileRouter from './routes/storyFile.routes.js';
 import trayRouter from './routes/tray.routes.js';
 import usernameRouter from './routes/username.routes.js';
+import recommendationRouter from './routes/recommendation.routes.js';
 
 export function createApp() {
   const app = express();
@@ -41,7 +49,9 @@ export function createApp() {
   // the only bodies that are not JSON, so they stand before the parser and ask for login themselves
   app.use('/api/photos', requireAccount, limits.requestsPerAccount, photoRouter);
   app.use('/api/story-files', requireAccount, limits.requestsPerAccount, storyFileRouter);
+  app.use('/api/chat-photos', requireAccount, limits.requestsPerAccount, chatPhotoRouter);
   app.use('/api/avatar', requireAccount, limits.requestsPerAccount, avatarRouter);
+  app.use('/api/reel-files', requireAccount, limits.requestsPerAccount, reelFileRouter);
   // every other body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
 
@@ -56,9 +66,15 @@ export function createApp() {
   app.use('/api/feed', feedRouter);
   app.use('/api/posts', postRouter);
   app.use('/api/posts', reactionRouter(limits));
+  app.use('/api/explore', exploreRouter);
+  app.use('/api/search', searchRouter);
+  app.use('/api/reels', reelRouter);
   app.use('/api/stories', storyRouter(limits));
   app.use('/api/tray', trayRouter);
   app.use('/api/usernames', usernameRouter);
+  app.use('/api/recommendations', recommendationRouter);
+  app.use('/api/chats', chatRouter(limits));
+  app.use('/api/messages', messageRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);

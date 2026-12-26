@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 import { addLike, addView, readViewers, removeLike } from '../services/storyView.service.js';
 import { parse } from '../validation/parse.js';
-import { placeSchema } from '../validation/place.js';
+import { viewersSchema } from '../validation/story.schema.js';
 
 // who watches and likes comes from the session, never from the request (R-055)
 export const putView: RequestHandler<{ id: string }> = async (req, res) => {
@@ -20,6 +20,6 @@ export const deleteLike: RequestHandler<{ id: string }> = async (req, res) => {
 };
 
 export const getViewers: RequestHandler<{ id: string }> = async (req, res) => {
-  const { after } = parse(placeSchema, req.query);
+  const { after } = parse(viewersSchema, req.query);
   res.json(await readViewers(req.account!.id, req.params.id, after));
 };

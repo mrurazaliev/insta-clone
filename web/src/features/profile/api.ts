@@ -16,10 +16,13 @@ export type Profile = {
   mine: boolean;
 };
 
-// the link to the small first photo works for 15 minutes, `photos` is how many there are
-export type GridPost = { id: string; photo: string; photos: number };
+// the link to the small first photo works for 15 minutes, `photos` is how many there are; a Reel has its cover there
+export type GridPost = { id: string; photo: string; photos: number; isVideo: boolean };
 type GridPart = { posts: GridPost[]; next: string | null };
 
+
+// `followed` is not in the answer: it is set here when the person is followed from the list
+export type RecommendedPerson = Pick<Profile, 'username' | 'name' | 'avatar'> & { followed?: boolean };
 
 export type Side = 'followers' | 'following';
 type PeoplePart = { people: { username: string; name: string; avatar: string | null }[]; next: string | null };
@@ -44,6 +47,12 @@ export const profileApi = baseApi.injectEndpoints({
       query: ({ queryArg: { username, side }, pageParam }) =>
         `${address(username)}/${side}${pageParam ? `?after=${encodeURIComponent(pageParam)}` : ''}`,
     }),
+    // popular people I do not follow; every opening of Home asks anew
+    getRecommendations: build.query<RecommendedPerson[], void>({
+      query: () => 'recommendations',
+      transformResponse: ({ people }: { people: RecommendedPerson[] }) => people,
+      keepUnusedDataFor: 0,
+    }),
     updateProfile: build.mutation<Profile, ProfileValues>({
       query: (body) => ({ url: 'profiles', method: 'PATCH', body }),
       onQueryStarted: (_, { dispatch, queryFulfilled }) => {
@@ -60,7 +69,15 @@ export const profileApi = baseApi.injectEndpoints({
       query: ({ username, follow }) => ({ url: `${address(username)}/follow`, method: follow ? 'PUT' : 'DELETE' }),
       onQueryStarted: ({ username }, { dispatch, queryFulfilled }) => {
         queryFulfilled.then(
-          ({ data }) => dispatch(profileApi.util.updateQueryData('getProfile', username, () => data)),
+          ({ data }) => {
+            dispatch(profileApi.util.updateQueryData('getProfile', username, () => data));
+            dispatch(
+              profileApi.util.updateQueryData('getRecommendations', undefined, (people) => {
+                const person = people.find((one) => one.username === username);
+                if (person) person.followed = data.followed;
+              }),
+            );
+          },
           () => {},
         );
       },
@@ -75,7 +92,24 @@ export const {
   useGetProfileQuery,
   useGetGridInfiniteQuery,
   useGetPeopleInfiniteQuery,
+  useGetRecommendationsQuery,
   useUpdateProfileMutation,
   useChangeAvatarMutation,
   useFollowMutation,
 } = profileApi;
+
+// A post of one's own was deleted above the profile: the grid and the number below lose it.
+export const hideFromProfile = (username: string, id: string) => (dispatch: AppDispatch) => {
+  dispatch(
+    profileApi.util.updateQueryData('getGrid', username, ({ pages }) => {
+      for (const part of pages) part.posts = part.posts.filter((post) => post.id !== id);
+    }),
+  );
+  for (const name of [undefined, username]) {
+    dispatch(
+      profileApi.util.updateQueryData('getProfile', name, (profile) => {
+        profile.posts -= 1;
+      }),
+    );
+  }
+};

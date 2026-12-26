@@ -6,7 +6,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { useWaking } from '@/shared/lib/use-waking';
 import { useAppDispatch } from '@/shared/store/hooks';
 import { Button } from '@/shared/ui/button';
-import { Skeleton } from '@/shared/ui/skeleton';
+import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { storiesApi, type Links } from '../api';
 import { Sticker, StickerLayer, StoryPicture } from '../story-frame';
@@ -71,7 +71,11 @@ export function StoryMedia({ item: { author, story, links }, open, onLinks, onGo
 
   return (
     <div hidden={!open} data-state={step} className="absolute inset-0">
-      {(step === 'asking' || step === 'loading') && <Skeleton className="absolute inset-0 rounded-none" />}
+      {(step === 'asking' || step === 'loading') && (
+        <div aria-hidden className="absolute inset-0 flex items-center justify-center bg-muted">
+          {!waking && <Spinner className="size-11" />}
+        </div>
+      )}
       {links && (step === 'loading' || step === 'ready') && (
         story.kind === 'video' ? (
           <video

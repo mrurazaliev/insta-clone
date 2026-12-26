@@ -5,7 +5,7 @@ import { prisma } from '../prisma.js';
 import { username } from '../validation/auth.schema.js';
 import { isId } from '../validation/parse.js';
 import type { NewStory, PlaceInTray } from '../validation/story.schema.js';
-import { deleteFile, fileLink } from './file.service.js';
+import { avatarLink, deleteFile, fileLink } from './file.service.js';
 
 const storiesPerHour = 20;
 const hour = 60 * 60_000;
@@ -104,6 +104,8 @@ async function findMentioned(tx: Prisma.TransactionClient, authorId: string, men
 // first one was read: what was seen or published since then does not move an author to another place.
 export async function readTray(viewerId: string, after: PlaceInTray) {
   const readAt = after?.readAt ?? new Date();
+  const lastShown = after && (await prisma.account.findUnique({ where: { username: after.author }, select: { id: true } }));
+  if (lastShown === null) throw new ApiError('bad_request');
   const found = await prisma.story.groupBy({
     by: 'authorId',
     where: {
@@ -111,15 +113,21 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
         available(),
         unseen(viewerId, readAt),
         { createdAt: { lte: readAt } },
-        // something must still be left to show
-        { author: { stories: { some: { AND: [available(), unseen(viewerId)] } } } },
+        {
+          author: {
+            // only the people one follows; by name the Stories stay open to everybody (R-032)
+            followers: { some: { followerId: viewerId } },
+            // something must still be left to show
+            stories: { some: { AND: [available(), unseen(viewerId)] } },
+          },
+        },
       ],
     },
     _max: { createdAt: true },
-    having: after && {
+    having: after && lastShown && {
       OR: [
         { createdAt: { _max: { lt: after.createdAt } } },
-        { createdAt: { _max: { equals: after.createdAt } }, authorId: { lt: after.authorId } },
+        { createdAt: { _max: { equals: after.createdAt } }, authorId: { lt: lastShown.id } },
       ],
     },
     orderBy: [{ _max: { createdAt: 'desc' } }, { authorId: 'desc' }],
@@ -129,18 +137,24 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
 
   const shown = found.slice(0, authorsInPart);
   const last = shown.at(-1);
-  const [own, accounts] = await Promise.all([
+  const [own, viewer, accounts] = await Promise.all([
     prisma.story.findFirst({ where: { AND: [available(), { authorId: viewerId }] }, select: { id: true } }),
-    prisma.account.findMany({ where: { id: { in: shown.map(({ authorId }) => authorId) } }, select: { id: true, username: true } }),
+    prisma.account.findUniqueOrThrow({ where: { id: viewerId }, select: { avatarKey: true } }),
+    prisma.account.findMany({ where: { id: { in: shown.map(({ authorId }) => authorId) } }, select: { id: true, username: true, avatarKey: true } }),
   ]);
-  const names = new Map(accounts.map(({ id, username }) => [id, username]));
+  const authors = new Map(accounts.map(({ id, ...author }) => [id, author]));
+  const toAuthor = async (id: string) => {
+    const { username, avatarKey } = authors.get(id)!;
+    return { username, avatar: await avatarLink(avatarKey) };
+  };
 
   return {
     own: own !== null,
-    authors: shown.map(({ authorId }) => names.get(authorId)!),
+    ownAvatar: await avatarLink(viewer.avatarKey),
+    authors: await Promise.all(shown.map(({ authorId }) => toAuthor(authorId))),
     next:
       last && found.length > authorsInPart
-        ? `${readAt.toISOString()}_${last._max.createdAt!.toISOString()}_${last.authorId}`
+        ? `${readAt.toISOString()}_${last._max.createdAt!.toISOString()}_${authors.get(last.authorId)!.username}`
         : null,
   };
 }
@@ -148,7 +162,7 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
 // The author gets all of their active Stories, everybody else those they have not seen.
 export async function readStories(viewerId: string, author: string) {
   const name = username.safeParse(author);
-  const account = name.success && (await prisma.account.findUnique({ where: { username: name.data }, select: { id: true, username: true } }));
+  const account = name.success && (await prisma.account.findUnique({ where: { username: name.data }, select: { id: true, username: true, avatarKey: true } }));
   if (!account) throw new ApiError('not_found');
 
   const own = account.id === viewerId;
@@ -160,7 +174,12 @@ export async function readStories(viewerId: string, author: string) {
   // the same answer as for a name that nobody has (010-AC58)
   if (stories.length === 0) throw new ApiError('not_found');
 
-  return { author: account.username, own, stories: stories.map((story) => toStory(story, viewerId)) };
+  return {
+    author: account.username,
+    authorAvatar: await avatarLink(account.avatarKey),
+    own,
+    stories: stories.map((story) => toStory(story, viewerId)),
+  };
 }
 
 // A Story that can still be liked and discussed, whether the person has seen it or not (010-AC68).

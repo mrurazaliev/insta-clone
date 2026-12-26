@@ -149,8 +149,8 @@ test('[004-AC22] while it is sent no second one can be chosen', async ({ page })
 test('[004-AC22] waking up is said, and the avatar is sent once', async ({ page }) => {
   await page.clock.install();
   await openForm(page);
-  await page.clock.fastForward(16 * 60 * seconds);
   const server = await sleepingServer(page);
+  await page.clock.fastForward(16 * 60 * seconds);
 
   await choose(page, picture('good.png', png(300, 300)));
   await expect.poll(() => server.count('GET /api/health')).toBe(1);
