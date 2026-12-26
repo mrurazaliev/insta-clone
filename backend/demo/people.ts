@@ -14,14 +14,22 @@ export type DemoReel = {
   caption: string; // names the author of the video too
 };
 
-export type DemoStory = {
+export type DemoStory = (DemoFileStory | DemoPostStory) & {
+  seenBy: string[];
+  likedBy: string[]; // some of those who have seen it
+  comments: { author: string; text: string }[];
+};
+
+type DemoFileStory = {
   picture: string;
   video?: string; // then the picture is its first frame
   color: string; // behind the picture
   mention?: string;
-  seenBy: string[];
-  likedBy: string[]; // some of those who have seen it
-  comments: { author: string; text: string }[];
+  post?: undefined;
+};
+
+type DemoPostStory = {
+  post: string; // the picture of a post of somebody else
 };
 
 export type DemoPerson = {
@@ -184,6 +192,12 @@ export const people: DemoPerson[] = [
         seenBy: ['utro_s_kofe', 'tihiy.les', 'lena.dorogi'],
         likedBy: ['utro_s_kofe', 'lena.dorogi'],
         comments: [],
+      },
+      {
+        post: 'post-0083.jpg',
+        seenBy: ['tihiy.les', 'lena.dorogi', 'polya_ryzhaya'],
+        likedBy: ['tihiy.les'],
+        comments: [{ author: 'tihiy.les', text: 'Приятно, спасибо!' }],
       },
     ],
   },
