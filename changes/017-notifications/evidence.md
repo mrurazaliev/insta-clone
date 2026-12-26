@@ -20,6 +20,7 @@ change: "017"
 | 017-AC10 | ✅ | tests `[017-AC10]`: notifications (site) |
 | 017-AC11 | ⚠️ | tests `[017-AC11]`: notifications (server), notifications (site); a Story that has ended is a row, a deleted Story leaves none: 010 erases its likes and comments |
 | 017-AC12 | ✅ | tests `[017-AC12]`: notifications (server) |
+| 017-AC14 | ✅ | tests `[017-AC14]`: notifications-panel (site); screenshots `evidence/laptop-panel.png`, `evidence/phone-panel.png` |
 | 017-AC13 | ✅ | tests `[017-AC13]`: notifications-look (site) |
 
 ## Checks (26 December 2026, on top of 015 at `c638aa2`)
@@ -28,7 +29,7 @@ change: "017"
 - [x] web unit tests: 160 passed
 - [x] `prisma migrate diff`: the migrations and the schema agree
 - [x] browser tests, the whole suite once, in Chromium of Playwright on Linux: 859 of 869 passed. The 10 that failed fail in the same way without 017 (`changes/012-reels/evidence.md`): 8 prepare video, and `auth-screens` 002-AC8 and `viewer-once` 010-AC61
-- [ ] Edge, a real phone, Safari and Firefox: not run
+- [ ] a real phone, Safari and Firefox: not run
 - [ ] how fast the number is counted with many likes and comments: not measured
 - [ ] review: the reviewers of `aw` did not run, the plugin is not installed
 
@@ -40,12 +41,20 @@ The tests were written before the code they check (server) or together with it (
   - 3 were real: `reel-post` and `reels-look` did not know the new profile and «Send in a chat», `profile-look` 026-AC3 saw a second wide button. Repaired in 014 and 015, then these files and those of close friends, Instants, `name` and `sweep` were run again: 60 of 60;
   - 8 are known (`changes/012-reels/evidence.md`): 7 prepare video, and `viewer-once` 010-AC61
 
+## Joined with 010 at `a708d73`, which has private accounts (26 December 2026)
+- `FollowRequests` stands above the list, in the panel and on the page. It showed its `children` only when nobody waits; now it always shows them below the requests.
+- What a private account has closed to the person has neither a photo, nor an id, nor the text of the comment: test `[017-AC11]` in `notifications` (server).
+- [x] typecheck and lint; backend 912 passed, `files.test.ts` (9) has no `AWS_…` keys here
+- [x] browser, the whole suite once in Chromium on Linux: 930 of 938 passed. The 8 that failed are known (`changes/012-reels/evidence.md`): 7 prepare video, and `viewer-once` 010-AC61
+- [x] Edge 159 on Windows (Intel), 23 files at `3a394c0`: 203 of 203, among them the tests that prepare video
+
 ## Changed in tests of others
+- `follow-requests`: an approved person stands in the notifications then, so the test looks at the heading of the requests and at their own rows.
 - `chatNews` (server): the answer with the news has `notifications` too.
 
 ## Open
 - 017-AC11: a deleted Story leaves no rows. Deleting it erases its likes and comments (010), and notifications are read from them.
-- The list of follow requests, `FollowRequests`, is made by the other developer. It goes above `<NotificationsList />` in `notifications/page.tsx`. Whether requests count in the number of the menu is not decided.
+- Whether follow requests count in the number of the menu is not decided: now they do not.
 
 ## Decided while building
 - A row about a Story opens the viewer above the list, not its page: «Back» on the page of a Story leads to Home (010-AC56).
