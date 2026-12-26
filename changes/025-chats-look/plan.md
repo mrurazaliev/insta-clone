@@ -23,10 +23,10 @@ The section «Messages» gets a layout of its own: the list stands in it, so it 
 `GET /api/chats`: each row gets `name: string`, `avatar: string | null`. `GET /api/chats/with/:username`: the same two fields. No new requests, tables or packages.
 
 ## Tasks
-- [ ] T1 — Server: the name and the avatar of the other person in a chat and in the list · AC: 025-AC7 · files: backend/src/services/chat.service.ts, backend/src/services/message.service.ts, backend/test/chatList.test.ts, backend/test/readChat.test.ts
-- [ ] T2 — The field in one rounded line, avatars in the rows, the header and the beginning of a chat, also in the small window · AC: 025-AC7, 025-AC8, 025-AC10, 025-AC11, 025-AC12, 025-AC13 · files: web/src/features/chats/api.ts, web/src/features/chats/chat/message-form.tsx, web/src/features/chats/chat/chat.tsx, web/src/features/chats/chat/chat-screen.tsx, web/src/features/chats/chat/chat-start.tsx, web/src/features/chats/chat/messages.tsx, web/src/features/chats/list/chat-row.tsx, web/src/features/chats/window/chat-window.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/chat-look.spec.ts
-- [ ] T3 — Two columns, the search over the list, the menu of icons · AC: 025-AC1, 025-AC2, 025-AC3, 025-AC4, 025-AC5, 025-AC6, 025-AC9 · files: web/src/app/(main)/messages/layout.tsx, web/src/app/(main)/messages/page.tsx, web/src/features/chats/list/chats-column.tsx, web/src/features/chats/list/chats-screen.tsx, web/src/features/chats/new/person-search.tsx, web/src/shared/layout/app-shell.tsx, web/src/shared/layout/nav-link.tsx, web/src/shared/layout/more-menu.tsx, web/e2e/chat-columns.spec.ts
-- [ ] T4 — Every width, both languages and themes, the keyboard; a look with one's own eyes beside the author's pictures; the specs of all chats · AC: 025-AC14 · files: web/e2e/chat-look.spec.ts, changes/025-chats-look/evidence.md
+- [x] T1 — Server: the name and the avatar of the other person in a chat and in the list · AC: 025-AC7 · files: backend/src/services/chat.service.ts, backend/src/services/message.service.ts, backend/test/chatList.test.ts, backend/test/readChat.test.ts
+- [x] T2 — The field in one rounded line, avatars in the rows, the header and the beginning of a chat, also in the small window · AC: 025-AC7, 025-AC8, 025-AC10, 025-AC11, 025-AC12, 025-AC13 · files: web/src/features/chats/api.ts, web/src/features/chats/chat/message-form.tsx, web/src/features/chats/chat/chat.tsx, web/src/features/chats/chat/chat-screen.tsx, web/src/features/chats/chat/chat-start.tsx, web/src/features/chats/chat/messages.tsx, web/src/features/chats/list/chat-row.tsx, web/src/features/chats/window/chat-window.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/chat-look.spec.ts
+- [x] T3 — Two columns, the search over the list, the menu of icons · AC: 025-AC1, 025-AC2, 025-AC3, 025-AC4, 025-AC5, 025-AC6, 025-AC9 · files: web/src/app/(main)/messages/layout.tsx, web/src/app/(main)/messages/page.tsx, web/src/features/chats/list/chats-column.tsx, web/src/features/chats/list/chats-screen.tsx, web/src/features/chats/new/person-search.tsx, web/src/shared/layout/app-shell.tsx, web/src/shared/layout/nav-link.tsx, web/src/shared/layout/more-menu.tsx, web/e2e/chat-columns.spec.ts
+- [x] T4 — Every width, both languages and themes, the keyboard; a look with one's own eyes beside the author's pictures; the specs of all chats · AC: 025-AC14 · files: web/e2e/chat-look.spec.ts, changes/025-chats-look/evidence.md
 
 ## Coverage matrix
 | AC | Task | Proven by |
@@ -52,3 +52,7 @@ The section «Messages» gets a layout of its own: the list stands in it, so it 
 
 ## Log
 - 2026-12-26 — created.
+- 2026-12-26 — approved by the author. T1–T4 done. The red tests were not seen failing: the code was ready before the turn of the browser tests came.
+- 2026-12-26 — files more than planned: `chat/chat-person.tsx`, `new/found-people.tsx`, `use-leave-question.ts` with `askToLeave` (from «New message» one leaves not by a link, so an unsent text beside it would be lost silently), `create-button.tsx` and `unread-count.tsx` for the menu of icons. The menu loses its labels by one attribute on it, not by a property of each item.
+- 2026-12-26 — found by the tests: hidden texts of the rows made the page longer than the screen; the scrolling lists are `relative` now.
+- 2026-12-26 — tests of 009 changed only in where they look: the arrow and the lone waiting text exist on a narrow screen, the heading «Messages» has «Your messages» beside it.
