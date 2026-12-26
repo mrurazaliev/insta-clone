@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "032"
 spec: changes/032-closer-look/spec.md
 created: 2026-12-26
@@ -64,3 +64,5 @@ Seven small tasks, each a commit that can be merged alone. First the ones that t
 ## Log
 
 - 2026-12-26 — created as a draft together with the spec.
+- 2026-12-26 — approved by the user in chat, with the spec and CR-017: «Согласен со всеми рекомендациями, утверждаю 032».
+- 2026-12-26 — the reposts are already merged. The order from the lead: T1, T2, T4, T3, then T5 and T6. T1 also touches `create-button.tsx` and `unread-count.tsx`, which know the width of the menu.
