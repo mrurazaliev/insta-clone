@@ -4,8 +4,6 @@ import { openInput, readVideo } from '@/features/stories/create/video/read-video
 import { preparedSize, timesOf } from '@/features/stories/create/video/video-rules';
 import { drawJpeg } from '@/shared/lib/photo-file';
 
-export type ReelProblem = FileProblem | 'horizontal';
-
 export type ChosenReel = {
   file: File;
   // address of the file itself
@@ -19,17 +17,13 @@ export type ChosenReel = {
   length: number;
 };
 
-// Opens a chosen video as a Story does, or says why it does not suit. A Reel has to be upright too.
-export async function readReel(file: File): Promise<ChosenReel | ReelProblem> {
+// Opens a chosen video as a Story does, or says why it does not suit.
+export async function readReel(file: File): Promise<ChosenReel | FileProblem> {
   const opened = await readVideo(file);
   if (typeof opened === 'string') return opened;
-  const { preview, width, height, video } = opened;
+  const { preview, video } = opened;
   // the window shows the cover, which can be another frame
   URL.revokeObjectURL(preview);
-  if (height <= width) {
-    URL.revokeObjectURL(video.url);
-    return 'horizontal';
-  }
 
   const input = openInput(file);
   try {

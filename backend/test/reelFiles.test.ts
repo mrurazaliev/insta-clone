@@ -49,7 +49,7 @@ it('[012-AC27] a guest cannot send a file', async () => {
   expect([storage.files.size, await prisma.reelFile.count()]).toEqual([0, 0]);
 });
 
-describe('[012-AC11] a wrong, long, heavy, large, damaged or horizontal file is refused', () => {
+describe('[012-AC11] a wrong, long, heavy, large or damaged file is refused', () => {
   it.each([
     ['a WebM', 'type', async () => webm],
     ['a photo', 'type', async () => jpeg],
@@ -59,7 +59,6 @@ describe('[012-AC11] a wrong, long, heavy, large, damaged or horizontal file is 
     ['higher than 1280 px', 'size', async () => tooTall],
     ['one byte over 10 MB', 'weight', async () => ofWeight(clip, 10 * megabyte + 1)],
     ['61 seconds', 'length', () => makeVideo(largest, { pictures: Array.from({ length: 61 }, () => 1) })],
-    ['a video that is shown lying', 'horizontal', () => makeVideo(clip, { rotation: 90 })],
   ])('%s', async (_name, reason, make) => {
     const res = await sendFile(await make());
 
@@ -89,6 +88,10 @@ describe('[012-AC11] a wrong, long, heavy, large, damaged or horizontal file is 
     const long = await makeVideo(largest, { pictures: [...Array.from({ length: 60 }, () => 1), 0.9] });
 
     expect((await sendFile(ofWeight(long, 10 * megabyte))).status).toBe(201);
+  });
+
+  it('a video that is wider than high is accepted', async () => {
+    expect((await sendFile(await makeVideo(clip, { rotation: 90 }))).status).toBe(201);
   });
 
   it('another request is answered while a file is checked', async () => {

@@ -36,7 +36,7 @@ export function ReelInPost({ post, near, silent = false, fit }: Props) {
 
   return (
     <div ref={frame} className="relative mx-auto on-video overflow-hidden bg-black text-white" style={{ aspectRatio: ratio, width }}>
-      <ReelPlayer {...playable} load={load} onScreen={isBest} paused={paused} onPause={setPaused} muted={silent || muted} className="object-cover" />
+      <ReelPlayer {...playable} load={load} onScreen={isBest} paused={paused} onPause={setPaused} muted={silent || muted} fill />
       {!silent && (
         <div className="absolute right-2 bottom-2 z-2 rounded-lg bg-black/60">
           <ReelSound hasSound={post.video!.hasSound} />

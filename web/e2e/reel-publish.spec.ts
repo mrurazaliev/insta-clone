@@ -1,4 +1,5 @@
 import type { Route } from '@playwright/test';
+import { colourAt, edges } from './colours';
 import { expect, test, type Page } from './fixtures';
 import { onlyPostsOf, publish } from './posts';
 import { countSentReels, inReelWindow, openReelWith, publishedReel, reelVideo, reelWindow, savedReels, shareReel } from './reels';
@@ -38,6 +39,23 @@ for (const name of ['tall.mp4', 'turned.mov'] as const) {
     expect(sent).toEqual(['cover', 'video', 'reel']);
   });
 }
+
+test('[012-AC29] a horizontal video is published and is seen whole everywhere', async ({ page, account }) => {
+  await onlyPostsOf(page, account!.username);
+  await openReelWith(page, clip('wide.mp4'));
+
+  await shareReel(page);
+
+  const reel = await publishedReel(page, account!.username);
+  expect(reel.width).toBeGreaterThan(reel.height);
+  for (const path of ['/', `/p/${reel.id}`, '/reels']) {
+    await page.goto(path);
+    const video = page.getByRole('main').getByLabel(`Video by ${account!.username}`);
+    // red at the left and blue at the right end of the clip, black above it
+    await expect.poll(() => edges(video)).toEqual(['red', 'blue']);
+    expect(await colourAt(video, 0.5, 0.08), path).toBe('0,0,0');
+  }
+});
 
 test('[012-AC6] a caption that is too long is not sent', async ({ page }) => {
   const sent = countSentReels(page);
@@ -146,7 +164,6 @@ test('[012-AC2] [012-AC8] a video that the server refuses is named with the reas
 
   for (const [name, text] of [
     ['length', 'tall.mp4: the video is longer than 60 seconds'],
-    ['horizontal', 'tall.mp4: the video has to be vertical'],
     ['broken', "tall.mp4: couldn't open the file"],
   ] as const) {
     reason = name;

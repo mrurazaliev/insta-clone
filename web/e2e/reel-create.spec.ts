@@ -54,7 +54,6 @@ test('[012-AC2] a file that does not suit is named with the reason, the earlier 
 
   for (const [file, text] of [
     [heavy, 'heavy.mp4: the video is over 200 MB'],
-    [clip('wide.mp4'), 'wide.mp4: the video has to be vertical'],
     [await lasting(61), '61s.mp4: the video is longer than 60 seconds'],
     [{ name: 'cut.mp4', mimeType: 'video/mp4', buffer: buffer.subarray(0, 500) }, "cut.mp4: couldn't open the file"],
     [{ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('\x89PNG\r\n\x1a\n and more', 'latin1') }, 'photo.png: MP4, MOV and WebM videos work'],
