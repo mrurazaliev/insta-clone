@@ -40,6 +40,11 @@ The server tests were seen to fail before the code. The site tests of T4–T6 we
 ## Changed in tests of others
 - `name`, `sweep`: the link of an empty section is looked for without «Close friends» of a profile. The checks are the same.
 
+## Joined with 010 at `9d23510` (26 December 2026)
+- «New Instant» and the row of waiting Instants stand in the new column of the chats.
+- «Close friends» is a link under the header of my profile, not a second wide button: 026-AC3 wants one there.
+- The whole suite was run once on the top of 014, 015 and 017, see `changes/017-notifications/evidence.md` of that branch.
+
 ## Decided while building
 - Another group is another sending: choosing it after a lost answer gives a new `requestId`. If the first one did arrive, the server answers that the photo is missing, and the next try sends the photo anew to the new group.
 - «Take a photo» stands only where the pointer is a finger: on a computer it would be the same choice of files.
