@@ -16,11 +16,11 @@ export function SearchField({ value, onChange, maxLength }: Props) {
   return (
     <div className="flex items-center gap-2">
       {value && (
-        <button type="button" aria-label={t('menu.back')} onClick={() => onChange('')} className={`${button} size-10 hover:bg-muted`}>
+        <button type="button" aria-label={t('menu.back')} onClick={() => onChange('')} className={`${button} -ml-2 size-11 hover:bg-muted`}>
           <ChevronLeft aria-hidden className="size-7" />
         </button>
       )}
-      <div role="search" className="flex h-12 min-w-0 flex-1 items-center rounded-full bg-muted pr-2 pl-4 focus-within:ring-2 focus-within:ring-ring">
+      <div role="search" className="flex h-12 min-w-0 flex-1 items-center rounded-full bg-muted pr-0.5 pl-4 focus-within:ring-2 focus-within:ring-ring">
         <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         <input
           ref={input}
@@ -44,7 +44,7 @@ export function SearchField({ value, onChange, maxLength }: Props) {
               onChange('');
               input.current?.focus();
             }}
-            className={`${button} size-8`}
+            className={`${button} size-11`}
           >
             <span className="flex size-5 items-center justify-center rounded-full bg-muted-foreground text-muted">
               <X aria-hidden className="size-3.5" strokeWidth={3} />

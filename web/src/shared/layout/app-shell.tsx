@@ -45,9 +45,9 @@ export function AppShell({ createItem, photo, newChats, newNotifications, childr
         <div className="flex items-center">
           {createItem}
           {notifications.map((section) => (
-            <NavLink key={section.id} section={section} photo={photo} count={counts[section.id]} className="p-2" />
+            <NavLink key={section.id} section={section} photo={photo} count={counts[section.id]} className="p-2.5" />
           ))}
-          <MoreMenu className="p-2" />
+          <MoreMenu className="p-2.5" />
         </div>
       </header>
 

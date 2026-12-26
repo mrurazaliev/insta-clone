@@ -72,6 +72,26 @@ test('[033-AC12] the tiles are tall and close together, a video has its mark; th
   expect(height).toBeCloseTo(width, 0);
 });
 
+test('[033-AC13] on a phone everything is big enough for a finger and inside the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await fakeSearch(page, { people: madeUpPeople(3), more: false });
+  await page.goto('/search?q=some');
+  await expect(people(page)).toHaveCount(3);
+  const press = async () => {
+    const targets = page.locator('header, nav, main, [role=menu]').locator('a, button, [role=menuitem]').filter({ visible: true });
+    for (const target of await targets.all()) {
+      const { x, width, height } = (await target.boundingBox())!;
+      const name = await target.evaluate((element) => element.outerHTML.slice(0, 120));
+      expect(Math.min(width, height), name).toBeGreaterThanOrEqual(44);
+      expect(x >= 0 && x + width <= 375, name).toBe(true);
+    }
+  };
+  await press();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.waitForTimeout(300);
+  await press();
+});
+
 for (const [language, t] of Object.entries({ en, ru })) {
   for (const theme of ['light', 'dark']) {
     test(`[033-AC13] the menu, «More» and the search fit and are readable (${language}, ${theme})`, async ({ page }, info) => {
@@ -82,10 +102,10 @@ for (const [language, t] of Object.entries({ en, ru })) {
       await page.goto('/search');
       const field = main(page).getByRole('searchbox', { name: t['nav.search'] });
       const look = async (name: string) => {
-        for (const width of [360, 768, 1920, 1280]) {
+        for (const width of [360, 375, 768, 1920, 1280]) {
           await page.setViewportSize({ width, height: 800 });
           expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${width}`).toBe(true);
-          if (width === 360 || width === 1280) await page.screenshot({ path: info.outputPath(`${name}-${width}.png`), animations: 'disabled' });
+          if (width === 375 || width === 1280) await page.screenshot({ path: info.outputPath(`${name}-${width}.png`), animations: 'disabled' });
         }
         expect(await lowContrast(page), name).toEqual([]);
       };

@@ -72,7 +72,10 @@ test('[033-AC6] «Saved» leads to the saved posts', async ({ page, account }) =
 });
 
 test('[033-AC7] appearance and language open in the same window, «Back» returns the rows, from the keyboard too', async ({ page }) => {
+  // without the answer about the account there is no «Saved» yet
+  const account = page.waitForResponse('**/api/account');
   await page.goto('/reels');
+  await account;
   await more(page).focus();
   await page.keyboard.press('Enter');
   await expect(list(page).getByRole('menuitem', { name: 'Saved' })).toBeFocused();

@@ -187,6 +187,7 @@ test('[003-AC18] a choice made before logout is saved first, even when logout he
   const choiceAsked = page.waitForRequest('**/api/health');
   await choose(page, 'Dark');
   await choiceAsked;
+  await page.getByRole('menuitem', { name: 'Back' }).click();
   await actAndWait(server, () => page.getByRole('menuitem', { name: 'Log out' }).click());
 
   await server.wake();

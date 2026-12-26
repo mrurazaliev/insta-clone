@@ -18,7 +18,7 @@ export function CreateMenuItem() {
         aria-label={t('create.open')}
         title={t('create.open')}
         onClick={open}
-        className="flex items-center justify-center gap-4 rounded-lg p-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:justify-start md:p-3"
+        className="flex items-center justify-center gap-4 rounded-lg p-2.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:justify-start md:p-3"
       >
         <CreateIcon />
         <span className="hidden menu-open:inline">{t('create.item')}</span>

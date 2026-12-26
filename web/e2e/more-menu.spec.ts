@@ -1,4 +1,4 @@
-import { chooseInMore, expect, prefer, test, webUrl, type Page } from './fixtures';
+import { chooseInMore, expect, pickInMore, prefer, test, webUrl, type Page } from './fixtures';
 
 const logoutFailed = "Couldn't log out. Try again.";
 
@@ -143,8 +143,9 @@ test('[002-AC34] the message stays when a theme chosen before is saved after it'
   });
   await page.goto('/reels');
   await page.getByRole('button', { name: 'More', exact: true }).click();
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
-  await page.getByRole('menuitemradio', { name: 'Light' }).click();
+  await pickInMore(page, 'Dark');
+  await pickInMore(page, 'Light');
+  await page.getByRole('menuitem', { name: 'Back' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();
   const message = page.getByRole('alert').filter({ hasText: logoutFailed });
   await expect(message).toBeVisible();
