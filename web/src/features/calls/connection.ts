@@ -1,6 +1,7 @@
 // The two browsers talk to each other directly (ADR-0018). A server that passes the sound on is added here.
 const iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
-const longestSearch = 2000;
+// with the 3 seconds between two questions about news it has to stay under the 5 of 028-AC1
+const longestSearch = 1000;
 
 export const canCall = () => !!navigator.mediaDevices?.getUserMedia && typeof RTCPeerConnection !== 'undefined';
 
