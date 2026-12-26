@@ -13,7 +13,7 @@ import { patience, untilAnswered } from './until-answered';
 
 const send = fetchBaseQuery({ baseUrl: '/api', timeout: 10_000 });
 
-type Extra = Parameters<BaseQueryFn>[2];
+type Extra = Parameters<typeof send>[2];
 type Result = Awaited<ReturnType<typeof send>>;
 
 const serverState = (api: BaseQueryApi) => (api.getState() as { server: ServerState }).server;
@@ -101,12 +101,24 @@ async function change(args: string | FetchArgs, api: BaseQueryApi, extra: Extra)
 // here a session that ended, or never was, is an ordinary thing (002-AC66, 003-AC13)
 const forGuests = ['logout', 'getVisitor'];
 
-// An ended session is handled here, once, for every request of the site (ADR-0006).
-const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extra) => {
-  const result = await (api.type === 'query' ? read : change)(args, api, extra);
-  if (errorData(result.error).code !== 'login_required' || forGuests.includes(api.endpoint)) return result;
+// The person is logging out: a request that reaches the server later must not lead to the login page
+// with a way back. A new page starts anew, so this is only taken back when logout fails.
+let isLoggingOut = false;
 
-  openPage(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+// A quiet question is not asked by the person: it is sent once, waits for nobody and never leads to the login page (ADR-0016).
+type Options = { quiet?: boolean };
+
+// An ended session is handled here, once, for every request of the site (ADR-0006).
+const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, Options> = async (args, api, extra) => {
+  if (extra?.quiet) return sendOnce(args, api, extra);
+
+  if (api.endpoint === 'logout') isLoggingOut = true;
+  const result = await (api.type === 'query' ? read : change)(args, api, extra);
+  const isSessionOver = errorData(result.error).code === 'login_required';
+  if (api.endpoint === 'logout' && result.error && !isSessionOver) isLoggingOut = false;
+  if (!isSessionOver || forGuests.includes(api.endpoint)) return result;
+
+  if (!isLoggingOut) openPage(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
   // no answer: the page is being left, so nothing on it should change
   return new Promise<never>(() => {});
 };
@@ -117,5 +129,7 @@ export const baseApi = createApi({
   baseQuery,
   refetchOnMountOrArgChange: true,
   refetchOnReconnect: true,
+  // a Story that was seen or deleted changes the ring in the profile (026-AC7)
+  tagTypes: ['Profile'],
   endpoints: () => ({}),
 });

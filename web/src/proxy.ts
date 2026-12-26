@@ -2,13 +2,24 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { sections } from '@/shared/layout/sections';
 import { checkSession } from '@/shared/lib/check-session';
 import { contentPolicy } from '@/shared/lib/content-policy';
+import { usernameSchema } from '@/shared/lib/username';
 
 // pages only for people who are logged in; add here a page that is not a menu section
-const closedPaths = [...sections.map((section) => section.href), '/p'];
+const closedPaths = [...sections.map((section) => section.href), '/p', '/stories'];
 const guestPaths = ['/login', '/register'];
 
+// they look like usernames, but browsers and search engines ask for them
+const siteFiles = ['/favicon.ico', '/robots.txt', '/sitemap.xml'];
+
+// /anna, /anna/followers and /anna/following, whether there is such a person or not
+function isPerson(pathname: string) {
+  const [, username, list, ...more] = pathname.split('/');
+  if (guestPaths.includes(pathname) || siteFiles.includes(pathname) || more.length > 0) return false;
+  return usernameSchema.safeParse(username).success && [undefined, 'followers', 'following'].includes(list);
+}
+
 const isClosed = (pathname: string) =>
-  closedPaths.some((path) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
+  isPerson(pathname) || closedPaths.some((path) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
 
 // The server answers only requests with the key of the site (ADR-0009). A key sent by the visitor is replaced.
 function withSiteKey(request: NextRequest) {

@@ -8,18 +8,22 @@ import { sectionOpened } from '@/shared/store/server-slice';
 import { LogoIcon, Wordmark } from '@/shared/ui/logo';
 import { MoreMenu } from './more-menu';
 import { NavLink } from './nav-link';
-import { sections } from './sections';
+import { sections, type SectionId } from './sections';
 
 // Phones have no room for seven icons below: notifications move to the top bar.
 const bottomSections = sections.filter((section) => section.id !== 'notifications');
 const notifications = sections.filter((section) => section.id === 'notifications');
 
-// The layout changes by CSS only: below md (768 px), md, and xl (1280 px).
-// `createItem` comes from the layout: `shared` does not know the features.
-export function AppShell({ createItem, children }: { createItem: React.ReactNode; children: React.ReactNode }) {
+// The layout changes by CSS only: below md (768 px), md, and xl (1280 px), where the menu has labels.
+// In «Messages» the list of chats needs their place.
+// `createItem` and the numbers at «Messages» and «Notifications» come from the layout: `shared` does not know the features.
+type Props = { createItem: React.ReactNode; newChats: React.ReactNode; newNotifications: React.ReactNode; children: React.ReactNode };
+
+export function AppShell({ createItem, newChats, newNotifications, children }: Props) {
   const t = useT();
   const path = usePathname();
   const dispatch = useAppDispatch();
+  const counts: Partial<Record<SectionId, React.ReactNode>> = { messages: newChats, notifications: newNotifications };
 
   // every section waits for a sleeping server for its own 90 seconds (003-AC14)
   useEffect(() => {
@@ -42,25 +46,28 @@ export function AppShell({ createItem, children }: { createItem: React.ReactNode
         <div className="flex items-center">
           {createItem}
           {notifications.map((section) => (
-            <NavLink key={section.id} section={section} className="p-2" />
+            <NavLink key={section.id} section={section} count={counts[section.id]} className="p-2" />
           ))}
           <MoreMenu className="p-2" />
         </div>
       </header>
 
-      <div className="sticky top-0 hidden h-dvh w-[72px] shrink-0 flex-col gap-6 border-r p-3 md:flex xl:w-60">
-        <div className="flex h-10 items-center justify-center xl:justify-start xl:px-3">
-          <LogoIcon className="xl:hidden" />
-          <Wordmark className="hidden xl:inline" />
+      <div
+        data-labels={path.split('/')[1] === 'messages' ? undefined : ''}
+        className="group/menu sticky top-0 hidden h-dvh w-[72px] shrink-0 flex-col gap-6 border-r p-3 md:flex xl:data-labels:w-60"
+      >
+        <div className="flex h-10 items-center justify-center xl:group-data-labels/menu:justify-start xl:group-data-labels/menu:px-3">
+          <LogoIcon className="xl:group-data-labels/menu:hidden" />
+          <Wordmark className="hidden xl:group-data-labels/menu:inline" />
         </div>
         <nav aria-label={t('nav.label')} className="flex flex-1 flex-col gap-1">
           {sections.map((section) => (
-            <NavLink key={section.id} section={section} className="xl:justify-start" />
+            <NavLink key={section.id} section={section} count={counts[section.id]} className="xl:group-data-labels/menu:justify-start" />
           ))}
         </nav>
         <div className="flex flex-col gap-1">
           {createItem}
-          <MoreMenu className="xl:justify-start" />
+          <MoreMenu className="xl:group-data-labels/menu:justify-start" />
         </div>
       </div>
 
@@ -72,7 +79,7 @@ export function AppShell({ createItem, children }: { createItem: React.ReactNode
         className="fixed inset-x-0 bottom-0 z-10 flex h-14 items-center justify-around border-t bg-background md:hidden"
       >
         {bottomSections.map((section) => (
-          <NavLink key={section.id} section={section} />
+          <NavLink key={section.id} section={section} count={counts[section.id]} />
         ))}
       </nav>
     </div>

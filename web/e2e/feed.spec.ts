@@ -1,5 +1,5 @@
 import { createAccount, expect, filesUrl, prefer, test, visitorAddress, type Page } from './fixtures';
-import { fakeFeed, madeUpPost, madeUpPosts, publish } from './posts';
+import { captionOf, fakeFeed, madeUpPost, madeUpPosts, publish } from './posts';
 
 const loadError = "Couldn't load. Check your connection and try again.";
 const end = "You're all caught up";
@@ -20,7 +20,7 @@ async function scrollTo(page: Page, n: number) {
 // a post is higher than this window
 test.use({ viewport: { width: 1280, height: 600 } });
 
-test('[005-AC36] Home shows the posts of everybody, the newest first', async ({ page, playwright }) => {
+test('[005-AC36] [004-AC24] Home shows the posts of everybody, my own first, then the newest', async ({ page, playwright }) => {
   const names: string[] = [];
   // the test database keeps the posts of earlier runs
   const mark = crypto.randomUUID();
@@ -39,8 +39,8 @@ test('[005-AC36] Home shows the posts of everybody, the newest first', async ({ 
     await expect(own).toHaveCount(3, { timeout: 500 });
   }).toPass();
   const shown = await own.allInnerTexts();
-  expect(shown.map((text) => /the \w+/.exec(text)![0])).toEqual(['the newest', 'the middle', 'the oldest']);
-  await expect(own.nth(0).getByRole('heading')).toHaveText(names[1]!);
+  expect(shown.map((text) => /the \w+/.exec(text)![0])).toEqual(['the middle', 'the newest', 'the oldest']);
+  await expect(own.nth(1).getByRole('heading')).toHaveText(names[1]!);
   await expect(own.nth(2).getByRole('heading')).toHaveText(names[0]!);
 });
 
@@ -194,7 +194,7 @@ test('[005-AC51] a long caption is folded in the feed and whole on the page of t
   await page.goto('/');
   await expect(posts(page)).toHaveCount(4);
 
-  const caption = (n: number) => posts(page).nth(n - 1).getByRole('paragraph');
+  const caption = (n: number) => captionOf(posts(page).nth(n - 1));
   const more = (n: number) => posts(page).nth(n - 1).getByRole('button', { name: 'more', exact: true });
   const height = async (n: number) => (await caption(n).boundingBox())!.height;
   const line = await height(4);

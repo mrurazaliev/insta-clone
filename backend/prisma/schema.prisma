@@ -24,17 +24,51 @@ enum Shape {
   landscape
 }
 
+enum StoryKind {
+  photo
+  video
+}
+
 model Account {
-  id           String    @id @default(uuid(7))
-  email        String    @unique // lower case
-  username     String    @unique // lower case
-  passwordHash String
-  locale       Locale
-  theme        Theme
-  createdAt    DateTime  @default(now())
-  sessions     Session[]
-  posts        Post[]
-  photos       Photo[]
+  id            String            @id @default(uuid(7))
+  email         String            @unique // lower case
+  username      String            @unique // lower case
+  name          String            @default("") // up to 64 characters
+  bio           String            @default("") // up to 150 characters
+  avatarKey     String? // the file in the storage
+  passwordHash  String
+  locale        Locale
+  theme         Theme
+  createdAt     DateTime          @default(now())
+  sessions      Session[]
+  following     Follow[]          @relation("follower")
+  followers     Follow[]          @relation("followed")
+  posts         Post[]
+  photos        Photo[]
+  stories       Story[]
+  storyFiles    StoryFile[]
+  mentions      StoryMention[]
+  storyViews    StoryView[]
+  comments      StoryComment[]
+  chatsAsFirst  Chat[]            @relation("first")
+  chatsAsSecond Chat[]            @relation("second")
+  chats         ChatMember[]
+  messages      Message[]
+  reactions     Reaction[]
+  chatPhotos    ChatPhoto[]
+  postLikes     PostLike[]
+  postComments  PostComment[]
+  reelFiles     ReelFile[]
+  commentLikes  PostCommentLike[]
+  reposts       Repost[]
+  instants      Instant[]
+  instantsForMe InstantRecipient[]
+  seenNews      NotificationSeen?
+
+  // only approved followers see what the account publishes (008)
+  isPrivate        Boolean         @default(false)
+  requestsSent     FollowRequest[] @relation("asking")
+  requestsReceived FollowRequest[] @relation("asked")
 }
 
 model Session {
@@ -46,16 +80,51 @@ model Session {
   @@index([accountId])
 }
 
+// one person follows another; new ones have larger ids
+model Follow {
+  id         String  @id @default(uuid(7))
+  followerId String
+  follower   Account @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followedId String
+  followed   Account @relation("followed", fields: [followedId], references: [id], onDelete: Cascade)
+
+  closeFriend CloseFriend? // the follower is a close friend of the followed (015)
+
+  @@unique([followerId, followedId])
+  @@index([followerId, id])
+  @@index([followedId, id])
+}
+
+// Somebody waits for a private account to approve them. It is not a Follow: that one is always approved.
+model FollowRequest {
+  id         String  @id @default(uuid(7))
+  followerId String
+  follower   Account @relation("asking", fields: [followerId], references: [id], onDelete: Cascade)
+  followedId String
+  followed   Account @relation("asked", fields: [followedId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followedId])
+  @@index([followedId, id])
+}
+
 model Post {
-  id        String    @id @default(uuid(7))
+  id        String        @id @default(uuid(7))
   authorId  String
-  author    Account   @relation(fields: [authorId], references: [id])
+  author    Account       @relation(fields: [authorId], references: [id])
   requestId String // one sending makes one post, however often it is repeated (ADR-0013)
   shape     Shape
   caption   String
-  createdAt DateTime  @default(now())
+  createdAt DateTime      @default(now())
   deletedAt DateTime? // hidden, but kept for the archive
   photos    Photo[]
+  likes     PostLike[]
+  comments  PostComment[]
+  messages  Message[]
+  reposts   Repost[]
+
+  // a Reel is a post with a video (012)
+  kind      PostKind   @default(photo)
+  reelFiles ReelFile[]
 
   @@unique([authorId, requestId])
   @@index([createdAt, id])
@@ -78,4 +147,289 @@ model Photo {
   @@unique([postId, position])
   @@index([ownerId, createdAt])
   @@index([createdAt])
+}
+
+model Story {
+  id        String         @id @default(uuid(7))
+  authorId  String
+  author    Account        @relation(fields: [authorId], references: [id])
+  requestId String // one sending makes one Story (ADR-0013)
+  color     String? // behind the picture, '#rrggbb'; empty when deleted
+  createdAt DateTime       @default(now()) // shown for 24 hours, then kept for the archive
+  deletedAt DateTime? // erased for good, the row stays only for the limit
+  files     StoryFile[]
+  mentions  StoryMention[]
+  views     StoryView[]
+  comments  StoryComment[]
+  messages  Message[]
+
+  @@unique([authorId, requestId])
+  @@index([createdAt])
+  @@index([authorId, createdAt])
+}
+
+model StoryFile {
+  id        String    @id @default(uuid(7))
+  ownerId   String
+  owner     Account   @relation(fields: [ownerId], references: [id])
+  kind      StoryKind
+  fileKey   String
+  ready     Boolean   @default(false) // the file is saved
+  createdAt DateTime  @default(now())
+  storyId   String?
+  story     Story?    @relation(fields: [storyId], references: [id])
+  isCover   Boolean   @default(false) // the first frame of a video
+
+  @@unique([storyId, isCover])
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
+}
+
+model StoryMention {
+  storyId   String
+  story     Story   @relation(fields: [storyId], references: [id])
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id])
+  x         Float // the centre of the sticker, 0–100 % of the frame
+  y         Float
+
+  @@id([storyId, accountId])
+}
+
+// One person watches a Story once, and it is gone for them (ADR-0015).
+model StoryView {
+  storyId   String
+  story     Story     @relation(fields: [storyId], references: [id])
+  viewerId  String
+  viewer    Account   @relation(fields: [viewerId], references: [id])
+  createdAt DateTime  @default(now())
+  likedAt   DateTime?
+
+  @@id([storyId, viewerId])
+  @@index([storyId, createdAt])
+}
+
+model StoryComment {
+  id        String   @id @default(uuid(7))
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id])
+  authorId  String
+  author    Account  @relation(fields: [authorId], references: [id])
+  requestId String // one sending makes one comment
+  text      String
+  createdAt DateTime @default(now())
+
+  @@unique([authorId, requestId])
+  @@index([storyId, createdAt])
+}
+
+// One person likes a post once: the key itself does not let a second like in.
+model PostLike {
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([postId, accountId])
+}
+
+model PostComment {
+  id        String            @id @default(uuid(7))
+  postId    String
+  post      Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    Account           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  requestId String // one sending makes one comment
+  text      String
+  createdAt DateTime          @default(now())
+  parentId  String? // an answer stands under this comment
+  parent    PostComment?      @relation("answers", fields: [parentId], references: [id], onDelete: Cascade)
+  answers   PostComment[]     @relation("answers")
+  likes     PostCommentLike[]
+
+  @@unique([authorId, requestId])
+  @@index([postId, createdAt])
+  @@index([parentId, createdAt])
+}
+
+model PostCommentLike {
+  commentId String
+  comment   PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@id([commentId, accountId])
+}
+
+enum MessageKind {
+  text
+  photo
+  post
+  story
+  mention
+}
+
+// Two people have one chat, whoever wrote first.
+model Chat {
+  id          String       @id @default(uuid(7))
+  firstId     String // the smaller id of the two
+  first       Account      @relation("first", fields: [firstId], references: [id])
+  secondId    String
+  second      Account      @relation("second", fields: [secondId], references: [id])
+  startedById String? // counts for the limit of new chats; empty when a mention started it
+  createdAt   DateTime     @default(now())
+  version     Int          @default(0) // grows with every change (ADR-0016)
+  lastAt      DateTime? // of the last message that is left; empty: the chat is not in the lists
+  members     ChatMember[]
+  messages    Message[]
+
+  @@unique([firstId, secondId])
+  @@index([startedById, createdAt])
+}
+
+model ChatMember {
+  chatId    String
+  chat      Chat    @relation(fields: [chatId], references: [id])
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id])
+  readTo    Int     @default(0) // the number of the last message that was read
+
+  @@id([chatId, accountId])
+  @@index([accountId])
+}
+
+model Message {
+  id        String      @id @default(uuid(7))
+  chatId    String
+  chat      Chat        @relation(fields: [chatId], references: [id])
+  authorId  String
+  author    Account     @relation(fields: [authorId], references: [id])
+  requestId String // one sending makes one message
+  kind      MessageKind
+  text      String?
+  postId    String?
+  post      Post?       @relation(fields: [postId], references: [id])
+  storyId   String?
+  story     Story?      @relation(fields: [storyId], references: [id])
+  number    Int // its place in the chat
+  version   Int // the number of its last change
+  createdAt DateTime
+  deletedAt DateTime? // emptied; the row stays, so that the other tab learns about it
+  reactions Reaction[]
+  photo     ChatPhoto?
+
+  @@unique([authorId, requestId])
+  @@unique([chatId, number])
+  @@index([chatId, version])
+}
+
+model Reaction {
+  messageId String
+  message   Message @relation(fields: [messageId], references: [id])
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id])
+  emoji     String
+
+  @@id([messageId, accountId])
+}
+
+model ChatPhoto {
+  id        String   @id @default(uuid(7))
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id])
+  fileKey   String
+  width     Int
+  height    Int
+  ready     Boolean  @default(false) // the file is saved
+  createdAt DateTime @default(now())
+  messageId String?  @unique
+  message   Message? @relation(fields: [messageId], references: [id])
+
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
+}
+
+enum PostKind {
+  photo
+  video
+}
+
+// The video of a Reel and its cover. They are sent before the Reel, like photos before a post (ADR-0013).
+model ReelFile {
+  id        String   @id @default(uuid(7))
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id])
+  kind      PostKind // the photo is the cover
+  fileKey   String
+  smallKey  String? // of a cover, up to 480 px wide, for grids
+  hasSound  Boolean  @default(false) // of a video
+  ready     Boolean  @default(false) // everything is saved
+  createdAt DateTime @default(now())
+  postId    String?
+  post      Post?    @relation(fields: [postId], references: [id])
+
+  @@unique([postId, kind])
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
+}
+
+// One person reposts a publication once, as with likes (014).
+model Repost {
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([postId, accountId])
+  @@index([accountId, createdAt])
+}
+
+// A close friend is one of the owner's followers: the row hangs on the follow and goes away with it (015).
+model CloseFriend {
+  friendId String
+  ownerId  String
+  follow   Follow @relation(fields: [friendId, ownerId], references: [followerId, followedId], onDelete: Cascade)
+
+  @@id([friendId, ownerId])
+  @@index([ownerId])
+}
+
+// A photo that each recipient opens once. It is saved first and sent by a second request (ADR-0013).
+model Instant {
+  id         String             @id @default(uuid(7))
+  authorId   String
+  author     Account            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  requestId  String? // one sending makes one Instant
+  fileKey    String
+  ready      Boolean            @default(false) // the file is saved
+  createdAt  DateTime           @default(now())
+  sentAt     DateTime? // open for 24 hours after this
+  recipients InstantRecipient[]
+
+  @@unique([authorId, requestId])
+  @@index([authorId, createdAt])
+  @@index([createdAt])
+  @@index([sentAt])
+}
+
+model InstantRecipient {
+  instantId   String
+  instant     Instant   @relation(fields: [instantId], references: [id], onDelete: Cascade)
+  accountId   String
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  openedAt    DateTime?
+  openRequest String? // which request opened it: the same one may ask for the link again
+
+  @@id([instantId, accountId])
+  @@index([accountId, openedAt])
+}
+
+// Notifications are read from likes, comments, reposts and follows; only how far a person has seen them is saved (017).
+model NotificationSeen {
+  accountId String   @id
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  seenTo    DateTime
 }

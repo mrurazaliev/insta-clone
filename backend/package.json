@@ -11,6 +11,7 @@
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "migrate": "prisma migrate deploy",
     "start": "node --env-file-if-exists=.env dist/server.js",
+    "demo": "tsx --env-file=.env demo/run.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -24,6 +25,7 @@
     "argon2": "^0.45.3",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
+    "mediabunny": "^1.66.8",
     "pino": "^10.4.0",
     "sharp": "^0.35.6",
     "zod": "^4.6.7"

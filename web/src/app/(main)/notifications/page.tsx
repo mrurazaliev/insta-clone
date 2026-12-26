@@ -1,5 +1,5 @@
-import { SectionScreen } from '@/shared/ui/section-screen';
+import { NotificationsScreen } from '@/features/notifications/components/notifications-screen';
 
 export default function NotificationsPage() {
-  return <SectionScreen section="notifications" />;
+  return <NotificationsScreen />;
 }

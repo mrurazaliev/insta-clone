@@ -1,4 +1,4 @@
-import { createAccount, expect, password, test, webUrl, type Page } from './fixtures';
+import { createAccount, expect, password, test, uniqueName, webUrl, type Page } from './fixtures';
 import { publish } from './posts';
 import { sections } from './sections';
 
@@ -99,5 +99,32 @@ test('[002-AC50] neither the password nor the session appears in an address', as
   for (const address of addresses) {
     expect(decodeURIComponent(address).replaceAll('+', ' ')).not.toContain(password);
     expect(address).not.toContain(session);
+  }
+});
+
+test('[004-AC28] a guest gets the same login for a real and an invented person, and the page after login', async ({ page, context }) => {
+  const account = await createAccount(page.request);
+  await context.clearCookies();
+
+  for (const username of [uniqueName(), account.username]) {
+    for (const path of [`/${username}`, `/${username}/followers`, `/${username}/following`]) {
+      const res = await page.request.get(path, { maxRedirects: 0 });
+      expect([res.status(), res.headers().location]).toEqual([307, next(path)]);
+      expect(await res.text()).not.toContain('<nav');
+    }
+  }
+
+  await page.goto(`/${account.username}/followers`);
+  await page.getByLabel('Username or email').fill(account.username);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await loginButton(page).click();
+
+  await expect(page).toHaveURL(`/${account.username}/followers`);
+});
+
+test('[004-AC28] the files that browsers and search engines ask for are not people', async ({ page }) => {
+  for (const path of ['/favicon.ico', '/robots.txt', '/sitemap.xml']) {
+    const res = await page.request.get(path, { maxRedirects: 0 });
+    expect(res.status(), path).not.toBe(307);
   }
 });

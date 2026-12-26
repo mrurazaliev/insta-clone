@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { captionLength, cleanCaption, isTooLong } from '@/features/posts/rules';
+import { cleanText, isTooLong, textLength } from '@/shared/lib/text-rules';
 
 describe('[005-AC17] characters of a caption are counted as Unicode characters', () => {
   it.each([
@@ -13,13 +13,13 @@ describe('[005-AC17] characters of a caption are counted as Unicode characters',
     ['👨‍👩‍👧', 5],
     ['  spaces at the edges do not count \n\n', 32],
   ])('%j', (text, length) => {
-    expect(captionLength(text)).toBe(length);
+    expect(textLength(text)).toBe(length);
   });
 });
 
 it('[005-AC90] the edges are cleaned, line breaks inside stay', () => {
-  expect(cleanCaption(' \n first\r\n\r\n  second \n\n')).toBe('first\n\n  second');
-  expect(cleanCaption(' \n ')).toBe('');
+  expect(cleanText(' \n first\r\n\r\n  second \n\n')).toBe('first\n\n  second');
+  expect(cleanText(' \n ')).toBe('');
 });
 
 it('[005-AC18] 2200 characters are fine, one more is too many', () => {

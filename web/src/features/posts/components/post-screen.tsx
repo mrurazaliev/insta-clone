@@ -7,9 +7,9 @@ import { buttonVariants } from '@/shared/ui/button';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
 import { useGetPostQuery } from '../api';
-import { PostCard } from './post-card';
+import { PostView } from './post-view';
 
-// The page of one post.
+// One open post, on its page and in a window.
 export function PostScreen({ id }: { id: string }) {
   const t = useT();
   const request = useGetPostQuery(id);
@@ -27,11 +27,7 @@ export function PostScreen({ id }: { id: string }) {
 
   return (
     <LoadState request={request}>
-      {(post) => (
-        <div className="md:py-6">
-          <PostCard post={post} near="seen" />
-        </div>
-      )}
+      {(post) => <PostView post={post} />}
     </LoadState>
   );
 }

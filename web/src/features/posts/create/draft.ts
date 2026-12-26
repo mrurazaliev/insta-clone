@@ -1,10 +1,9 @@
-import type { Shape } from '../rules';
-import { centred, type Crop } from './crop';
+import { centred, type Crop } from '@/shared/lib/crop';
+import type { PhotoProblem } from '@/shared/lib/photo-file';
+import type { Shape } from '@/shared/lib/photo-shapes';
 
-// the server gives the same reasons
-export type Reason = 'type' | 'weight' | 'pixels' | 'broken';
 // a file that did not suit, by its name
-export type Problem = { file: string; reason: Reason };
+export type Problem = { file: string; reason: PhotoProblem };
 
 export type Photo = {
   id: string;

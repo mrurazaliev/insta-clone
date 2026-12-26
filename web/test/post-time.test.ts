@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { postTime } from '@/features/posts/post-time';
+import { timeAgo } from '@/shared/lib/time-ago';
 
 const now = new Date(2026, 11, 24, 12, 0, 0);
 const minute = 60_000;
@@ -19,20 +19,20 @@ describe('[005-AC37] [005-AC68] the time of a post in both languages', () => {
     [7 * day - 1, '6d', '6 дн.'],
     [7 * day, 'December 17', '17 декабря'],
   ])('%i ms ago', (time, english, russian) => {
-    expect(postTime(ago(time), now, 'en')).toBe(english);
-    expect(postTime(ago(time), now, 'ru')).toBe(russian);
+    expect(timeAgo(ago(time), now, 'en')).toBe(english);
+    expect(timeAgo(ago(time), now, 'ru')).toBe(russian);
   });
 
   it('another year is named', () => {
     const post = new Date(2025, 11, 30, 12);
 
-    expect(postTime(post, now, 'en')).toBe('December 30, 2025');
-    expect(postTime(post, now, 'ru')).toMatch(/^30 декабря 2025/);
+    expect(timeAgo(post, now, 'en')).toBe('December 30, 2025');
+    expect(timeAgo(post, now, 'ru')).toMatch(/^30 декабря 2025/);
     // a week is still counted in days across the New Year
-    expect(postTime(post, new Date(2026, 0, 2, 12), 'en')).toBe('3d');
+    expect(timeAgo(post, new Date(2026, 0, 2, 12), 'en')).toBe('3d');
   });
 
   it('a clock that is behind the server says «just now»', () => {
-    expect(postTime(ago(-5 * minute), now, 'en')).toBe('just now');
+    expect(timeAgo(ago(-5 * minute), now, 'en')).toBe('just now');
   });
 });

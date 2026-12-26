@@ -1,6 +1,6 @@
 import { createAccount, expect, prefer, test, webUrl, type Page } from './fixtures';
 import { blue, green, png, red } from './pictures';
-import { publish } from './posts';
+import { captionOf, publish } from './posts';
 import { openAsking, sleepingServer, wakingText } from './sleeping-server';
 
 const three = [png(300, 300, [[red]]), png(300, 300, [[green]]), png(300, 300, [[blue]])];
@@ -36,7 +36,8 @@ test('[005-AC37] [005-AC53] another person opens a post by its link: author, pho
   const time = content(page).getByRole('link', { name: 'just now' });
   await expect(time).toHaveAttribute('href', `/p/${post.id}`);
   // one photo needs neither buttons nor dots
-  await expect(content(page).getByRole('button')).toHaveCount(0);
+  await expect(previous(page)).toHaveCount(0);
+  await expect(next(page)).toHaveCount(0);
   await expect(page.locator('[data-open]')).toHaveCount(0);
 });
 
@@ -46,7 +47,7 @@ test('[005-AC16] a post without a caption has no empty line', async ({ page }) =
   await page.goto(`/p/${id}`);
 
   await expect(photo(page, 1, 1)).toBeVisible();
-  await expect(content(page).getByRole('paragraph')).toHaveCount(0);
+  await expect(captionOf(content(page).getByRole('article'))).toHaveCount(0);
 });
 
 test('[005-AC68] the page is in Russian, the caption is not translated', async ({ page }) => {

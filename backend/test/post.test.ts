@@ -5,6 +5,7 @@ import { startStorage } from './storage.js';
 
 const storage = await startStorage();
 const { createApp } = await import('../src/app.js');
+const { prisma } = await import('../src/prisma.js');
 const { newPerson, savedPost, waitingPhotos } = await import('./posts.js');
 
 // every account signs up from its own address
@@ -30,11 +31,18 @@ describe('[005-AC67] a post has only what the page shows', () => {
     expect(res.body).toEqual({
       id,
       author: anna.username,
+      authorAvatar: null,
       own: false,
+      likes: 0,
+      liked: false,
+      comments: 0,
+      reposts: 0,
+      reposted: false,
       shape: 'portrait',
       caption: 'Hello',
       createdAt: createdAt.toISOString(),
       photos: [expect.stringContaining(photos[0]!.fileKey), expect.stringContaining(second!.fileKey)],
+      video: null,
     });
   });
 
@@ -45,7 +53,21 @@ describe('[005-AC67] a post has only what the page shows', () => {
     const inFeed = (await anna.get('/api/feed')).body.posts[0];
 
     expect(page.own).toBe(true);
-    expect({ ...inFeed, photos: [] }).toEqual({ ...page, photos: [] });
+    expect({ ...inFeed, photos: [] }).toEqual({ ...page, photos: [], repostedBy: null });
+  });
+
+  it('[004-AC19] with the avatar of the author, on the page and in the feed', async () => {
+    const avatarKey = randomUUID();
+    await prisma.account.update({ where: { id: anna.id }, data: { avatarKey } });
+    const { id } = await savedPost(anna.id);
+
+    const page = (await boris.get(`/api/posts/${id}`)).body;
+    const inFeed = (await anna.get('/api/feed')).body.posts[0];
+
+    for (const post of [page, inFeed]) {
+      expect(post.authorAvatar).toContain(avatarKey);
+      expect(new URL(post.authorAvatar).searchParams.get('X-Amz-Expires')).toBe('900');
+    }
   });
 
   it('a link to a photo works for 15 minutes and opens the photo', async () => {

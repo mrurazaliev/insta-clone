@@ -35,7 +35,15 @@ export async function startStorage(port = 0) {
     }
     const file = files.get(key);
     if (!file) return res.writeHead(404).end();
-    res.writeHead(200, { 'Content-Type': file.type, 'Cache-Control': file.cacheControl }).end(file.body);
+    const headers = { 'Content-Type': file.type, 'Cache-Control': file.cacheControl, 'Accept-Ranges': 'bytes' };
+    // players ask for parts of a video
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+    if (!range) return res.writeHead(200, headers).end(file.body);
+
+    const [start, size] = [Number(range[1]), file.body.length];
+    const end = Math.min(Number(range[2] || size), size - 1);
+    if (start > end) return res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end();
+    res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}` }).end(file.body.subarray(start, end + 1));
   });
 
   await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));

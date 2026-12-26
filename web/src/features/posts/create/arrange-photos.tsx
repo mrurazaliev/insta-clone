@@ -3,10 +3,11 @@
 import { ArrowLeft, ArrowRight, Trash2, type LucideIcon } from 'lucide-react';
 import type { TextKey } from '@/shared/lib/i18n';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { photoTypes } from '@/shared/lib/photo-file';
 import { Button } from '@/shared/ui/button';
-import { ratios, type Shape } from '../rules';
-import { FilesButton } from './choose-photos';
-import { keepInFrame, maxZoom } from './crop';
+import { FilesButton } from '@/shared/ui/files-button';
+import { ratios, type Shape } from '@/shared/lib/photo-shapes';
+import { keepInFrame, maxZoom } from '@/shared/lib/crop';
 import { CropFrame } from './crop-frame';
 import type { Draft, DraftAction } from './draft';
 import { PhotoStrip } from './photo-strip';
@@ -70,7 +71,7 @@ export function ArrangePhotos({ draft, dispatch, onFiles, reading }: Props) {
           onClick={() => dispatch({ type: 'moved', id, to: place + 1 })}
         />
         <PhotoAction icon={Trash2} name="create.remove" onClick={() => dispatch({ type: 'removed', id })} />
-        <FilesButton variant="ghost" onFiles={onFiles} reading={reading}>
+        <FilesButton accept={photoTypes} multiple variant="ghost" onFiles={onFiles} reading={reading}>
           {t('create.add')}
         </FilesButton>
       </div>

@@ -27,6 +27,14 @@ export function createLimits() {
     requestsPerAddress: requestsPerMinute(600, addressOf),
     // used after requireAccount
     requestsPerAccount: requestsPerMinute(300, (req) => req.account!.id),
+    likesPerAddress: requestsPerMinute(180, addressOf),
+    likesPerAccount: requestsPerMinute(60, (req) => req.account!.id),
+    commentsPerAddress: requestsPerMinute(60, addressOf),
+    commentsPerAccount: requestsPerMinute(20, (req) => req.account!.id),
+    messagesPerAddress: requestsPerMinute(180, addressOf),
+    messagesPerAccount: requestsPerMinute(60, (req) => req.account!.id),
+    reactionsPerAddress: requestsPerMinute(180, addressOf),
+    reactionsPerAccount: requestsPerMinute(60, (req) => req.account!.id),
     // wrong passwords: 5 for one login, 20 for all of them, then closed for 15 minutes
     wrongByLogin: new AttemptLimit(5, quarterHour, quarterHour),
     wrongByAddress: new AttemptLimit(20, quarterHour, quarterHour),

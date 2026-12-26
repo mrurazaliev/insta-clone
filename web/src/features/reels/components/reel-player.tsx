@@ -1,0 +1,48 @@
+'use client';
+
+import { Play } from 'lucide-react';
+import type { Post } from '@/features/posts/api';
+import { useTabHidden } from '@/features/stories/viewer/use-progress';
+import { useT } from '@/shared/lib/i18n/use-t';
+import { cn } from '@/shared/lib/utils';
+import { ReelVideo } from './reel-video';
+
+type Props = {
+  post: Post;
+  // how much to download: nothing, the cover only, or the video too
+  load: 'nothing' | 'cover' | 'video';
+  onScreen: boolean;
+  paused: boolean;
+  onPause: (paused: boolean) => void;
+  muted: boolean;
+  // how the picture fills the frame
+  className: 'object-contain' | 'object-cover';
+};
+
+// The cover, the video above it and a press that stops and starts it. It fills the frame it stands in.
+export function ReelPlayer({ post, load, onScreen, paused, onPause, muted, className }: Props) {
+  const t = useT();
+  const tabHidden = useTabHidden();
+  const label = t(paused ? 'story.play' : 'story.pause');
+
+  return (
+    <>
+      {load !== 'nothing' && (
+        // eslint-disable-next-line @next/next/no-img-element -- a private link that changes: Next.js cannot prepare it
+        <img src={post.photos[0]} alt="" draggable={false} className={cn('absolute inset-0 size-full', className)} />
+      )}
+      {/* before the video, so the error of the video lies above it */}
+      <button
+        type="button"
+        aria-label={label}
+        onClick={() => onPause(!paused)}
+        className="absolute inset-0 z-1 flex items-center justify-center text-white outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
+      >
+        {paused && <Play aria-hidden className="size-16 fill-current drop-shadow-lg" />}
+      </button>
+      {load === 'video' && (
+        <ReelVideo post={post} playing={onScreen && !paused && !tabHidden} muted={muted} onRefused={() => onPause(true)} className={className} />
+      )}
+    </>
+  );
+}

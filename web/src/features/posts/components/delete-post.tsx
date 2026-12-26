@@ -3,10 +3,10 @@
 import { useImperativeHandle, useState } from 'react';
 import { useChange } from '@/shared/api/use-change';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { ChangeError } from '@/shared/ui/change-error';
 import { Confirm } from '@/shared/ui/confirm';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useDeletePostMutation } from '../api';
-import { ChangeError } from './change-error';
 import type { WindowHandle } from './post-windows';
 
 type Props = { ref: React.Ref<WindowHandle>; id: string; onClose: () => void; onGone: () => void };
@@ -42,7 +42,7 @@ export function DeletePost({ ref, id, onClose, onGone }: Props) {
       onConfirm={confirm}
       onCancel={() => !locked && onClose()}
     >
-      <ChangeError error={error} failed="post.deleteFailed" />
+      <ChangeError error={error} failed="post.deleteFailed" gone="post.unavailable" />
       {waking && <WakingMessage className="text-sm" />}
     </Confirm>
   );

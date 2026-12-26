@@ -1,5 +1,4 @@
-import { SectionScreen } from '@/shared/ui/section-screen';
-
+// The list stands in the layout, beside the open chat too.
 export default function MessagesPage() {
-  return <SectionScreen section="messages" />;
+  return null;
 }

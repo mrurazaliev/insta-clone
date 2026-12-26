@@ -23,8 +23,8 @@ test('[005-AC28] a photo of 10 MB goes through the site, a heavier one gets a cl
 });
 
 // Next.js gives up after 30 seconds by itself, and a person with a slow connection may need more.
-test('[005-AC28] the site waits 70 seconds for the answer about a photo', async () => {
+test('[005-AC28] [010-AC40] the site waits 130 seconds for the answer about a file, a video needs up to 120', async () => {
   const { default: config } = await import('../next.config');
 
-  expect(config.experimental?.proxyTimeout).toBe(70_000);
+  expect(config.experimental?.proxyTimeout).toBe(130_000);
 });

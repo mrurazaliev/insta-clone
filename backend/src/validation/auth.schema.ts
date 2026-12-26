@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 // The site has the same rules in web/src/features/auth/schema.ts.
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
-const username = z
+export const username = z
   .string()
   .trim()
   .toLowerCase()

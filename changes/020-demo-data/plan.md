@@ -1,0 +1,62 @@
+---
+status: approved
+change: "020"
+spec: changes/020-demo-data/spec.md
+created: 2026-12-25
+---
+
+# 020 — Plan
+
+## Approach
+
+A script beside the server, `backend/demo/`, calls the services that the site itself uses. So files are made anew, and sizes and limits hold. People and texts are plain data in one file, the steps are in another. Before the first change the script checks where it is running.
+
+## Decisions
+
+- D1 — The script belongs to `backend/demo/`, not `src/`: the published build takes only `src`, so it never gets there.
+- D2 — The accounts of the script are known by their email, `<username>@demo.invalid`. No real address can end like that. An account with the same username and another email stops the script.
+- D3 — Every post has a fixed `requestId`. The script looks for it first, so a second run neither adds the post nor saves its photo again.
+- D4 — A person gets Stories only when none of theirs can still be seen. That covers both a second run and fresh ones after 24 hours.
+- D5 — Only the date of a post is written past the services: they always take the current time.
+- D6 — The storage is known by its host. The host of `insta-clone-dev` stands in the script; it is no secret, every link to a photo contains it. The tests use the storage in memory at 127.0.0.1, which is allowed too.
+- D7 — Chats can come later as one more step at the end of `demo.ts`.
+
+## Contracts
+
+`npm --prefix backend run demo`. No new API, no change of tables, no new packages.
+
+## Files
+
+Create: `backend/demo/demo.ts` (the steps), `backend/demo/people.ts` (people, follows, texts), `backend/demo/checkPlace.ts` (where it may run), `backend/demo/pictures/` (31 for posts, 12 for Stories, `CREDITS.txt`, one small clip), `backend/test/demo.test.ts`.
+Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is type-checked), `README.md`.
+
+## Tasks
+
+- [x] T1 — Where the script may run: refuses a foreign database, a foreign storage, the published server · AC: 020-AC9 · files: backend/demo/checkPlace.ts, backend/test/demo.test.ts, backend/tsconfig.json
+- [x] T2 — People with profiles, avatars and follows; posts with dates; a second and an interrupted run · AC: 020-AC1, 020-AC2, 020-AC4, 020-AC5, 020-AC7, 020-AC8 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts
+- [x] T3 — Stories with a mention, views, likes, comments, and a short video if Chromium can make one from a picture; the command and README · AC: 020-AC3, 020-AC5, 020-AC6 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts, backend/package.json, README.md
+
+## Coverage matrix
+
+| AC | Task | Proven by |
+|---|---|---|
+| 020-AC1, AC2, AC4, AC5, AC7, AC8 | T2 | tests `[020-ACn] …` on the test database and the storage in memory |
+| 020-AC3, AC5, AC6 | T3 | the same; for AC6 the dates of the Stories are moved back by a day |
+| 020-AC9 | T1 | tests with foreign addresses |
+
+After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
+
+## Risks
+
+- The pictures add about 6 MB to the repository.
+- Whoever runs it needs the keys of `insta-clone-dev` in `backend/.env`; about 100 files go there.
+- The limits are counted per person and hour. Each person has far fewer posts and Stories than that.
+
+## Log
+
+- 2026-12-25 — created.
+- 2026-12-25 — the number 019 was already given to the recommendations, so this change became 020 after the approval. Nothing but the number was changed. The first commits still say 019.
+- 2026-12-25 — T2: the tests of the site itself are in `backend/test/demoSite.test.ts`, apart from those of the place: they need the storage and the database. They remove the demo people afterwards, because other tests share the database.
+- 2026-12-25 — T3: instead of D4, the script looks at every Story by itself: the end of its `requestId` tells the picture. Otherwise a run that stopped between two Stories of one person would never add the second. The command is `backend/demo/run.ts`. The clip was made with Chromium and `mediabunny` from `story-0104.jpg`: 6 seconds, 720 × 1280, no sound.
+- 2026-12-25 — T3: after the red commit the test of AC6 got a check that there were Stories at all, without it it passed for nothing. The tests of AC7 and AC8 now clean up after a failure too.
+- 2026-12-25 — Two runs of the command on `insta_clone_viewer_test` with the storage in memory: 12 people, 38 follows, 31 posts, 12 Stories, 87 files after both. Not tried: the real storage of `insta-clone-dev`, `npm run demo` with a `backend/.env`, the site in a browser with this data.

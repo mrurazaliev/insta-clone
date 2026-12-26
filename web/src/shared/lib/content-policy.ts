@@ -13,7 +13,8 @@ export function contentPolicy() {
     // the menu library positions itself with inline styles
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' blob: data: ${files}`,
-    `media-src 'self' ${files}`,
+    // a video that was just chosen is shown from the memory of the browser
+    `media-src 'self' blob: ${files}`,
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

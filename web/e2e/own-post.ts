@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test';
-import { onlyPostsOf, publish } from './posts';
+import { captionOf, onlyPostsOf, publish } from './posts';
 
-export const posts = (page: Page) => page.getByRole('main').getByRole('article');
+// a post that is open in a window hides the page below
+export const posts = (page: Page) => page.getByRole('main').or(page.getByRole('dialog', { name: 'Post', exact: true })).getByRole('article');
+export const caption = (page: Page) => captionOf(posts(page));
 export const emptyFeed = (page: Page) => page.getByText(/Share the first one/);
 export const options = (page: Page) => page.getByRole('button', { name: 'Post options' });
 export const editWindow = (page: Page) => page.getByRole('dialog', { name: 'Edit caption' });

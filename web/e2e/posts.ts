@@ -1,4 +1,4 @@
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { APIRequestContext, Page, Locator } from '@playwright/test';
 import { filesUrl, webUrl } from './fixtures';
 import { png } from './pictures';
 
@@ -8,11 +8,19 @@ type Options = { caption?: string; shape?: Shape; photos?: Buffer[] };
 export type Post = {
   id: string;
   author: string;
+  authorAvatar: string | null;
   own: boolean;
+  likes: number;
+  liked: boolean;
+  comments: number;
+  reposts: number;
+  reposted: boolean;
+  repostedBy?: { username: string; others: number } | null;
   shape: Shape;
   caption: string;
   createdAt: string;
   photos: string[];
+  video: { link: string; hasSound: boolean } | null;
 };
 
 // Publishes a post past the window, on behalf of whoever is logged in.
@@ -35,11 +43,18 @@ const day = 24 * 60 * 60_000;
 export const madeUpPost = (n: number, changes: Partial<Post> = {}): Post => ({
   id: `post-${n}`,
   author: 'anna',
+  authorAvatar: null,
   own: false,
+  likes: 0,
+  liked: false,
+  comments: 0,
+  reposts: 0,
+  reposted: false,
   shape: 'portrait',
   caption: `caption ${n}`,
   createdAt: new Date(Date.now() - day).toISOString(),
   photos: [`${filesUrl}/files/photo-${n}`],
+  video: null,
   ...changes,
 });
 
@@ -95,3 +110,6 @@ export async function onlyPostsOf(page: Page, author: string) {
     }
   });
 }
+
+// the caption of a post, not a text among its comments
+export const captionOf = (post: Locator) => post.locator('p.whitespace-pre-wrap');

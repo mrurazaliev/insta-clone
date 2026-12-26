@@ -16,8 +16,8 @@ const nextConfig: NextConfig = {
     useOffline: true,
     // a photo of 10 MB has to get through, and a heavier one has to get its answer from the server (ADR-0012)
     proxyClientMaxBodySize: '11mb',
-    // the browser waits 60 seconds for the answer about a photo
-    proxyTimeout: 70_000,
+    // the browser waits 120 seconds for the answer about a video
+    proxyTimeout: 130_000,
   },
 };
 

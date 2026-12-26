@@ -1,4 +1,6 @@
-type Data = { code?: string; fields?: string[]; minutes?: number; reason?: 'type' | 'weight' | 'pixels' | 'broken' };
+import type { PhotoProblem } from '@/shared/lib/photo-file';
+
+type Data = { code?: string; fields?: string[]; minutes?: number; reason?: PhotoProblem };
 
 // What the server said about a failed request. Empty when it said nothing readable.
 export function errorData(error: unknown): Data {

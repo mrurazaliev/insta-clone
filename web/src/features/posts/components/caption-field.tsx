@@ -2,8 +2,8 @@
 
 import { useId } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { maxText, textLength } from '@/shared/lib/text-rules';
 import { cn } from '@/shared/lib/utils';
-import { captionLength, maxCaption } from '../rules';
 
 type Props = Omit<React.ComponentProps<'textarea'>, 'value' | 'onChange'> & {
   value: string;
@@ -16,7 +16,7 @@ type Props = Omit<React.ComponentProps<'textarea'>, 'value' | 'onChange'> & {
 export function CaptionField({ value, onChange, tooLong, ...props }: Props) {
   const t = useT();
   const id = useId();
-  const length = captionLength(value);
+  const length = textLength(value);
 
   return (
     <div className="flex flex-col gap-1">
@@ -37,8 +37,8 @@ export function CaptionField({ value, onChange, tooLong, ...props }: Props) {
         <p id={`${id}-error`} className="text-danger">
           {tooLong && t('post.captionLong')}
         </p>
-        <p id={`${id}-count`} className={cn('shrink-0 tabular-nums', length > maxCaption ? 'text-danger' : 'text-muted-foreground')}>
-          {[length, maxCaption].join(' / ')}
+        <p id={`${id}-count`} className={cn('shrink-0 tabular-nums', length > maxText ? 'text-danger' : 'text-muted-foreground')}>
+          {[length, maxText].join(' / ')}
         </p>
       </div>
     </div>

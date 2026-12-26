@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 export type Picture = { name: string; mimeType: string; buffer: Buffer };
 
@@ -28,8 +28,8 @@ export async function choose(page: Page, files: Picture[]) {
   await (await chooser).setFiles(files);
 }
 
-// drops files on the middle of the window, as from a folder of the computer
-export async function drop(page: Page, files: Picture[]) {
+// drops files on the window of a post or another one, as from a folder of the computer
+export async function drop(page: Page, files: Picture[], target: Locator = createWindow(page)) {
   const data = await page.evaluateHandle((list) => {
     const transfer = new DataTransfer();
     for (const { name, mimeType, base64 } of list) {
@@ -37,7 +37,7 @@ export async function drop(page: Page, files: Picture[]) {
     }
     return transfer;
   }, files.map(({ name, mimeType, buffer }) => ({ name, mimeType, base64: buffer.toString('base64') })));
-  for (const event of ['dragenter', 'dragover', 'drop']) await createWindow(page).dispatchEvent(event, { dataTransfer: data });
+  for (const event of ['dragenter', 'dragover', 'drop']) await target.dispatchEvent(event, { dataTransfer: data });
 }
 
 export const frame = (page: Page) => createWindow(page).getByRole('group', { name: /\.(png|jpg|webp)$/ });

@@ -1,0 +1,135 @@
+import { Prisma } from '../generated/prisma/client.js';
+import { toPart } from '../lib/parts.js';
+import { ApiError } from '../middlewares/errors.js';
+import { prisma } from '../prisma.js';
+import type { Place } from '../validation/place.js';
+import { avatarLink } from './file.service.js';
+import { available, gridFields, toGridPost } from './post.service.js';
+import { readLinks } from './story.service.js';
+
+const notificationsInPart = 20;
+// the site shows «99+»
+const biggestNumber = 100;
+
+type Kind = 'postLike' | 'postComment' | 'answer' | 'commentLike' | 'repost' | 'storyLike' | 'storyComment' | 'follow';
+type Event = {
+  kind: Kind;
+  // tells rows with the same date apart; made of ids, but does not show them (R-054)
+  key: string;
+  actorId: string;
+  createdAt: Date;
+  postId: string | null;
+  storyId: string | null;
+  text: string | null;
+};
+
+// the database keeps dates without a zone, in UTC
+const at = (time: Date) => Prisma.sql`${time.toISOString()}::timestamp`;
+
+// What others have done to this person. Nothing of it is stored a second time, so what was taken back is gone
+// from the list and from the number at once (R-094). The list and the number read only this.
+const eventsOf = (me: string) => Prisma.sql`(
+  SELECT 'postLike' AS kind, l."postId" || ':' || l."accountId" AS id, l."accountId" AS "actorId", l."createdAt",
+    l."postId", NULL AS "storyId", NULL AS text
+  FROM "Post" p JOIN "PostLike" l ON l."postId" = p.id
+  WHERE p."authorId" = ${me} AND l."accountId" <> ${me}
+UNION ALL
+  -- an answer to me is not a comment too
+  SELECT 'postComment', c.id, c."authorId", c."createdAt", c."postId", NULL, c.text
+  FROM "Post" p JOIN "PostComment" c ON c."postId" = p.id LEFT JOIN "PostComment" parent ON parent.id = c."parentId"
+  WHERE p."authorId" = ${me} AND c."authorId" <> ${me} AND parent."authorId" IS DISTINCT FROM ${me}
+UNION ALL
+  SELECT 'answer', c.id, c."authorId", c."createdAt", c."postId", NULL, c.text
+  FROM "PostComment" parent JOIN "PostComment" c ON c."parentId" = parent.id
+  WHERE parent."authorId" = ${me} AND c."authorId" <> ${me}
+UNION ALL
+  SELECT 'commentLike', l."commentId" || ':' || l."accountId", l."accountId", l."createdAt", c."postId", NULL, NULL
+  FROM "PostComment" c JOIN "PostCommentLike" l ON l."commentId" = c.id
+  WHERE c."authorId" = ${me} AND l."accountId" <> ${me}
+UNION ALL
+  SELECT 'repost', r."postId" || ':' || r."accountId", r."accountId", r."createdAt", r."postId", NULL, NULL
+  FROM "Post" p JOIN "Repost" r ON r."postId" = p.id
+  WHERE p."authorId" = ${me} AND r."accountId" <> ${me}
+UNION ALL
+  SELECT 'storyLike', v."storyId" || ':' || v."viewerId", v."viewerId", v."likedAt", NULL, v."storyId", NULL
+  FROM "Story" s JOIN "StoryView" v ON v."storyId" = s.id
+  WHERE s."authorId" = ${me} AND v."viewerId" <> ${me} AND v."likedAt" IS NOT NULL
+UNION ALL
+  SELECT 'storyComment', c.id, c."authorId", c."createdAt", NULL, c."storyId", c.text
+  FROM "Story" s JOIN "StoryComment" c ON c."storyId" = s.id
+  WHERE s."authorId" = ${me} AND c."authorId" <> ${me}
+UNION ALL
+  -- a follow has no date of its own, but its id is a UUID v7, which begins with the milliseconds
+  SELECT 'follow', f.id, f."followerId",
+    (to_timestamp(('x' || left(replace(f.id, '-', ''), 12))::bit(48)::bigint / 1000.0) AT TIME ZONE 'UTC')::timestamp(3), NULL, NULL, NULL
+  FROM "Follow" f
+  WHERE f."followedId" = ${me}
+)`;
+
+const findSeen = (accountId: string) => prisma.notificationSeen.findUnique({ where: { accountId } });
+
+// How many have come since the last look.
+export async function countNew(accountId: string) {
+  const seen = await findSeen(accountId);
+  const since = seen ? Prisma.sql`WHERE "createdAt" > ${at(seen.seenTo)}` : Prisma.empty;
+  const [{ count }] = await prisma.$queryRaw<[{ count: number }]>`
+    SELECT count(*)::int AS count FROM (SELECT 1 FROM ${eventsOf(accountId)} AS event ${since} LIMIT ${biggestNumber}) AS new`;
+  return count;
+}
+
+// Only forward: an answer to an old look can come after a new one.
+export async function markSeen(accountId: string, to: Date) {
+  const seenTo = at(new Date(Math.min(to.getTime(), Date.now())));
+  await prisma.$executeRaw`
+    INSERT INTO "NotificationSeen" ("accountId", "seenTo") VALUES (${accountId}, ${seenTo})
+    ON CONFLICT ("accountId") DO UPDATE SET "seenTo" = greatest("NotificationSeen"."seenTo", excluded."seenTo")`;
+}
+
+export async function readNotifications(accountId: string, after: Place) {
+  const older = after ? Prisma.sql`WHERE ("createdAt", key) < (${at(after.createdAt)}, ${after.id})` : Prisma.empty;
+  const [seen, found] = await Promise.all([
+    findSeen(accountId),
+    prisma.$queryRaw<Event[]>`
+      SELECT * FROM (
+        SELECT kind, md5(kind || ':' || id) AS key, "actorId", "createdAt", "postId", "storyId", left(text, 100) AS text
+        FROM ${eventsOf(accountId)} AS event
+      ) AS row ${older}
+      ORDER BY "createdAt" DESC, key DESC LIMIT ${notificationsInPart + 1}`,
+  ]);
+  const { shown, next } = toPart(found, notificationsInPart, ({ key }) => key);
+  return { notifications: await toRows(shown, accountId), next, seenTo: seen?.seenTo ?? null };
+}
+
+// Who did it and the small photo of what it is about. What this person cannot open, or no longer, has
+// neither a photo nor an id (R-091), and a comment there is not shown either (008-AC14).
+async function toRows(events: Event[], accountId: string) {
+  const idsOf = (name: 'postId' | 'storyId') => [...new Set(events.flatMap((event) => event[name] ?? []))];
+  const [people, posts, stories] = await Promise.all([
+    prisma.account.findMany({ where: { id: { in: events.map(({ actorId }) => actorId) } }, select: { id: true, username: true, avatarKey: true } }),
+    prisma.post.findMany({ where: { AND: [available(accountId), { id: { in: idsOf('postId') } }] }, select: gridFields }),
+    Promise.all(idsOf('storyId').map(async (id) => [id, await storyPhoto(accountId, id)] as const)),
+  ]);
+
+  const persons = new Map(people.map((person) => [person.id, person]));
+  const photos = new Map([...stories, ...(await Promise.all(posts.map(async (post) => [post.id, (await toGridPost(post)).photo] as const)))]);
+
+  return Promise.all(
+    events.map(async ({ kind, key, actorId, createdAt, postId, storyId, text }) => {
+      const { username, avatarKey } = persons.get(actorId)!;
+      const photo = photos.get(postId ?? storyId ?? '') ?? null;
+      const isAvailable = kind === 'follow' || photo !== null;
+      return { key, kind, username, avatar: await avatarLink(avatarKey), createdAt, text: isAvailable ? text : null, postId: isAvailable ? postId : null, photo, available: isAvailable };
+    }),
+  );
+}
+
+// `readLinks` decides whether this person can still see the Story: the rule is there alone (ADR-0015).
+async function storyPhoto(accountId: string, storyId: string) {
+  try {
+    const { file, cover } = await readLinks(accountId, storyId);
+    return cover ?? file;
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'not_found') return null;
+    throw error;
+  }
+}

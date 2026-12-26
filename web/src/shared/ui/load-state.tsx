@@ -1,18 +1,16 @@
 'use client';
 
-import { useT } from '@/shared/lib/i18n/use-t';
 import { useOnline } from '@/shared/lib/use-online';
 import { useWaking } from '@/shared/lib/use-waking';
 import { LoadError } from './load-error';
-import { Skeleton } from './skeleton';
+import { Spinner } from './spinner';
 import { WakingMessage } from './waking-message';
 
 type Request<T> = { data?: T; error?: unknown; isError: boolean; isFetching: boolean; refetch: () => unknown };
 type Props<T> = { request: Request<T>; children: (data: T) => React.ReactNode };
 
-// A placeholder, the message about a waking server or an error, until there is something to show.
+// A spinner, the message about a waking server or an error, until there is something to show.
 export function LoadState<T>({ request, children }: Props<T>) {
-  const t = useT();
   const { data, error, isError, isFetching, refetch } = request;
   const online = useOnline();
   const waking = useWaking(isFetching && !data);
@@ -24,10 +22,8 @@ export function LoadState<T>({ request, children }: Props<T>) {
 
   if (!data) {
     return (
-      <div role="status" aria-label={t('loading')} className="mx-auto flex max-w-sm flex-col gap-4 p-4">
-        <Skeleton className="h-64 w-full" />
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-4 w-1/2" />
+      <div className="flex h-88 items-center justify-center">
+        <Spinner />
       </div>
     );
   }

@@ -3,15 +3,15 @@
 import { useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { isTooLong } from '@/shared/lib/text-rules';
 import { Button } from '@/shared/ui/button';
+import { ChangeError } from '@/shared/ui/change-error';
 import { WakingMessage } from '@/shared/ui/waking-message';
+import { WindowFooter } from '@/shared/ui/window-footer';
 import { CaptionField } from '../components/caption-field';
-import { ChangeError } from '../components/change-error';
-import { isTooLong } from '../rules';
 import type { Draft, DraftAction } from './draft';
 import { FileProblems } from './file-problems';
 import type { usePublish } from './use-publish';
-import { WindowFooter } from './window-footer';
 
 type Props = {
   draft: Draft;

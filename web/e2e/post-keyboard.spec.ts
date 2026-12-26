@@ -1,22 +1,15 @@
-import type { Locator } from '@playwright/test';
 import { caption, createButton, createWindow, inWindow, picture } from './create-window';
-import { expect, test, type Page } from './fixtures';
+import { expect, test } from './fixtures';
+import { tabTo } from './keyboard';
 import { deleteQuestion, editWindow, field, options, posts, save } from './own-post';
 import { png } from './pictures';
 import { onlyPostsOf } from './posts';
-
-// Presses Tab until the element has the focus. The focus must not leave the window meanwhile.
-async function tabTo(page: Page, target: Locator, window?: Locator) {
-  for (let i = 0; i < 40; i++) {
-    if (await target.evaluate((element) => element === document.activeElement)) return;
-    await page.keyboard.press('Tab');
-    if (window) expect(await window.evaluate((element) => element.contains(document.activeElement))).toBe(true);
-  }
-  throw new Error('Tab does not reach it');
-}
+import { fakeTray } from './stories';
 
 test('[005-AC70] a post is created, edited and deleted with the keyboard only', async ({ page, account }) => {
   await onlyPostsOf(page, account!.username);
+  // the Stories of the other tests would stand between the menu and the post
+  await fakeTray(page, []);
   await page.goto('/explore');
   const main = page.getByRole('main');
 
