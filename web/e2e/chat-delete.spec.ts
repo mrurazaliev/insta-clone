@@ -5,6 +5,8 @@ import { sleepingServer, wakingText } from './sleeping-server';
 const deleting = /\/api\/messages\/[^/]+$/;
 const seconds = 1000;
 const question = (page: Page) => page.getByRole('alertdialog', { name: /^Delete message\?/ });
+// the question hides the page below from the roles
+const below = (page: Page) => page.locator('[role=log] li');
 const row = (page: Page, username: string) => page.getByRole('main').locator(`a[href="/messages/${username}"]`);
 
 const ask = (page: Page) => messages(page).last().getByRole('button', { name: 'Delete message' }).click();
@@ -49,7 +51,7 @@ test('[009-AC38] an error and no internet: the message stays', async ({ page, co
   await ask(page);
   await answer(page, 'Delete');
   await expect(question(page).getByRole('alert')).toHaveText("Couldn't delete. Try again.");
-  await expect(messages(page)).toHaveCount(1);
+  await expect(below(page)).toHaveCount(1);
 
   await context.setOffline(true);
   await answer(page, 'Delete');
@@ -83,6 +85,7 @@ for (const wakes of [true, false]) {
       await expect(question(page).getByText(wakingText)).toBeVisible();
       expect(sent()).toBe(0);
       await server.wake();
+      await expect(question(page)).toHaveCount(0);
       await expect(messages(page)).toHaveCount(0);
       expect(sent()).toBe(1);
     } else {
@@ -90,7 +93,7 @@ for (const wakes of [true, false]) {
       await server.wake();
       await page.clock.fastForward(10 * seconds);
       expect(sent()).toBe(0);
-      await expect(messages(page)).toHaveCount(1);
+      await expect(below(page)).toHaveCount(1);
     }
   });
 }
