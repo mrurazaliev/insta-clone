@@ -1,5 +1,9 @@
-import type { Post } from '@/features/posts/api';
+import { postsApi, showNewPost, type Post } from '@/features/posts/api';
+import { profileApi, type GridPost } from '@/features/profile/api';
+import { reelsApi } from '@/features/reels/api';
+import { accountApi } from '@/shared/api/account-api';
 import { baseApi } from '@/shared/api/base-api';
+import type { AppDispatch, RootState } from '@/shared/store/store';
 
 export type ArchiveStory = { id: string; kind: 'photo' | 'video'; createdAt: string; picture: string; color: string | null };
 export type ArchivePost = { id: string; createdAt: string; picture: string; photos: number };
@@ -45,6 +49,19 @@ export const archiveApi = baseApi.enhanceEndpoints({ addTagTypes: ['Archive'] })
     restoreArchivePost: build.mutation<null, { id: string; kind: 'posts' | 'reels' }>({
       query: ({ id, kind }) => ({ url: `archive/${kind}/${encodeURIComponent(id)}/restore`, method: 'POST' }),
       invalidatesTags: ['Archive'],
+      async onQueryStarted({ id, kind }, { dispatch, queryFulfilled, getState }) {
+        try {
+          await queryFulfilled;
+        } catch {
+          return;
+        }
+        try {
+          const post = await dispatch(postsApi.endpoints.getPost.initiate(id, { forceRefetch: true })).unwrap();
+          showRestored(dispatch, getState as () => RootState, post, kind);
+        } catch {
+          // the publication is already restored; the lists catch up on the next visit
+        }
+      },
     }),
     eraseArchivePost: build.mutation<null, { id: string; kind: 'posts' | 'reels' }>({
       query: ({ id, kind }) => ({ url: `archive/${kind}/${encodeURIComponent(id)}`, method: 'DELETE' }),
@@ -56,6 +73,40 @@ export const archiveApi = baseApi.enhanceEndpoints({ addTagTypes: ['Archive'] })
     }),
   }),
 });
+
+const asGrid = (post: Post): GridPost => ({
+  id: post.id,
+  photo: post.photos[0] ?? '',
+  alt: post.alts[0] ?? '',
+  photos: post.photos.length,
+  isVideo: Boolean(post.video) || post.videos.some(Boolean),
+});
+
+// The restored publication is on Home, in Reels and on the profile without asking those pages again.
+function showRestored(dispatch: AppDispatch, getState: () => RootState, post: Post, kind: 'posts' | 'reels') {
+  dispatch(showNewPost(post));
+  if (kind === 'reels') {
+    dispatch(
+      reelsApi.util.updateQueryData('getReels', undefined, ({ pages }) => {
+        if (pages[0] && !pages[0].posts.some(({ id }) => id === post.id)) pages[0].posts.unshift(post);
+      }),
+    );
+  }
+  const username = accountApi.endpoints.getAccount.select()(getState()).data?.username;
+  if (!username) return;
+  dispatch(
+    profileApi.util.updateQueryData('getGrid', username, ({ pages }) => {
+      if (pages[0] && !pages[0].posts.some(({ id }) => id === post.id)) pages[0].posts.unshift(asGrid(post));
+    }),
+  );
+  for (const name of [undefined, username]) {
+    dispatch(
+      profileApi.util.updateQueryData('getProfile', name, (profile) => {
+        profile.posts += 1;
+      }),
+    );
+  }
+}
 
 export const {
   useGetArchiveStoriesInfiniteQuery,
