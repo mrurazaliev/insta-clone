@@ -4,7 +4,7 @@ import { expect, test, webUrl, type Page } from './fixtures';
 type Person = Awaited<ReturnType<typeof newPerson>>;
 
 const content = (page: Page) => page.getByRole('main');
-const row = (page: Page, { username }: Person) => content(page).getByRole('link', { name: new RegExp(`^${username}`) });
+const row = (page: Page, { username }: Person) => content(page).locator(`a[href="/messages/${username}"]`);
 const list = (page: Page) => content(page).getByRole('heading', { name: 'Messages', exact: true });
 const search = (page: Page) => content(page).getByRole('searchbox', { name: 'Search' });
 const loadError = "Couldn't load. Check your connection and try again.";

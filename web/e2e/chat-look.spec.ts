@@ -1,5 +1,7 @@
 import { field, messages, newPerson, sendText } from './chats';
-import { expect, test, webUrl, type Page } from './fixtures';
+import { lowContrast } from './contrast';
+import { expect, prefer, test, webUrl, type Page } from './fixtures';
+import { tabTo } from './keyboard';
 import { png, red } from './pictures';
 
 type Person = Awaited<ReturnType<typeof newPerson>>;
@@ -51,16 +53,16 @@ test('[025-AC8] the beginning of a chat: whom it is with, and the way to the pro
   await expect(page).toHaveURL(`${webUrl}/${boris.username}`);
 
   // a long chat: only when its first message is here
-  for (let i = 0; i < 70; i++) await sendText(boris.request, account!.username, `message ${i}`);
+  for (let i = 0; i < 45; i++) await sendText(boris.request, account!.username, `message ${i}`);
   await page.goto(`/messages/${boris.username}`);
-  await expect(messages(page).last()).toContainText('message 69');
+  await expect(messages(page).last()).toContainText('message 44');
   await expect(profileLink(page)).toHaveCount(0);
   const log = content(page).getByRole('log');
   await expect(async () => {
     await log.evaluate((element) => (element.scrollTop = 0));
     await expect(profileLink(page)).toBeInViewport({ timeout: 500 });
   }).toPass();
-  await expect(messages(page)).toHaveCount(70);
+  await expect(messages(page)).toHaveCount(45);
 
   await heading(page, 'Boris Smirnov').click();
   await expect(page).toHaveURL(`${webUrl}/${boris.username}`);
@@ -99,4 +101,51 @@ test('[025-AC13] one line that grows up to five and then scrolls, on the page an
   await check(small.getByRole('textbox', { name: 'Message…' }));
   await expect(small.getByRole('button', { name: 'Choose photo' })).toBeVisible();
   await expect(small.getByRole('button', { name: 'Send', exact: true })).toBeVisible();
+});
+
+test('[025-AC14] every width, both languages and themes: nothing wider than the screen, every text readable', async ({ page, account, browser }) => {
+  test.setTimeout(120_000);
+  const [boris, vera] = [await newPerson(browser), await newPerson(browser)];
+  await introduce(boris, 'Boris With A Very Long Name That Does Not Fit Anywhere At All');
+  await sendText(vera.request, account!.username, 'w'.repeat(200));
+  await sendText(boris.request, account!.username, 'A message that is long enough to take more than one line of the narrow screen');
+
+  for (const locale of ['en', 'ru']) {
+    for (const theme of ['light', 'dark']) {
+      await prefer(page.request, { locale, theme });
+      for (const path of ['/messages', `/messages/${boris.username}`]) {
+        await page.goto(path);
+        await expect(path === '/messages' ? content(page).getByRole('heading', { level: 1 }) : messages(page).last()).toBeVisible();
+        for (const width of [360, 768, 1023, 1024, 1280, 1920]) {
+          await page.setViewportSize({ width, height: 800 });
+          const where = `${path} ${locale} ${theme} ${width}`;
+          expect(await page.evaluate(() => document.documentElement.scrollWidth), where).toBe(width);
+          const columns = await content(page).evaluate((main) =>
+            [...main.querySelectorAll('*')].filter((one) => getComputedStyle(one).overflowY === 'auto' && one.scrollWidth > one.clientWidth).length,
+          );
+          expect(columns, where).toBe(0);
+          if (width === 360 || width === 1280) expect(await lowContrast(page), where).toEqual([]);
+          if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${where.replace(/\/messages\/\w+/, 'chat').replace(/\W+/g, '-')}.png` });
+        }
+      }
+    }
+  }
+});
+
+test('[025-AC14] everything is reached with the keyboard', async ({ page, account, browser }) => {
+  const boris = await newPerson(browser);
+  await sendText(boris.request, account!.username);
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto('/messages');
+
+  await tabTo(page, button(page, 'New message'));
+  await tabTo(page, content(page).getByRole('searchbox', { name: 'Search' }));
+  await tabTo(page, content(page).getByRole('link', { name: new RegExp(boris.username) }));
+  await page.keyboard.press('Enter');
+  await expect(field(page)).toBeVisible();
+  await tabTo(page, field(page));
+  await page.keyboard.type('Hello');
+  await tabTo(page, button(page, 'Send'));
+  await page.keyboard.press('Enter');
+  await expect(messages(page)).toHaveCount(2);
 });

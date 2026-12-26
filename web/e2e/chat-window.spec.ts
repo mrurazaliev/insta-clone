@@ -87,7 +87,7 @@ test('[009-AC73] «New message» inside the window, and the same on the full pag
   await button(page, 'Back').click();
   await button(page, 'Open full page').click();
   await expect(page).toHaveURL('/messages');
-  await expect(page.getByRole('main').getByRole('heading', { name: 'Messages' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
 
   await menu(page, 'Explore');
   await opener(page).click();
@@ -99,7 +99,7 @@ test('[009-AC73] «New message» inside the window, and the same on the full pag
   await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL('/messages');
   await page.reload();
-  await expect(page.getByRole('main').getByRole('heading', { name: 'Messages' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
   await expect(dialog).toHaveCount(0);
 });
 
@@ -121,7 +121,7 @@ test('[009-AC75] neither the window nor its button on a narrow screen and in «M
   for (const path of ['/messages', `/messages/${username}`]) {
     await page.setViewportSize(wide);
     await page.goto(path);
-    await expect(page.getByRole('main').getByRole('heading')).toBeVisible();
+    await expect(page.getByRole('main').getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
     await expect(opener(page)).toHaveCount(0);
     await expect(chats(page)).toHaveCount(0);
   }

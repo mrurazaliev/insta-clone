@@ -39,6 +39,8 @@ test('[009-AC20] after 90 seconds: an error and «Try again»', async ({ page })
 });
 
 test('[009-AC20] a chat waits for a sleeping server', async ({ page, browser }) => {
+  // without the list beside it, which waits too
+  await page.setViewportSize({ width: 1000, height: 720 });
   const boris = await newPerson(browser);
   const server = await sleepingServer(page);
   await page.goto(`/messages/${boris.username}`);
