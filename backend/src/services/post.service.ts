@@ -35,7 +35,11 @@ type SavedPost = Prisma.PostGetPayload<{ select: typeof postFields }>;
 // The one shape of a post in an answer (005-AC67). The links work for 15 minutes.
 export async function toPost({ authorId, author, photos, _count, reelFiles, ...post }: SavedPost, viewerId: string) {
   const mine = { where: { postId_accountId: { postId: post.id, accountId: viewerId } } };
-  const [like, repost] = await Promise.all([prisma.postLike.findUnique(mine), prisma.repost.findUnique(mine)]);
+  const [like, repost, save] = await Promise.all([
+    prisma.postLike.findUnique(mine),
+    prisma.repost.findUnique(mine),
+    prisma.savedPost.findUnique(mine),
+  ]);
   return {
     ...post,
     author: author.username,
@@ -46,6 +50,7 @@ export async function toPost({ authorId, author, photos, _count, reelFiles, ...p
     comments: _count.comments,
     reposts: _count.reposts,
     reposted: repost !== null,
+    saved: save !== null,
     // the cover of a Reel stands where the photos of a post do, so whoever knows nothing about videos shows a picture
     photos: await Promise.all([...photos, ...reelFiles.filter(({ kind }) => kind === 'photo')].map(({ fileKey }) => fileLink(fileKey))),
     video: await toVideo(reelFiles.find(({ kind }) => kind === 'video')),

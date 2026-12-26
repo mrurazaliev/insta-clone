@@ -27,6 +27,7 @@ import storyFileRouter from './routes/storyFile.routes.js';
 import trayRouter from './routes/tray.routes.js';
 import usernameRouter from './routes/username.routes.js';
 import recommendationRouter from './routes/recommendation.routes.js';
+import savedRouter from './routes/saved.routes.js';
 
 export function createApp() {
   const app = express();
@@ -75,6 +76,7 @@ export function createApp() {
   app.use('/api/tray', trayRouter);
   app.use('/api/usernames', usernameRouter);
   app.use('/api/recommendations', recommendationRouter);
+  app.use('/api/saved', savedRouter);
   app.use('/api/chats', chatRouter(limits));
   app.use('/api/messages', messageRouter(limits));
 
