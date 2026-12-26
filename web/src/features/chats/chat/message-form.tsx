@@ -1,6 +1,6 @@
 'use client';
 
-import { Image as ImageIcon, Send } from 'lucide-react';
+import { Image as ImageIcon, Mic, Send } from 'lucide-react';
 import { useId, useImperativeHandle, useRef } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { photoTypes } from '@/shared/lib/photo-file';
@@ -13,10 +13,12 @@ import { Confirm } from '@/shared/ui/confirm';
 import { FilesButton } from '@/shared/ui/files-button';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import type { Chat, Message } from '../api';
+import { useSendVoice } from '../voice/use-send-voice';
+import { VoiceForm } from '../voice/voice-form';
 import { ChosenPhoto } from './chosen-photo';
 import { useSendMessage } from './use-send-message';
 
-// `leave` does what it is given, after a question when a text or a photo would be lost
+// `leave` does what it is given, after a question when a text, a photo or a recording would be lost
 export type LeaveHandle = { leave: (go: () => void) => void };
 
 type Props = {
@@ -36,15 +38,21 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
     chat.messages,
     onSent,
   );
-  const { ask, isAsking, stay, leave } = useLeaveQuestion(!!text || !!photo, { holdsPage: !leaveRef });
+  const voice = useSendVoice(chat.username, chat.messages, onSent);
+  const { step } = voice.recording;
+  const hasVoice = step === 'recording' || step === 'ready';
+  const { ask, isAsking, stay, leave } = useLeaveQuestion(!!text || !!photo || hasVoice, { holdsPage: !leaveRef });
   useImperativeHandle(leaveRef, () => ({ leave: ask }));
   const tooLong = isTooLong(typed);
   const isIdle = state === 'idle';
   const maySend = isIdle && !reading && !tooLong && (!!photo || !!text);
 
   const submit = async () => {
-    if (maySend && (await send())) field.current?.focus();
+    if (hasVoice ? step === 'ready' && (await voice.send()) : maySend && (await send())) toField();
   };
+
+  // the field comes back a moment after the recording has gone
+  const toField = () => setTimeout(() => field.current?.focus());
 
   // a text can be added at once, or Enter sends the photo
   const choose = async (file: File) => {
@@ -60,55 +68,83 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
         void submit();
       }}
     >
-      <ChangeError error={error} failed="error.send" />
+      <ChangeError error={error ?? voice.error} failed="error.send" />
+      {voice.recording.step === 'off' && voice.recording.problem && (
+        <p role="alert" className="text-center text-sm text-danger">
+          {t(`chat.${voice.recording.problem}`)}
+        </p>
+      )}
       {refused && (
         <p role="alert" className="text-center text-sm wrap-anywhere text-danger">
           {t(`create.${refused.reason}`, { file: refused.file })}
         </p>
       )}
-      {waking && <WakingMessage className="text-sm" />}
+      {(waking || voice.waking) && <WakingMessage className="text-sm" />}
       {photo && <ChosenPhoto preview={photo.preview} disabled={!isIdle} onRemove={dropPhoto} />}
-      <div className="flex items-end gap-1 rounded-3xl border py-1 pr-1 pl-4 focus-within:ring-2 focus-within:ring-ring">
-        <textarea
-          ref={field}
-          aria-label={t('chat.field')}
-          placeholder={t('chat.field')}
-          rows={1}
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-          onKeyDown={sendOnEnter}
-          enterKeyHint="send"
-          readOnly={!isIdle}
-          aria-invalid={tooLong}
-          aria-describedby={`${id}-error`}
-          // up to five lines
-          className="field-sizing-content max-h-34 min-w-0 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground read-only:opacity-60"
+      {hasVoice ? (
+        <VoiceForm
+          voice={voice}
+          onDelete={() => {
+            voice.drop();
+            toField();
+          }}
         />
-        <FilesButton
-          accept={photoTypes}
-          variant="ghost"
-          size="icon"
-          className="shrink-0 rounded-full"
-          aria-label={t('chat.choosePhoto')}
-          title={t('chat.choosePhoto')}
-          onFiles={([file]) => file && void choose(file)}
-          reading={reading}
-          disabled={!isIdle || reading}
-        >
-          <ImageIcon aria-hidden className="size-5" />
-        </FilesButton>
-        <Button
-          type="submit"
-          size="icon"
-          className="shrink-0 rounded-full"
-          aria-label={t('chat.send')}
-          title={t('chat.send')}
-          disabled={!maySend}
-          aria-busy={!isIdle}
-        >
-          <Send aria-hidden className="size-5" />
-        </Button>
-      </div>
+      ) : (
+        <div className="flex items-end gap-1 rounded-3xl border py-1 pr-1 pl-4 focus-within:ring-2 focus-within:ring-ring">
+          <textarea
+            ref={field}
+            aria-label={t('chat.field')}
+            placeholder={t('chat.field')}
+            rows={1}
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+            onKeyDown={sendOnEnter}
+            enterKeyHint="send"
+            readOnly={!isIdle}
+            aria-invalid={tooLong}
+            aria-describedby={`${id}-error`}
+            // up to five lines
+            className="field-sizing-content max-h-34 min-w-0 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground read-only:opacity-60"
+          />
+          <FilesButton
+            accept={photoTypes}
+            variant="ghost"
+            size="icon"
+            className="shrink-0 rounded-full"
+            aria-label={t('chat.choosePhoto')}
+            title={t('chat.choosePhoto')}
+            onFiles={([file]) => file && void choose(file)}
+            reading={reading}
+            disabled={!isIdle || reading}
+          >
+            <ImageIcon aria-hidden className="size-5" />
+          </FilesButton>
+          {!text && !photo && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="shrink-0 rounded-full"
+              aria-label={t('chat.record')}
+              title={t('chat.record')}
+              disabled={!isIdle || reading || step === 'asking'}
+              onClick={voice.start}
+            >
+              <Mic aria-hidden className="size-5" />
+            </Button>
+          )}
+          <Button
+            type="submit"
+            size="icon"
+            className="shrink-0 rounded-full"
+            aria-label={t('chat.send')}
+            title={t('chat.send')}
+            disabled={!maySend}
+            aria-busy={!isIdle}
+          >
+            <Send aria-hidden className="size-5" />
+          </Button>
+        </div>
+      )}
       {tooLong && (
         <p id={`${id}-error`} className="text-sm text-danger">
           {t('chat.long')}
@@ -118,10 +154,11 @@ export function MessageForm({ chat, leaveRef, onSent }: Props) {
         <Confirm
           question={t('post.discard')}
           action={t('action.discard')}
-          locked={state === 'sending'}
+          locked={state === 'sending' || voice.state === 'sending'}
           onConfirm={() => {
             leave();
             discard();
+            voice.drop();
           }}
           onCancel={stay}
         />

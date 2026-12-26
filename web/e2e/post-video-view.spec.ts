@@ -152,13 +152,15 @@ test('[029-AC13] no new link either: the error, and the other slides work', asyn
   await expect(slides(page).getByRole('img', { name: 'Photo 2 of 2 by anna' })).toBeInViewport();
 });
 
-test('[029-AC14] a video first: its cover with the sign of a video in the profile and in Explore, and it plays on its page', async ({ page, playwright }) => {
+test('[029-AC14] a video first: its cover with the sign of a video in the profile, in Explore and in «Saved», and it plays on its page', async ({ page, account, playwright }) => {
   const other = await otherPerson(playwright);
   const pair = [png(300, 300), png(300, 300)];
   const first = await publish(other.request, { photos: pair, videos: [clip('tall.mp4'), null] });
   const second = await publish(other.request, { photos: pair, videos: [null, clip('tall.mp4')] });
 
-  for (const path of [`/${other.username}`, '/explore']) {
+  for (const { id } of [first, second]) expect((await page.request.put(`${webUrl}/api/posts/${id}/save`)).ok()).toBe(true);
+
+  for (const path of [`/${other.username}`, '/search', `/${account!.username}/saved`]) {
     await page.goto(path);
     const cell = (id: string) => page.getByRole('main').locator(`a[href="/p/${id}"]`);
     await expect(cell(first.id)).toHaveAccessibleName(`Video by ${other.username}`);

@@ -9,15 +9,17 @@ const small = (name: string) => picture(name, png(60, 40));
 const closeWindow = (page: Page) => createWindow(page).getByRole('button', { name: 'Close' }).click();
 const more = (page: Page) => page.getByRole('button', { name: 'More', exact: true });
 
-test('[005-AC1] from 1280 px «Create new» and «Post» stand above «More»', async ({ page }) => {
-  for (const [locale, heading, item, moreName] of [['en', 'Create new', 'Post', 'More'], ['ru', 'Создать новое', 'Публикация', 'Ещё']] as const) {
+// since 032 while the mouse is on the menu
+test('[005-AC1] in an open menu «Create new» and «Post» stand above «More»', async ({ page }) => {
+  for (const [locale, heading, item, name, moreName] of [['en', 'Create new', 'Post', 'Create post', 'More'], ['ru', 'Создать новое', 'Публикация', 'Создать публикацию', 'Ещё']] as const) {
     await prefer(page.request, { locale });
     for (const width of [1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/reels');
 
+      const button = page.getByRole('button', { name, exact: true });
+      await button.hover();
       const title = (await page.getByText(heading, { exact: true }).filter({ visible: true }).boundingBox())!;
-      const button = page.getByRole('button', { name: item, exact: true });
       await expect(button.getByText(item, { exact: true })).toBeVisible();
       await expect(button.locator('svg')).toBeVisible();
       const place = (await button.boundingBox())!;
@@ -30,8 +32,8 @@ test('[005-AC1] from 1280 px «Create new» and «Post» stand above «More»', 
   }
 });
 
-test('[005-AC2] from 768 to 1279 px it is an icon with a name and a hint', async ({ page }) => {
-  for (const width of [768, 1279]) {
+test('[005-AC2] from 768 px it is an icon with a name and a hint', async ({ page }) => {
+  for (const width of [768, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/reels');
 
@@ -42,7 +44,7 @@ test('[005-AC2] from 768 to 1279 px it is an icon with a name and a hint', async
     expect(place.width).toBeLessThan(60);
     expect(place.y + place.height).toBeLessThanOrEqual((await more(page).boundingBox())!.y);
     await expect(page.getByText('Create new', { exact: true }).filter({ visible: true })).toHaveCount(0);
-    expect((await button.getByText('Create post').boundingBox())!.width).toBeLessThanOrEqual(1);
+    await expect(button.getByText('Post', { exact: true })).toBeHidden();
   }
 });
 
@@ -153,7 +155,7 @@ test('[005-AC6] each file that does not suit is named with its reason, the good 
 test('[005-AC6] when nothing suits, the choice of files stays with the reasons', async ({ page }) => {
   await prefer(page.request, { locale: 'ru' });
   await page.goto('/reels');
-  await page.getByRole('button', { name: 'Публикация', exact: true }).click();
+  await page.getByRole('button', { name: 'Создать публикацию', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Создание публикации' });
 
   const chooser = page.waitForEvent('filechooser');

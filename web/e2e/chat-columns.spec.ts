@@ -47,8 +47,8 @@ test('[025-AC1] [025-AC2] the list at the left, the chat at the right, the menu 
   }
 
   await page.goto('/');
-  // elsewhere the menu has its labels
-  expect((await page.getByRole('navigation').getByRole('link', { name: 'Home' }).boundingBox())!.width).toBeGreaterThan(150);
+  // the same everywhere since 032
+  expect((await page.getByRole('navigation').getByRole('link', { name: 'Home' }).boundingBox())!.width).toBeLessThan(72);
 });
 
 test('[025-AC3] no chat is open: what the section is for, and the way to «New message»', async ({ page }) => {

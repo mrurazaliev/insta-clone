@@ -146,7 +146,7 @@ const ways = [
 
 for (const [name, leave] of ways) {
   test(`[005-AC59] ${name} asks when the caption was changed`, async ({ page, account }) => {
-    await page.goto('/explore');
+    await page.goto('/search');
     const { id } = await openOwn(page, account!.username, 'page');
     const sent = countChanges(page, id);
 
@@ -172,7 +172,7 @@ for (const [name, leave] of ways) {
 
     await expect(page).toHaveURL(`/p/${id}`);
     await page.goBack();
-    await expect(page).toHaveURL('/explore');
+    await expect(page).toHaveURL('/search');
   });
 }
 

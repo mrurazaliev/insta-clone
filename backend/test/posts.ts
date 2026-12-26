@@ -46,3 +46,10 @@ export async function savedPost(authorId: string, changes: Partial<Prisma.PostUn
 // The video of a photo, as it lies in the database.
 export const videoOf = (photoId: string, changes: Partial<Prisma.PostVideoUncheckedCreateInput> = {}) =>
   prisma.postVideo.create({ data: { photoId, fileKey: randomUUID(), hasSound: true, ready: true, ...changes } });
+
+// The order of the feed: two of those one follows or one's own, then one of a stranger (032-AC5).
+export function mixed<Post>(followed: Post[], strangers: Post[]) {
+  const [mine, others, all] = [[...followed], [...strangers], [] as Post[]];
+  while (mine.length + others.length > 0) all.push(...mine.splice(0, 2), ...others.splice(0, 1));
+  return all;
+}

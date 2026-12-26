@@ -12,7 +12,7 @@ import { PostTime } from './post-time';
 // `folded` is for the feed: only two lines of a long caption, and videos without sound.
 export function PostCard({ post, near, folded }: { post: Post; near: Near; folded?: boolean }) {
   return (
-    <article className="mx-auto w-full max-w-[470px]">
+    <article className="mx-auto w-full max-w-feed">
       {post.repostedBy && <RepostedBy {...post.repostedBy} />}
       <PostHeader post={post} />
       {post.video ? <ReelInPost post={post} near={near} silent={folded} /> : <PhotoCarousel post={post} near={near} silent={folded} />}

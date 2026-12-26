@@ -1,53 +1,30 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
-import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { EmptyState } from '@/shared/ui/empty-state';
-import { LoadError } from '@/shared/ui/load-error';
-import { LoadState } from '@/shared/ui/load-state';
-import { Spinner } from '@/shared/ui/spinner';
 import { useGetGridInfiniteQuery, type Profile } from '../api';
-import { GridPhoto } from './grid-photo';
+import { FirstSteps } from './first-steps';
+import { PhotoGrid } from './photo-grid';
 
-export function PostGrid({ profile: { username, mine } }: { profile: Profile }) {
+export function PostGrid({ profile, onEdit }: { profile: Profile; onEdit: () => void }) {
   const t = useT();
+  const { username, mine } = profile;
   const grid = useGetGridInfiniteQuery(username);
-  const { data, error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = grid;
-  const posts = useMemo(() => data?.pages.flatMap((part) => part.posts) ?? [], [data]);
-  const { list, furthest } = useFurthestSeen<HTMLDivElement>(posts);
 
-  const wantsMore = hasNextPage && furthest >= posts.length - 3 && !isFetching && !isError;
-  useEffect(() => {
-    if (wantsMore) void fetchNextPage();
-  }, [wantsMore, fetchNextPage]);
-
-  const empty = mine ? (
-    <EmptyState text={t('empty.profile.text')} action={t('empty.profile.action')} href="/search" />
-  ) : (
-    <p className="px-4 py-16 text-center text-muted-foreground">{t('profile.empty')}</p>
-  );
-
-  // an error does not take away the photos that are already shown
   return (
-    <LoadState request={{ ...grid, isError: isError && !data }}>
-      {() =>
-        posts.length === 0 ? (
-          empty
-        ) : (
+    <PhotoGrid
+      grid={grid}
+      username={username}
+      empty={
+        mine ? (
           <>
-            <div ref={list} className="grid grid-cols-3 gap-1">
-              {posts.map((post) => (
-                <GridPhoto key={post.id} post={post} username={username} renew={refetch} />
-              ))}
-            </div>
-            {isFetchingNextPage && <Spinner className="mx-auto mt-13 mb-12" />}
-            {isError && !isFetching && (
-              <LoadError error={error} onRetry={isFetchNextPageError ? fetchNextPage : refetch} className="min-h-0 py-10" />
-            )}
+            <FirstSteps profile={profile} onEdit={onEdit} />
+            <EmptyState text={t('empty.profile.text')} action={t('empty.profile.action')} href="/search" className="min-h-0 py-12" />
           </>
+        ) : (
+          <p className="px-4 py-16 text-center text-muted-foreground">{t('profile.empty')}</p>
         )
       }
-    </LoadState>
+    />
   );
 }

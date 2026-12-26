@@ -1,7 +1,8 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
 import { findOpenAccount, openTo } from '../lib/openTo.js';
-import { olderThan, toPart } from '../lib/parts.js';
+import { olderThan, placeOf, toPart } from '../lib/parts.js';
+import { takeInTurn } from '../lib/takeInTurn.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import { isId } from '../validation/parse.js';
@@ -35,7 +36,11 @@ type SavedPost = Prisma.PostGetPayload<{ select: typeof postFields }>;
 // The one shape of a post in an answer (005-AC67). The links work for 15 minutes.
 export async function toPost({ authorId, author, photos, _count, reelFiles, ...post }: SavedPost, viewerId: string) {
   const mine = { where: { postId_accountId: { postId: post.id, accountId: viewerId } } };
-  const [like, repost] = await Promise.all([prisma.postLike.findUnique(mine), prisma.repost.findUnique(mine)]);
+  const [like, repost, save] = await Promise.all([
+    prisma.postLike.findUnique(mine),
+    prisma.repost.findUnique(mine),
+    prisma.savedPost.findUnique(mine),
+  ]);
   // the cover of a Reel stands where the photos of a post do, so whoever knows nothing about videos shows a picture
   const covers = reelFiles.filter(({ kind }) => kind === 'photo').map(({ fileKey }) => ({ fileKey, video: null }));
   const slides = [...photos, ...covers];
@@ -49,6 +54,7 @@ export async function toPost({ authorId, author, photos, _count, reelFiles, ...p
     comments: _count.comments,
     reposts: _count.reposts,
     reposted: repost !== null,
+    saved: save !== null,
     photos: await Promise.all(slides.map(({ fileKey }) => fileLink(fileKey))),
     // in the same order: a slide with a video has its cover among the photos (029)
     videos: await Promise.all(slides.map(({ video }) => toVideo(video))),
@@ -124,7 +130,7 @@ export async function savePost(authorId: string, data: PostData, addFiles: (tx: 
 
 export const newestFirst = [{ createdAt: 'desc' }, { id: 'desc' }] satisfies Prisma.PostOrderByWithRelationInput[];
 
-// my posts and those of people I follow: they come first in the feed, and all the others are in Explore (R-068)
+// my posts and those of people I follow; all the others are in Explore, and in the feed between them (R-068)
 export const byMeOrFollowed = (viewerId: string): Prisma.PostWhereInput => ({
   author: { OR: [{ id: viewerId }, { followers: { some: { followerId: viewerId } } }] },
 });
@@ -174,7 +180,7 @@ async function readRepostedEntries(viewerId: string, after: Place, take: number)
 
 const newerFirst = (a: FeedEntry, b: FeedEntry) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1);
 
-// First the posts of people the viewer follows, their reposts and the viewer's own posts, then the rest (004-AC24, 014-AC5).
+// The posts of people the viewer follows, their reposts and the viewer's own posts in turn with those of strangers (032-AC5, 014-AC5).
 export async function readFeed(viewerId: string, after: PlaceOnHome) {
   const reposted: Prisma.PostWhereInput = { reposts: { some: { account: { followers: { some: { followerId: viewerId } } } } } };
   const readPosts = async (where: Prisma.PostWhereInput, from: Place, take: number): Promise<FeedEntry[]> => {
@@ -187,25 +193,26 @@ export async function readFeed(viewerId: string, after: PlaceOnHome) {
     });
     return found.map((post) => ({ id: post.id, createdAt: post.createdAt, post, repostedBy: null }));
   };
-  const readFirst = async (take: number) =>
-    (await Promise.all([readPosts(byMeOrFollowed(viewerId), after, take), readRepostedEntries(viewerId, after, take)]))
+  const readFollowed = async (from: Place, take: number) =>
+    (await Promise.all([readPosts(byMeOrFollowed(viewerId), from, take), readRepostedEntries(viewerId, from, take)]))
       .flat()
       .toSorted(newerFirst)
       .slice(0, take);
 
-  // one more, to know whether there is a next part
-  const wanted = postsInPart + 1;
-  const first = after?.group === 'rest' ? [] : await readFirst(wanted);
-  // the part in which the first group ends is filled up from the second one
-  const rest =
-    first.length < wanted
-      ? await readPosts(postsOfOthers(viewerId), after?.group === 'rest' ? after : undefined, wanted - first.length)
-      : [];
+  // each queue may have to fill the whole part; one more, to know whether there is a next one
+  const [followed, strangers] = await Promise.all([
+    readFollowed(after?.mine, postsInPart + 1),
+    readPosts(postsOfOthers(viewerId), after?.others, postsInPart + 1),
+  ]);
+  const { shown, mine, others, turn, more } = takeInTurn(followed, strangers, after?.turn ?? 0, postsInPart);
 
-  const { shown, next } = toPart([...first, ...rest], postsInPart, ({ id }) => id);
-  const group = shown.length > first.length || after?.group === 'rest' ? 'rest' : 'mine';
+  const placeIn = (queue: FeedEntry[], count: number, before: Place) => {
+    const last = queue[count - 1] ?? before;
+    return last ? placeOf(last.createdAt, last.id) : '_';
+  };
+  const next = more ? [turn, placeIn(followed, mine, after?.mine), placeIn(strangers, others, after?.others)].join('_') : null;
   const posts = await Promise.all(shown.map(async ({ post, repostedBy }) => ({ ...(await toPost(post, viewerId)), repostedBy })));
-  return { posts, next: next && `${group}_${next}` };
+  return { posts, next };
 }
 
 // what a grid shows of a post: the small first photo or the cover, whether it is of a video, and how many photos there are

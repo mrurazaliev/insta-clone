@@ -14,7 +14,7 @@ const content = (page: Page) => page.getByRole('main');
 const waking = (page: Page) => content(page).getByText(wakingText, { exact: true });
 const placeholder = (page: Page) => content(page).getByRole('status', { name: 'Loading' });
 const failed = (page: Page) => content(page).getByText(loadError);
-const openExplore = (page: Page) => page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
+const openSearch = (page: Page) => page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
 
 // lets a test move the time of the page forward
 test.beforeEach(({ page }) => page.clock.install());
@@ -47,8 +47,8 @@ for (const [name, sleep] of [
 
     await expect(waking(page)).toBeVisible();
     await expect(placeholder(page)).toBeHidden();
-    await openExplore(page);
-    await expect(page).toHaveURL('/explore');
+    await openSearch(page);
+    await expect(page).toHaveURL('/search');
     await expect(waking(page)).toBeVisible();
   });
 
@@ -116,8 +116,10 @@ test('[003-AC14] a section opened during the wait has its own 90 seconds', async
   await openAsking(page, '/notifications');
   await expect(placeholder(page)).toBeVisible();
   await page.clock.fastForward(60 * seconds);
-  await openExplore(page);
-  await expect(page).toHaveURL('/explore');
+  await openSearch(page);
+  await expect(page).toHaveURL('/search');
+  // the address changes before the section is on the screen, and its time starts there
+  await expect(content(page).getByRole('searchbox')).toBeVisible();
 
   await page.clock.fastForward(60 * seconds);
   await page.waitForTimeout(500);
@@ -151,7 +153,7 @@ test('[003-AC20] [003-AC41] without internet «No internet» is said, and the se
   // an answer without posts, once the server is awake
   await fakeExplore(page, 0);
   const server = await sleepingServer(page);
-  await openAsking(page, '/explore');
+  await openAsking(page, '/search');
   await page.clock.fastForward(5 * seconds);
   await expect(waking(page)).toBeVisible();
 
@@ -192,5 +194,5 @@ test('[003-AC22] a person stays logged in while the server is waking up', async 
 
   await expect(waking(page)).toBeVisible();
   await expect(page).toHaveURL(`${cutOff}/notifications`);
-  await expect(page.getByRole('navigation').first().getByRole('link', { name: 'Explore' })).toBeVisible();
+  await expect(page.getByRole('navigation').first().getByRole('link', { name: 'Search' })).toBeVisible();
 });

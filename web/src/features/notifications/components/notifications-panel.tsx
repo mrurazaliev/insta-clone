@@ -10,7 +10,7 @@ import { useReturnFocus } from '@/shared/ui/use-return-focus';
 import { useBell } from '../use-bell';
 import { NotificationsList } from './notifications-list';
 
-// The section above the page it was opened from, at the left beside the menu (app-shell.tsx has its widths); a phone gives it the whole
+// The section above the page it was opened from, at the left beside the menu, which opens above it (app-shell.tsx); a phone gives it the whole
 // screen. Like the window of a post it is a step in the history, and closes by going back (plan 023, D1 and D2):
 // Next.js keeps it when a link leads to another page, so it is shown only at its own address.
 export function NotificationsPanel() {
@@ -36,7 +36,7 @@ function Panel() {
             // what was pressed does its own work; a link leaves this address, and the panel with it
             if ((event.target as Element).closest('a, button, [role=dialog], [role=menu]')) event.preventDefault();
           }}
-          className="fixed inset-0 z-30 flex flex-col bg-background outline-none md:right-auto md:left-[72px] md:w-100 xl:left-60 md:border-r md:shadow-2xl"
+          className="fixed inset-0 z-30 flex flex-col bg-background outline-none md:right-auto md:left-18 md:z-10 md:w-100 md:border-r md:shadow-2xl"
         >
           <header className="flex shrink-0 items-center justify-between gap-2 py-3 pr-2 pl-4 md:pt-6">
             <Dialog.Title className="truncate text-xl font-semibold">{t('nav.notifications')}</Dialog.Title>

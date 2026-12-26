@@ -51,8 +51,8 @@ test('[001-AC4] under 768 px: six icons below, name, notifications and «More» 
   }
 });
 
-test('[001-AC5] from 768 to 1279 px: a narrow column of icons', async ({ page }) => {
-  for (const width of [768, 1279]) {
+test('[001-AC5] from 768 px: a narrow column of icons', async ({ page }) => {
+  for (const width of [768, 1920]) {
     await open(page, width);
 
     await expectLinks(page, names);
@@ -69,16 +69,15 @@ test('[001-AC5] from 768 to 1279 px: a narrow column of icons', async ({ page })
   }
 });
 
-test('[001-AC6] from 1280 px: a column with the name and labels', async ({ page }) => {
-  for (const width of [1280, 1920]) {
+// since 032 the names are shown while the mouse is there
+test('[001-AC6] an open column has the names', async ({ page }) => {
+  for (const width of [768, 1920]) {
     await open(page, width);
+    await menu(page).getByRole('link').first().hover();
 
     await expectLinks(page, names);
     await expectLabels(page, true);
     expect((await box(menu(page))).x).toBeLessThan(20);
-    const name = page.getByText('Insta Clone', { exact: true }).filter({ visible: true });
-    await expect(name).toBeVisible();
-    expect((await box(name)).y).toBeLessThan(80);
     await expectMoreAt(page, 'bottom');
   }
 });

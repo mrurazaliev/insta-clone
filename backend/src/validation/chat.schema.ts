@@ -17,12 +17,16 @@ const none = z.undefined().optional();
 
 const messageText = text.refine((message) => message !== '');
 
-// a text alone or about a Story, or a photo or a post with a text or without
+// how loud 40 parts of a voice message are
+const bars = z.array(z.int().min(0).max(100)).length(40);
+
+// a text alone or about a Story, a photo or a post with a text or without, or a voice message alone
 export const newMessageSchema = z.union([
-  z.object({ requestId: z.uuid(), text: messageText, photo: none, post: none, story: none }),
-  z.object({ requestId: z.uuid(), text: messageText.optional(), photo: z.uuid(), post: none, story: none }),
-  z.object({ requestId: z.uuid(), text: messageText.optional(), photo: none, post: z.uuid(), story: none }),
-  z.object({ requestId: z.uuid(), text: messageText, photo: none, post: none, story: z.uuid() }),
+  z.object({ requestId: z.uuid(), text: messageText, photo: none, post: none, story: none, voice: none }),
+  z.object({ requestId: z.uuid(), text: messageText.optional(), photo: z.uuid(), post: none, story: none, voice: none }),
+  z.object({ requestId: z.uuid(), text: messageText.optional(), photo: none, post: z.uuid(), story: none, voice: none }),
+  z.object({ requestId: z.uuid(), text: messageText, photo: none, post: none, story: z.uuid(), voice: none }),
+  z.object({ requestId: z.uuid(), text: none, photo: none, post: none, story: none, voice: z.uuid(), bars }),
 ]);
 
 export type NewMessage = z.infer<typeof newMessageSchema>;

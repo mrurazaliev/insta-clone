@@ -26,7 +26,7 @@ test('[023-AC1] from the feed, Explore and a profile a post opens above the page
   const foreign = await publish(other.request);
   await onlyPostsOf(page, account!.username);
 
-  for (const [path, id] of [['/', own.id], ['/explore', foreign.id], [`/${account!.username}`, own.id]] as const) {
+  for (const [path, id] of [['/', own.id], ['/search', foreign.id], [`/${account!.username}`, own.id]] as const) {
     await page.goto(path);
     await gridPhoto(page, id).first().click();
     await expect(postWindow(page)).toBeVisible();

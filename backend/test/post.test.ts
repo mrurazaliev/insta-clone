@@ -38,6 +38,7 @@ describe('[005-AC67] a post has only what the page shows', () => {
       comments: 0,
       reposts: 0,
       reposted: false,
+      saved: false,
       shape: 'portrait',
       caption: 'Hello',
       createdAt: createdAt.toISOString(),
