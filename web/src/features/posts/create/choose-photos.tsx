@@ -3,12 +3,14 @@
 import { Images } from 'lucide-react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { photoTypes } from '@/shared/lib/photo-file';
+import { Button } from '@/shared/ui/button';
 import { FilesButton } from '@/shared/ui/files-button';
 
-type Props = { onFiles: (files: File[]) => void; reading: boolean };
+// `onReel` goes on to the window of a new Reel, while nothing would be lost here
+type Props = { onFiles: (files: File[]) => void; reading: boolean; onReel?: () => void };
 
 // The first step: choose files or drop them on the window.
-export function ChoosePhotos({ onFiles, reading }: Props) {
+export function ChoosePhotos({ onFiles, reading, onReel }: Props) {
   const t = useT();
 
   return (
@@ -18,6 +20,11 @@ export function ChoosePhotos({ onFiles, reading }: Props) {
       <FilesButton accept={photoTypes} multiple onFiles={onFiles} reading={reading}>
         {t('create.select')}
       </FilesButton>
+      {onReel && (
+        <Button variant="ghost" onClick={onReel}>
+          {t('newReel.open')}
+        </Button>
+      )}
     </div>
   );
 }

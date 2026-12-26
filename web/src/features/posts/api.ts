@@ -1,3 +1,4 @@
+import { reelsApi } from '@/features/reels/api';
 import { baseApi } from '@/shared/api/base-api';
 import type { AppDispatch, RootState } from '@/shared/store/store';
 import type { Shape } from '@/shared/lib/photo-shapes';
@@ -18,6 +19,8 @@ export type Post = {
   createdAt: string;
   // links that work for 15 minutes, in order
   photos: string[];
+  // of a Reel, whose `photos` hold its cover; the link works for 15 minutes too
+  video: { link: string; hasSound: boolean } | null;
 };
 
 type FeedPart = { posts: Post[]; next: string | null };
@@ -67,6 +70,14 @@ const changeFeed = (change: (pages: FeedPart[]) => void) => (dispatch: AppDispat
   void dispatch(postsApi.util.getRunningQueryThunk('getFeed', undefined))?.then(apply);
 };
 
+// Every list of whole posts: the feed and the section «Reels».
+const changeLists = (change: (pages: FeedPart[]) => void) => (dispatch: AppDispatch) => {
+  dispatch(changeFeed(change));
+  const apply = () => dispatch(reelsApi.util.updateQueryData('getReels', undefined, ({ pages }) => change(pages)));
+  apply();
+  void dispatch(reelsApi.util.getRunningQueryThunk('getReels', undefined))?.then(apply);
+};
+
 const removeFrom = (pages: FeedPart[], id: string) => {
   for (const part of pages) part.posts = part.posts.filter((post) => post.id !== id);
 };
@@ -85,20 +96,20 @@ export const showNewPost = (post: Post) => (dispatch: AppDispatch, getState: () 
   }
 };
 
-export const hidePost = (id: string) => changeFeed((pages) => removeFrom(pages, id));
+export const hidePost = (id: string) => changeLists((pages) => removeFrom(pages, id));
 
 export const showCaption = (id: string, caption: string) => (dispatch: AppDispatch) => {
   const change = (post?: Post) => {
     if (post) post.caption = caption;
   };
-  dispatch(changeFeed((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
+  dispatch(changeLists((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
   dispatch(postsApi.util.updateQueryData('getPost', id, change));
 };
 
 // The likes and the number of comments, as the server or the person has changed them (006-AC5).
 export const showReactions = (id: string, reactions: Partial<Pick<Post, 'likes' | 'liked' | 'comments'>>) => (dispatch: AppDispatch) => {
   const change = (post?: Post) => void (post && Object.assign(post, reactions));
-  dispatch(changeFeed((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
+  dispatch(changeLists((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
 
   const changePage = () => dispatch(postsApi.util.updateQueryData('getPost', id, change));
   changePage();

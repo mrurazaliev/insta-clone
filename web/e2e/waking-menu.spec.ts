@@ -55,7 +55,7 @@ async function openOldPage(page: Page) {
   // the question about news every 3 seconds would show an awake server, and so would any late answer
   await page.route('**/api/chats/news', (route) => route.abort());
   const requests = unanswered(page);
-  await openAsking(page, '/reels');
+  await openAsking(page, '/notifications');
   await expect(page.getByRole('main').getByRole('link')).toBeVisible();
   await expect.poll(() => requests.size).toBe(0);
   server.fallAsleep();
@@ -74,7 +74,7 @@ async function actAndWait(server: Server, act: () => Promise<void>) {
 }
 
 async function expectAsBefore(page: Page) {
-  await expect(page).toHaveURL('/reels');
+  await expect(page).toHaveURL('/notifications');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'device');
 }

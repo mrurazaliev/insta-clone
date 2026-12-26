@@ -39,6 +39,14 @@
   color-scheme: dark;
 }
 
+/* What stands on a video is light on dark in both themes. */
+.on-video {
+  color-scheme: dark;
+  --muted: #262626;
+  --muted-foreground: #a8a8a8;
+  --danger: #ff6b7a;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

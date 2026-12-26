@@ -1,5 +1,5 @@
-import { SectionScreen } from '@/shared/ui/section-screen';
+import { ReelsScreen } from '@/features/reels/components/reels-screen';
 
 export default function ReelsPage() {
-  return <SectionScreen section="reels" />;
+  return <ReelsScreen />;
 }

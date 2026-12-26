@@ -90,7 +90,7 @@ it('[007-AC14] an answer has what is on the screen: the author, the small first 
   await waitingPhotos(boris.id, 1, { postId: id, position: 1 });
 
   expect(await explore()).toEqual({
-    posts: [{ id, author: boris.username, photo: expect.stringContaining(photos[0]!.smallKey), photos: 2 }],
+    posts: [{ id, author: boris.username, photo: expect.stringContaining(photos[0]!.smallKey), photos: 2, isVideo: false }],
     next: null,
   });
 });
