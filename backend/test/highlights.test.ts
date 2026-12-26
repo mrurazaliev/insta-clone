@@ -91,6 +91,30 @@ describe('folders of Stories', () => {
     expect(res.body.stories[0]).toMatchObject({ id: story.id, comments: 1, views: 1 });
   });
 
+  it('[016-AC10] [016-AC15] a Story without a file does not break Highlights', async () => {
+    const photo = await savedStory(anna.id);
+    const bare = await prisma.story.create({ data: { authorId: anna.id, requestId: randomUUID(), color: '#102030' } });
+
+    const mixed = await create(anna, 'Mix', [photo.id, bare.id]);
+    const onlyBare = await create(anna, 'Bare', [bare.id]);
+
+    expect(mixed.status).toBe(201);
+    expect(ids(mixed.body.stories)).toEqual([photo.id, bare.id]);
+    expect(mixed.body.stories[1].kind).toBe('post');
+    expect(onlyBare.status).toBe(201);
+    expect(onlyBare.body.cover.story).toBe(bare.id);
+    expect(onlyBare.body.cover.picture).toBeNull();
+
+    const opened = await anna.get(`/api/highlights/${mixed.body.id}/stories/${bare.id}`);
+    expect(opened.status).toBe(200);
+    expect(opened.body.story).toMatchObject({ id: bare.id, kind: 'post' });
+    expect(opened.body.links.file).toBeNull();
+
+    const listed = await anna.get(`/api/highlights?author=${anna.username}`);
+    expect(listed.status).toBe(200);
+    expect(listed.body.highlights.map(({ id }: { id: string }) => id)).toEqual([onlyBare.body.id, mixed.body.id]);
+  });
+
   it('[016-AC35] takes a deleted Story out of every folder', async () => {
     const story = await savedStory(anna.id);
     const other = await savedStory(anna.id);

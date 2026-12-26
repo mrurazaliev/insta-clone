@@ -27,14 +27,16 @@ const storyFields = {
 
 async function pictureOf(storyId: string) {
   const files = await prisma.storyFile.findMany({ where: { storyId }, select: { fileKey: true, isCover: true } });
-  const file = files.find(({ isCover }) => !isCover)!;
+  const file = files.find(({ isCover }) => !isCover);
+  if (!file) return null;
   const cover = files.find(({ isCover }) => isCover);
   return fileLink((cover ?? file).fileKey);
 }
 
 async function toStory(row: Prisma.StoryGetPayload<{ select: typeof storyFields }>) {
-  const file = row.files.find(({ isCover }) => !isCover)!;
-  return { id: row.id, color: row.color, createdAt: row.createdAt, kind: file.kind, comments: row._count.comments, views: row._count.views };
+  const file = row.files.find(({ isCover }) => !isCover);
+  // a Story without a file shows a post
+  return { id: row.id, color: row.color, createdAt: row.createdAt, kind: file?.kind ?? 'post', comments: row._count.comments, views: row._count.views };
 }
 
 async function readFolder(id: string, after?: Place) {
@@ -160,11 +162,11 @@ export async function readHighlightStory(viewerId: string, id: string, storyId: 
     select: { ...storyFields, files: { select: { kind: true, fileKey: true, isCover: true } } },
   });
   if (!story) throw new ApiError('not_found');
-  const file = story.files.find(({ isCover }) => !isCover)!;
+  const file = story.files.find(({ isCover }) => !isCover);
   const cover = story.files.find(({ isCover }) => isCover);
   return {
     story: await toStory(story),
-    links: { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null },
+    links: file ? { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null } : { file: null, cover: null },
   };
 }
 

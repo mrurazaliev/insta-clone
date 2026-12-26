@@ -101,6 +101,19 @@ describe('the archive of the owner', () => {
     expect(other.body.links).toBeUndefined();
   });
 
+  it('[016-AC31] a Story without a file does not break the archive and is not listed', async () => {
+    const bare = await prisma.story.create({
+      data: { authorId: anna.id, requestId: randomUUID(), color: '#102030', createdAt: hoursAgo(25) },
+    });
+    const photo = await savedStory(anna.id, { createdAt: hoursAgo(26) });
+
+    const list = await anna.get('/api/archive/stories');
+
+    expect(list.status).toBe(200);
+    expect(ids(list.body.stories)).toEqual([photo.id]);
+    expect((await anna.get(`/api/archive/stories/${bare.id}`)).status).toBe(404);
+  });
+
   it('[016-AC30] gives archive lists in parts of 12', async () => {
     for (let n = 0; n < 13; n++) await savedStory(anna.id, { createdAt: hoursAgo(25 + n) });
 

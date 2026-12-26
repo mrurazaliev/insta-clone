@@ -16,6 +16,8 @@ const expired = (ownerId: string) =>
     authorId: ownerId,
     deletedAt: null,
     createdAt: { lte: new Date(Date.now() - storyLifetime) },
+    // a Story without a file shows a post; the archive keeps photo and video Stories (016-AC31)
+    files: { some: { isCover: false } },
   }) satisfies Prisma.StoryWhereInput;
 
 const hidden = (ownerId: string, kind: 'photo' | 'video') =>
@@ -29,7 +31,8 @@ const storyPicture = {
 } satisfies Prisma.StorySelect;
 
 async function toArchiveStory({ files, ...story }: Prisma.StoryGetPayload<{ select: typeof storyPicture }>) {
-  const file = files.find(({ isCover }) => !isCover)!;
+  const file = files.find(({ isCover }) => !isCover);
+  if (!file) throw new ApiError('not_found');
   const cover = files.find(({ isCover }) => isCover);
   return { ...story, kind: file.kind, picture: await fileLink((cover ?? file).fileKey) };
 }
@@ -99,7 +102,8 @@ export async function readArchiveStory(ownerId: string, id: string) {
     }));
   if (!story) throw new ApiError('not_found');
 
-  const file = story.files.find(({ isCover }) => !isCover)!;
+  const file = story.files.find(({ isCover }) => !isCover);
+  if (!file) throw new ApiError('not_found');
   const cover = story.files.find(({ isCover }) => isCover);
   const { files, mentions, _count, ...rest } = story;
   return {
