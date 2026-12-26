@@ -3,6 +3,7 @@
 import { Heart } from 'lucide-react';
 import { useEffect, useEffectEvent, useMemo } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { Avatar } from '@/shared/ui/avatar';
 import { useGetViewersInfiniteQuery, type Story } from '../api';
 import { Panel, PanelList } from './panel';
 
@@ -31,9 +32,10 @@ export function ViewersList({ story, onCount, onClose }: Props) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         {viewers.length > 0 && <p className="px-4 pt-4 text-sm text-muted-foreground">{t('story.likes', { n: likes })}</p>}
         <PanelList request={request} items={viewers} empty={t('story.noViews')}>
-          {({ username, liked }) => (
-            <li key={username} className="flex h-12 items-center justify-between gap-2 px-4 text-sm">
-              <span className="truncate font-semibold">{username}</span>
+          {({ username, avatar, liked }) => (
+            <li key={username} className="flex h-12 items-center gap-2 px-4 text-sm">
+              <Avatar username={username} link={avatar} letter className="size-8 font-semibold" />
+              <span className="min-w-0 flex-1 truncate font-semibold">{username}</span>
               {liked && <Heart role="img" aria-label={t('story.like')} className="size-4 shrink-0 fill-danger text-danger" />}
             </li>
           )}

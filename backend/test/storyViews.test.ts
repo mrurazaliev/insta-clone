@@ -8,7 +8,7 @@ await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
 const { newPerson } = await import('./posts.js');
-const { deleteStories, hoursAgo, savedStory, watch } = await import('./stories.js');
+const { deleteStories, follow, hoursAgo, savedStory, watch } = await import('./stories.js');
 
 // every account signs up from its own address
 vi.stubEnv('TRUST_PROXY', '1');
@@ -66,6 +66,7 @@ describe('a view', () => {
 
   it('[010-AC67] hides the Story from this person only', async () => {
     const vera = await newPerson(app);
+    await Promise.all([boris, vera].map((person) => follow(person.id, [anna])));
     const { id } = await savedStory(anna.id);
 
     await view(boris, id);
@@ -73,7 +74,7 @@ describe('a view', () => {
     expect((await boris.get('/api/tray')).body.authors).toEqual([]);
     expect((await boris.get(`/api/stories?author=${anna.username}`)).status).toBe(404);
     expect((await boris.get(`/api/stories/${id}/links`)).status).toBe(404);
-    expect((await vera.get('/api/tray')).body.authors).toEqual([anna.username]);
+    expect((await vera.get('/api/tray')).body.authors).toEqual([{ username: anna.username, avatar: null }]);
     expect((await anna.get('/api/tray')).body.own).toBe(true);
   });
 });
@@ -115,7 +116,7 @@ describe('a like', () => {
 
     await like(boris, id);
 
-    expect((await viewers(anna, id)).body).toEqual({ views: 1, likes: 1, viewers: [{ username: boris.username, liked: true }], next: null });
+    expect((await viewers(anna, id)).body).toEqual({ views: 1, likes: 1, viewers: [{ username: boris.username, avatar: null, liked: true }], next: null });
   });
 });
 
@@ -130,11 +131,11 @@ describe('the list of viewers', () => {
 
     expect([res.status, res.body]).toEqual([
       200,
-      { views: 2, likes: 1, viewers: [{ username: boris.username, liked: false }, { username: vera.username, liked: true }], next: null },
+      { views: 2, likes: 1, viewers: [{ username: boris.username, avatar: null, liked: false }, { username: vera.username, avatar: null, liked: true }], next: null },
     ]);
   });
 
-  it('[010-AC69] [010-AC102] comes in parts of 20 without repeats and gaps, however many are asked for', async () => {
+  it('[010-AC69] [010-AC101] [010-AC102] comes in parts of 20 without repeats and gaps, however many are asked for', async () => {
     const people = await Promise.all(Array.from({ length: 25 }, () => newPerson(app)));
     const { id } = await savedStory(anna.id);
     const createdAt = hoursAgo(1);
@@ -145,6 +146,8 @@ describe('the list of viewers', () => {
     const second = (await viewers(anna, id, first.next)).body;
 
     expect([first.viewers.length, second.viewers.length, second.next]).toEqual([20, 5, null]);
+    // about a viewer the server gives only the name (010-AC101), also in the place of the next part
+    expect(first.next).toBe(first.viewers[19].username);
     const shown = [...first.viewers, ...second.viewers].map(({ username }) => username);
     expect(shown.sort()).toEqual(people.map(({ username }) => username).sort());
     // the numbers are about everybody, not about this part

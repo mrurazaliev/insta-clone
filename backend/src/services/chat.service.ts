@@ -5,7 +5,7 @@ import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import { username } from '../validation/auth.schema.js';
 import type { Place } from '../validation/place.js';
-import { avatarLink } from './profile.service.js';
+import { avatarLink } from './file.service.js';
 
 const chatsPerHour = 20;
 const hour = 60 * 60_000;

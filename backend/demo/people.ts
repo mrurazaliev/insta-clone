@@ -35,7 +35,7 @@ export const people: DemoPerson[] = [
     bio: 'Езжу туда, где кончается асфальт',
     locale: 'ru',
     avatar: 'post-0070.jpg',
-    follows: ['mark_outside', 'tihiy.les', 'coastline.ada', 'utro_s_kofe'],
+    follows: ['mark_outside', 'tihiy.les', 'coastline.ada', 'utro_s_kofe', 'polya_ryzhaya', 'slow.meadow', 'bridge.and.brick'],
     posts: [
       { picture: 'post-0070.jpg', shape: 'portrait', daysAgo: 1, caption: 'Шесть утра, туман и ни одной машины' },
       { picture: 'post-0069.jpg', shape: 'square', daysAgo: 12, caption: 'Рельсы всегда знают, куда ехать' },
@@ -106,7 +106,7 @@ export const people: DemoPerson[] = [
     bio: 'Collecting shores, one at a time',
     locale: 'en',
     avatar: 'post-0077.jpg',
-    follows: ['lena.dorogi', 'mark_outside', 'bridge.and.brick'],
+    follows: ['lena.dorogi', 'mark_outside', 'bridge.and.brick', 'slow.meadow'],
     posts: [
       { picture: 'post-0077.jpg', shape: 'landscape', daysAgo: 1, caption: 'Walk to the very end' },
       { picture: 'post-0092.jpg', shape: 'portrait', daysAgo: 7, caption: 'Pockets full of shells again' },
@@ -157,7 +157,7 @@ export const people: DemoPerson[] = [
     bio: 'Сад, грядки и кот, который всё это копает',
     locale: 'ru',
     avatar: 'post-0082.jpg',
-    follows: ['tihiy.les', 'utro_s_kofe', 'lena.dorogi'],
+    follows: ['tihiy.les', 'utro_s_kofe', 'lena.dorogi', 'slow.meadow'],
     posts: [
       { picture: 'post-0082.jpg', shape: 'portrait', daysAgo: 5, caption: 'Зацвела!' },
       { picture: 'post-0075.jpg', shape: 'square', daysAgo: 14, caption: 'Урожай этого года.\nДелюсь с соседями и осами' },

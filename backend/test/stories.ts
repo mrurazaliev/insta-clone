@@ -25,5 +25,9 @@ export async function deleteStories() {
   await prisma.story.deleteMany();
 }
 
+// The row has only the people one follows.
+export const follow = (followerId: string, people: { id: string }[]) =>
+  prisma.follow.createMany({ data: people.map(({ id: followedId }) => ({ followerId, followedId })) });
+
 export const watch = (storyId: string, viewerId: string, changes: Partial<Prisma.StoryViewUncheckedCreateInput> = {}) =>
   prisma.storyView.create({ data: { storyId, viewerId, ...changes } });
