@@ -209,6 +209,7 @@ it('[031-AC3] the migration makes requests only of the chats that wait for a fir
   await makePrivate(owner.id);
   await follow(people.follower.id, [owner]);
 
+  // eslint-disable-next-line no-restricted-syntax -- the text of our own migration, nobody types it
   await prisma.$executeRaw(Prisma.raw(sql.slice(sql.indexOf('UPDATE "Chat"'))));
 
   const waits = async (one: Person, two: Person) => (await chatOf(one, two))!.waitsForId;
