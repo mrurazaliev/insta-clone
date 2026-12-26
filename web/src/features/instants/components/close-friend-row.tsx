@@ -22,8 +22,8 @@ export function CloseFriendRow({ username, name, avatar, close }: Props) {
       <div className="flex items-center gap-3">
         <Avatar username={username} link={avatar} className="size-11" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <Link id={id} href={`/${username}`} prefetch={false} className="truncate font-semibold hover:underline">
-            {username}
+          <Link id={id} href={`/${username}`} prefetch={false} className="flex min-h-11 items-center font-semibold hover:underline md:min-h-0">
+            <span className="truncate">{username}</span>
           </Link>
           {name && <span className="truncate text-sm text-muted-foreground">{name}</span>}
         </span>

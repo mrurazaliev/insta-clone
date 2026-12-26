@@ -82,7 +82,7 @@ test('[035-AC10] what is not saved is asked about before leaving', async ({ page
 test('[035-AC13] the language and the theme change at once and stay after a reload', async ({ page }) => {
   await page.goto('/settings/look');
   await main(page).getByRole('radio', { name: 'Dark' }).check();
-  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await main(page).getByRole('radio', { name: 'Русский' }).check();
   await expect(heading(page, 'Язык и тема')).toBeVisible();
   await expect.poll(async () => (await (await page.request.get(`${webUrl}/api/account`)).json()).locale).toBe('ru');
@@ -122,18 +122,23 @@ test('[035-AC16] what is not a website is not sent, and the field says why', asy
   expect(sent).toBe(0);
 });
 
-for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
+for (const [locale, theme] of [['en', 'light'], ['en', 'dark'], ['ru', 'light'], ['ru', 'dark']] as const) {
   test(`[035-AC17] the settings fit from 360 to 1920 px and are readable (${locale}, ${theme})`, async ({ page }) => {
     await prefer(page.request, { locale, theme });
     for (const path of ['/settings', '/settings/profile', '/settings/privacy', '/settings/close-friends', '/settings/look', '/profile']) {
       await page.goto(path);
-      // what loads has come
+      // Wait for the content itself: a heading can appear before its query has started.
+      if (path === '/profile') await expect(main(page).locator('header')).toBeVisible();
+      if (path === '/settings' || path === '/settings/profile') await expect(main(page).getByRole('textbox', { name: /^(Name|Имя)$/ })).toBeVisible();
+      if (path === '/settings/privacy') await expect(main(page).getByRole('switch')).toBeVisible();
+      if (path === '/settings/close-friends') await expect(main(page).getByText(/^(No followers yet|Подписчиков пока нет)$/)).toBeVisible();
+      if (path === '/settings/look') await expect(main(page).getByRole('radio').first()).toBeVisible();
       await expect(main(page).getByRole('status', { name: /^(Loading|Загрузка)$/ })).toHaveCount(0);
-      for (const width of [360, 767, 768, 1024, 1920]) {
+      for (const width of [360, 375, 767, 768, 1024, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} ${width}`).toBe(true);
+        expect(await lowContrast(page), `${path} ${width}`).toEqual([]);
       }
-      expect(await lowContrast(page), path).toEqual([]);
     }
   });
 }

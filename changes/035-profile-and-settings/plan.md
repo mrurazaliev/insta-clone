@@ -38,7 +38,7 @@ Migration `20261227010000_website`: `Account.website`, text, default `''`. Exist
 - [x] T3 — Editing the profile in the settings, with the website · AC: 035-AC8, 035-AC9, 035-AC10, 035-AC15, 035-AC16 · files: web/src/features/profile/, web/src/features/settings/, web/e2e/settings-profile.spec.ts, web/e2e/profile.spec.ts, web/e2e/avatar.spec.ts
 - [x] T4 — The private account in the settings · AC: 035-AC11 · files: web/src/features/settings/, web/e2e/settings-privacy.spec.ts, web/e2e/private-account.spec.ts, web/e2e/follow-requests.spec.ts
 - [x] T5 — The look of the profile: the photo with the camera, the gear, the buttons, the tabs, the cards of the first steps · AC: 035-AC1, 035-AC2, 035-AC3, 035-AC4, 035-AC5 · files: web/src/features/profile/components/, web/src/features/reposts/components/profile-tabs.tsx, web/e2e/profile-like-sample.spec.ts, web/e2e/profile-look.spec.ts, web/e2e/first-steps.spec.ts, web/e2e/closer-look.spec.ts
-- [ ] T6 — A walk on a phone and a computer, the evidence, the descriptions · AC: 035-AC17 · files: web/e2e/settings-look.spec.ts, changes/035-profile-and-settings/evidence.md, specs/
+- [x] T6 — A walk on a phone and a computer, the evidence, the descriptions · AC: 035-AC17 · files: web/e2e/settings.spec.ts, web/e2e/zz-look.spec.ts, changes/035-profile-and-settings/evidence.md, specs/
 
 ## Proof
 
@@ -58,3 +58,4 @@ Migration `20261227010000_website`: `Account.website`, text, default `''`. Exist
 - 2026-12-27 — T2 to T5 are in one commit: the form left the profile and came to the settings at once.
 - 2026-12-27 — The camera is not shown on my photo while I have Stories: a press opens them then (035-AC3), and the camera would promise something else.
 - 2026-12-27 — First browser run: 92 of 98. Five tests knew the earlier look, the sixth pressed the arrow during its own scrolling. At the end of the row the arrow now goes back to the beginning.
+- 2026-12-27 — T6 completed: the five files requested for the last correction and the affected close-friends file were run separately with one worker. 49 functional tests passed; the separate picture run passed too. Both languages, both themes and 375 px are covered in settings. The phone link of a close friend is at least 44 px high. Pictures were refreshed at 375 and 1440 px; evidence is ready for review. Real phones, Safari, Firefox and the whole suite remain for later verification.

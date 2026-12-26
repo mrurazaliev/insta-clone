@@ -105,7 +105,8 @@ test('[035-AC5] the first steps are cards in a row; a narrow row is scrolled by 
   await expect(cards.nth(1)).toBeInViewport({ ratio: 0.9 });
   await arrow.click();
   await expect(cards.last()).toBeInViewport({ ratio: 0.9 });
-  // from the end it goes back to the beginning
+  // the row has come to its end, and from there it goes back to the beginning
+  await expect.poll(() => cards.last().locator('..').evaluate((row) => row.scrollWidth - row.clientWidth - row.scrollLeft)).toBeLessThanOrEqual(1);
   await arrow.click();
   await expect(cards.first()).toBeInViewport({ ratio: 0.9 });
 });

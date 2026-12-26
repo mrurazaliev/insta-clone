@@ -14,7 +14,7 @@ const widths = [360, 414, 767, 768, 1024, 1279, 1280, 1920];
 
 // the numbers of the profile are links too, and its tabs, which have no text, and its close friends
 const button = (page: Page) =>
-  page.getByRole('main').getByRole('link').filter({ hasText: /./, hasNotText: /\d|^(Close friends|Близкие друзья)$/ }).or(page.getByRole('main').getByRole('button', { name: /^(Create reel|Создать Reels)$/ }));
+  page.getByRole('main').getByRole('link').filter({ hasText: /./, hasNotText: /\d|^(Close friends|Близкие друзья)$/ }).or(page.getByRole('main').getByRole('button', { name: /^(Create reel|Создать Reels)$/ })).first();
 
 async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
   await prefer(page.request, { [name]: value });
@@ -83,7 +83,7 @@ test('[001-AC16] every text is readable in both themes', async ({ page }) => {
       for (const section of sections) {
         await openSection(page, section.path);
         await check(`${section.path} ${theme} ${width}`);
-        if (section.path !== '/') await checkHovered(button(page).first(), `hovered button of ${section.path} ${theme} ${width}`);
+        if (section.path !== '/') await checkHovered(button(page), `hovered button of ${section.path} ${theme} ${width}`);
       }
 
       await page.getByRole('button', { name: 'More', exact: true }).click();
