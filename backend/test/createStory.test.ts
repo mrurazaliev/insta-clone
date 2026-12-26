@@ -59,7 +59,8 @@ describe('[010-AC32] one sending makes one Story', () => {
 
     const second = await anna.post('/api/stories', body);
 
-    expect([first.status, second.status, second.body]).toEqual([201, 200, first.body]);
+    // the link to the picture is signed anew every second
+    expect([first.status, second.status, second.body]).toEqual([201, 200, { ...first.body, picture: expect.any(String) }]);
     expect(await storiesOf(anna.id)).toHaveLength(1);
   });
 
