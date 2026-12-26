@@ -8,6 +8,7 @@ const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
 const { findProfile } = await import('../src/services/profile.service.js');
 const { readFeed } = await import('../src/services/post.service.js');
+const { readTray } = await import('../src/services/story.service.js');
 const { addDemoData } = await import('../demo/demo.js');
 
 vi.stubEnv('TRUST_PROXY', '1');
@@ -94,6 +95,13 @@ describe('after one run', () => {
       expect(first.length).toBeGreaterThan(3);
       expect(first.every((author) => author === username || follows.includes(author))).toBe(true);
       expect((await login(app, username, password)).status).toBe(200);
+    }
+  });
+
+  it('[010-AC1] [020-AC4] whoever logs in has people in the row of Stories', async () => {
+    for (const { username } of people) {
+      const { id } = await prisma.account.findUniqueOrThrow({ where: { username } });
+      expect((await readTray(id, undefined)).authors, username).not.toEqual([]);
     }
   });
 

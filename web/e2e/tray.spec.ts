@@ -10,13 +10,15 @@ const posts = (page: Page) => page.getByRole('main').getByRole('article');
 const tryAgain = (page: Page) => tray(page).getByRole('button', { name: 'Try again' });
 const showLast = (page: Page) => authors(page).last().scrollIntoViewIfNeeded();
 
-test('[010-AC1] above the feed stands «Your story», then the authors of unseen Stories, the newest first', async ({ page, playwright }) => {
+test('[010-AC1] above the feed stands «Your story», then the followed authors of unseen Stories, the newest first', async ({ page, playwright }) => {
   const people = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     const request = await playwright.request.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': visitorAddress() } });
     people.push({ request, name: (await createAccount(request)).username });
   }
-  const [first, second, watched] = people as [(typeof people)[0], (typeof people)[0], (typeof people)[0]];
+  const [first, second, watched, stranger] = people as [(typeof people)[0], (typeof people)[0], (typeof people)[0], (typeof people)[0]];
+  for (const { name } of [first, second, watched]) await page.request.put(`${webUrl}/api/profiles/${name}/follow`);
+  await publishStory(stranger.request);
   await publishStory(first.request);
   await publishStory(second.request);
   const seen = await publishStory(watched.request);
@@ -26,14 +28,7 @@ test('[010-AC1] above the feed stands «Your story», then the authors of unseen
 
   await page.goto('/');
 
-  // other tests publish at the same time, so these can be further on
-  await expect(async () => {
-    await showLast(page);
-    expect(await authorNames(page)).toEqual(expect.arrayContaining([first.name, second.name]));
-  }).toPass();
-  const names = await authorNames(page);
-  expect(names.indexOf(first.name)).toBeLessThan(names.indexOf(second.name));
-  expect(names).not.toContain(watched.name);
+  await expect.poll(() => authorNames(page)).toEqual([first.name, second.name]);
   // «Your story» is the first of all
   await expect(tray(page).getByRole('listitem').first().getByRole('button', { name: 'Your story' })).toBeAttached();
   const { y, height } = (await tray(page).boundingBox())!;

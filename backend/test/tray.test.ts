@@ -6,7 +6,7 @@ await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
 const { newPerson } = await import('./posts.js');
-const { deleteStories, hoursAgo, savedStory, watch } = await import('./stories.js');
+const { deleteStories, follow, hoursAgo, savedStory, watch } = await import('./stories.js');
 
 // every account signs up from its own address
 vi.stubEnv('TRUST_PROXY', '1');
@@ -20,6 +20,7 @@ let vera: Person;
 beforeEach(async () => {
   await deleteStories();
   [anna, boris, vera] = await Promise.all([newPerson(app), newPerson(app), newPerson(app)]);
+  await Promise.all([follow(anna.id, [boris, vera]), follow(boris.id, [anna]), follow(vera.id, [boris])]);
 });
 
 // the row with only the names of the authors; their avatars have tests of their own (022-AC7)
@@ -53,6 +54,18 @@ describe('[010-AC1] the row has the authors of unseen Stories', () => {
     expect(await tray(boris)).toEqual({ own: false, authors: [anna.username], next: null });
   });
 
+  it('only those whom the person follows are there; Stories of the others stay open by name', async () => {
+    const stranger = await newPerson(app);
+    await savedStory(stranger.id);
+    await savedStory(boris.id);
+
+    expect(await tray(anna)).toEqual({ own: false, authors: [boris.username], next: null });
+    expect((await anna.get(`/api/stories?author=${stranger.username}`)).body.stories).toHaveLength(1);
+
+    await anna.delete(`/api/profiles/${boris.username}/follow`);
+    expect((await tray(anna)).authors).toEqual([]);
+  });
+
   it('deleted ones and those that ended are not there', async () => {
     await savedStory(boris.id, { deletedAt: new Date(), color: null });
     await savedStory(vera.id, { createdAt: hoursAgo(24) });
@@ -81,11 +94,12 @@ describe('[010-AC4] the next part neither repeats nor misses an author', () => {
   // from the newest Story to the oldest
   beforeEach(async () => {
     authors = await Promise.all(Array.from({ length: 25 }, () => newPerson(app)));
+    await follow(anna.id, authors);
   });
 
   const names = (people: Person[]) => people.map(({ username }) => username);
 
-  it('when Stories have the same time', async () => {
+  it('[010-AC101] when Stories have the same time, and without the id of an account', async () => {
     const createdAt = hoursAgo(1);
     for (const { id } of authors) await savedStory(id, { createdAt });
 
@@ -93,6 +107,7 @@ describe('[010-AC4] the next part neither repeats nor misses an author', () => {
     const second = await tray(anna, first.next);
 
     expect([first.authors.length, second.authors.length, second.next]).toEqual([20, 5, null]);
+    expect(first.next).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
     expect([...first.authors, ...second.authors].sort()).toEqual(names(authors).sort());
   });
 

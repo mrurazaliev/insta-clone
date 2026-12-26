@@ -6,7 +6,7 @@ await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
 const { newPerson } = await import('./posts.js');
-const { deleteStories, savedStory, watch } = await import('./stories.js');
+const { deleteStories, follow, savedStory, watch } = await import('./stories.js');
 
 // every account signs up from its own address
 vi.stubEnv('TRUST_PROXY', '1');
@@ -21,6 +21,7 @@ let avatarKey: string;
 beforeEach(async () => {
   await deleteStories();
   [anna, boris, vera] = await Promise.all([newPerson(app), newPerson(app), newPerson(app)]);
+  await follow(anna.id, [boris, vera]);
   avatarKey = randomUUID();
   await prisma.account.update({ where: { id: boris.id }, data: { avatarKey } });
 });

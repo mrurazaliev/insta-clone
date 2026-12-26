@@ -57,7 +57,7 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
   const [muted, toggleMuted] = useMuted();
   const tabHidden = useTabHidden();
   const { likeOf, toggleLike } = useLikes();
-  const [panel, setPanel] = useState<'viewers' | 'comments'>();
+  const [opened, setOpened] = useState<{ panel: 'viewers' | 'comments'; id: string }>();
   const openPanel = useRef<PanelHandle>(null);
   // the menu «…» or its question is open
   const [busy, setBusy] = useState(false);
@@ -68,6 +68,9 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
   const item = step.kind === 'story' ? step.item : undefined;
   const story = item && { ...item.story, ...counts[item.story.id] };
   const ofAuthor = items.filter((other) => other.author === item?.author);
+  // a panel goes together with its Story, when that one is not there any more
+  const panel = opened && opened.id === story?.id ? opened.panel : undefined;
+  const closePanel = () => setOpened(undefined);
   // the reasons to stand still (plan 010, D7)
   const isLoaded = item !== undefined && item.story.id === ready?.id;
   const isShown = isLoaded && !tabHidden;
@@ -85,14 +88,21 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
     dispatch({ type: 'shown', id: item.story.id });
     if (!item.own) void recordView(item.story.id);
   });
+  const video = isLoaded ? ready.video : undefined;
   useEffect(() => {
-    if (isShown) onShown();
-  }, [isShown, item?.story.id]);
+    if (!isShown) return;
+    if (!video) return onShown();
+    // of a video only the size has come yet: it is seen when it really plays (010-AC60)
+    const onPlaying = () => onShown();
+    video.addEventListener('playing', onPlaying);
+    return () => video.removeEventListener('playing', onPlaying);
+  }, [isShown, item?.story.id, video]);
 
   const go = (direction: Direction) => {
     setHeld(false);
     dispatch({ type: direction });
   };
+  const onRefused = useCallback(() => setPaused(true), []);
   const onLinks = useCallback((id: string, links: Links) => dispatch({ type: 'links', id, links }), [dispatch]);
   const onGone = useCallback((id: string) => dispatch({ type: 'gone', id }), [dispatch]);
 
@@ -111,7 +121,7 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
   // «Back» and Escape close what stands on top: first the panel, then the viewer
   const tryClose = () => {
     if (!panel) return true;
-    if (openPanel.current?.tryClose() ?? true) setPanel(undefined);
+    if (openPanel.current?.tryClose() ?? true) closePanel();
     return false;
   };
   useImperativeHandle(ref, () => ({ tryClose }));
@@ -152,7 +162,8 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
                   turn={`${item.story.id}-${turn}`}
                   running={running}
                   kind={item.story.kind}
-                  video={isLoaded ? ready.video : undefined}
+                  video={video}
+                  onRefused={onRefused}
                   onEnd={() => go('next')}
                 />
               )}
@@ -176,7 +187,7 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
                       {paused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
                     </IconButton>
                   )}
-                  {item?.own && <StoryOptions id={item.story.id} onBusy={setBusy} onDeleted={onDeleted} />}
+                  {item?.own && <StoryOptions key={item.story.id} id={item.story.id} onBusy={setBusy} onDeleted={onDeleted} />}
                 </div>
               </div>
             </header>
@@ -224,11 +235,11 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
               <footer className={cn(overFrame, 'bottom-0 bg-linear-to-t pt-16')}>
                 <div className="relative flex h-16 items-center px-1 [&_button]:pointer-events-auto">
                   {item.own && (
-                    <Button variant="ghost" onClick={() => setPanel('viewers')}>
+                    <Button variant="ghost" onClick={() => setOpened({ panel: 'viewers', id: story.id })}>
                       {t('story.seen', { n: story.views ?? 0 })}
                     </Button>
                   )}
-                  <Button variant="ghost" onClick={() => setPanel('comments')}>
+                  <Button variant="ghost" onClick={() => setOpened({ panel: 'comments', id: story.id })}>
                     {t('comment.count', { n: story.comments })}
                   </Button>
                   {!item.own && <LikeButton {...likeOf(story)} onToggle={() => toggleLike(story)} />}
@@ -242,14 +253,14 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose }
       </Primitive.Portal>
       {/* beside the viewer and not in it, so that its arrow keys do not turn over */}
       {story && panel === 'viewers' && (
-        <ViewersList story={story} onCount={(views) => setCount(story.id, { views })} onClose={() => setPanel(undefined)} />
+        <ViewersList story={story} onCount={(views) => setCount(story.id, { views })} onClose={closePanel} />
       )}
       {story && panel === 'comments' && (
         <Comments
           ref={openPanel}
           story={story}
           onCount={(comments) => setCount(story.id, { comments })}
-          onClose={() => setPanel(undefined)}
+          onClose={closePanel}
         />
       )}
     </Primitive.Root>
