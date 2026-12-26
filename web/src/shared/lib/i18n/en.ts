@@ -230,6 +230,23 @@ export const en = {
   'chat.delete': 'Delete message',
   'chat.deleteQuestion': "Delete message? It will disappear for both of you. You can't undo this.",
   'chat.deleted': 'Message deleted',
+  'newReel.open': 'Create reel',
+  'newReel.title': 'New reel',
+  'newReel.drop': 'Drag a vertical video here',
+  'newReel.another': 'Another video',
+  'newReel.cover': 'Cover',
+  'newReel.second': '{n} s',
+  'newReel.sound': 'With sound',
+  'newReel.oneFile': 'A reel has one video. We took the first one.',
+  'newReel.type': '{file}: MP4, MOV and WebM videos work',
+  'newReel.horizontal': '{file}: the video has to be vertical',
+  'newReel.noVideo': "This browser can't prepare videos. Update it or open the site in another one.",
+  'newReel.noSound': "This browser can't prepare the sound. The reel will have no sound.",
+  'reel.previous': 'Previous reel',
+  'reel.next': 'Next reel',
+  'reel.failed': "Couldn't load the video",
+  'reel.noSound': 'No sound',
+  'reel.comments': 'Comments',
 };
 
 export type TextKey = keyof typeof en;

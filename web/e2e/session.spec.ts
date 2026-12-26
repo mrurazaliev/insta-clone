@@ -25,8 +25,8 @@ test('[002-AC48] scripts of the page cannot read the session', async ({ page, co
 });
 
 test('[002-AC32] a session that ended sends to login, then back to the wanted section', async ({ page, context, request, account }) => {
-  await page.goto('/reels');
-  await expect(content(page).getByText('Short videos will appear here.')).toBeVisible();
+  await page.goto('/notifications');
+  await expect(content(page).getByText('Likes, comments and new followers will appear here.')).toBeVisible();
   // the session ends somewhere else, the browser still has its cookie
   const { value } = (await context.cookies()).find((cookie) => cookie.name === 'session')!;
   await request.post(`${webUrl}/api/auth/logout`, { headers: { Cookie: `session=${value}` } });
@@ -54,7 +54,7 @@ for (const [name, kind] of failures) {
       if (kind === 'error') await route.fulfill({ status: 500, body: 'Internal Server Error' });
     });
 
-    await openAsking(page, `${cutOff}/reels`);
+    await openAsking(page, `${cutOff}/notifications`);
     // the server may be asleep, so the section waits for it (003-AC14)
     await page.clock.fastForward(90_000);
 

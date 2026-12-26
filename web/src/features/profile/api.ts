@@ -18,8 +18,8 @@ export type Profile = {
   hasStories: boolean;
 };
 
-// the link to the small first photo works for 15 minutes, `photos` is how many there are
-export type GridPost = { id: string; photo: string; photos: number };
+// the link to the small first photo works for 15 minutes, `photos` is how many there are; a Reel has its cover there
+export type GridPost = { id: string; photo: string; photos: number; isVideo: boolean };
 type GridPart = { posts: GridPost[]; next: string | null };
 
 

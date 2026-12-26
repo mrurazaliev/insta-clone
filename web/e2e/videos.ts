@@ -8,8 +8,8 @@ const types = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
 
 // The clips were made by Chromium: a second long, ten pictures, red on the left and blue on the right.
 // `wide.mp4` is 1920 × 1080 px. `turned.mov` is stored lying and has to be turned to the right: upright it is red above
-// and blue below. `silent.mp4` has no sound.
-export function clip(name: 'wide.mp4' | 'turned.mov' | 'wide.webm' | 'silent.mp4'): Picture {
+// and blue below. `silent.mp4` has no sound. `tall.mp4` is upright, 180 × 320 px, a second of red, green and blue each.
+export function clip(name: 'wide.mp4' | 'turned.mov' | 'wide.webm' | 'silent.mp4' | 'tall.mp4'): Picture {
   const mimeType = types[name.split('.')[1] as keyof typeof types];
   return { name, mimeType, buffer: readFileSync(new URL(`./videos/${name}`, import.meta.url)) };
 }
@@ -38,11 +38,14 @@ const open = (file: Buffer) => new Input({ formats: ALL_FORMATS, source: new Buf
 export async function savedVideo(request: APIRequestContext, id: string) {
   const { file, cover } = await (await request.get(`${webUrl}/api/stories/${id}/links`)).json();
   const buffer = await (await request.get(file)).body();
+  return { buffer, cover: cover as string, ...(await contentOf(buffer)) };
+}
+
+// what is in a video
+export async function contentOf(buffer: Buffer) {
   const input = open(buffer);
   const [video, sound] = [(await input.getPrimaryVideoTrack())!, await input.getPrimaryAudioTrack()];
   return {
-    buffer,
-    cover: cover as string,
     codec: await video.getCodec(),
     sound: sound && (await sound.getCodec()),
     width: await video.getDisplayWidth(),
