@@ -69,7 +69,7 @@ model Account {
   instants      Instant[]
   instantsForMe InstantRecipient[]
   seenNews      NotificationSeen?
-  reports       Report[]
+  postReports   PostReport[]
 
   // only approved followers see what the account publishes (008)
   isPrivate        Boolean         @default(false)
@@ -128,7 +128,7 @@ model Post {
   messages  Message[]
   reposts   Repost[]
   saves     SavedPost[]
-  reports   Report[]
+  reports   PostReport[]
   stories   Story[]
 
   editedAt  DateTime? // the caption or the mark was changed (018)
@@ -522,7 +522,7 @@ model NotificationSeen {
 }
 
 // What a person has reported about somebody else's post. Kept for the admin panel, nobody else sees it (038).
-model Report {
+model PostReport {
   postId    String
   post      Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
   accountId String

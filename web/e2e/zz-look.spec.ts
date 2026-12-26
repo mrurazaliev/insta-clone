@@ -1,38 +1,34 @@
-import { expect, test, prefer, webUrl } from './fixtures';
-import { otherPerson } from './reactions';
-
-const out = '../changes/035-profile-and-settings/evidence';
-
-test.skip(process.env.CAPTURE_035 !== '1', 'Set CAPTURE_035=1 to refresh the pictures of 035.');
-
-test('[035-AC17] profile and settings evidence on a phone and a computer', async ({ page, account, playwright }) => {
-  test.setTimeout(90_000);
-  await prefer(page.request, { locale: 'ru', theme: 'dark' });
-  expect((await page.request.patch(`${webUrl}/api/profiles`, { data: { name: 'Анна', website: 'example.com/anna' } })).ok()).toBe(true);
-  const friend = await otherPerson(playwright);
-  expect((await friend.request.put(`${webUrl}/api/profiles/${account!.username}/follow`)).ok()).toBe(true);
-
-  for (const [name, width] of [['phone', 375], ['wide', 1440]] as const) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const [file, path] of [['profile', '/profile'], ['settings', '/settings'], ['form', '/settings/profile'], ['privacy', '/settings/privacy'], ['close-friends', '/settings/close-friends'], ['look', '/settings/look']] as const) {
-      if (name === 'wide' && file === 'form') continue;
-      await page.goto(path);
-      const main = page.getByRole('main');
-      await expect(main.getByRole('heading').first()).toBeVisible();
-      await expect(main.getByRole('status', { name: 'Загрузка' })).toHaveCount(0);
-      if (file === 'form' || (file === 'settings' && name === 'wide')) await expect(main.getByRole('textbox', { name: 'Имя', exact: true })).toHaveValue('Анна');
-      if (file === 'privacy') await expect(main.getByRole('switch', { name: 'Закрытый аккаунт' })).toBeVisible();
-      if (file === 'close-friends') await expect(main.getByRole('link', { name: friend.username, exact: true })).toBeVisible();
-      if (file === 'look') await expect(main.getByRole('radio', { name: 'Русский' })).toBeChecked();
-      if (file === 'profile' && name === 'wide') {
-        await page.locator('main header button').first().hover();
-        await expect(main.locator('[data-camera]')).toHaveCSS('opacity', '1');
-      }
-      await page.screenshot({ path: `${out}/${name}-${file}.png`, animations: 'disabled' });
-      if (file !== 'profile') continue;
-      await page.locator('main header button[aria-haspopup=menu]').click();
-      await expect(page.getByRole('menuitem')).toHaveCount(3);
-      await page.screenshot({ path: `${out}/${name}-gear.png`, animations: 'disabled' });
-    }
-  }
-});
+import { test, prefer } from './fixtures';
+import { fakeReels, madeUpReel, shownReel } from './reels';
+const out = '../changes/038-reels-look/evidence';
+const words = ['Какая красота!', 'Где это снято?', 'Орех в надёжных лапах 😄', 'Осень у реки, люблю такое время', 'Ещё!'];
+for (const [name, width, height] of [['phone', 375, 812], ['small', 360, 640], ['tablet', 768, 1024], ['laptop', 1024, 768], ['wide', 1440, 900], ['huge', 1920, 1080]] as const) {
+  test(`look ${name}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width, height });
+    await prefer(page.request, { locale: 'ru', theme: name === 'tablet' || name === 'laptop' ? 'light' : 'dark' });
+    await fakeReels(page, [madeUpReel(1, { caption: 'Орех не отдам. Видео из леса, снято осенью у реки, где белка собирает запасы на долгую зиму и никого не боится.', likes: 11, comments: 5 }), madeUpReel(2)]);
+    await page.route('**/api/posts/post-1/comments*', (route) => route.fulfill({ json: { count: 5, next: null, comments: words.map((text, i) => ({ id: `c${i}`, author: i % 2 ? 'boris' : 'vera', authorAvatar: null, text, createdAt: '2026-12-26T10:00:00.000Z', mayDelete: false, likes: i, liked: false, answers: 0, parentId: null })) } }));
+    await page.route('**/api/profiles/*/about', (route) => route.fulfill({ json: { username: 'anna', avatar: null, joined: '2026-12' } }));
+    const shot = async (what: string) => {
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: `${out}/${name}-${what}.png` });
+    };
+    const menu = () => shownReel(page).getByRole('button', { name: 'Действия с публикацией' }).click();
+    await page.goto('/reels');
+    await page.waitForTimeout(1000);
+    await page.keyboard.press(' ');
+    await shot('reel');
+    await shownReel(page).getByRole('button', { name: /^Комментарии/ }).click();
+    await shot('comments');
+    await page.keyboard.press('Escape');
+    await menu();
+    await shot('menu');
+    await page.getByRole('menuitem', { name: 'Пожаловаться' }).click();
+    await shot('report');
+    await page.keyboard.press('Escape');
+    await menu();
+    await page.getByRole('menuitem', { name: 'Об аккаунте' }).click();
+    await shot('about');
+  });
+}

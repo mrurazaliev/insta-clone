@@ -7,5 +7,5 @@ import { findPost } from './postLike.service.js';
 export async function reportPost(accountId: string, postId: string, reason: Reason) {
   const { authorId } = await findPost(accountId, postId);
   if (authorId === accountId) throw new ApiError('forbidden');
-  await prisma.report.createMany({ data: { postId, accountId, reason }, skipDuplicates: true });
+  await prisma.postReport.createMany({ data: { postId, accountId, reason }, skipDuplicates: true });
 }

@@ -21,7 +21,7 @@ beforeEach(async () => {
 });
 
 const report = (person: Person, postId: string, body: object = { reason: 'spam' }) => person.put(`/api/posts/${postId}/report`).send(body);
-const saved = () => prisma.report.findMany({ where: { postId: id }, select: { accountId: true, reason: true, createdAt: true } });
+const saved = () => prisma.postReport.findMany({ where: { postId: id }, select: { accountId: true, reason: true, createdAt: true } });
 
 it('[038-AC9] a report keeps who, about what, why and when', async () => {
   const res = await report(boris, id, { reason: 'violence' });
@@ -50,7 +50,7 @@ it('[038-AC10] a deleted post, a post of a closed account and an unknown one are
   const hidden = await savedPost(closed.id);
 
   for (const postId of [deleted.id, hidden.id, 'nothing']) expect((await report(boris, postId)).status).toBe(404);
-  expect(await prisma.report.count({ where: { accountId: boris.id } })).toBe(0);
+  expect(await prisma.postReport.count({ where: { accountId: boris.id } })).toBe(0);
 });
 
 it.each([{}, { reason: 'boring' }, { reason: '' }, { reason: ['spam'] }])('[038-AC10] %j is not a reason', async (body) => {
