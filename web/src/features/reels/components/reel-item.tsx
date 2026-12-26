@@ -41,7 +41,7 @@ export function ReelItem({ post, load, onScreen, onComments }: Props) {
       inert={!onScreen}
       className="relative mx-auto h-full w-full snap-start snap-always on-video overflow-hidden bg-black text-white md:aspect-9/16 md:w-auto"
     >
-      <ReelPlayer {...playable} load={load} onScreen={onScreen} paused={paused} onPause={setPaused} muted={muted} className="object-contain" />
+      <ReelPlayer {...playable} load={load} onScreen={onScreen} paused={paused} onPause={setPaused} muted={muted} />
       <div className="absolute inset-x-0 bottom-0 z-2 bg-black/60 pb-1 text-sm">
         <div className="flex h-12 items-center justify-between gap-2 pr-1 pl-3">
           <h2 className="min-w-0 font-semibold">

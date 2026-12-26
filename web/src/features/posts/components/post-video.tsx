@@ -61,7 +61,6 @@ export function PostVideo({ post, index, load, isOpen, silent }: Props) {
         paused={paused}
         onPause={setPaused}
         muted={silent || muted}
-        className="object-contain"
       />
       {!silent && (
         <div className="absolute right-2 bottom-2 z-2 rounded-lg bg-black/60">
