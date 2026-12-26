@@ -135,7 +135,7 @@ describe('the list of viewers', () => {
     ]);
   });
 
-  it('[010-AC69] [010-AC102] comes in parts of 20 without repeats and gaps, however many are asked for', async () => {
+  it('[010-AC69] [010-AC101] [010-AC102] comes in parts of 20 without repeats and gaps, however many are asked for', async () => {
     const people = await Promise.all(Array.from({ length: 25 }, () => newPerson(app)));
     const { id } = await savedStory(anna.id);
     const createdAt = hoursAgo(1);
@@ -146,6 +146,8 @@ describe('the list of viewers', () => {
     const second = (await viewers(anna, id, first.next)).body;
 
     expect([first.viewers.length, second.viewers.length, second.next]).toEqual([20, 5, null]);
+    // about a viewer the server gives only the name (010-AC101), also in the place of the next part
+    expect(first.next).toBe(first.viewers[19].username);
     const shown = [...first.viewers, ...second.viewers].map(({ username }) => username);
     expect(shown.sort()).toEqual(people.map(({ username }) => username).sort());
     // the numbers are about everybody, not about this part

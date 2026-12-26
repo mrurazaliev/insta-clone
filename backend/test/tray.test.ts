@@ -99,7 +99,7 @@ describe('[010-AC4] the next part neither repeats nor misses an author', () => {
 
   const names = (people: Person[]) => people.map(({ username }) => username);
 
-  it('when Stories have the same time', async () => {
+  it('[010-AC101] when Stories have the same time, and without the id of an account', async () => {
     const createdAt = hoursAgo(1);
     for (const { id } of authors) await savedStory(id, { createdAt });
 
@@ -107,6 +107,7 @@ describe('[010-AC4] the next part neither repeats nor misses an author', () => {
     const second = await tray(anna, first.next);
 
     expect([first.authors.length, second.authors.length, second.next]).toEqual([20, 5, null]);
+    expect(first.next).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
     expect([...first.authors, ...second.authors].sort()).toEqual(names(authors).sort());
   });
 
