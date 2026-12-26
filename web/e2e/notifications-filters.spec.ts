@@ -138,11 +138,16 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
       expect(await lowContrast(page), String(width)).toEqual([]);
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/bell-${locale}-${width}.png` });
     }
+    // the words of a button stay in one line
+    for (const button of await rows(page).getByRole('button').all()) expect(await button.evaluate((one) => one.scrollHeight <= one.clientHeight)).toBe(true);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/search');
     await page.getByRole('navigation').getByRole('link', { name: /^(Notifications|Уведомления)/ }).click();
     await expect(panel(page).getByRole('listitem')).toHaveCount(2);
     expect(await panel(page).evaluate((one) => [...one.querySelectorAll('li *')].every((child) => child.getBoundingClientRect().right <= one.getBoundingClientRect().right))).toBe(true);
+    // the menu has closed again
+    await page.mouse.move(900, 600);
+    if (process.env.SHOTS) await page.waitForTimeout(400);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/bell-panel-${locale}.png` });
   });
 }

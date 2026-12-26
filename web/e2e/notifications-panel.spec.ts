@@ -124,7 +124,8 @@ test('[017-AC14] requests to follow stand at the top of the panel, the notificat
   await expect(rows(page)).toHaveCount(2);
   await expect(rows(page).first()).toContainText(boris.username);
   await expect(rows(page).last()).toContainText(`${anna.username} follows you now`);
-  expect(await panel(page).evaluate((one) => [...one.querySelectorAll('*')].every((child) => child.getBoundingClientRect().right <= 360))).toBe(true);
+  // the filters above them scroll sideways (034)
+  expect(await panel(page).evaluate((one) => [...one.querySelectorAll('li *, h2')].every((child) => child.getBoundingClientRect().right <= 360))).toBe(true);
 
   // the approved one is a notification then
   await rows(page).first().getByRole('button', { name: 'Approve' }).click();

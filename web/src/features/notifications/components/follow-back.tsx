@@ -18,13 +18,13 @@ export function FollowBack({ username, state }: { username: string; state: Follo
   if (followed || requested) return isSuccess ? <FollowButton profile={{ username, followed, requested, isPrivate }} className="shrink-0" /> : null;
 
   return (
-    <div className="flex max-w-40 shrink-0 flex-col items-end gap-1 text-right">
-      <Button disabled={isLoading} onClick={() => void follow({ username, follow: true })}>
+    <div className="flex flex-col items-end gap-1 text-right">
+      <Button className="px-3 whitespace-nowrap" disabled={isLoading} onClick={() => void follow({ username, follow: true })}>
         {t('notification.followBack')}
       </Button>
-      {waking && <WakingMessage className="text-sm" />}
+      {waking && <WakingMessage className="max-w-40 text-sm" />}
       {error && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="max-w-40 text-sm text-danger">
           {t(errorData(error).code === 'too_many_requests' ? 'error.tooManyRequests' : 'error.save')}
         </p>
       )}
