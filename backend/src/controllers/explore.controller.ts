@@ -6,5 +6,6 @@ import { placeSchema } from '../validation/place.js';
 // the posts of everybody else, whom the viewer does not follow (R-015, R-068)
 export const getExplore: RequestHandler = async (req, res) => {
   const { after } = parse(placeSchema, req.query);
-  res.json(await readGridPart({ NOT: byMeOrFollowed(req.account!.id) }, after));
+  const viewerId = req.account!.id;
+  res.json(await readGridPart(viewerId, { NOT: byMeOrFollowed(viewerId) }, after));
 };

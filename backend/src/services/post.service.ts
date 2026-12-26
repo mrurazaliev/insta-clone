@@ -1,5 +1,6 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { lockAccount } from '../lib/lockAccount.js';
+import { findOpenAccount, openTo } from '../lib/openTo.js';
 import { olderThan, toPart } from '../lib/parts.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
@@ -13,8 +14,8 @@ const hour = 60 * 60_000;
 const postsInPart = 10;
 const postsInGrid = 12;
 
-// Which posts a person may see: the only place that decides it. Closed accounts (008) will add their rule here.
-export const available = { deletedAt: null } satisfies Prisma.PostWhereInput;
+// Which posts a person may see: the only place that decides it.
+export const available = (viewerId: string) => ({ deletedAt: null, author: openTo(viewerId) }) satisfies Prisma.PostWhereInput;
 
 const postFields = {
   id: true,
@@ -86,7 +87,7 @@ export const byMeOrFollowed = (viewerId: string): Prisma.PostWhereInput => ({
 export async function readFeed(viewerId: string, after: PlaceOnHome) {
   const mine = byMeOrFollowed(viewerId);
   const readGroup = (where: Prisma.PostWhereInput, from: Place, take: number) =>
-    prisma.post.findMany({ where: { AND: [available, where, olderThan(from)] }, select: postFields, orderBy: newestFirst, take });
+    prisma.post.findMany({ where: { AND: [available(viewerId), where, olderThan(from)] }, select: postFields, orderBy: newestFirst, take });
 
   // one more, to know whether there is a next part
   const wanted = postsInPart + 1;
@@ -103,9 +104,9 @@ export async function readFeed(viewerId: string, after: PlaceOnHome) {
 }
 
 // One part of a grid, of the posts that suit `where`: the small first photo and how many there are.
-export async function readGridPart(where: Prisma.PostWhereInput, after: Place) {
+export async function readGridPart(viewerId: string, where: Prisma.PostWhereInput, after: Place) {
   const found = await prisma.post.findMany({
-    where: { AND: [available, olderThan(after), where] },
+    where: { AND: [available(viewerId), olderThan(after), where] },
     select: {
       id: true,
       createdAt: true,
@@ -125,13 +126,14 @@ export async function readGridPart(where: Prisma.PostWhereInput, after: Place) {
 }
 
 // the grid of a profile, where everybody knows the author
-export async function readGrid(username: string, after: Place) {
-  const { posts, next } = await readGridPart({ author: { username } }, after);
+export async function readGrid(viewerId: string, username: string, after: Place) {
+  const authorId = await findOpenAccount(username, viewerId);
+  const { posts, next } = await readGridPart(viewerId, { authorId }, after);
   return { posts: posts.map(({ id, photo, photos }) => ({ id, photo, photos })), next };
 }
 
 export async function readPost(viewerId: string, id: string) {
-  const post = isId(id) && (await prisma.post.findFirst({ where: { AND: [available, { id }] }, select: postFields }));
+  const post = isId(id) && (await prisma.post.findFirst({ where: { AND: [available(viewerId), { id }] }, select: postFields }));
   if (!post) throw new ApiError('not_found');
   return toPost(post, viewerId);
 }
@@ -140,7 +142,7 @@ export async function changeCaption(authorId: string, id: string, caption: strin
   const post = await readPost(authorId, id);
   if (!post.own) throw new ApiError('forbidden');
   // it could have been deleted in another tab a moment ago
-  const { count } = await prisma.post.updateMany({ where: { AND: [available, { id }] }, data: { caption } });
+  const { count } = await prisma.post.updateMany({ where: { AND: [available(authorId), { id }] }, data: { caption } });
   if (count === 0) throw new ApiError('not_found');
   return { ...post, caption };
 }

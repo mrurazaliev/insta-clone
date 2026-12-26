@@ -84,7 +84,7 @@ it('[004-AC14] an answer has no email and no service fields', async () => {
   const answers = [await read(me.cookie, other.body.username), await save(me.cookie, { name: 'Anna', bio: '' })];
 
   for (const answer of answers) {
-    expect(Object.keys(answer.body).sort()).toEqual(['avatar', 'bio', 'followed', 'followers', 'following', 'hasStories', 'isPrivate', 'mine', 'name', 'posts', 'username']);
+    expect(Object.keys(answer.body).sort()).toEqual(['avatar', 'bio', 'followed', 'followers', 'following', 'hasStories', 'isPrivate', 'mine', 'name', 'posts', 'requested', 'username']);
   }
 });
 it('[004-AC1] my own profile opens without a username, only after login', async () => {

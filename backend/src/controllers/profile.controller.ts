@@ -31,7 +31,7 @@ const getList =
   (side: 'followers' | 'following'): RequestHandler =>
   async (req, res) => {
     const { after } = parse(listSchema, req.query);
-    res.json(await listPeople(usernameOf(req), side, after));
+    res.json(await listPeople(req.account!.id, usernameOf(req), side, after));
   };
 
 export const getFollowers = getList('followers');
@@ -39,7 +39,7 @@ export const getFollowing = getList('following');
 
 export const getGrid: RequestHandler = async (req, res) => {
   const { after } = parse(placeSchema, req.query);
-  res.json(await readGrid(usernameOf(req), after));
+  res.json(await readGrid(req.account!.id, usernameOf(req), after));
 };
 
 export async function putAvatar(photo: Buffer, req: Request, res: Response) {

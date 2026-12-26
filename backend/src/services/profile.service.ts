@@ -1,11 +1,11 @@
 import { inTurn } from '../lib/inTurn.js';
 import { lockAccount } from '../lib/lockAccount.js';
+import { findOpenAccount } from '../lib/openTo.js';
 import { recreatePhoto } from '../lib/recreatePhoto.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import type { ProfileInput } from '../validation/profile.schema.js';
 import { avatarLink, deleteFile, saveFile } from './file.service.js';
-import { available } from './post.service.js';
 import { hasStories } from './story.service.js';
 
 // The profile as the viewer sees it, with nothing private in it (R-054).
@@ -18,18 +18,22 @@ export async function findProfile(username: string, viewerId: string) {
       name: true,
       bio: true,
       avatarKey: true,
-      _count: { select: { posts: { where: available }, followers: true, following: true } },
+      isPrivate: true,
+      // the numbers are the same for everybody, also in a private account
+      _count: { select: { posts: { where: { deletedAt: null } }, followers: true, following: true } },
       followers: { where: { followerId: viewerId }, select: { id: true } },
+      requestsReceived: { where: { followerId: viewerId }, select: { id: true } },
     },
   });
   if (!account) throw new ApiError('not_found');
 
-  const { id, avatarKey, _count, followers, ...profile } = account;
+  const { id, avatarKey, _count, followers, requestsReceived, ...profile } = account;
   return {
     ...profile,
     avatar: await avatarLink(avatarKey),
     ..._count,
     followed: followers.length > 0,
+    requested: requestsReceived.length > 0,
     mine: id === viewerId,
     hasStories: await hasStories(viewerId, id),
   };
@@ -80,8 +84,8 @@ const pageSize = 20;
 const person = { select: { username: true, name: true, avatarKey: true } } as const;
 
 // one part of a list, the newest first
-export async function listPeople(username: string, side: 'followers' | 'following', after?: string) {
-  const id = await findId(username);
+export async function listPeople(viewerId: string, username: string, side: 'followers' | 'following', after?: string) {
+  const id = await findOpenAccount(username, viewerId);
   const rows = await prisma.follow.findMany({
     where: {
       ...(side === 'followers' ? { followedId: id } : { followerId: id }),
