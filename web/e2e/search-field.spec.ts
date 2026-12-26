@@ -72,13 +72,13 @@ test('[033-AC12] the tiles are tall and close together, a video has its mark; th
   expect(height).toBeCloseTo(width, 0);
 });
 
-test('[033-AC13] on a phone everything is big enough for a finger and inside the screen', async ({ page }) => {
+test('[033-AC13] on a phone everything is big enough for a finger and inside the screen', async ({ page }, info) => {
   await page.setViewportSize({ width: 375, height: 700 });
   await fakeSearch(page, { people: madeUpPeople(3), more: false });
   await page.goto('/search?q=some');
   await expect(people(page)).toHaveCount(3);
   const press = async () => {
-    const targets = page.locator('header, nav, main, [role=menu]').locator('a, button, [role=menuitem]').filter({ visible: true });
+    const targets = page.locator('header, nav, main, [role=menu]').locator('a, button, [role=menuitem], [role=menuitemradio]').filter({ visible: true });
     for (const target of await targets.all()) {
       const { x, width, height } = (await target.boundingBox())!;
       const name = await target.evaluate((element) => element.outerHTML.slice(0, 120));
@@ -90,6 +90,10 @@ test('[033-AC13] on a phone everything is big enough for a finger and inside the
   await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.waitForTimeout(300);
   await press();
+  await page.screenshot({ path: info.outputPath('more-phone.png') });
+  await page.getByRole('menuitem', { name: 'Switch appearance' }).click();
+  await press();
+  await page.screenshot({ path: info.outputPath('appearance-phone.png') });
 });
 
 for (const [language, t] of Object.entries({ en, ru })) {

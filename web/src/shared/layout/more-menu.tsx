@@ -59,7 +59,7 @@ export function MoreMenu({ className }: { className?: string }) {
         <Menu aria-hidden className="size-6 shrink-0" />
         <span className="sr-only menu-open:not-sr-only">{t('menu.more')}</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-66 rounded-2xl p-2">
+      <DropdownMenuContent collisionPadding={8} className="w-66 rounded-2xl p-2 [&_[role=menuitemradio]]:rounded-lg [&_[role=menuitemradio]]:p-3 [&_[role=menuitemradio]]:text-base">
         {page ? (
           <>
             <DropdownMenuItem

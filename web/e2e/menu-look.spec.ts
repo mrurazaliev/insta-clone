@@ -80,13 +80,16 @@ test('[033-AC7] appearance and language open in the same window, «Back» return
   await page.keyboard.press('Enter');
   await expect(list(page).getByRole('menuitem', { name: 'Saved' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
+  await expect(list(page).getByRole('menuitem', { name: 'Switch appearance' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(list(page).getByRole('menuitem')).toHaveText(['Back']);
   await expect(list(page).getByRole('menuitem', { name: 'Back' })).toBeFocused();
   await expect(list(page).getByRole('menuitemradio')).toHaveText(['Light', 'Dark', 'Device']);
 
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
+  for (const name of ['Light', 'Dark']) {
+    await page.keyboard.press('ArrowDown');
+    await expect(list(page).getByRole('menuitemradio', { name })).toBeFocused();
+  }
   await page.keyboard.press('Enter');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(list(page)).toBeVisible();
