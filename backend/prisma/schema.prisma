@@ -124,6 +124,7 @@ model Post {
   messages  Message[]
   reposts   Repost[]
   saves     SavedPost[]
+  stories   Story[]
 
   editedAt  DateTime? // the caption or the mark was changed (018)
   isAi      Boolean       @default(false) // the author says that AI has made it
@@ -174,6 +175,9 @@ model Story {
   color     String? // behind the picture, '#rrggbb'; empty when deleted
   createdAt DateTime       @default(now()) // shown for 24 hours, then kept for the archive
   deletedAt DateTime? // erased for good, the row stays only for the limit
+  // shown in place of a file; its picture is never copied, so it disappears with the post (011)
+  postId    String?
+  post      Post?          @relation(fields: [postId], references: [id], onDelete: SetNull)
   files     StoryFile[]
   mentions  StoryMention[]
   views     StoryView[]
