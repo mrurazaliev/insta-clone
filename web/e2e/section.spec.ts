@@ -3,12 +3,11 @@ import { fakeExplore } from './discovery';
 import { fakeReels, reelWindow } from './reels';
 import { goInside, openAsking, openSite } from './sleeping-server';
 
-// spec 001, "Sections and texts"; Home shows posts since 005 (feed.spec.ts), and Reels opens a window since 012
+// spec 001, "Sections and texts"; Home shows posts since 005 (feed.spec.ts), Reels opens a window since 012, and the chats have tests of their own (034)
 const empty = [
   // since 032 Explore stands under the empty field
   { path: '/search', en: ['New posts from public accounts will appear here. Meanwhile, watch short videos.', 'Open Reels'], ru: ['Здесь появятся новые посты открытых аккаунтов. Пока посмотрите короткие видео.', 'Открыть Reels'], to: '/reels' },
   { path: '/reels', en: ['Short videos will appear here. Meanwhile, take a look at new posts.', 'Create reel'], ru: ['Здесь появятся короткие видео. Пока посмотрите новые посты.', 'Создать Reels'], to: null },
-  { path: '/messages', en: ['Your chats will appear here. Find someone to message.', 'Find people'], ru: ['Здесь появятся ваши переписки. Найдите человека, чтобы написать ему.', 'Найти людей'], to: '/search' },
   { path: '/notifications', en: ['Likes, comments and new followers will appear here. Meanwhile, find people to follow.', 'Find people'], ru: ['Здесь появятся лайки, комментарии и новые подписчики. Пока найдите людей, на которых хотите подписаться.', 'Найти людей'], to: '/search' },
   { path: '/profile', en: ['Your posts will appear here. Meanwhile, find people to follow.', 'Find people'], ru: ['Здесь появятся ваши публикации. Пока найдите людей, на которых хотите подписаться.', 'Найти людей'], to: '/search' },
 ] as const;
@@ -112,6 +111,6 @@ test('[001-AC21] «Try again» loads the section without reloading the page', as
   response = ok;
   await content(page).getByRole('button', { name: 'Try again' }).click();
 
-  await expect(content(page).getByText(empty[3].en[0])).toBeVisible();
+  await expect(content(page).getByText(empty[2].en[0])).toBeVisible();
   expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
 });

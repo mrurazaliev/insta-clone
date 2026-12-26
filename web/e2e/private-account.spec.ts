@@ -8,39 +8,39 @@ const button = (page: Page, name: string) => content(page).getByRole('button', {
 const question = (page: Page) => page.getByRole('alertdialog');
 const closedText = (page: Page) => content(page).getByText('This account is private');
 
-test('[008-AC1] the switch in the form closes the account and opens it again', async ({ page, account }) => {
+test('[008-AC1] [035-AC11] the switch in the settings closes the account at once, opening it is asked about', async ({ page }) => {
   const isPrivate = async () => (await (await page.request.get(`${webUrl}/api/profiles`)).json()).isPrivate;
   const toggle = page.getByRole('switch', { name: 'Private account' });
-  await page.goto(`/${account!.username}`);
+  await page.goto('/settings/privacy');
 
-  await button(page, 'Edit profile').click();
   await expect(toggle).not.toBeChecked();
   await expect(toggle).toHaveAccessibleDescription(/^Only followers you approve/);
   await toggle.focus();
   await page.keyboard.press('Space');
-  expect(await isPrivate()).toBe(false);
-  await button(page, 'Save').click();
-  await expect(button(page, 'Edit profile')).toBeVisible();
+  await expect.poll(isPrivate).toBe(true);
+  await expect(toggle).toBeChecked();
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+  await expect(question(page)).toContainText('Make the account public?');
+  await question(page).getByRole('button', { name: 'Cancel' }).click();
+  await expect(toggle).toBeChecked();
   expect(await isPrivate()).toBe(true);
 
-  await button(page, 'Edit profile').click();
-  await expect(toggle).toBeChecked();
-  await content(page).getByText('Private account', { exact: true }).click();
-  await button(page, 'Save').click();
-  await expect(button(page, 'Edit profile')).toBeVisible();
-  expect(await isPrivate()).toBe(false);
+  await toggle.click();
+  await question(page).getByRole('button', { name: 'Make public' }).click();
+  await expect.poll(isPrivate).toBe(false);
+  await expect(toggle).not.toBeChecked();
 });
 
-test('[008-AC1] when saving fails, the form stays with the choice', async ({ page, account }) => {
-  await page.goto(`/${account!.username}`);
-  await button(page, 'Edit profile').click();
+test('[008-AC1] [035-AC11] when saving fails, the switch goes back and says so', async ({ page }) => {
+  await page.goto('/settings/privacy');
   await page.route('**/api/profiles', (route) => (route.request().method() === 'PATCH' ? route.fulfill(fails) : route.continue()));
 
-  await page.getByRole('switch').check();
-  await button(page, 'Save').click();
+  await page.getByRole('switch').click();
 
   await expect(content(page).getByRole('alert')).toHaveText("Couldn't save. Try again.");
-  await expect(page.getByRole('switch')).toBeChecked();
+  await expect(page.getByRole('switch')).not.toBeChecked();
 });
 
 test('[008-AC12] a stranger sees who it is, the numbers and that the account is private', async ({ page, browser }) => {

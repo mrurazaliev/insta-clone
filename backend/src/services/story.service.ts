@@ -7,6 +7,7 @@ import { username } from '../validation/auth.schema.js';
 import { isId } from '../validation/parse.js';
 import type { NewStory, PlaceInTray } from '../validation/story.schema.js';
 import { avatarLink, deleteFile, fileLink } from './file.service.js';
+import { dropStoryFromHighlights } from './highlight.service.js';
 import { sendMentions } from './mentionMessage.service.js';
 import { findPostToShare, readPostInStory } from './post.service.js';
 
@@ -32,7 +33,8 @@ const storyFields = (viewerId: string) =>
     authorId: true,
     color: true,
     createdAt: true,
-    files: { where: { isCover: false }, select: { kind: true } },
+    postId: true,
+    files: { select: { kind: true, fileKey: true, isCover: true } },
     mentions: { select: { account: { select: { username: true } }, x: true, y: true }, orderBy: { accountId: 'asc' } },
     // only the viewer's own like
     views: { where: { viewerId }, select: { likedAt: true } },
@@ -41,12 +43,23 @@ const storyFields = (viewerId: string) =>
 
 type SavedStory = Prisma.StoryGetPayload<{ select: ReturnType<typeof storyFields> }>;
 
+async function pictureOf(viewerId: string, files: SavedStory['files'], postId: string | null) {
+  const file = files.find(({ isCover }) => !isCover);
+  if (file) {
+    const cover = files.find(({ isCover }) => isCover);
+    return fileLink((cover ?? file).fileKey);
+  }
+  return (await readPostInStory(viewerId, postId))?.photo ?? null;
+}
+
 // The one shape of a Story in an answer (010-AC100). How many have seen it is only for its author.
-function toStory({ authorId, files, mentions, views, _count, ...story }: SavedStory, viewerId: string) {
+async function toStory({ authorId, files, mentions, views, _count, postId, ...story }: SavedStory, viewerId: string) {
+  const file = files.find(({ isCover }) => !isCover);
   return {
     ...story,
     // a Story without a file shows a post
-    kind: files[0]?.kind ?? ('post' as const),
+    kind: file?.kind ?? ('post' as const),
+    picture: await pictureOf(viewerId, files, postId),
     mentions: mentions.map(({ account, x, y }) => ({ username: account.username, x, y })),
     liked: views.some(({ likedAt }) => likedAt),
     comments: _count.comments,
@@ -74,7 +87,7 @@ export async function createStory(authorId: string, { requestId, ...content }: N
     return { saved: await tx.story.findUniqueOrThrow({ where: { id }, select: storyFields(authorId) }), isNew: true };
   });
 
-  return { story: toStory(saved, authorId), isNew };
+  return { story: await toStory(saved, authorId), isNew };
 }
 
 async function savePostStory(tx: Prisma.TransactionClient, authorId: string, requestId: string, post: string) {
@@ -204,7 +217,7 @@ export async function readStories(viewerId: string, author: string) {
     author: account.username,
     authorAvatar: await avatarLink(account.avatarKey),
     own,
-    stories: stories.map((story) => toStory(story, viewerId)),
+    stories: await Promise.all(stories.map((story) => toStory(story, viewerId))),
   };
 }
 
@@ -259,8 +272,34 @@ async function toLinks(viewerId: string, { postId, files }: Prisma.StoryGetPaylo
 
 // From a chat its author and everybody mentioned open a Story as often as they like, the others while it is unseen (009-AC60, AC67).
 export const openFromChat = (viewerId: string, id: string): Prisma.StoryWhereInput => ({
-  AND: [available(viewerId), { id }, { OR: [{ authorId: viewerId }, { mentions: { some: { accountId: viewerId } } }, unseen(viewerId)] }],
+  AND: [
+    { id, deletedAt: null, author: openTo(viewerId) },
+    {
+      OR: [
+        { AND: [available(viewerId), { OR: [{ authorId: viewerId }, { mentions: { some: { accountId: viewerId } } }, unseen(viewerId)] }] },
+        { highlights: { some: {} } },
+      ],
+    },
+  ],
 });
+
+// A Story the author still keeps: active, in Highlights, or expired in the archive.
+export const keptStory = (viewerId: string, id: string) =>
+  ({
+    where: {
+      AND: [
+        { id, deletedAt: null, author: openTo(viewerId) },
+        { OR: [available(viewerId), { highlights: { some: {} } }, { authorId: viewerId }] },
+      ],
+    },
+    select: { id: true, authorId: true },
+  }) satisfies Prisma.StoryFindFirstArgs;
+
+export async function findKeptStory(viewerId: string, id: string) {
+  const story = isId(id) && (await prisma.story.findFirst(keptStory(viewerId, id)));
+  if (!story) throw new ApiError('not_found');
+  return story;
+}
 
 // One Story together with its links: `readLinks` gives none for a seen one (D9).
 export async function readStoryForChat(viewerId: string, id: string) {
@@ -277,7 +316,7 @@ export async function readStoryForChat(viewerId: string, id: string) {
     author: more.author.username,
     authorAvatar: await avatarLink(more.author.avatarKey),
     own: story.authorId === viewerId,
-    story: toStory(story, viewerId),
+    story: await toStory(story, viewerId),
     links: await toLinks(viewerId, more),
   };
 }
@@ -300,6 +339,8 @@ export async function eraseStory(authorId: string, id: string) {
     prisma.storyComment.deleteMany({ where: { storyId: id } }),
     prisma.storyFile.updateMany({ where: { storyId: id }, data: { storyId: null, ready: false } }),
   ]);
+
+  await dropStoryFromHighlights(id);
 
   // nobody waits for the storage: files that it did not delete now are taken by the hourly cleaning
   for (const { fileKey } of own.files) deleteFile(fileKey).catch(() => {});

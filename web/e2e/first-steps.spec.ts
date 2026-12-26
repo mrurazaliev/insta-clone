@@ -2,8 +2,9 @@ import { expect, prefer, test, webUrl, type Page } from './fixtures';
 import { createWindow } from './create-window';
 import { publish } from './posts';
 import { main, otherPerson } from './reactions';
+import { save, saved } from './settings';
 
-const steps = (page: Page) => main(page).getByRole('region', { name: 'Getting started' }).getByRole('button');
+const steps = (page: Page) => main(page).getByRole('region', { name: 'Getting started' }).getByRole('listitem');
 const step = (page: Page, name: string) => steps(page).filter({ hasText: name });
 
 test('[032-AC19] the tabs of a profile are icons with names, my own has three', async ({ page, account, playwright }) => {
@@ -23,32 +24,36 @@ test('[032-AC19] the tabs of a profile are icons with names, my own has three', 
 
 test('[032-AC20] a profile without posts has the first steps, and each opens what it names', async ({ page }) => {
   await page.goto('/profile');
-  await expect(steps(page)).toHaveText(['Share a photo', 'Complete your profile', 'Add a profile photo']);
+  await expect(steps(page).getByRole('heading')).toHaveText(['Share photos', 'Complete your profile', 'Add a profile photo']);
 
-  await step(page, 'Share a photo').click();
+  await step(page, 'Share photos').getByRole('button').click();
   await expect(createWindow(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(createWindow(page)).toHaveCount(0);
 
   for (const name of ['Complete your profile', 'Add a profile photo']) {
-    await step(page, name).click();
+    await step(page, name).getByRole('link').click();
     await expect(page.getByRole('heading', { name: 'Edit profile' })).toBeVisible();
-    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.goBack();
   }
 });
 
 test('[032-AC20] a step that is done disappears, and with the first post all of them', async ({ page, account }) => {
   await page.goto('/profile');
-  await step(page, 'Complete your profile').click();
+  await step(page, 'Complete your profile').getByRole('link').click();
   await page.getByLabel('Name', { exact: true }).fill('Anna');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await save(page);
+  await expect(saved(page)).toBeVisible();
+  await page.goBack();
   // a name without a bio is half of it
   await expect(steps(page)).toHaveCount(3);
 
-  await step(page, 'Complete your profile').click();
+  await step(page, 'Complete your profile').getByRole('link').click();
   await page.getByLabel('Bio').fill('By the sea');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(steps(page)).toHaveText(['Share a photo', 'Add a profile photo']);
+  await save(page);
+  await expect(saved(page)).toBeVisible();
+  await page.goBack();
+  await expect(steps(page).getByRole('heading')).toHaveText(['Share photos', 'Add a profile photo']);
 
   await publish(page.request);
   await page.goto(`/${account!.username}`);

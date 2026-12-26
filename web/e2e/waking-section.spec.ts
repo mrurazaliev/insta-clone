@@ -83,6 +83,8 @@ test('[003-AC13] an error of the server that woke up is shown', async ({ page })
 });
 
 test('[003-AC13] a session that ended leads to login after the server woke up', async ({ page, context }) => {
+  // the real server has to answer that the session ended
+  await page.unroute('**/api/reels*');
   const server = await openAsleep(page, '/reels', { sleep: 'refusal' });
   await page.clock.fastForward(5 * seconds);
   await expect(waking(page)).toBeVisible();

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useId } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { cn } from '@/shared/lib/utils';
 import { Avatar } from '@/shared/ui/avatar';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
@@ -21,14 +22,14 @@ export function CloseFriendRow({ username, name, avatar, close }: Props) {
       <div className="flex items-center gap-3">
         <Avatar username={username} link={avatar} className="size-11" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <Link id={id} href={`/${username}`} prefetch={false} className="truncate font-semibold hover:underline">
-            {username}
+          <Link id={id} href={`/${username}`} prefetch={false} className="flex min-h-11 items-center font-semibold hover:underline md:min-h-0">
+            <span className="truncate">{username}</span>
           </Link>
           {name && <span className="truncate text-sm text-muted-foreground">{name}</span>}
         </span>
         <Button
           variant={close ? 'ghost' : 'default'}
-          className={close ? 'bg-muted' : undefined}
+          className={cn('h-11 md:h-9', close && 'bg-muted')}
           disabled={isLoading}
           aria-describedby={id}
           onClick={() => void save({ username, close: !close })}

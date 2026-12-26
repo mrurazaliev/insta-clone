@@ -5,7 +5,16 @@ import { reduceViewer, startViewing, stepOf, watchedAuthors, type Row, type View
 const row: Row = { authors: ['anna', 'boris'], more: false };
 const link: Row = { authors: [], more: false };
 
-const story = (id: string): Story => ({ id, kind: 'photo', color: '#102030', createdAt: '2026-12-25T10:00:00.000Z', mentions: [], liked: false, comments: 0 });
+const story = (id: string): Story => ({
+  id,
+  kind: 'photo',
+  color: '#102030',
+  createdAt: '2026-12-25T10:00:00.000Z',
+  picture: null,
+  mentions: [],
+  liked: false,
+  comments: 0,
+});
 
 const came = (state: ViewerState, author: string, ...ids: string[]) =>
   reduceViewer(state, { type: 'came', author, own: false, stories: ids.map(story) });

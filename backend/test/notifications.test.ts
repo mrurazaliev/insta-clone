@@ -66,7 +66,7 @@ describe('the list', () => {
       { ...row, kind: 'repost', text: null, postId: reel.id, photo: reelPhoto },
       { ...row, kind: 'postComment', text: long.slice(0, 100), postId: reel.id, photo: reelPhoto },
       { ...row, kind: 'postLike', text: null, postId: post.id, photo: postPhoto },
-      { ...row, kind: 'follow', text: null, postId: null, photo: null },
+      { ...row, kind: 'follow', text: null, postId: null, photo: null, follow: { followed: false, requested: false, isPrivate: false } },
     ]);
     expect(next).toBeNull();
     // the date of a follow is taken from its id

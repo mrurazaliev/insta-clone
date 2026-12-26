@@ -1,8 +1,11 @@
 import { z } from 'zod';
 import { time } from './place.js';
 
-// A place in the list: the time and the key of the last row that was shown, as `next` gives them.
-export const notificationPlaceSchema = z.object({
+export const filters = ['following', 'comments', 'follows', 'mentions'] as const;
+
+// Without a filter everything. A place in the list: the time and the key of the last row that was shown, as `next` gives them.
+export const notificationsSchema = z.object({
+  filter: z.enum(filters).optional(),
   after: z
     .string()
     .transform((text) => {

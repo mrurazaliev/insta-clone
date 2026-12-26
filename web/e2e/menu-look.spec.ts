@@ -33,7 +33,8 @@ test('[033-AC3] «Profile» has a figure, then the own photo as soon as it is ch
   await expect(photo).toBeVisible();
   const before = (await photo.getAttribute('src'))!.split('?')[0];
 
-  await page.getByRole('main').getByRole('button', { name: 'Edit profile' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Edit profile' }).first().click();
+  await expect(page).toHaveURL(/\/settings\/profile$/);
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Change photo' }).click();
   await (await chooser).setFiles({ name: 'new.png', mimeType: 'image/png', buffer: png(300, 300) });

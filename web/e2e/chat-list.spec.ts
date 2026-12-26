@@ -84,7 +84,7 @@ test('[009-AC13] [009-AC14] a new message: marked, first, and so in the open lis
 test('[009-AC14] a first message appears in the empty list', async ({ page, account, browser }) => {
   const boris = await newPerson(browser);
   await page.goto('/messages');
-  await expect(content(page).getByText('Your chats will appear here.')).toBeVisible();
+  await expect(content(page).getByText('Chats will appear here when you send or receive a message')).toBeVisible();
 
   await sendText(boris.request, account!.username);
   await expect(rows(page)).toHaveCount(1, soon);
@@ -104,8 +104,7 @@ test('[001-AC22] without internet the section still opens, with its message', as
 
 test('[009-AC15] without chats: the text of the empty section', async ({ page }) => {
   await page.goto('/messages');
-  await expect(content(page).getByText('Your chats will appear here. Find someone to message.')).toBeVisible();
-  await expect(content(page).getByRole('link', { name: 'Find people' })).toHaveAttribute('href', '/search');
+  await expect(content(page).getByText('Chats will appear here when you send or receive a message')).toBeVisible();
 });
 
 test('[009-AC10] what was missed appears after an error of the server and without the internet', async ({ page, context, account, browser }) => {

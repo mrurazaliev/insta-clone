@@ -76,7 +76,7 @@ it('[010-AC58] nobody there, nothing there, everything seen: the same answer', a
 describe('[010-AC100] a Story has only what the viewer shows', () => {
   it('for another person', async () => {
     const vera = await newPerson(app);
-    const { id, createdAt } = await savedStory(anna.id, {});
+    const { id, createdAt, file } = await savedStory(anna.id, {});
     await prisma.storyMention.create({ data: { storyId: id, accountId: vera.id, x: 10, y: 90.5 } });
     await watch(id, vera.id, { likedAt: new Date() });
     await prisma.storyComment.create({ data: { storyId: id, authorId: vera.id, requestId: randomUUID(), text: 'secret' } });
@@ -93,6 +93,7 @@ describe('[010-AC100] a Story has only what the viewer shows', () => {
           kind: 'photo',
           color: '#102030',
           createdAt: createdAt.toISOString(),
+          picture: expect.stringContaining(file.fileKey),
           mentions: [{ username: vera.username, x: 10, y: 90.5 }],
           liked: false,
           comments: 1,

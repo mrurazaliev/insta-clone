@@ -42,6 +42,7 @@ it('[010-AC24] a Story has its author, the file, the colour and the mentions', a
     kind: 'photo',
     color: '#a1b2c3',
     createdAt: expect.any(String),
+    picture: expect.any(String),
     mentions: expect.arrayContaining([at(boris.username, 0, 100), at(vera.username, 12.5, 40)]),
     liked: false,
     comments: 0,
@@ -58,7 +59,8 @@ describe('[010-AC32] one sending makes one Story', () => {
 
     const second = await anna.post('/api/stories', body);
 
-    expect([first.status, second.status, second.body]).toEqual([201, 200, first.body]);
+    // the link to the picture is signed anew every second
+    expect([first.status, second.status, second.body]).toEqual([201, 200, { ...first.body, picture: expect.any(String) }]);
     expect(await storiesOf(anna.id)).toHaveLength(1);
   });
 

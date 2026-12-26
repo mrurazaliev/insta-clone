@@ -223,12 +223,27 @@ describe('a comment is deleted', () => {
   });
 });
 
-it('[010-AC84] [010-AC96] a Story that ended or was deleted: no comments, no new ones, no deleting, for its author too', async () => {
+it('[010-AC84] [010-AC96] [016-AC33] an ended Story: the author still reads comments, another person gets 404, nobody writes or deletes', async () => {
+  const ended = await savedStory(anna.id, { createdAt: hoursAgo(24) });
+  const comment = await savedComment(ended.id, boris.id);
+
+  const kept = await read(anna, ended.id);
+  expect(kept.status).toBe(200);
+  expect(kept.body.comments.map(({ id }: { id: string }) => id)).toEqual([comment.id]);
+  expect((await read(boris, ended.id)).status).toBe(404);
+
+  for (const person of [anna, boris]) {
+    expect([(await write(person, ended.id, 'late')).status, (await remove(person, ended.id, comment.id)).status]).toEqual([404, 404]);
+  }
+  expect((await prisma.storyComment.findMany()).map(({ id }) => id)).toEqual([comment.id]);
+});
+
+it('[010-AC84] [010-AC96] a deleted Story, or none: no comments, no new ones, no deleting, for its author too', async () => {
   const ended = await savedStory(anna.id, { createdAt: hoursAgo(24) });
   const deleted = await savedStory(anna.id, { deletedAt: new Date(), color: null });
   const comment = await savedComment(ended.id, boris.id);
 
-  for (const id of [ended.id, deleted.id, randomUUID(), 'anything', '%00']) {
+  for (const id of [deleted.id, randomUUID(), 'anything', '%00']) {
     for (const person of [anna, boris]) {
       const answers = [await read(person, id), await write(person, id, 'late'), await remove(person, id, comment.id)];
       expect(answers.map((res) => [res.status, res.body.code])).toEqual(Array(3).fill([404, 'not_found']));

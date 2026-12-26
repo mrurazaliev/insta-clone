@@ -108,15 +108,15 @@ export async function fakeFeed(page: Page, posts: Post[]) {
 // post-1 is the newest
 const place = (post: Post) => 1000 - Number(post.id.replace('post-', ''));
 
-// The real feed without the posts of other tests, which publish at the same time.
-export async function onlyPostsOf(page: Page, author: string) {
-  await page.route('**/api/feed*', async (route) => {
+// The real feed, or the section «Reels», without the posts of other tests, which publish at the same time.
+export async function onlyPostsOf(page: Page, author: string, list: 'feed' | 'reels' = 'feed') {
+  await page.route(`**/api/${list}*`, async (route) => {
     try {
       const response = await route.fetch();
       let { posts, next } = await response.json();
       // the posts of this author can already be further down than the first part
       for (let part = 1; next && part < 10; part++) {
-        const older = await (await page.request.get(`${webUrl}/api/feed?after=${encodeURIComponent(next)}`)).json();
+        const older = await (await page.request.get(`${webUrl}/api/${list}?after=${encodeURIComponent(next)}`)).json();
         posts = posts.concat(older.posts);
         next = older.next;
       }

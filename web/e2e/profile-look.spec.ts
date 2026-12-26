@@ -4,6 +4,7 @@ import { picture } from './create-window';
 import { createAccount, expect, prefer, test, type Page } from './fixtures';
 import { blue, png } from './pictures';
 import { bars, chooseFile, hasRing, inStoryWindow, inViewer, newAuthor, openPhoto, openStoryWindow, publishStory, savedStories, storyWindow, viewer } from './stories';
+import { editProfile } from './settings';
 
 const main = (page: Page) => page.getByRole('main');
 const button = (page: Page, name: string) => main(page).getByRole('button', { name, exact: true });
@@ -51,9 +52,9 @@ test('[026-AC2] every number stands in one line with its word in the right form,
     await prefer(page.request, { locale });
     await page.goto('/anna');
     await expect.poll(line).toEqual(words);
-    // the number and its word are in one line, and so are all three
+    // the number and its word are in one line, and so are all three; the links are higher for a finger (035)
     const heights = await Promise.all([main(page).getByText(words[0], { exact: true }), link(page, words[1]), link(page, words[2])].map(box));
-    expect(new Set(heights.map(({ y }) => Math.round(y))).size).toBe(1);
+    expect(new Set(heights.map(({ y, height }) => Math.round(y + height / 2))).size).toBe(1);
     expect(heights[0]!.height).toBeLessThan(30);
   }
   await expect(link(page, '3 подписчика')).toHaveAttribute('href', '/anna/followers');
@@ -73,7 +74,7 @@ test('[026-AC3] two wide buttons of one width under the header, one in my own pr
     expect(follow.width + message.width).toBeGreaterThan(inner - 16);
 
     await page.goto(`/${account!.username}`);
-    expect((await box(button(page, 'Edit profile'))).width).toBeCloseTo(inner, 0);
+    expect((await box(editProfile(page))).width).toBeCloseTo(inner, 0);
     await expect(link(page, 'Message')).toHaveCount(0);
   }
 });
@@ -142,7 +143,7 @@ test('[026-AC5] [026-AC7] my own Stories open from my profile, and deleting the 
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click();
 
   await expect(viewer(page)).toHaveCount(0);
-  await expect(button(page, 'Edit profile')).toBeVisible();
+  await expect(editProfile(page)).toBeVisible();
   await expect(ring(page, account!.username)).toHaveCount(0);
 });
 
