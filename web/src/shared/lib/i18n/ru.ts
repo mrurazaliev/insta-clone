@@ -229,8 +229,6 @@ export const ru: Record<TextKey, string> = {
   'chat.storyOf': 'Story автора {username}',
   'chat.seen': 'Просмотрено',
   'chat.react': 'Поставить реакцию',
-  'chat.anotherEmoji': 'Другой эмодзи',
-  'chat.oneEmoji': 'Введите один эмодзи',
   'chat.delete': 'Удалить сообщение',
   'chat.deleteQuestion': 'Удалить сообщение? Оно исчезнет у обоих, вернуть его будет нельзя.',
   'chat.deleted': 'Сообщение удалено',
