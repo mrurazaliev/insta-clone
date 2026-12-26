@@ -8,6 +8,7 @@ const errors = {
   login_required: [401, 'Login required'],
   wrong_credentials: [401, 'Wrong login or password'],
   forbidden: [403, 'Forbidden'],
+  reply_awaited: [403, 'Wait for a reply first'],
   not_found: [404, 'Not found'],
   comment_not_found: [404, 'Comment not found'],
   taken: [409, 'Already taken'],
