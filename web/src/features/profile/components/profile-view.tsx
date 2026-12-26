@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
-import { Button } from '@/shared/ui/button';
+import { Button, buttonVariants } from '@/shared/ui/button';
 import type { Profile } from '../api';
 import { FollowButton } from './follow-button';
 import { PostGrid } from './post-grid';
@@ -23,7 +24,12 @@ export function ProfileView({ profile }: { profile: Profile }) {
             {t('profile.edit')}
           </Button>
         ) : (
-          <FollowButton profile={profile} />
+          <div className="flex flex-wrap items-start gap-2">
+            <FollowButton profile={profile} />
+            <Link href={`/messages/${profile.username}`} className={buttonVariants({ variant: 'ghost', className: 'bg-muted' })}>
+              {t('chat.message')}
+            </Link>
+          </div>
         )}
       </ProfileHeader>
       <PostGrid profile={profile} />
