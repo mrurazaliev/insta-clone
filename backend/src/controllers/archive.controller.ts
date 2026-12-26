@@ -1,10 +1,13 @@
 import type { RequestHandler } from 'express';
 import {
+  eraseArchivedStory,
+  erasePublication,
   readArchivePost,
   readArchivePosts,
   readArchiveReels,
   readArchiveStories,
   readArchiveStory,
+  restorePublication,
 } from '../services/archive.service.js';
 import { parse } from '../validation/parse.js';
 import { archiveListSchema } from '../validation/archive.schema.js';
@@ -33,4 +36,29 @@ export const getArchivePost: RequestHandler<{ id: string }> = async (req, res) =
 
 export const getArchiveReel: RequestHandler<{ id: string }> = async (req, res) => {
   res.json(await readArchivePost(req.account!.id, req.params.id, 'video'));
+};
+
+export const postRestorePost: RequestHandler<{ id: string }> = async (req, res) => {
+  await restorePublication(req.account!.id, req.params.id, 'photo');
+  res.sendStatus(204);
+};
+
+export const postRestoreReel: RequestHandler<{ id: string }> = async (req, res) => {
+  await restorePublication(req.account!.id, req.params.id, 'video');
+  res.sendStatus(204);
+};
+
+export const deleteArchivePost: RequestHandler<{ id: string }> = async (req, res) => {
+  await erasePublication(req.account!.id, req.params.id, 'photo');
+  res.sendStatus(204);
+};
+
+export const deleteArchiveReel: RequestHandler<{ id: string }> = async (req, res) => {
+  await erasePublication(req.account!.id, req.params.id, 'video');
+  res.sendStatus(204);
+};
+
+export const deleteArchiveStory: RequestHandler<{ id: string }> = async (req, res) => {
+  await eraseArchivedStory(req.account!.id, req.params.id);
+  res.sendStatus(204);
 };

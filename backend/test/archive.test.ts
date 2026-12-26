@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Person } from './posts.js';
@@ -131,5 +132,71 @@ describe('somebody else and a guest', () => {
 
     expect((await prisma.story.findUniqueOrThrow({ where: { id: story.id } })).deletedAt).toBeNull();
     expect((await prisma.post.findUniqueOrThrow({ where: { id: post.id } })).deletedAt).not.toBeNull();
+  });
+});
+
+describe('restore and erase for good', () => {
+  it('[016-AC5] [016-AC27] restores a post and a Reel with likes, comments, reposts and the old date', async () => {
+    const createdAt = hoursAgo(6);
+    const post = await savedPost(anna.id, { createdAt, deletedAt: hoursAgo(1) });
+    const reel = await savedReel(anna.id, { createdAt, deletedAt: hoursAgo(1) });
+    await prisma.postLike.create({ data: { postId: post.id, accountId: boris.id } });
+    await prisma.postComment.create({ data: { postId: post.id, authorId: boris.id, requestId: randomUUID(), text: 'kept' } });
+    await prisma.repost.create({ data: { postId: post.id, accountId: boris.id } });
+    await prisma.postLike.create({ data: { postId: reel.id, accountId: boris.id } });
+
+    expect((await anna.post(`/api/archive/posts/${post.id}/restore`)).status).toBe(204);
+    expect((await anna.post(`/api/archive/reels/${reel.id}/restore`)).status).toBe(204);
+
+    const livePost = await anna.get(`/api/posts/${post.id}`);
+    const liveReel = await anna.get(`/api/posts/${reel.id}`);
+    expect(livePost.status).toBe(200);
+    expect(liveReel.status).toBe(200);
+    expect(new Date(livePost.body.createdAt).toISOString()).toBe(createdAt.toISOString());
+    expect([livePost.body.likes, livePost.body.comments, livePost.body.reposts]).toEqual([1, 1, 1]);
+    expect(liveReel.body.likes).toBe(1);
+    expect(ids((await anna.get('/api/archive/posts')).body.posts)).toEqual([]);
+    expect(ids((await anna.get('/api/archive/reels')).body.reels)).toEqual([]);
+  });
+
+  it('[016-AC6] erases a deleted post and a Reel so they cannot be restored', async () => {
+    const post = await savedPost(anna.id, { deletedAt: new Date() });
+    const reel = await savedReel(anna.id, { deletedAt: new Date() });
+    for (const key of [...post.photos.flatMap(({ fileKey, smallKey }) => [fileKey, smallKey]), reel.video.fileKey, reel.cover.fileKey, reel.cover.smallKey!]) {
+      storage.files.set(key, { body: Buffer.from('a file'), type: 'image/jpeg', cacheControl: '' });
+    }
+
+    expect((await anna.delete(`/api/archive/posts/${post.id}`)).status).toBe(204);
+    expect((await anna.delete(`/api/archive/reels/${reel.id}`)).status).toBe(204);
+
+    expect(await prisma.post.findUnique({ where: { id: post.id } })).toBeNull();
+    expect(await prisma.post.findUnique({ where: { id: reel.id } })).toBeNull();
+    expect((await anna.post(`/api/archive/posts/${post.id}/restore`)).status).toBe(404);
+    expect((await anna.get(`/api/posts/${post.id}`)).status).toBe(404);
+  });
+
+  it('[016-AC28] erases an expired Story for good and does not restore it to active', async () => {
+    const story = await savedStory(anna.id, { createdAt: hoursAgo(25) });
+
+    expect((await anna.post(`/api/archive/stories/${story.id}/restore`)).status).toBe(404);
+    expect((await anna.delete(`/api/archive/stories/${story.id}`)).status).toBe(204);
+
+    expect((await prisma.story.findUniqueOrThrow({ where: { id: story.id } })).deletedAt).not.toBeNull();
+    expect(ids((await anna.get('/api/archive/stories')).body.stories)).toEqual([]);
+    expect((await anna.get(`/api/stories?author=${anna.username}`)).status).toBe(404);
+  });
+
+  it('[016-AC7] [016-AC9] a foreign restore or erase changes nothing, and a guest is refused', async () => {
+    const post = await savedPost(anna.id, { deletedAt: new Date() });
+    const story = await savedStory(anna.id, { createdAt: hoursAgo(25) });
+
+    expect((await boris.post(`/api/archive/posts/${post.id}/restore`)).status).toBe(404);
+    expect((await boris.delete(`/api/archive/posts/${post.id}`)).status).toBe(404);
+    expect((await boris.delete(`/api/archive/stories/${story.id}`)).status).toBe(404);
+    expect((await prisma.post.findUniqueOrThrow({ where: { id: post.id } })).deletedAt).not.toBeNull();
+    expect((await prisma.story.findUniqueOrThrow({ where: { id: story.id } })).deletedAt).toBeNull();
+
+    expect((await request(app).post(`/api/archive/posts/${post.id}/restore`)).status).toBe(401);
+    expect((await request(app).delete(`/api/archive/posts/${post.id}`)).status).toBe(401);
   });
 });

@@ -4,8 +4,9 @@ import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import { isId } from '../validation/parse.js';
 import type { Place } from '../validation/place.js';
-import { fileLink } from './file.service.js';
+import { deleteFile, fileLink } from './file.service.js';
 import { postFields, toPost } from './post.service.js';
+import { eraseStory } from './story.service.js';
 
 const storyLifetime = 24 * 60 * 60_000;
 const inPart = 12;
@@ -103,4 +104,37 @@ export async function readArchivePost(ownerId: string, id: string, kind: 'photo'
   const post = isId(id) && (await prisma.post.findFirst({ where: { AND: [hidden(ownerId, kind), { id }] }, select: postFields }));
   if (!post) throw new ApiError('not_found');
   return toPost(post, ownerId);
+}
+
+export async function restorePublication(ownerId: string, id: string, kind: 'photo' | 'video') {
+  const own = isId(id) && (await prisma.post.findFirst({ where: { id, authorId: ownerId, kind, deletedAt: { not: null } }, select: { id: true } }));
+  if (!own) throw new ApiError('not_found');
+  await prisma.post.updateMany({ where: { id, deletedAt: { not: null } }, data: { deletedAt: null } });
+}
+
+export async function erasePublication(ownerId: string, id: string, kind: 'photo' | 'video') {
+  const own =
+    isId(id) &&
+    (await prisma.post.findFirst({
+      where: { id, authorId: ownerId, kind, deletedAt: { not: null } },
+      select: { photos: { select: { fileKey: true, smallKey: true } }, reelFiles: { select: { fileKey: true, smallKey: true } } },
+    }));
+  if (!own) throw new ApiError('not_found');
+
+  await prisma.$transaction([
+    prisma.photo.deleteMany({ where: { postId: id } }),
+    prisma.reelFile.deleteMany({ where: { postId: id } }),
+    prisma.post.delete({ where: { id } }),
+  ]);
+
+  for (const { fileKey, smallKey } of [...own.photos, ...own.reelFiles]) {
+    deleteFile(fileKey).catch(() => {});
+    if (smallKey) deleteFile(smallKey).catch(() => {});
+  }
+}
+
+export async function eraseArchivedStory(ownerId: string, id: string) {
+  const own = isId(id) && (await prisma.story.findFirst({ where: { AND: [expired(ownerId), { id }] }, select: { id: true } }));
+  if (!own) throw new ApiError('not_found');
+  await eraseStory(ownerId, id);
 }
