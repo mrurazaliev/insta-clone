@@ -56,6 +56,8 @@ function free({ timer, local, connection }: Session) {
 export function useCall() {
   const [view, setView] = useState<CallView | null>(null);
   const current = useRef<Session>(null);
+  // the news can still have the call that has just ended here
+  const lastOver = useRef<string>(undefined);
   const dispatch = useAppDispatch();
   const [sendStart] = useStartCallMutation();
   const [sendAnswer] = useAnswerCallMutation();
@@ -89,6 +91,7 @@ export function useCall() {
     if (session.isOver) return;
     session.isOver = true;
     current.current = null;
+    lastOver.current = session.id ?? lastOver.current;
     cancel();
     free(session);
     setView((last) => (last && reason ? { stage: 'ended', peer: last.peer, video: last.video, ...reason } : null));
@@ -105,7 +108,6 @@ export function useCall() {
   };
 
   const connect = (session: Session, local: MediaStream) => {
-    session.local = local;
     change(session, { local });
     return (session.connection = createConnection(local, {
       onRemote: (remote) => change(session, { remote }),
@@ -127,7 +129,8 @@ export function useCall() {
   // the browser may ask the person here
   const openMedia = async (session: Session, video: boolean) => {
     const local = await navigator.mediaDevices.getUserMedia({ audio: true, video });
-    if (session.isOver) local.getTracks().forEach((track) => track.stop());
+    session.local = local;
+    if (session.isOver) free(session);
     return local;
   };
 
@@ -162,7 +165,7 @@ export function useCall() {
   };
 
   const notice = ({ id, peer, video }: IncomingCall) => {
-    if (!current.current) void watch(open({ id }, { stage: 'incoming', peer, video }));
+    if (!current.current && id !== lastOver.current) void watch(open({ id }, { stage: 'incoming', peer, video }));
   };
 
   const start = async (peer: CallPeer, video: boolean) => {
@@ -239,7 +242,6 @@ export function useCall() {
     // it still rings and can be answered once more
     free(session);
     session.local = session.connection = undefined;
-    local.getTracks().forEach((track) => track.stop());
     change(session, { local: undefined, remote: undefined, error: result?.error ?? {} });
   };
 

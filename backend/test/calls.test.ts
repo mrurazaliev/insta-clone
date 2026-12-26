@@ -23,7 +23,7 @@ beforeEach(async () => {
 });
 afterEach(() => void vi.restoreAllMocks());
 
-const readAll = (person: Person) => prisma.chatMember.updateMany({ where: { accountId: person.id }, data: { readTo: 1000 } });
+const readAll = (person: Person) => prisma.chatMember.updateMany({ where: { accountId: person.id }, data: { readTo: 1 } });
 const call = (from: Person, to: Person, body: object = {}) =>
   from.post('/api/calls', { username: to.username, video: false, offer: 'the offer', ...body }).set('X-Forwarded-For', uniqueAddress());
 const started = async (video = false) => (await call(anna, boris, { video })).body.id as string;

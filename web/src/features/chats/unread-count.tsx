@@ -10,12 +10,10 @@ import { useNews } from './use-news';
 export function NewsWatcher() {
   useNews();
   const { noticeCall } = useBetweenFeatures();
-  const call = useLastNews().data?.call;
-  const notice = useEffectEvent(() => call && noticeCall(call));
-  const id = call?.id;
-  useEffect(() => {
-    if (id) notice();
-  }, [id]);
+  const { data, fulfilledTimeStamp } = useLastNews();
+  const notice = useEffectEvent(() => data?.call && noticeCall(data.call));
+  // after every answer: the tab may have been busy with the call before
+  useEffect(() => void notice(), [fulfilledTimeStamp]);
   return null;
 }
 

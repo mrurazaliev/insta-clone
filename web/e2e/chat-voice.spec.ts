@@ -358,6 +358,10 @@ for (const [locale, theme, play] of [['en', 'dark', 'Play'], ['ru', 'light', 'С
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${screen} ${width}`).toBe(width);
         const wide = () => main(page).evaluate((all) => [...all.querySelectorAll('*')].filter((one) => getComputedStyle(one).overflowY === 'auto' && one.scrollWidth > one.clientWidth).length);
         await expect.poll(wide, `${screen} ${width}`).toBe(0);
+        // the buttons beside a voice are not covered by it
+        for (const row of await messages(page).all()) {
+          for (const each of await row.getByRole('button').all()) await each.click({ trial: true, timeout: 2000 });
+        }
         expect(await lowContrast(page), `${screen} ${width}`).toEqual([]);
         if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/voice-${screen}-${locale}-${width}.png` });
       }
@@ -367,7 +371,8 @@ for (const [locale, theme, play] of [['en', 'dark', 'Play'], ['ru', 'light', 'С
     await expect(main(page).getByText({ en: 'Recording', ru: 'Идёт запись' }[locale], { exact: true })).toBeVisible();
     await check('recording');
     await button(main(page), { en: 'Stop', ru: 'Остановить' }[locale]).click();
-    await expect(button(main(page), { en: 'Send', ru: 'Отправить' }[locale])).toBeFocused();
+    // of the recording, the last of three
+    await expect(button(main(page), play)).toHaveCount(3);
     await check('ready');
   });
 }

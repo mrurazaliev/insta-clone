@@ -51,7 +51,7 @@ export function VoiceBubble({ link, seconds, bars, own, goOnFrom, onError }: Pro
   const label = t(isPlaying ? 'chat.pause' : 'chat.play');
 
   return (
-    <div className={cn('flex min-w-0 items-center gap-2 rounded-3xl py-1.5 pr-3 pl-1.5', own ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+    <div className={cn('flex max-w-full min-w-0 items-center gap-2 rounded-3xl py-1.5 pr-3 pl-1.5', own ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
       <audio
         ref={audio}
         src={link}
