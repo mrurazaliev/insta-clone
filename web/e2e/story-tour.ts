@@ -68,7 +68,7 @@ export async function tourOfStories(page: Page, account: string, language: Langu
   await page.route('**/api/stories/*/comments/*', serverError);
   await page.route('**/api/stories/*/comments*', (route) => {
     if (route.request().method() !== 'GET') return serverError(route);
-    const comments = [longComment, 'ok'].map((text, i) => ({ id: `c${i}`, author: longName, text, createdAt: new Date().toISOString(), mayDelete: true }));
+    const comments = [longComment, 'ok'].map((text, i) => ({ id: `c${i}`, author: longName, authorAvatar: null, text, createdAt: new Date().toISOString(), mayDelete: true }));
     return route.fulfill({ json: { count: 2, comments, next: null } });
   });
   await button(put(t['tray.author'], { username: longName })).click();

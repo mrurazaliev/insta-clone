@@ -597,6 +597,7 @@ async function fakeComments(page: Page, total: number) {
   const all = Array.from({ length: total }, (_, i) => ({
     id: `comment-${i + 1}`,
     author: 'vera',
+    authorAvatar: null,
     text: `comment ${i + 1}`,
     createdAt: new Date().toISOString(),
     mayDelete: true,

@@ -73,7 +73,7 @@ describe('a view', () => {
     expect((await boris.get('/api/tray')).body.authors).toEqual([]);
     expect((await boris.get(`/api/stories?author=${anna.username}`)).status).toBe(404);
     expect((await boris.get(`/api/stories/${id}/links`)).status).toBe(404);
-    expect((await vera.get('/api/tray')).body.authors).toEqual([anna.username]);
+    expect((await vera.get('/api/tray')).body.authors).toEqual([{ username: anna.username, avatar: null }]);
     expect((await anna.get('/api/tray')).body.own).toBe(true);
   });
 });
@@ -115,7 +115,7 @@ describe('a like', () => {
 
     await like(boris, id);
 
-    expect((await viewers(anna, id)).body).toEqual({ views: 1, likes: 1, viewers: [{ username: boris.username, liked: true }], next: null });
+    expect((await viewers(anna, id)).body).toEqual({ views: 1, likes: 1, viewers: [{ username: boris.username, avatar: null, liked: true }], next: null });
   });
 });
 
@@ -130,7 +130,7 @@ describe('the list of viewers', () => {
 
     expect([res.status, res.body]).toEqual([
       200,
-      { views: 2, likes: 1, viewers: [{ username: boris.username, liked: false }, { username: vera.username, liked: true }], next: null },
+      { views: 2, likes: 1, viewers: [{ username: boris.username, avatar: null, liked: false }, { username: vera.username, avatar: null, liked: true }], next: null },
     ]);
   });
 

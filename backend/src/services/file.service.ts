@@ -38,6 +38,9 @@ export function fileLink(key: string) {
   return getSignedUrl(storage, new GetObjectCommand({ Bucket, Key: key }), { expiresIn: linkLifetime });
 }
 
+// An answer has a link to an avatar, never its key (R-054).
+export const avatarLink = async (key: string | null) => (key ? fileLink(key) : null);
+
 async function orUnavailable(answer: Promise<unknown>) {
   try {
     await answer;
