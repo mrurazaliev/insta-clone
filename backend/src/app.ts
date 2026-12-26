@@ -27,6 +27,7 @@ import trayRouter from './routes/tray.routes.js';
 import usernameRouter from './routes/username.routes.js';
 import recommendationRouter from './routes/recommendation.routes.js';
 import closeFriendRouter from './routes/closeFriend.routes.js';
+import notificationRouter from './routes/notification.routes.js';
 import { instantPhotoRouter, instantRouter } from './routes/instant.routes.js';
 
 export function createApp() {
@@ -80,6 +81,7 @@ export function createApp() {
   app.use('/api/messages', messageRouter);
   app.use('/api/close-friends', closeFriendRouter);
   app.use('/api/instants', instantRouter);
+  app.use('/api/notifications', notificationRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);

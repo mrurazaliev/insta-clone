@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "017"
 spec: changes/017-notifications/spec.md
 created: 2026-12-26
@@ -10,7 +10,7 @@ created: 2026-12-26
 ## Approach
 Notifications are not stored. They are read from what is already in the database: likes, comments, reposts, follows. What was taken back is gone by itself (R-094), and no service that saves these things changes. Only one date per person is saved: up to where the list was seen.
 
-The branch starts from the finished 014, because reposts are among the notifications.
+The branch starts from the finished 014, because reposts are among the notifications, and has 015 merged in.
 
 ## Decisions
 - D1 — One SQL fragment, `eventsOf(accountId)`, joins the sources with `UNION ALL`: `kind`, `key`, `actorId`, `createdAt`, `postId`, `storyId`, `text`. The list and the number both read it, so they cannot disagree.
@@ -18,7 +18,7 @@ The branch starts from the finished 014, because reposts are among the notificat
 - D3 — `NotificationSeen(accountId, seenTo)`: «new» is `createdAt > seenTo`. The site sends the date of the newest row it has shown, and the server only moves it forward, never past now.
 - D4 — The number goes into the answer of `GET /api/chats/news` as `notifications`, as ADR-0016 foresees: no second question every 3 seconds. The count stops at 100.
 - D5 — An answer to my comment under my own post is only an «answer»: the branch of comments leaves out those whose parent is mine.
-- D6 — A place in the list is `<time>_<key>`; `key` is the kind and the ids of the row, so equal dates neither repeat nor miss.
+- D6 — A place in the list is `<time>_<key>`; `key` is a hash of the kind and the ids of the row, so no id of an account is shown, so equal dates neither repeat nor miss.
 - D7 — A row about a deleted publication or a Story that is over has `available: false` and no photo. My own Stories are always open to me while active, so the question of CR-007 about watched ones does not arise.
 - D8 — While the section is open and visible, a number above zero reads the first part again and marks it as seen.
 
@@ -41,7 +41,7 @@ model NotificationSeen {
 }
 ```
 
-Migration later than `20261226150000`.
+Migration `20261226180000_notifications`, after that of 015.
 
 ## Shared files, for the other developer
 - `schema.prisma`: one model and one line in `Account`. `app.ts`: one line with the router.
@@ -50,11 +50,11 @@ Migration later than `20261226150000`.
 - `en.ts`, `ru.ts`: one block of our own.
 
 ## Tasks
-- [ ] T1 — Server: the list · AC: 017-AC1, 017-AC2, 017-AC3, 017-AC4, 017-AC11, 017-AC12 · files: backend/src/services/notification.service.ts, backend/src/controllers/notification.controller.ts, backend/src/routes/notification.routes.ts, backend/src/app.ts, backend/test/notifications.test.ts
-- [ ] T2 — Server: seen and the number · AC: 017-AC3, 017-AC6, 017-AC7, 017-AC12 · files: backend/prisma/schema.prisma, backend/prisma/migrations, backend/src/services/notification.service.ts, backend/src/services/chatNews.service.ts, backend/test/notificationsSeen.test.ts
-- [ ] T3 — Site: the list and where a row leads · AC: 017-AC1, 017-AC4, 017-AC5, 017-AC10, 017-AC11 · files: web/src/features/notifications, web/src/app/(main)/notifications/page.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/notifications.spec.ts
-- [ ] T4 — Site: the number, new ones by themselves · AC: 017-AC6, 017-AC7, 017-AC8, 017-AC9 · files: web/src/features/notifications, web/src/features/chats/api.ts, web/src/shared/layout/app-shell.tsx, web/src/app/(main)/layout.tsx, web/e2e/notifications-new.spec.ts
-- [ ] T5 — Languages, themes, widths, keyboard · AC: 017-AC13 · files: web/e2e/notifications-look.spec.ts
+- [x] T1 — Server: the list · AC: 017-AC1, 017-AC2, 017-AC3, 017-AC4, 017-AC11, 017-AC12 · files: backend/src/services/notification.service.ts, backend/src/controllers/notification.controller.ts, backend/src/routes/notification.routes.ts, backend/src/app.ts, backend/test/notifications.test.ts
+- [x] T2 — Server: seen and the number · AC: 017-AC3, 017-AC6, 017-AC7, 017-AC12 · files: backend/prisma/schema.prisma, backend/prisma/migrations, backend/src/services/notification.service.ts, backend/src/services/chatNews.service.ts, backend/test/notificationsSeen.test.ts
+- [x] T3 — Site: the list and where a row leads · AC: 017-AC1, 017-AC4, 017-AC5, 017-AC10, 017-AC11 · files: web/src/features/notifications, web/src/app/(main)/notifications/page.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/notifications.spec.ts
+- [x] T4 — Site: the number, new ones by themselves · AC: 017-AC6, 017-AC7, 017-AC8, 017-AC9 · files: web/src/features/notifications, web/src/features/chats/api.ts, web/src/shared/layout/app-shell.tsx, web/src/app/(main)/layout.tsx, web/e2e/notifications-new.spec.ts
+- [x] T5 — Languages, themes, widths, keyboard · AC: 017-AC13 · files: web/e2e/notifications-look.spec.ts
 
 Tests are written first and seen to fail.
 

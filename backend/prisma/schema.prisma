@@ -63,6 +63,7 @@ model Account {
   reposts       Repost[]
   instants      Instant[]
   instantsForMe InstantRecipient[]
+  seenNews      NotificationSeen?
 }
 
 model Session {
@@ -407,4 +408,11 @@ model InstantRecipient {
 
   @@id([instantId, accountId])
   @@index([accountId, openedAt])
+}
+
+// Notifications are read from likes, comments, reposts and follows; only how far a person has seen them is saved (017).
+model NotificationSeen {
+  accountId String   @id
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  seenTo    DateTime
 }

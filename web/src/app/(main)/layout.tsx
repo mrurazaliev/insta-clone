@@ -1,5 +1,6 @@
 import { NewsWatcher, UnreadCount } from '@/features/chats/unread-count';
 import { ChatWindow } from '@/features/chats/window/chat-window';
+import { NewCount } from '@/features/notifications/components/new-count';
 import { PostWindowsProvider } from '@/features/posts/components/post-windows';
 import { CreateMenuItem } from '@/features/posts/create/create-button';
 import { CreateWindowProvider } from '@/features/posts/create/create-window';
@@ -16,7 +17,7 @@ export default function MainLayout({ children, window }: LayoutProps<'/'>) {
           <CreateStoryProvider>
             <ViewerProvider>
               <NewsWatcher />
-              <AppShell createItem={<CreateMenuItem />} newChats={<UnreadCount />}>
+              <AppShell createItem={<CreateMenuItem />} newChats={<UnreadCount />} newNotifications={<NewCount />}>
                 {children}
               </AppShell>
               <ChatWindow />

@@ -265,6 +265,17 @@ export const en = {
   'instant.photo': 'Instant from {username}',
   'instant.next': 'Next Instant',
   'instant.gone': 'Instant unavailable',
+  'notification.postLike': 'liked your post',
+  'notification.postComment': 'commented:',
+  'notification.answer': 'replied to you:',
+  'notification.commentLike': 'liked your comment',
+  'notification.repost': 'reposted your post',
+  'notification.storyLike': 'liked your Story',
+  'notification.storyComment': 'commented on your Story:',
+  'notification.follow': 'follows you now',
+  'notification.unavailable': 'Post unavailable',
+  'notification.isNew': 'New.',
+  'notification.new': 'New notifications: {n}',
 };
 
 export type TextKey = keyof typeof en;

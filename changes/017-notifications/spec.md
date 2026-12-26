@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: M
 branch: work/2026-12-26-017-notifications
 created: 2026-12-26
@@ -60,6 +60,7 @@ created: 2026-12-26
 
 ## Known limits
 
+- Удалённая Story стирается вместе с лайками и комментариями (010), поэтому и уведомления о ней пропадают. Строка «Story недоступна» остаётся у истёкшей.
 - Если действие отменили, пока раздел открыт, строка исчезнет после нового открытия.
 - Если отменить и сделать снова, уведомление станет новым, с новой датой.
 - После выпуска все прежние действия сначала считаются новыми, пока человек не откроет раздел.
@@ -82,3 +83,6 @@ created: 2026-12-26
 ## Log
 
 - 2026-12-26 — created. Плагин `aw` не установлен, поэтому `aw:spec-reviewer` документ не проверял.
+- 2026-12-26 09:41 UTC — approved by Habiba on the decision card («Ҳа, тасдиқ мекунам»), with all 5 recommended answers.
+- 2026-12-26 09:47 UTC — the colleague, forwarded by Habiba: follow requests are a component of their own, `FollowRequests` in `features/profile/components/follow-requests.tsx`, made by them; this list stands under it.
+- 2026-12-26 — found while building: a deleted Story leaves no rows, see Known limits. Habiba has to know, 017-AC11 says otherwise about it.
