@@ -43,7 +43,7 @@ async function openChat(page: Page, username: string) {
 
 async function recordVoice(page: Page) {
   await record(page).click();
-  await expect(main(page).getByText('0:02', { exact: true })).toBeVisible();
+  await expect(main(page).locator('form').getByText('0:02', { exact: true })).toBeVisible();
   await button(main(page), 'Stop').click();
   await expect(button(main(page), 'Play')).toBeVisible();
 }
@@ -66,7 +66,7 @@ test('[027-AC1] [027-AC2] [027-AC7] [027-AC10] a voice is recorded, listened to,
 
   await record(page).click();
   await expect(main(page).getByRole('status').filter({ hasText: 'Recording' })).toBeVisible();
-  await expect(main(page).getByText('0:02', { exact: true })).toBeVisible();
+  await expect(main(page).locator('form').getByText('0:02', { exact: true })).toBeVisible();
   expect(await microphones(page)).toEqual(['live']);
   await button(main(page), 'Stop').click();
   await expect(button(main(page), 'Play')).toBeVisible();
@@ -131,7 +131,7 @@ test('[027-AC3] [027-AC5] [027-AC15] deleted, too short, and stopped by the micr
   await expect(field(page)).toHaveValue('');
 
   await record(page).click();
-  await expect(main(page).getByText('0:02', { exact: true })).toBeVisible();
+  await expect(main(page).locator('form').getByText('0:02', { exact: true })).toBeVisible();
   await expect(alert(page)).toHaveCount(0);
   await page.evaluate(() => {
     const { tracks } = window as unknown as { tracks: MediaStreamTrack[] };
@@ -328,7 +328,7 @@ test('[027-AC14] everything by keyboard', async ({ page, browser }) => {
   await tabTo(page, record(page));
   await page.keyboard.press('Enter');
   await expect(button(main(page), 'Stop')).toBeFocused();
-  await expect(main(page).getByText('0:02', { exact: true })).toBeVisible();
+  await expect(main(page).locator('form').getByText('0:02', { exact: true })).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(send(page)).toBeFocused();
   await page.keyboard.press('Shift+Tab');
@@ -373,7 +373,7 @@ for (const [locale, theme, play] of [['en', 'dark', 'Play'], ['ru', 'light', 'С
     await expect(main(page).getByText({ en: 'Recording', ru: 'Идёт запись' }[locale], { exact: true })).toBeVisible();
     await check('recording');
     // one shorter than a second is not kept
-    await expect(main(page).getByText('0:02', { exact: true })).toBeVisible();
+    await expect(main(page).locator('form').getByText('0:02', { exact: true })).toBeVisible();
     await button(main(page), { en: 'Stop', ru: 'Остановить' }[locale]).click();
     // of the recording, the last of three
     await expect(button(main(page), play)).toHaveCount(3);
