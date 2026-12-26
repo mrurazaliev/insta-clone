@@ -2,6 +2,7 @@
 
 import { PostActions } from '@/features/reactions/components/post-actions';
 import { ReelInPost } from '@/features/reels/components/reel-in-post';
+import { RepostedBy } from '@/features/reposts/components/reposted-by';
 import type { Post } from '../api';
 import { PhotoCarousel, type Near } from './photo-carousel';
 import { PostCaption } from './post-caption';
@@ -12,6 +13,7 @@ import { PostTime } from './post-time';
 export function PostCard({ post, near, folded }: { post: Post; near: Near; folded?: boolean }) {
   return (
     <article className="mx-auto w-full max-w-[470px]">
+      {post.repostedBy && <RepostedBy {...post.repostedBy} />}
       <PostHeader post={post} />
       {post.video ? <ReelInPost post={post} near={near} silent={folded} /> : <PhotoCarousel post={post} near={near} />}
       <PostActions post={post} />
