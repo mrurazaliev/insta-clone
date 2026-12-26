@@ -39,16 +39,16 @@ Browser tests: `web/e2e/reel-create.spec.ts`, `reel-publish.spec.ts`, `reels.spe
 | 012-AC27 | ✅ | tests `[012-AC27]`: server |
 | 012-AC28 | ✅ | tests `[012-AC28]`: reels-look |
 
-## Checks (26 December 2026, joined with 010 at `ef3d5f9`)
+## Checks (26 December 2026, joined with 010 at `910010a`)
 - [x] typecheck and lint, backend and web
-- [x] backend tests: 756 passed. `files.test.ts` (9 tests) did not run: no `AWS_…` keys here
-- [x] web unit tests: 155 passed
+- [x] backend tests: 758 passed. `files.test.ts` (9 tests) did not run: no `AWS_…` keys here
+- [x] web unit tests: 160 passed
 - [x] `prisma migrate diff`: the migrations and the schema agree
-- [x] browser tests, the whole suite once, in Chromium of Playwright on Linux: 797 of 807 passed, 10 failed:
+- [x] browser tests, the whole suite once, in Chromium of Playwright on Linux: 803 of 813 passed, 10 failed:
   - 3 of publishing a Reel with sound (012-AC4, 012-AC6) and 3 of Stories (010-AC26): this Chromium cannot make AAC, `AudioEncoder.isConfigSupported` says no;
   - `[012-AC9]` and `[010-AC29]` «Cancel» while preparing: Chromium on Linux only;
   - `auth-screens.spec.ts` 002-AC8 (the splash is sometimes still there) and `viewer-once.spec.ts` 010-AC61: known from 007, they fail without 012 too.
-- [x] before the joining (`fc811d2`), in Edge 159 on Windows with Intel Iris Xe: `reel-create`, `reel-publish`, `reels`, `reel-post`, `reels-look` and `story-video`, 62 of 62. The 8 tests above about preparing a video are among them
+- [x] in Edge 159 on Windows with Intel Iris Xe, on `bfe2791` (joined with 010 at `ef3d5f9`): `reel-create`, `reel-publish`, `reels`, `reel-post`, `reels-look`, `story-video`, `post-window` and `post-view`, 85 of 85. The 8 tests above about preparing a video are among them
 - [x] review: the other developer read the code before the joining, without remarks about it. The reviewers of `aw` did not run, the plugin is not installed
 
 The code of T5 and T6 was written before its tests, not after them as the plan says: they were not seen to fail without the code.

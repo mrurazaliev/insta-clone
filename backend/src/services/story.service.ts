@@ -104,6 +104,8 @@ async function findMentioned(tx: Prisma.TransactionClient, authorId: string, men
 // first one was read: what was seen or published since then does not move an author to another place.
 export async function readTray(viewerId: string, after: PlaceInTray) {
   const readAt = after?.readAt ?? new Date();
+  const lastShown = after && (await prisma.account.findUnique({ where: { username: after.author }, select: { id: true } }));
+  if (lastShown === null) throw new ApiError('bad_request');
   const found = await prisma.story.groupBy({
     by: 'authorId',
     where: {
@@ -111,15 +113,21 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
         available(),
         unseen(viewerId, readAt),
         { createdAt: { lte: readAt } },
-        // something must still be left to show
-        { author: { stories: { some: { AND: [available(), unseen(viewerId)] } } } },
+        {
+          author: {
+            // only the people one follows; by name the Stories stay open to everybody (R-032)
+            followers: { some: { followerId: viewerId } },
+            // something must still be left to show
+            stories: { some: { AND: [available(), unseen(viewerId)] } },
+          },
+        },
       ],
     },
     _max: { createdAt: true },
-    having: after && {
+    having: after && lastShown && {
       OR: [
         { createdAt: { _max: { lt: after.createdAt } } },
-        { createdAt: { _max: { equals: after.createdAt } }, authorId: { lt: after.authorId } },
+        { createdAt: { _max: { equals: after.createdAt } }, authorId: { lt: lastShown.id } },
       ],
     },
     orderBy: [{ _max: { createdAt: 'desc' } }, { authorId: 'desc' }],
@@ -146,7 +154,7 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
     authors: await Promise.all(shown.map(({ authorId }) => toAuthor(authorId))),
     next:
       last && found.length > authorsInPart
-        ? `${readAt.toISOString()}_${last._max.createdAt!.toISOString()}_${last.authorId}`
+        ? `${readAt.toISOString()}_${last._max.createdAt!.toISOString()}_${authors.get(last.authorId)!.username}`
         : null,
   };
 }
