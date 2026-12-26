@@ -55,3 +55,6 @@ Migration `20261227010000_website`: `Account.website`, text, default `''`. Exist
 
 - 2026-12-27 — written after the approval of the spec.
 - 2026-12-27 — approved: the user in the chat, «Утверждаю оба», on CR-022 and this plan.
+- 2026-12-27 — T2 to T5 are in one commit: the form left the profile and came to the settings at once.
+- 2026-12-27 — The camera is not shown on my photo while I have Stories: a press opens them then (035-AC3), and the camera would promise something else.
+- 2026-12-27 — First browser run: 92 of 98. Five tests knew the earlier look, the sixth pressed the arrow during its own scrolling. At the end of the row the arrow now goes back to the beginning.

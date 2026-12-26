@@ -45,6 +45,7 @@ async function saveAvatar(page: Page, colours = [[red]]) {
 
 async function openForm(page: Page) {
   await page.goto('/settings/profile');
+  await expect(change(page)).toBeVisible();
 }
 
 async function choose(page: Page, chosen: Picture) {
@@ -181,7 +182,7 @@ test('[004-AC23] an expired link is asked for once, then the placeholder', async
   await page.reload();
   await expect.poll(() => storage.asked).toBe(2);
   await expect(inProfile(page)).toHaveCount(0);
-  await expect(content(page).locator('header svg')).toBeVisible();
+  await expect(change(page).locator('svg').first()).toBeVisible();
   await page.waitForTimeout(300);
   expect(storage.asked).toBe(2);
 });

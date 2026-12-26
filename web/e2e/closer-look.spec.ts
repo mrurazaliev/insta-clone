@@ -17,7 +17,7 @@ for (const [language, t] of Object.entries({ en, ru })) {
     const places = [
       ['/', page.getByRole('main').getByRole('button', { name: t['saved.make'], exact: true }).first()],
       [`/p/${id}`, page.getByRole('button', { name: t['saved.undo'], exact: true })],
-      [`/${account!.username}`, main(page).getByRole('button', { name: t['steps.avatar'] })],
+      [`/${account!.username}`, main(page).getByRole('heading', { name: t['steps.avatar'] })],
       [`/${account!.username}/saved`, photos(page)],
       [`/search?q=${word}`, photos(page)],
     ] as const;

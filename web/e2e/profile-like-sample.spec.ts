@@ -102,6 +102,10 @@ test('[035-AC5] the first steps are cards in a row; a narrow row is scrolled by 
   await expect(cards.last()).not.toBeInViewport({ ratio: 0.9 });
   const arrow = main(page).getByRole('region', { name: 'Getting started' }).locator('button[aria-hidden]');
   await arrow.click();
+  await expect(cards.nth(1)).toBeInViewport({ ratio: 0.9 });
   await arrow.click();
   await expect(cards.last()).toBeInViewport({ ratio: 0.9 });
+  // from the end it goes back to the beginning
+  await arrow.click();
+  await expect(cards.first()).toBeInViewport({ ratio: 0.9 });
 });

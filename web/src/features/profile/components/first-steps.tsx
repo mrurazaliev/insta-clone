@@ -14,6 +14,14 @@ export function FirstSteps({ profile: { name, bio, avatar } }: { profile: Profil
   const titleId = useId();
   const row = useRef<HTMLUListElement>(null);
   const openCreateWindow = useOpenCreateWindow();
+
+  // from the end of the row it goes back to the beginning
+  const turn = () => {
+    const { scrollLeft, clientWidth, scrollWidth } = row.current!;
+    const isEnd = scrollLeft + clientWidth >= scrollWidth - 1;
+    row.current!.scrollTo({ left: isEnd ? 0 : scrollLeft + clientWidth * 0.8, behavior: 'smooth' });
+  };
+
   const steps = [
     {
       label: t('steps.photo'),
@@ -50,7 +58,7 @@ export function FirstSteps({ profile: { name, bio, avatar } }: { profile: Profil
         type="button"
         tabIndex={-1}
         aria-hidden
-        onClick={() => row.current?.scrollBy({ left: row.current.clientWidth * 0.8, behavior: 'smooth' })}
+        onClick={turn}
         className="absolute top-1/2 right-2 flex size-8 items-center justify-center rounded-full border bg-background shadow-md @3xl:hidden"
       >
         <ChevronRight className="size-5" />
