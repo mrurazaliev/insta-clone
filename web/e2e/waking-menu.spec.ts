@@ -1,5 +1,5 @@
 import { expect, test, webUrl, type Page } from './fixtures';
-import { openAsking, sleepingServer } from './sleeping-server';
+import { openAsking, sleepingServer, unanswered } from './sleeping-server';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -52,8 +52,12 @@ const actions = [
 async function openOldPage(page: Page) {
   const server = await sleepingServer(page);
   await server.wake();
+  // the question about news every 3 seconds would show an awake server, and so would any late answer
+  await page.route('**/api/chats/news', (route) => route.abort());
+  const requests = unanswered(page);
   await openAsking(page, '/reels');
   await expect(page.getByRole('main').getByRole('link')).toBeVisible();
+  await expect.poll(() => requests.size).toBe(0);
   server.fallAsleep();
   await page.clock.fastForward(20 * 60 * seconds);
   await page.getByRole('button', { name: 'More', exact: true }).click();
