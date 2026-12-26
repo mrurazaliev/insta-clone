@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "038"
 spec: changes/038-reels-look/spec.md
 created: 2026-12-27
@@ -54,3 +54,4 @@ T4 and T5 can go to another developer from the start: their files are their own,
 ## Log
 
 - 2026-12-27 — written together with the spec, both wait for the user.
+- 2026-12-27 — approved: the user in the chat, «Утверждаю 038», on CR-025, the spec with its assumptions and this plan.
