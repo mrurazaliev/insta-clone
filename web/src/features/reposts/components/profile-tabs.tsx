@@ -28,11 +28,14 @@ export function ProfileTabs({ username, mine, open }: Props) {
           title={label}
           aria-current={tab === open ? 'page' : undefined}
           className={cn(
-            '-mb-px flex flex-1 justify-center border-b-2 border-transparent py-3 text-muted-foreground hover:text-foreground',
-            tab === open && 'border-foreground text-foreground',
+            'group -mb-px flex flex-1 justify-center text-muted-foreground hover:text-foreground',
+            tab === open && 'text-foreground',
           )}
         >
-          <Icon aria-hidden className="size-6" />
+          {/* the line is short, as wide as this box */}
+          <span className="flex w-16 justify-center border-b-2 border-transparent py-3 group-aria-[current=page]:border-foreground">
+            <Icon aria-hidden className="size-6" />
+          </span>
         </Link>
       ))}
     </div>

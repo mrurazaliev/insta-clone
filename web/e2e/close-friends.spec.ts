@@ -5,12 +5,12 @@ import { otherPerson } from './reactions';
 
 const saving = '**/api/close-friends/*';
 
-test('[015-AC1] a follower is added from my profile, taken out, and it stays after a reload', async ({ page, account, playwright }) => {
+test('[015-AC1] [035-AC12] a follower is added in the settings, taken out, and it stays after a reload', async ({ page, account, playwright }) => {
   const boris = await otherPerson(playwright);
   await follow(boris.request, account!.username);
-  await page.goto('/profile');
-  await main(page).getByRole('link', { name: 'Close friends', exact: true }).click();
-  await expect(page).toHaveURL(`/${account!.username}/close-friends`);
+  // the earlier address leads there too
+  await page.goto(`/${account!.username}/close-friends`);
+  await expect(page).toHaveURL('/settings/close-friends');
   await expect(main(page).getByRole('heading', { name: 'Close friends' })).toBeVisible();
 
   const person = main(page).getByRole('listitem').filter({ hasText: boris.username });

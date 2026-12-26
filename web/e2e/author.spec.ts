@@ -1,6 +1,7 @@
 import { createAccount, expect, test, visitorAddress, webUrl, type Page } from './fixtures';
 import { png } from './pictures';
 import { publish } from './posts';
+import { editProfile } from './settings';
 
 const content = (page: Page) => page.getByRole('main');
 const posts = (page: Page) => content(page).getByRole('article');
@@ -15,7 +16,7 @@ test('[004-AC27] the author opens the profile from the feed and from the page of
     await posts(page).first().getByRole('link', { name: account!.username, exact: true }).click();
 
     await expect(page).toHaveURL(`/${account!.username}`);
-    await expect(button(page, 'Edit profile')).toBeVisible();
+    await expect(editProfile(page)).toBeVisible();
   }
 });
 

@@ -2,6 +2,7 @@ import { createAccount, expect, filesUrl, test, webUrl, type Page } from './fixt
 import { picture, type Picture } from './create-window';
 import { blue, green, png, red } from './pictures';
 import { sleepingServer, wakingText } from './sleeping-server';
+import { save, saved } from './settings';
 
 const seconds = 1000;
 const avatarRequest = '**/api/avatar';
@@ -43,8 +44,7 @@ async function saveAvatar(page: Page, colours = [[red]]) {
 }
 
 async function openForm(page: Page) {
-  await page.goto('/profile');
-  await content(page).getByRole('button', { name: 'Edit profile' }).click();
+  await page.goto('/settings/profile');
 }
 
 async function choose(page: Page, chosen: Picture) {
@@ -80,7 +80,9 @@ test('[004-AC20] a chosen photo is seen at once and after a reload, the typed te
 
   await turns(page, 'green');
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Anna');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await save(page);
+  await expect(saved(page)).toBeVisible();
+  await page.goto('/profile');
   await expect(content(page).getByText('Anna', { exact: true })).toBeVisible();
   expect(await colour(page)).toBe('green');
 

@@ -1,4 +1,5 @@
 import { createAccount, expect, prefer, test, uniqueName, type Page } from './fixtures';
+import { editProfile } from './settings';
 
 const content = (page: Page) => page.getByRole('main');
 const followers = (page: Page) => content(page).getByRole('link', { name: /follower/ });
@@ -10,10 +11,10 @@ test('[004-AC2] another person has «Follow», I have «Edit profile»', async (
   await page.goto(`/${other.username}`);
   await expect(content(page).getByRole('heading', { name: other.username })).toBeVisible();
   await expect(button(page, 'Follow')).toBeVisible();
-  await expect(button(page, 'Edit profile')).toBeHidden();
+  await expect(editProfile(page)).toBeHidden();
 
   await page.goto(`/${account!.username}`);
-  await expect(button(page, 'Edit profile')).toBeVisible();
+  await expect(editProfile(page)).toBeVisible();
   await expect(button(page, 'Follow')).toBeHidden();
 });
 

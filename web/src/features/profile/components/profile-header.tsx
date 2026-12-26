@@ -1,24 +1,27 @@
 'use client';
 
 import Link from 'next/link';
-import { Ring } from '@/features/stories/ring';
-import { useOpenStories } from '@/features/stories/viewer/viewer-provider';
 import { pluralOf, type TextKey } from '@/shared/lib/i18n';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
-import { Avatar } from '@/shared/ui/avatar';
 import { isClosed, type Profile, type Side } from '../api';
+import { shortAddress } from '../website';
+import { ProfileOptions } from './profile-options';
+import { ProfilePhoto } from './profile-photo';
 
 // `children` are the buttons of the profile: they share the whole width.
 export function ProfileHeader({ profile, children }: { profile: Profile; children: React.ReactNode }) {
-  const { username, name, bio } = profile;
+  const { username, name, bio, website, mine } = profile;
 
   return (
-    <header className="flex flex-col gap-6 px-4 py-6">
+    <header className="mx-auto flex max-w-[686px] flex-col gap-6 px-4 py-6 md:py-8">
       <div className="flex items-start gap-4 md:gap-10">
-        <ProfileAvatar profile={profile} />
+        <ProfilePhoto profile={profile} />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div>
-            <h1 className="text-xl font-semibold wrap-anywhere">{username}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="min-w-0 text-xl font-semibold wrap-anywhere md:text-2xl">{username}</h1>
+              {mine && <ProfileOptions />}
+            </div>
             {name && <p className="text-sm font-semibold wrap-anywhere">{name}</p>}
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 md:gap-x-6">
@@ -29,33 +32,15 @@ export function ProfileHeader({ profile, children }: { profile: Profile; childre
             <PeopleNumber profile={profile} side="following" />
           </div>
           {bio && <p className="wrap-anywhere whitespace-pre-line">{bio}</p>}
+          {website && (
+            <a href={website} target="_blank" rel="noopener noreferrer nofollow" className="self-start text-sm font-semibold wrap-anywhere text-link hover:underline">
+              {shortAddress(website)}
+            </a>
+          )}
         </div>
       </div>
-      <div className="grid auto-cols-fr grid-flow-col items-start gap-2">{children}</div>
+      <div className="grid auto-cols-fr grid-flow-col items-start gap-2 [&_a]:h-11 [&_button]:h-11">{children}</div>
     </header>
-  );
-}
-
-// With a ring it opens the Stories of this person.
-function ProfileAvatar({ profile: { username, avatar, hasStories } }: { profile: Profile }) {
-  const t = useT();
-  const openStories = useOpenStories(username);
-  const photo = (
-    <Ring shown={hasStories}>
-      <Avatar username={username} link={avatar} className="size-20 border-2 border-background md:size-36" />
-    </Ring>
-  );
-
-  if (!hasStories) return photo;
-  return (
-    <button
-      type="button"
-      aria-label={t('tray.author', { username })}
-      onClick={openStories}
-      className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-    >
-      {photo}
-    </button>
   );
 }
 

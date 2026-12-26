@@ -138,9 +138,8 @@ test('[008-AC21] the new screens fit from 360 to 1920 px in both themes and lang
     ['ru', 'light', ['Запросы на подписку', 'Убрать', 'Это закрытый аккаунт', 'Закрытый аккаунт']],
   ] as const) {
     await prefer(page.request, { locale, theme });
-    for (const [i, path] of ['/notifications', `/${username}/followers`, `/${closed.username}`, '/profile'].entries()) {
+    for (const [i, path] of ['/notifications', `/${username}/followers`, `/${closed.username}`, '/settings/privacy'].entries()) {
       await page.goto(path);
-      if (path === '/profile') await content(page).getByRole('button', { name: /^(Edit profile|Редактировать профиль)$/ }).click();
       await expect(content(page).getByText(ready[i]!).first()).toBeVisible();
       for (const width of [360, 768, 1280, 1920]) {
         await page.setViewportSize({ width, height: 900 });
