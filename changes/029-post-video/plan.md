@@ -37,7 +37,7 @@ A video in a post is a photo, its cover, with a video attached to it. The cover 
 
 ## Tasks
 
-- [ ] T1 — Server: the table, sending a video, the checks, the cleaning, the answers · AC: 029-AC14, 029-AC15, 029-AC16, 029-AC17, 029-AC18 · files: backend/prisma/, backend/src/services/postVideo.service.ts, backend/src/services/photo.service.ts, backend/src/services/post.service.ts, backend/src/lib/deleteUnused.ts, backend/src/controllers/, backend/src/routes/photo.routes.ts, backend/test/postVideos.test.ts
+- [x] T1 — Server: the table, sending a video, the checks, the cleaning, the answers · AC: 029-AC14, 029-AC15, 029-AC16, 029-AC17, 029-AC18 · files: backend/prisma/, backend/src/services/postVideo.service.ts, backend/src/services/photo.service.ts, backend/src/services/post.service.ts, backend/src/lib/deleteUnused.ts, backend/src/controllers/, backend/src/routes/photo.routes.ts, backend/test/postVideos.test.ts
 - [ ] T2 — Site: a video in the window of a new post: choosing, order, reasons, limits · AC: 029-AC1, 029-AC2, 029-AC3, 029-AC4, 029-AC5 · files: web/src/features/posts/create/, web/src/shared/lib/i18n/, web/e2e/post-video-create.spec.ts
 - [ ] T3 — Site: preparing and sending, the repeat, the cancel · AC: 029-AC6, 029-AC7, 029-AC8 · files: web/src/features/posts/create/, web/src/features/posts/api.ts, web/e2e/post-video-publish.spec.ts
 - [ ] T4 — Site: the slide with a video in the carousel, the icon in the grids · AC: 029-AC9, 029-AC10, 029-AC11, 029-AC12, 029-AC13, 029-AC14 · files: web/src/features/posts/components/, web/src/features/reels/components/, web/src/features/profile/components/grid-photo.tsx, web/e2e/post-video-view.spec.ts
@@ -65,3 +65,5 @@ A video in a post is a photo, its cover, with a video attached to it. The cover 
 - 2026-12-26 — created as a draft together with the spec.
 - 2026-12-26 — compared with the joined branch at 98c1662 (private accounts, reposts, chats, notifications): D7 is wider, D8 to D12 are new, the risks are up to date. Still a draft.
 - 2026-12-26 — the user approved in the chat of this session («Утверждаю всё»): the spec with all five recommended answers, this plan, CR-016 and the merge of the joined branch into this one.
+- 2026-12-26 — T1 is ready. Beyond its file list: `middlewares/fileBody.ts` (a file over the limit is called a video when it is one), `test/posts.ts` (`videoOf`), `strangers.test.ts` (the key of the video among the secrets), `post.test.ts` and `reels.test.ts` (the answer has `videos` too).
+- 2026-12-26 — the whole server run in three parts, each with a new database: 960 tests passed, one failed. `strangers.test.ts` waits that a new follower with an open account is not among the 5 recommended people; in a nearly empty database it is. Alone, in the filled database, the file passes (21 of 21). It has nothing to do with 029.

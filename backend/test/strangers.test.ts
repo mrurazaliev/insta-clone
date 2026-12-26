@@ -4,7 +4,7 @@ import { startStorage } from './storage.js';
 await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
-const { newPerson, savedPost } = await import('./posts.js');
+const { newPerson, savedPost, videoOf } = await import('./posts.js');
 const { savedReel } = await import('./reels.js');
 const { follow, savedStory, waitingFile } = await import('./stories.js');
 const { changes, readChat } = await import('./chats.js');
@@ -19,6 +19,7 @@ type Person = Awaited<ReturnType<typeof newPerson>>;
 let owner: Person;
 let friend: Person;
 let post: Awaited<ReturnType<typeof savedPost>>;
+let video: Awaited<ReturnType<typeof videoOf>>;
 let reel: Awaited<ReturnType<typeof savedReel>>;
 let story: Awaited<ReturnType<typeof savedStory>>;
 
@@ -28,6 +29,7 @@ beforeEach(async () => {
   // so new that they would stand first in every list
   const createdAt = new Date(Date.now() + 60_000);
   post = await savedPost(owner.id, { createdAt, caption: `secret of ${owner.username}` });
+  video = await videoOf(post.photos[0]!.id);
   reel = await savedReel(owner.id, { createdAt, caption: `secret of ${owner.username}` });
   story = await savedStory(owner.id);
   await makePrivate(owner.id);
@@ -83,6 +85,7 @@ const secrets = () => [
   post.id,
   reel.id,
   ...post.photos.flatMap(({ fileKey, smallKey }) => [fileKey, smallKey]),
+  video.fileKey,
   reel.video.fileKey,
   reel.cover.fileKey,
   reel.cover.smallKey!,

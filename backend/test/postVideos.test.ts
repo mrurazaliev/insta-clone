@@ -26,8 +26,9 @@ beforeEach(async () => {
   storage.files.clear();
   storage.refuses = false;
   storage.beforeDelete = async () => {};
-  // photos of other tests must not be cleaned here
+  // photos of other tests must not be cleaned here, and their posts have none left
   await prisma.photo.deleteMany();
+  await prisma.post.deleteMany();
   [anna, boris] = await Promise.all([newPerson(app), newPerson(app)]);
 });
 
@@ -147,7 +148,7 @@ describe('[029-AC16] whose video, how many and how often', () => {
 
   it('the 61st video in an hour is refused, older ones do not count', async () => {
     const photos = await waitingPhotos(anna.id, 62);
-    await prisma.postVideo.createMany({ data: photos.slice(0, 60).map(({ id }) => ({ photoId: id, fileKey: randomUUID() })) });
+    await prisma.postVideo.createMany({ data: photos.slice(0, 60).map(({ id }) => ({ photoId: id, fileKey: randomUUID(), hasSound: true })) });
 
     const res = await sendVideo(photos[60]!.id);
     expect([res.status, res.body.code]).toEqual([429, 'too_many_requests']);

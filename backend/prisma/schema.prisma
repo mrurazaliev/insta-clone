@@ -143,10 +143,20 @@ model Photo {
   postId    String?
   post      Post?    @relation(fields: [postId], references: [id])
   position  Int?
+  video     PostVideo? // then the photo is its cover (029)
 
   @@unique([postId, position])
   @@index([ownerId, createdAt])
   @@index([createdAt])
+}
+
+model PostVideo {
+  photoId   String   @id
+  photo     Photo    @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  fileKey   String
+  hasSound  Boolean
+  ready     Boolean  @default(false) // the file is saved
+  createdAt DateTime @default(now())
 }
 
 model Story {
