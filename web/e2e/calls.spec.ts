@@ -2,6 +2,7 @@ import { newPerson, field, messages, send, sendText, setHidden } from './chats';
 import { lowContrast } from './contrast';
 import { expect, prefer, test, webUrl, type APIRequestContext, type Browser, type Locator, type Page } from './fixtures';
 import { tabTo } from './keyboard';
+import { bell, inPanel, withNumber } from './notifications';
 import { sleepingServer, wakingText } from './sleeping-server';
 
 // a false microphone that beeps and a false camera whose picture moves, and nobody asks about them
@@ -157,7 +158,7 @@ test('[028-AC4] [028-AC13] declined in one of two tabs: the other tab forgets it
   await expect(callWindow(second)).toHaveCount(0);
 });
 
-test('[028-AC5] cancelled by the caller: a missed call stays in the chat', async ({ page, account, browser }) => {
+test('[028-AC5] [028-AC15] cancelled by the caller: a missed call stays in the chat and in «Notifications»', async ({ page, account, browser }) => {
   const { his } = await twoPeople(page, account!.username, browser);
   await button(page.getByRole('main'), 'Call').click();
   await expect(incoming(his)).toBeVisible(soon);
@@ -166,9 +167,12 @@ test('[028-AC5] cancelled by the caller: a missed call stays in the chat', async
   await expect(incoming(his)).toHaveCount(0, soon);
   await areOff(page);
   await expect(messages(page).last()).toContainText('Missed call', soon);
-  await his.goto('/messages');
-  await expect(his.getByRole('main').getByRole('listitem').first()).toContainText('Missed call');
-  await expect(his.getByRole('main').getByRole('listitem').first()).toContainText('New messages');
+  await expect(bell(his)).toHaveAccessibleName(withNumber(1), soon);
+  await bell(his).click();
+  await expect(inPanel(his)).toContainText([`${account!.username}: missed call`]);
+  await inPanel(his).getByRole('link', { name: 'missed call' }).click();
+  await expect(his).toHaveURL(`/messages/${account!.username}`);
+  await expect(messages(his).last()).toContainText('Missed call');
 });
 
 test('[028-AC5] nobody answers for 30 seconds', async ({ page, account, browser }) => {

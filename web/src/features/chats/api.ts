@@ -1,9 +1,9 @@
 import { baseApi } from '@/shared/api/base-api';
 import type { IncomingCall } from '@/shared/lib/between-features';
 
-// `unread` is the number of chats with new messages; `mark` grows with every change in any chat (ADR-0016);
-// `call` rings for this person now
-export type News = { unread: number; mark: number; call: IncomingCall | null };
+// `unread` is the number of chats with new messages; `mark` grows with every change in any chat (ADR-0016),
+// `notifications` is how many notifications are new, `call` rings for this person now
+export type News = { unread: number; mark: number; notifications: number; call: IncomingCall | null };
 
 export type MessageKind = 'text' | 'photo' | 'post' | 'story' | 'mention' | 'voice' | 'missed_call' | 'missed_video_call';
 

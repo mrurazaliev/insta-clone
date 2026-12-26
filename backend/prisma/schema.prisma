@@ -62,6 +62,9 @@ model Account {
   reelFiles     ReelFile[]
   commentLikes  PostCommentLike[]
   reposts       Repost[]
+  instants      Instant[]
+  instantsForMe InstantRecipient[]
+  seenNews      NotificationSeen?
 
   // only approved followers see what the account publishes (008)
   isPrivate        Boolean         @default(false)
@@ -85,6 +88,8 @@ model Follow {
   follower   Account @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
   followedId String
   followed   Account @relation("followed", fields: [followedId], references: [id], onDelete: Cascade)
+
+  closeFriend CloseFriend? // the follower is a close friend of the followed (015)
 
   @@unique([followerId, followedId])
   @@index([followerId, id])
@@ -401,4 +406,51 @@ model Repost {
 
   @@id([postId, accountId])
   @@index([accountId, createdAt])
+}
+
+// A close friend is one of the owner's followers: the row hangs on the follow and goes away with it (015).
+model CloseFriend {
+  friendId String
+  ownerId  String
+  follow   Follow @relation(fields: [friendId, ownerId], references: [followerId, followedId], onDelete: Cascade)
+
+  @@id([friendId, ownerId])
+  @@index([ownerId])
+}
+
+// A photo that each recipient opens once. It is saved first and sent by a second request (ADR-0013).
+model Instant {
+  id         String             @id @default(uuid(7))
+  authorId   String
+  author     Account            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  requestId  String? // one sending makes one Instant
+  fileKey    String
+  ready      Boolean            @default(false) // the file is saved
+  createdAt  DateTime           @default(now())
+  sentAt     DateTime? // open for 24 hours after this
+  recipients InstantRecipient[]
+
+  @@unique([authorId, requestId])
+  @@index([authorId, createdAt])
+  @@index([createdAt])
+  @@index([sentAt])
+}
+
+model InstantRecipient {
+  instantId   String
+  instant     Instant   @relation(fields: [instantId], references: [id], onDelete: Cascade)
+  accountId   String
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  openedAt    DateTime?
+  openRequest String? // which request opened it: the same one may ask for the link again
+
+  @@id([instantId, accountId])
+  @@index([accountId, openedAt])
+}
+
+// Notifications are read from likes, comments, reposts and follows; only how far a person has seen them is saved (017).
+model NotificationSeen {
+  accountId String   @id
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  seenTo    DateTime
 }

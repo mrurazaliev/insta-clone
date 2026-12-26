@@ -87,6 +87,23 @@ it('[028-AC4] declined: the caller learns it, nothing is written', async () => {
   expect(await kinds()).toEqual(['text']);
 });
 
+it('[028-AC15] a missed call is a new notification, and goes with its message', async () => {
+  const notifications = async (person: Person) => [(await news(person)).notifications, (await person.get('/api/notifications')).body.notifications];
+  expect(await notifications(boris)).toEqual([0, []]);
+  await hangUp(anna, await started(true));
+  await hangUp(anna, await started());
+
+  const [number, rows] = await notifications(boris);
+  const row = { username: anna.username, available: true, postId: null, photo: null, text: null };
+  expect(number).toBe(2);
+  expect(rows).toMatchObject([{ ...row, kind: 'missedCall' }, { ...row, kind: 'missedVideoCall' }]);
+  expect(await notifications(anna)).toEqual([0, []]);
+
+  const { messages } = (await readChat(anna, boris.username)).body;
+  await anna.delete(`/api/messages/${messages.at(-1).id}`);
+  expect((await notifications(boris))[0]).toBe(1);
+});
+
 describe('[028-AC5] a missed call', () => {
   it('nobody answers for 30 seconds: one unread message of the caller', async () => {
     const id = await started();

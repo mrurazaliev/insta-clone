@@ -3,6 +3,7 @@ import { logger } from './middlewares/logger.js';
 import { sweepCalls } from './services/call.service.js';
 import { deleteUnusedChatPhotos } from './services/chatPhoto.service.js';
 import { deleteUnusedChatVoices } from './services/chatVoice.service.js';
+import { cleanInstants } from './services/instant.service.js';
 import { deleteUnusedPhotos } from './services/photo.service.js';
 import { deleteUnusedReelFiles } from './services/reelFile.service.js';
 import { deleteUnusedStoryFiles } from './services/storyFile.service.js';
@@ -24,6 +25,7 @@ createApp().listen(port, (error) => {
   keepCleaning(deleteUnusedReelFiles);
   keepCleaning(deleteUnusedChatPhotos);
   keepCleaning(deleteUnusedChatVoices);
+  keepCleaning(cleanInstants);
   setInterval(sweepCalls, 1000);
 });
 

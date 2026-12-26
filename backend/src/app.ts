@@ -29,6 +29,9 @@ import storyFileRouter from './routes/storyFile.routes.js';
 import trayRouter from './routes/tray.routes.js';
 import usernameRouter from './routes/username.routes.js';
 import recommendationRouter from './routes/recommendation.routes.js';
+import closeFriendRouter from './routes/closeFriend.routes.js';
+import notificationRouter from './routes/notification.routes.js';
+import { instantPhotoRouter, instantRouter } from './routes/instant.routes.js';
 
 export function createApp() {
   const app = express();
@@ -56,6 +59,7 @@ export function createApp() {
   app.use('/api/chat-voices', requireAccount, limits.requestsPerAccount, chatVoiceRouter);
   app.use('/api/avatar', requireAccount, limits.requestsPerAccount, avatarRouter);
   app.use('/api/reel-files', requireAccount, limits.requestsPerAccount, reelFileRouter);
+  app.use('/api/instant-photos', requireAccount, limits.requestsPerAccount, instantPhotoRouter);
   // every other body is JSON and at most 100 KB, whatever the request calls it
   app.use(express.json({ limit: '100kb', type: () => true }));
 
@@ -81,6 +85,9 @@ export function createApp() {
   app.use('/api/chats', chatRouter(limits));
   app.use('/api/messages', messageRouter(limits));
   app.use('/api/calls', callRouter(limits));
+  app.use('/api/close-friends', closeFriendRouter);
+  app.use('/api/instants', instantRouter);
+  app.use('/api/notifications', notificationRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);
