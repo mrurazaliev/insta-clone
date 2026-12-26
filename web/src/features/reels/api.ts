@@ -12,6 +12,8 @@ export const reelsApi = baseApi.injectEndpoints({
     // the place where the next part starts comes with each part, `null` at the end
     getReels: build.infiniteQuery<ReelsPart, void, string | null>({
       infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
+      // each visit starts from the newest one
+      keepUnusedDataFor: 0,
       query: ({ pageParam }) => (pageParam ? `reels?after=${encodeURIComponent(pageParam)}` : 'reels'),
     }),
     sendReelFile: build.mutation<{ id: string }, { file: Blob; kind: 'video' | 'cover' }>({

@@ -1,3 +1,4 @@
+import { reelsApi } from '@/features/reels/api';
 import { baseApi } from '@/shared/api/base-api';
 import type { AppDispatch, RootState } from '@/shared/store/store';
 import type { Shape } from '@/shared/lib/photo-shapes';
@@ -38,6 +39,11 @@ export const postsApi = baseApi.injectEndpoints({
     getPost: build.query<Post, string>({ query: postAddress }),
     // the same request for a photo whose link has expired: its failure must not touch the post on the screen
     getNewLinks: build.query<string[], string>({ query: postAddress, transformResponse: (post: Post) => post.photos }),
+    // the same for the video of a Reel and its cover
+    getNewVideo: build.query<{ video: string; cover?: string }, string>({
+      query: postAddress,
+      transformResponse: ({ video, photos }: Post) => ({ video: video!.link, cover: photos[0] }),
+    }),
     sendPhoto: build.mutation<{ id: string }, { photo: Blob; shape: Shape }>({
       query: ({ photo, shape }) => ({ url: `photos?shape=${shape}`, method: 'POST', body: photo, timeout: 60_000 }),
     }),
@@ -69,6 +75,14 @@ const changeFeed = (change: (pages: FeedPart[]) => void) => (dispatch: AppDispat
   void dispatch(postsApi.util.getRunningQueryThunk('getFeed', undefined))?.then(apply);
 };
 
+// the feed and the page of Reels
+const changeLists = (change: (pages: FeedPart[]) => void) => (dispatch: AppDispatch) => {
+  dispatch(changeFeed(change));
+  const apply = () => dispatch(reelsApi.util.updateQueryData('getReels', undefined, ({ pages }) => change(pages)));
+  apply();
+  void dispatch(reelsApi.util.getRunningQueryThunk('getReels', undefined))?.then(apply);
+};
+
 const removeFrom = (pages: FeedPart[], id: string) => {
   for (const part of pages) part.posts = part.posts.filter((post) => post.id !== id);
 };
@@ -87,20 +101,20 @@ export const showNewPost = (post: Post) => (dispatch: AppDispatch, getState: () 
   }
 };
 
-export const hidePost = (id: string) => changeFeed((pages) => removeFrom(pages, id));
+export const hidePost = (id: string) => changeLists((pages) => removeFrom(pages, id));
 
 export const showCaption = (id: string, caption: string) => (dispatch: AppDispatch) => {
   const change = (post?: Post) => {
     if (post) post.caption = caption;
   };
-  dispatch(changeFeed((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
+  dispatch(changeLists((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
   dispatch(postsApi.util.updateQueryData('getPost', id, change));
 };
 
 // The likes and the number of comments, as the server or the person has changed them (006-AC5).
 export const showReactions = (id: string, reactions: Partial<Pick<Post, 'likes' | 'liked' | 'comments'>>) => (dispatch: AppDispatch) => {
   const change = (post?: Post) => void (post && Object.assign(post, reactions));
-  dispatch(changeFeed((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
+  dispatch(changeLists((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
 
   const changePage = () => dispatch(postsApi.util.updateQueryData('getPost', id, change));
   changePage();

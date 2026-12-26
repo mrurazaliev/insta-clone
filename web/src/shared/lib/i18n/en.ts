@@ -185,6 +185,11 @@ export const en = {
   'newReel.horizontal': '{file}: the video has to be vertical',
   'newReel.noVideo': "This browser can't prepare videos. Update it or open the site in another one.",
   'newReel.noSound': "This browser can't prepare the sound. The reel will have no sound.",
+  'reel.failed': "Couldn't load the video",
+  'reel.noSound': 'No sound',
+  'reel.previous': 'Previous reel',
+  'reel.next': 'Next reel',
+  'reel.by': 'Reel by {username}',
 };
 
 export type TextKey = keyof typeof en;
