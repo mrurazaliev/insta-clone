@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Prisma } from '../src/generated/prisma/client.js';
 import { startStorage } from './storage.js';
 
 await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
-const { newPerson } = await import('./posts.js');
+const { newPerson, savedPost } = await import('./posts.js');
 const { chatOf, emptyMessage, listChats, markRead, news, readChat, send } = await import('./chats.js');
 const { follow, waitingFile } = await import('./stories.js');
 const { makePrivate } = await import('./strangers.js');
@@ -188,4 +190,29 @@ describe('[031-AC4] a stranger mentions a private account in a Story', () => {
     await mention();
     expect(await messages()).toBe(2);
   });
+});
+
+it('[031-AC1] a post is a request too, and the only message', async () => {
+  const { id } = await savedPost(stranger.id);
+  const first = await stranger.post(`/api/chats/with/${owner.username}/messages`, { requestId: randomUUID(), post: id });
+  expect([first.status, (await write()).status]).toEqual([201, 403]);
+  expect(await requests(owner)).toEqual([stranger.username]);
+});
+
+it('[031-AC3] the migration makes requests only of the chats that wait for a first answer', async () => {
+  const sql = readFileSync('prisma/migrations/20261226260000_message_requests/migration.sql', 'utf8');
+  const people = { answered: await newPerson(app), follower: await newPerson(app), open: await newPerson(app) };
+  await prisma.account.update({ where: { id: owner.id }, data: { isPrivate: false } });
+  for (const person of [stranger, people.answered, people.follower]) await send(person, owner.username);
+  await send(owner, people.answered.username);
+  await send(stranger, people.open.username);
+  await makePrivate(owner.id);
+  await follow(people.follower.id, [owner]);
+
+  await prisma.$executeRaw(Prisma.raw(sql.slice(sql.indexOf('UPDATE "Chat"'))));
+
+  const waits = async (one: Person, two: Person) => (await chatOf(one, two))!.waitsForId;
+  expect(await waits(owner, stranger)).toBe(owner.id);
+  for (const person of [people.answered, people.follower]) expect(await waits(owner, person)).toBeNull();
+  expect(await waits(people.open, stranger)).toBeNull();
 });
