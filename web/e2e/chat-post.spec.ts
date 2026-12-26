@@ -24,19 +24,26 @@ test('[009-AC52] [009-AC53] a post goes to a chat and to a found person, and ope
   const post = await publish(page.request, { caption: 'a quiet evening by the sea' });
 
   await openWindow(page, post.id);
+  const note = window(page).getByRole('textbox', { name: 'Write a message' });
+  await note.fill('a'.repeat(2201));
+  await expect(window(page).getByText('No more than 2,200 characters')).toBeVisible();
+  await expect(person(page, boris.username)).toBeDisabled();
+  await note.fill('look at this');
   await person(page, boris.username).click();
   await expect(window(page).getByRole('status')).toHaveText('Sent');
+  await expect(note).toHaveValue('');
   await search(page).fill(vera.username.slice(0, 8));
   await person(page, vera.username).click();
   await expect(window(page).getByRole('status')).toHaveText('Sent');
   await window(page).getByRole('button', { name: 'Close' }).click();
   await expect(window(page)).toHaveCount(0);
 
-  for (const { context } of [boris, vera]) {
+  for (const { context, username } of [boris, vera]) {
     const his = await context.newPage();
     await his.goto(`/messages/${account!.username}`);
     await expect(inChat(his, post.id)).toContainText(account!.username);
     await expect(inChat(his, post.id)).toContainText('a quiet evening by the sea');
+    await expect(messages(his).getByText('look at this')).toHaveCount(username === boris.username ? 1 : 0);
     await expect.poll(() => inChat(his, post.id).locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await inChat(his, post.id).click();
     await expect(his).toHaveURL(`${webUrl}/p/${post.id}`);
