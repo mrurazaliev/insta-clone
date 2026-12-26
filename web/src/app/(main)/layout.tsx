@@ -1,4 +1,5 @@
 import { NewsWatcher, UnreadCount } from '@/features/chats/unread-count';
+import { SendPostProvider } from '@/features/chats/send/send-post-window';
 import { ChatWindow } from '@/features/chats/window/chat-window';
 import { NewCount } from '@/features/notifications/components/new-count';
 import { PostWindowsProvider } from '@/features/posts/components/post-windows';
@@ -11,21 +12,23 @@ import { AppShell } from '@/shared/layout/app-shell';
 
 export default function MainLayout({ children, window }: LayoutProps<'/'>) {
   return (
-    <CreateReelProvider>
-      <CreateWindowProvider>
-        <PostWindowsProvider>
-          <CreateStoryProvider>
-            <ViewerProvider>
-              <NewsWatcher />
-              <AppShell createItem={<CreateMenuItem />} newChats={<UnreadCount />} newNotifications={<NewCount />}>
-                {children}
-              </AppShell>
-              <ChatWindow />
-              {window}
-            </ViewerProvider>
-          </CreateStoryProvider>
-        </PostWindowsProvider>
-      </CreateWindowProvider>
-    </CreateReelProvider>
+    <SendPostProvider>
+      <CreateReelProvider>
+        <CreateWindowProvider>
+          <PostWindowsProvider>
+            <CreateStoryProvider>
+              <ViewerProvider>
+                <NewsWatcher />
+                <AppShell createItem={<CreateMenuItem />} newChats={<UnreadCount />} newNotifications={<NewCount />}>
+                  {children}
+                </AppShell>
+                <ChatWindow />
+                {window}
+              </ViewerProvider>
+            </CreateStoryProvider>
+          </PostWindowsProvider>
+        </CreateWindowProvider>
+      </CreateReelProvider>
+    </SendPostProvider>
   );
 }

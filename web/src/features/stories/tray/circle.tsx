@@ -1,5 +1,5 @@
-import { cn } from '@/shared/lib/utils';
 import { Avatar } from '@/shared/ui/avatar';
+import { Ring } from '../ring';
 
 type Props = {
   // whose circle it is
@@ -25,9 +25,9 @@ export function Circle({ username, avatar, text, label, ring, onClick, disabled 
       disabled={disabled}
       className="flex w-19 flex-col items-center gap-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className={cn('rounded-full p-[3px]', ring && 'bg-linear-to-tr from-amber-500 via-pink-600 to-primary')}>
+      <Ring shown={ring}>
         <Avatar username={username} link={avatar} letter className="size-16 border-2 border-background text-2xl font-semibold text-foreground" />
-      </span>
+      </Ring>
       <span className="w-full truncate text-center text-xs">{text}</span>
     </button>
   );

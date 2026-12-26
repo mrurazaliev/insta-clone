@@ -31,7 +31,7 @@ export function NewInstant() {
 
   return (
     <>
-      <span role="status" className="mr-auto ml-3 text-sm text-muted-foreground">
+      <span role="status" className="ml-auto text-sm text-muted-foreground">
         {isSent && t('instant.sent')}
       </span>
       <Button variant="ghost" size="icon" aria-label={t('instant.new')} title={t('instant.new')} onClick={open}>

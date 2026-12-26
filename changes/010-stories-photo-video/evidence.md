@@ -10,7 +10,7 @@ Written with T20. The verify step (`/aw:verify`) has not been run yet, so there 
 ## Evidence
 | AC | Status | Evidence |
 |---|---|---|
-| 010-AC1 | ✅ | tests `[010-AC1]` in backend/test/tray.test.ts, web/e2e/tray.spec.ts |
+| 010-AC1 | ✅ | tests `[010-AC1]` in backend/test/demoSite.test.ts, backend/test/tray.test.ts, web/e2e/tray.spec.ts |
 | 010-AC2 | ✅ | tests `[010-AC2]` in web/e2e/tray.spec.ts |
 | 010-AC3 | ✅ | tests `[010-AC3]` in web/e2e/viewer-once.spec.ts, web/test/viewer-state.test.ts |
 | 010-AC4 | ✅ | tests `[010-AC4]` in backend/test/tray.test.ts, web/e2e/tray.spec.ts |
@@ -20,7 +20,7 @@ Written with T20. The verify step (`/aw:verify`) has not been run yet, so there 
 | 010-AC8 | ✅ | tests `[010-AC8]` in web/e2e/tray.spec.ts |
 | 010-AC9 | ✅ | tests `[010-AC9]` in web/e2e/tray.spec.ts |
 | 010-AC10 | ✅ | tests `[010-AC10]` in web/e2e/story-create.spec.ts, web/e2e/story-video.spec.ts, web/test/story-draft.test.ts |
-| 010-AC11 | ✅ | tests `[010-AC11]` in web/e2e/story-create.spec.ts, web/e2e/story-video.spec.ts, web/test/story-draft.test.ts |
+| 010-AC11 | ✅ | tests `[010-AC11]` in web/e2e/story-create.spec.ts, web/e2e/story-video.spec.ts, web/test/read-file.test.ts, web/test/story-draft.test.ts |
 | 010-AC12 | ✅ | tests `[010-AC12]` in web/e2e/story-create.spec.ts, web/test/story-draft.test.ts |
 | 010-AC13 | ✅ | tests `[010-AC13]` in web/e2e/story-video.spec.ts |
 | 010-AC14 | ✅ | tests `[010-AC14]` in web/e2e/story-video.spec.ts |
@@ -35,7 +35,7 @@ Written with T20. The verify step (`/aw:verify`) has not been run yet, so there 
 | 010-AC23 | ✅ | tests `[010-AC23]` in web/e2e/story-mentions.spec.ts, web/e2e/viewer.spec.ts |
 | 010-AC24 | ✅ | tests `[010-AC24]` in backend/test/createStory.test.ts, web/e2e/story-create.spec.ts, web/e2e/story-mentions.spec.ts |
 | 010-AC25 | ✅ | tests `[010-AC25]` in web/e2e/story-create.spec.ts |
-| 010-AC26 | ✅ | tests `[010-AC26]` in web/e2e/story-video.spec.ts |
+| 010-AC26 | ✅ | tests `[010-AC26]` in web/e2e/story-video.spec.ts, web/test/video-size.test.ts |
 | 010-AC27 | ✅ | tests `[010-AC27]` in web/e2e/story-video.spec.ts |
 | 010-AC28 | ✅ | tests `[010-AC28]` in web/e2e/story-create-errors.spec.ts, web/e2e/story-video.spec.ts |
 | 010-AC29 | ✅ | tests `[010-AC29]` in web/e2e/story-create-errors.spec.ts, web/e2e/story-video.spec.ts, web/e2e/waking-story.spec.ts |
@@ -74,7 +74,7 @@ Written with T20. The verify step (`/aw:verify`) has not been run yet, so there 
 | 010-AC62 | ✅ | tests `[010-AC62]` in web/e2e/viewer.spec.ts |
 | 010-AC63 | ✅ | tests `[010-AC63]` in web/e2e/story-comments.spec.ts, web/e2e/story-likes.spec.ts, web/e2e/story-mentions.spec.ts, web/e2e/viewer.spec.ts |
 | 010-AC64 | ✅ | tests `[010-AC64]` in web/e2e/story-comments.spec.ts, web/e2e/story-likes.spec.ts, web/e2e/viewer-once.spec.ts |
-| 010-AC65 | ✅ | tests `[010-AC65]` in backend/test/storyViews.test.ts, web/e2e/viewer-once.spec.ts |
+| 010-AC65 | ✅ | tests `[010-AC65]` in backend/test/storyViews.test.ts, web/e2e/viewer-once.spec.ts, web/e2e/viewer-video.spec.ts |
 | 010-AC66 | ✅ | tests `[010-AC66]` in backend/test/storyViews.test.ts |
 | 010-AC67 | ✅ | tests `[010-AC67]` in backend/test/readStories.test.ts, backend/test/storyViews.test.ts, backend/test/tray.test.ts, web/e2e/viewer-once.spec.ts |
 | 010-AC68 | ✅ | tests `[010-AC68]` in web/e2e/story-comments.spec.ts, web/e2e/story-likes.spec.ts |
@@ -89,7 +89,7 @@ Written with T20. The verify step (`/aw:verify`) has not been run yet, so there 
 | 010-AC77 | ✅ | tests `[010-AC77]` in backend/test/storyViews.test.ts |
 | 010-AC78 | ✅ | tests `[010-AC78]` in backend/test/storyComments.test.ts, web/e2e/story-comments.spec.ts |
 | 010-AC79 | ✅ | tests `[010-AC79]` in web/e2e/story-comments.spec.ts |
-| 010-AC80 | ✅ | tests `[010-AC80]` in backend/test/storyComments.test.ts, web/e2e/story-comments.spec.ts |
+| 010-AC80 | ✅ | tests `[010-AC80]` in backend/test/storyComments.test.ts, web/e2e/story-comments.spec.ts, web/e2e/story-delete.spec.ts |
 | 010-AC81 | ✅ | tests `[010-AC81]` in backend/test/storyComments.test.ts, web/e2e/story-comments.spec.ts |
 | 010-AC82 | ✅ | tests `[010-AC82]` in backend/test/storyComments.test.ts, web/e2e/story-comments.spec.ts |
 | 010-AC83 | ✅ | tests `[010-AC83]` in backend/test/storyComments.test.ts, web/e2e/story-comments.spec.ts |
@@ -110,7 +110,7 @@ Written with T20. The verify step (`/aw:verify`) has not been run yet, so there 
 | 010-AC98 | ✅ | tests `[010-AC98]` in web/e2e/stories-guest.spec.ts |
 | 010-AC99 | ✅ | tests `[010-AC99]` in backend/test/createStory.test.ts, backend/test/deleteStory.test.ts, backend/test/readStories.test.ts, backend/test/storyComments.test.ts, backend/test/storyFiles.test.ts, backend/test/storyViews.test.ts, backend/test/tray.test.ts, backend/test/usernames.test.ts |
 | 010-AC100 | ✅ | tests `[010-AC100]` in backend/test/readStories.test.ts |
-| 010-AC101 | ✅ | tests `[010-AC101]` in backend/test/storyComments.test.ts, backend/test/storyViews.test.ts, backend/test/usernames.test.ts |
+| 010-AC101 | ✅ | tests `[010-AC101]` in backend/test/storyComments.test.ts, backend/test/storyViews.test.ts, backend/test/tray.test.ts, backend/test/usernames.test.ts |
 | 010-AC102 | ✅ | tests `[010-AC102]` in backend/test/storyComments.test.ts, backend/test/storyViews.test.ts, backend/test/tray.test.ts |
 | 010-AC103 | ✅ | tests `[010-AC103]` in web/e2e/sweep.spec.ts, web/test/i18n.test.ts |
 | 010-AC104 | ✅ | tests `[010-AC104]` in web/e2e/sweep.spec.ts |
@@ -133,6 +133,16 @@ The console of the browser had 404 answers for three files, the same ones for bo
 - [x] browser tests — 566 passed on ee2a597, in two parts. In the first one 463 passed, then the site of the tests stopped without a message and the other 103 could not reach it. In the second part these 103 passed, with 33 more of the same files
 - [x] tests of the server — 541 passed, not in one run. In the whole run 532 passed and the process of `deleteStory.test.ts` broke off; in a second whole run those of four other files broke off (code 0xC0000409, before a result). No test failed. The five files passed on their own with two workers. The 9 tests of `files.test.ts` were skipped: they need the keys of the real storage
 - [ ] review (gate 4) — not done
+
+## Repairs of 26 December
+Found by a second reading, each with a test that was red first, up to db952c6:
+- AC1: the row showed people the person does not follow. The demo people follow more, so nobody's row is empty.
+- AC11: a file that cannot be read says so.
+- AC60: a video counts as seen when it plays, not when it has loaded. A refused start shows «Play».
+- AC80, AC91: the panels and the question close together with their Story.
+- AC101: the places in the lists hold only names, no ids.
+
+After them (c035159): tests of the server 699 passed without `files.test.ts`; browser tests of Stories 282 passed, 2 failed. One was the test of the row, which did not follow its authors, corrected in db952c6 and green. The other is `waking-menu.spec.ts` [003-AC18], not about Stories.
 
 ## Not proven
 - Why the site of the tests stopped in the middle of the first part, and why processes of the server's tests broke off. The computer was short of memory with several agents at work, which is only a guess.

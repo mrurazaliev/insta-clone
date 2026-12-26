@@ -1,44 +1,75 @@
 'use client';
 
 import Link from 'next/link';
-import { useT } from '@/shared/lib/i18n/use-t';
+import { Ring } from '@/features/stories/ring';
+import { useOpenStories } from '@/features/stories/viewer/viewer-provider';
+import { pluralOf, type TextKey } from '@/shared/lib/i18n';
+import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { Avatar } from '@/shared/ui/avatar';
 import type { Profile } from '../api';
 
-// `children` is the button of the profile: «Edit profile» or «Follow».
+// `children` are the buttons of the profile: they share the whole width.
 export function ProfileHeader({ profile, children }: { profile: Profile; children: React.ReactNode }) {
-  const t = useT();
-  const { username } = profile;
+  const { username, name, bio } = profile;
 
   return (
-    <header className="flex items-start gap-4 px-4 py-6 md:gap-10">
-      <Avatar username={username} link={profile.avatar} className="size-20 md:size-36" />
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <h1 className="text-xl break-words">{username}</h1>
-        <div>{children}</div>
-        <div className="flex flex-wrap gap-x-4 gap-y-2 md:gap-x-6">
-          <p className="flex flex-col">
-            <NumberWithLabel value={profile.posts} label={t('profile.posts')} />
-          </p>
-          <Link href={`/${username}/followers`} className="flex flex-col hover:underline">
-            <NumberWithLabel value={profile.followers} label={t('profile.followers')} />
-          </Link>
-          <Link href={`/${username}/following`} className="flex flex-col hover:underline">
-            <NumberWithLabel value={profile.following} label={t('profile.following')} />
-          </Link>
+    <header className="flex flex-col gap-6 px-4 py-6">
+      <div className="flex items-start gap-4 md:gap-10">
+        <ProfileAvatar profile={profile} />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div>
+            <h1 className="text-xl font-semibold wrap-anywhere">{username}</h1>
+            {name && <p className="text-sm font-semibold wrap-anywhere">{name}</p>}
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 md:gap-x-6">
+            <p>
+              <NumberWithWord n={profile.posts} forms="profile.postsOf" />
+            </p>
+            <Link href={`/${username}/followers`} className="hover:underline">
+              <NumberWithWord n={profile.followers} forms="profile.followersOf" />
+            </Link>
+            <Link href={`/${username}/following`} className="hover:underline">
+              <NumberWithWord n={profile.following} forms="profile.followingOf" />
+            </Link>
+          </div>
+          {bio && <p className="wrap-anywhere whitespace-pre-line">{bio}</p>}
         </div>
-        {profile.name && <p className="font-semibold break-words">{profile.name}</p>}
-        {profile.bio && <p className="break-words whitespace-pre-line">{profile.bio}</p>}
       </div>
+      <div className="grid auto-cols-fr grid-flow-col items-start gap-2">{children}</div>
     </header>
   );
 }
 
-function NumberWithLabel({ value, label }: { value: number; label: string }) {
+// With a ring it opens the Stories of this person.
+function ProfileAvatar({ profile: { username, avatar, hasStories } }: { profile: Profile }) {
+  const t = useT();
+  const openStories = useOpenStories(username);
+  const photo = (
+    <Ring shown={hasStories}>
+      <Avatar username={username} link={avatar} className="size-20 border-2 border-background md:size-36" />
+    </Ring>
+  );
+
+  if (!hasStories) return photo;
+  return (
+    <button
+      type="button"
+      aria-label={t('tray.author', { username })}
+      onClick={openStories}
+      className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      {photo}
+    </button>
+  );
+}
+
+function NumberWithWord({ n, forms }: { n: number; forms: TextKey }) {
+  const t = useT();
+  const [locale] = useLocale();
+
   return (
     <>
-      <span className="font-semibold">{value}</span>
-      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="font-semibold">{n}</span> <span className="text-muted-foreground">{pluralOf(locale, t(forms), n)}</span>
     </>
   );
 }

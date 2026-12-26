@@ -30,14 +30,14 @@ export function StoryPicture({ alt, ...props }: PictureProps) {
 
 // The place of stickers above the picture. Their letters are measured in parts of its width, so they
 // take the same part of the frame at every width. Clicks go through it to what is under it.
-export function StickerLayer({ children }: { children: React.ReactNode }) {
-  return <div className="@container pointer-events-none absolute inset-0">{children}</div>;
+export function StickerLayer({ className, children }: { className?: string; children: React.ReactNode }) {
+  return <div className={cn('@container pointer-events-none absolute inset-0', className)}>{children}</div>;
 }
 
 export const nameTag = (username: string) => `@${username}`;
 
-// «@name» with its centre where the author has put it.
-export function Sticker({ mention: { username, x, y }, className, ...props }: React.ComponentProps<'div'> & { mention: Mention }) {
+// «@name» with its centre where the author has put it; `children` stand in place of the plain name.
+export function Sticker({ mention: { username, x, y }, className, children, ...props }: React.ComponentProps<'div'> & { mention: Mention }) {
   return (
     <div
       {...props}
@@ -47,7 +47,7 @@ export function Sticker({ mention: { username, x, y }, className, ...props }: Re
         className,
       )}
     >
-      {nameTag(username)}
+      {children ?? nameTag(username)}
     </div>
   );
 }

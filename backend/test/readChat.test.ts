@@ -4,6 +4,7 @@ import { startStorage } from './storage.js';
 
 await startStorage();
 const { createApp } = await import('../src/app.js');
+const { prisma } = await import('../src/prisma.js');
 const { newPerson } = await import('./posts.js');
 const { changes, chatOf, emptyMessage, markRead, readChat, send } = await import('./chats.js');
 
@@ -36,9 +37,17 @@ describe('a chat is read', () => {
   it('[009-AC4] opening an empty one creates nothing', async () => {
     const { status, body } = await readChat(anna, boris.username);
 
-    expect([status, body]).toEqual([200, { username: boris.username, version: 0, seenTo: 0, messages: [], next: null }]);
+    expect([status, body]).toEqual([200, { username: boris.username, name: '', avatar: null, version: 0, seenTo: 0, messages: [], next: null }]);
     expect((await changes(anna, boris.username, 0)).body).toEqual({ version: 0, seenTo: 0, messages: [], gone: [], more: false });
     expect(await chatOf(anna, boris)).toBeNull();
+  });
+
+  it('[025-AC7] the name and the avatar of the other person, also before the first message', async () => {
+    await prisma.account.update({ where: { id: boris.id }, data: { name: 'Boris', avatarKey: 'avatars/boris.jpg' } });
+
+    const { body } = await readChat(anna, boris.username);
+    expect(body.name).toBe('Boris');
+    expect(body.avatar).toContain('avatars/boris.jpg');
   });
 
   it('[009-AC11] in parts, nothing twice and nothing lost when new ones come meanwhile', async () => {
@@ -70,9 +79,11 @@ describe('a chat is read', () => {
 
     const { body } = await readChat(anna, boris.username);
 
-    const seen = { id: expect.any(String), createdAt: expect.any(String), kind: 'text' };
+    const seen = { id: expect.any(String), createdAt: expect.any(String), kind: 'text', reactions: [] };
     expect(body).toEqual({
       username: boris.username,
+      name: '',
+      avatar: null,
       version: 2,
       seenTo: 0,
       messages: [

@@ -12,9 +12,15 @@ async function openChat(page: Page, username: string) {
   await expect(field(page)).toBeVisible();
 }
 
+// beside the list there is no arrow
+async function pressArrow(page: Page) {
+  await page.setViewportSize({ width: 1000, height: 720 });
+  await page.getByRole('main').getByRole('link', { name: 'Messages', exact: true }).click();
+}
+
 const ways = [
   ['a link of the menu', (page: Page) => menu(page, 'Reels'), '/reels'],
-  ['the arrow', (page: Page) => page.getByRole('main').getByRole('link', { name: 'Messages' }).click(), '/messages'],
+  ['the arrow', pressArrow, '/messages'],
   ['«Back»', (page: Page) => page.evaluate(() => history.back()), '/explore'],
 ] as const;
 
@@ -73,7 +79,7 @@ test('[009-AC21] after «Discard» «Back» leads to the chat once', async ({ pa
 test('[009-AC21] closing another window over the chat asks nothing', async ({ page, browser }) => {
   await openChat(page, (await newPerson(browser)).username);
   await field(page).fill('not sent');
-  await page.getByRole('button', { name: 'Post', exact: true }).click();
+  await page.getByRole('button', { name: 'Create post' }).click();
   const window = page.getByRole('dialog');
   await expect(window).toBeVisible();
   await page.evaluate(() => history.back());

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -9,7 +10,7 @@ import { Button } from '@/shared/ui/button';
 import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { storiesApi, type Links } from '../api';
-import { Sticker, StickerLayer, StoryPicture } from '../story-frame';
+import { nameTag, Sticker, StickerLayer, StoryPicture } from '../story-frame';
 import { useMuted } from './use-sound';
 import type { Shown } from './viewer-state';
 
@@ -24,11 +25,13 @@ type Props = {
   onGone: (id: string) => void;
   // which Story is open and has loaded, with its video if it is one; nothing when it is left
   onReady: (ready?: Ready) => void;
+  // leaves the viewer for this page
+  onVisit: (href: string) => void;
 };
 
 // The file of one Story: it asks for the links when it is about to be loaded (ADR-0015).
 // They work for 15 minutes: when they have expired, it asks for new ones once (010-AC60).
-export function StoryMedia({ item: { author, story, links }, open, onLinks, onGone, onReady }: Props) {
+export function StoryMedia({ item: { author, story, links }, open, onLinks, onGone, onReady, onVisit }: Props) {
   const t = useT();
   const dispatch = useAppDispatch();
   const [step, setStep] = useState<'asking' | 'loading' | 'ready' | 'failed' | 'gone'>(links ? 'loading' : 'asking');
@@ -97,9 +100,23 @@ export function StoryMedia({ item: { author, story, links }, open, onLinks, onGo
         )
       )}
       {step === 'ready' && (
-        <StickerLayer>
+        // above the place of presses: only the stickers take them away from it
+        <StickerLayer className="z-1">
           {story.mentions.map((mention) => (
-            <Sticker key={mention.username} mention={mention} />
+            <Sticker key={mention.username} mention={mention}>
+              <Link
+                href={`/${mention.username}`}
+                onClick={(event) => {
+                  // a new tab leaves the viewer as it is
+                  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+                  event.preventDefault();
+                  onVisit(`/${mention.username}`);
+                }}
+                className="pointer-events-auto outline-none after:absolute after:inset-0 after:rounded-[2cqw] focus-visible:after:ring-2 focus-visible:after:ring-ring"
+              >
+                {nameTag(mention.username)}
+              </Link>
+            </Sticker>
           ))}
         </StickerLayer>
       )}
