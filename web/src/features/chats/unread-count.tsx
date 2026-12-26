@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useEffectEvent } from 'react';
+import { useBetweenFeatures } from '@/shared/lib/between-features';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 import { useLastNews } from './api';
@@ -7,6 +9,13 @@ import { useNews } from './use-news';
 
 export function NewsWatcher() {
   useNews();
+  const { noticeCall } = useBetweenFeatures();
+  const call = useLastNews().data?.call;
+  const notice = useEffectEvent(() => call && noticeCall(call));
+  const id = call?.id;
+  useEffect(() => {
+    if (id) notice();
+  }, [id]);
   return null;
 }
 

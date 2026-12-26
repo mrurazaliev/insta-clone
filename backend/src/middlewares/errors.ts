@@ -11,6 +11,8 @@ const errors = {
   reply_awaited: [403, 'Wait for a reply first'],
   not_found: [404, 'Not found'],
   comment_not_found: [404, 'Comment not found'],
+  busy: [409, 'One of the two is in a call'],
+  call_over: [409, 'The call does not ring any more'],
   taken: [409, 'Already taken'],
   photos_missing: [409, 'Some photos are not waiting for a post'],
   attachment_gone: [409, 'It is no longer available'],

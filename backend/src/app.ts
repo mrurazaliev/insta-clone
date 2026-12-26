@@ -8,6 +8,7 @@ import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
 import avatarRouter from './routes/avatar.routes.js';
+import { callRouter } from './routes/call.routes.js';
 import { chatRouter } from './routes/chat.routes.js';
 import chatPhotoRouter from './routes/chatPhoto.routes.js';
 import chatVoiceRouter from './routes/chatVoice.routes.js';
@@ -79,6 +80,7 @@ export function createApp() {
   app.use('/api/recommendations', recommendationRouter);
   app.use('/api/chats', chatRouter(limits));
   app.use('/api/messages', messageRouter(limits));
+  app.use('/api/calls', callRouter(limits));
 
   // These two must come AFTER all routes
   app.use(notFound);

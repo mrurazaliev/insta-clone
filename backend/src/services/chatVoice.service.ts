@@ -9,7 +9,7 @@ import { saveFile } from './file.service.js';
 
 const voicesPerHour = 60;
 const hour = 60 * 60_000;
-// the site waits 60 seconds for a voice message
+// the site waits 120 seconds for a voice message
 const patience = 30_000;
 
 // Saves a voice message that waits for its message and returns its id. Nobody gets a link to it before that.
