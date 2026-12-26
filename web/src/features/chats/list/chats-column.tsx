@@ -117,7 +117,7 @@ function NoChats({ onNew }: { onNew: () => void }) {
   return (
     <div className="flex flex-col items-start gap-4 px-4 py-3">
       <p className="text-sm text-muted-foreground">{t('chat.noneYet')}</p>
-      <Button onClick={onNew} className="lg:hidden">
+      <Button onClick={onNew} className="h-11 md:h-9 lg:hidden">
         {t('chat.start')}
       </Button>
     </div>

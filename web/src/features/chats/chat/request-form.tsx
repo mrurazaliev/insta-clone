@@ -39,10 +39,10 @@ export function RequestForm({ chat: { username, name }, onAnswered, onDeclined }
       {waking && <WakingMessage />}
       {!isGone && <ChangeError error={error} failed="error.save" />}
       <div className="flex flex-wrap justify-center gap-2">
-        <Button type="submit" disabled={isLoading}>
+        <Button type="submit" className="h-11 md:h-9" disabled={isLoading}>
           {t('chat.accept')}
         </Button>
-        <Button variant="ghost" className="bg-muted" disabled={isLoading} onClick={() => void send(false)}>
+        <Button variant="ghost" className="h-11 bg-muted md:h-9" disabled={isLoading} onClick={() => void send(false)}>
           {t('requests.decline')}
         </Button>
       </div>

@@ -132,10 +132,12 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
     await prefer(page.request, { locale, theme });
     await page.goto('/notifications');
     await expect(rows(page)).toHaveCount(2);
-    for (const width of [360, 768, 1280, 1920]) {
+    for (const width of [360, 375, 768, 1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBe(width);
       expect(await lowContrast(page), String(width)).toEqual([]);
+      // a phone gives a finger enough place
+      if (width < 768) for (const button of await main(page).getByRole('button').all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(40);
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/bell-${locale}-${width}.png` });
     }
     // the words of a button stay in one line

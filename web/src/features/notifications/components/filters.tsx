@@ -11,7 +11,7 @@ const filters: [Filter, TextKey][] = [
   ['mentions', 'notification.mentions'],
 ];
 
-// One row that scrolls sideways, on a wide screen too.
+// One row that scrolls sideways, on a wide screen too. A phone gets buttons for a finger.
 export function Filters({ chosen, onChoose }: { chosen: Filter; onChoose: (filter: Filter) => void }) {
   const t = useT();
 
@@ -27,7 +27,7 @@ export function Filters({ chosen, onChoose }: { chosen: Filter; onChoose: (filte
             event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           }}
           className={cn(
-            'h-9 shrink-0 rounded-full border px-4 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
+            'h-11 shrink-0 rounded-full md:h-9 border px-4 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
             filter === chosen && 'border-transparent bg-muted',
           )}
         >

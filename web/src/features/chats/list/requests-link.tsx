@@ -13,7 +13,7 @@ export function RequestsLink({ onOpen, autoFocus }: { onOpen: () => void; autoFo
       autoFocus={autoFocus}
       onClick={onOpen}
       className={cn(
-        'shrink-0 rounded-md px-1 text-sm font-semibold outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring',
+        '-mr-2 h-11 shrink-0 rounded-md px-2 text-sm md:h-8 font-semibold outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring',
         count === 0 && 'text-muted-foreground',
       )}
     >

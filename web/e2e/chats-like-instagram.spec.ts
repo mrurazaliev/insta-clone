@@ -114,10 +114,12 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
     await put(page.request, `profiles/${boris.username}/follow`);
     await prefer(page.request, { locale, theme });
     const check = async (screen: string) => {
-      for (const width of [360, 768, 1280, 1920]) {
+      for (const width of [360, 375, 768, 1280, 1920]) {
         await page.setViewportSize({ width, height: 800 });
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${screen} ${width}`).toBe(width);
         expect(await lowContrast(page), `${screen} ${width}`).toEqual([]);
+        // a phone gives a finger enough place
+        if (width < 768) for (const button of await page.locator('main button:visible, [role=dialog] button:visible').all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(40);
         if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/like-${screen}-${locale}-${width}.png` });
       }
     };

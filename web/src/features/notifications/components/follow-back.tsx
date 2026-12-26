@@ -19,7 +19,7 @@ export function FollowBack({ username, state }: { username: string; state: Follo
 
   return (
     <div className="flex flex-col items-end gap-1 text-right">
-      <Button className="px-3 whitespace-nowrap" disabled={isLoading} onClick={() => void follow({ username, follow: true })}>
+      <Button className="h-11 px-3 whitespace-nowrap md:h-9" disabled={isLoading} onClick={() => void follow({ username, follow: true })}>
         {t('notification.followBack')}
       </Button>
       {waking && <WakingMessage className="max-w-40 text-sm" />}
