@@ -34,7 +34,8 @@ change: "027"
 - [x] server: the tests of the files that 027 touches; the migrations and the schema agree
 - [x] browser: `chat-voice` and the chat tests beside it, together with the calls: 88 passed
 - [x] Edge: all of `chat-voice`, and once more on the joined code `8ccd033`, there in Chromium too
-- [ ] a walk by hand, Firefox, Safari
+- [x] by the user's own hand, 27 December 2026, passed on by the lead: they work; the devices were not named
+- [ ] Firefox, Safari
 - [ ] review by the reviewers of `aw`
 
 Node 24.15 stops by itself on this computer (code 3221226505) and takes the site with it, so the last runs used Node 24.24.
