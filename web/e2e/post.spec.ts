@@ -190,7 +190,8 @@ test('[005-AC43] the page of a post loads, fails and is asked for again like a s
   });
 
   await page.goto(`/p/${id}`);
-  await expect(content(page).getByRole('status', { name: 'Loading' })).toBeVisible();
+  // the opening screen stands over the first page until the answer comes (CR-023)
+  await expect(page.locator('.splash')).toBeVisible();
 
   answer();
   await expect(content(page).getByText(loadError)).toBeVisible();
@@ -205,10 +206,11 @@ test('[005-AC43] the page of a post waits for a sleeping server', async ({ page 
   await page.clock.install();
   const server = await sleepingServer(page);
   await openAsking(page, `/p/${id}`);
-  await expect(content(page).getByRole('status', { name: 'Loading' })).toBeVisible();
+  // the opening screen stands over the first page until the answer comes (CR-023)
+  await expect(page.locator('.splash')).toBeVisible();
 
   await page.clock.fastForward(5_000);
-  await expect(content(page).getByText(wakingText)).toBeVisible();
+  await expect(page.getByText(wakingText).filter({ visible: true })).toHaveCount(1);
 
   await server.wake();
   await expect(photo(page, 1, 1)).toBeVisible();

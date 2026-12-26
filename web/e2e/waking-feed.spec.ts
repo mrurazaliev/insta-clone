@@ -33,6 +33,7 @@ async function askForNextPart(page: Page) {
   await expect(posts(page)).toHaveCount(10);
   // Home asks for more than the feed: an answer that comes later would show an awake server
   await expect.poll(() => requests.size).toBe(0);
+  await expect(page.locator('.splash')).toHaveCount(0);
   const server = await sleepingServer(page);
   await posts(page).last().scrollIntoViewIfNeeded();
   await expect.poll(() => server.count('GET /api/feed')).toBe(1);
