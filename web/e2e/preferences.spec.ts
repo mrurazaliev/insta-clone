@@ -120,13 +120,13 @@ test.describe('a person who is logged in', () => {
   });
 
   test('[002-AC32] a change of theme with an ended session leads to login and back', async ({ page, context, request }) => {
-    await page.goto('/reels');
+    await page.goto('/notifications');
     await expect(page.getByRole('main').getByRole('link')).toBeVisible();
     const { value } = (await context.cookies()).find((cookie) => cookie.name === 'session')!;
     await request.post(`${webUrl}/api/auth/logout`, { headers: { Cookie: `session=${value}` } });
 
     await chooseInMore(page, 'Dark');
 
-    await expect(page).toHaveURL('/login?next=%2Freels');
+    await expect(page).toHaveURL('/login?next=%2Fnotifications');
   });
 });

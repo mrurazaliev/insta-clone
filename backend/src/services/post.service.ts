@@ -17,7 +17,7 @@ const postsInGrid = 12;
 // Which posts a person may see: the only place that decides it.
 export const available = (viewerId: string) => ({ deletedAt: null, author: openTo(viewerId) }) satisfies Prisma.PostWhereInput;
 
-const postFields = {
+export const postFields = {
   id: true,
   authorId: true,
   author: { select: { username: true, avatarKey: true } },
@@ -26,12 +26,13 @@ const postFields = {
   createdAt: true,
   photos: { select: { fileKey: true }, orderBy: { position: 'asc' } },
   _count: { select: { likes: true, comments: true } },
+  reelFiles: { select: { kind: true, fileKey: true, hasSound: true } },
 } satisfies Prisma.PostSelect;
 
 type SavedPost = Prisma.PostGetPayload<{ select: typeof postFields }>;
 
 // The one shape of a post in an answer (005-AC67). The links work for 15 minutes.
-async function toPost({ authorId, author, photos, _count, ...post }: SavedPost, viewerId: string) {
+export async function toPost({ authorId, author, photos, _count, reelFiles, ...post }: SavedPost, viewerId: string) {
   const like = await prisma.postLike.findUnique({ where: { postId_accountId: { postId: post.id, accountId: viewerId } } });
   return {
     ...post,
@@ -41,16 +42,56 @@ async function toPost({ authorId, author, photos, _count, ...post }: SavedPost, 
     likes: _count.likes,
     liked: like !== null,
     comments: _count.comments,
-    photos: await Promise.all(photos.map(({ fileKey }) => fileLink(fileKey))),
+    // the cover of a Reel stands where the photos of a post do, so whoever knows nothing about videos shows a picture
+    photos: await Promise.all([...photos, ...reelFiles.filter(({ kind }) => kind === 'photo')].map(({ fileKey }) => fileLink(fileKey))),
+    video: await toVideo(reelFiles.find(({ kind }) => kind === 'video')),
   };
 }
 
-// The post and its photos are saved together or not at all. The same `requestId` again gives the post
+const captionInChat = 100;
+
+export const postInChat = {
+  id: true,
+  deletedAt: true,
+  author: { select: { username: true } },
+  caption: true,
+  photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
+} satisfies Prisma.PostSelect;
+
+// What a chat shows of a post; nothing of one that may no longer be seen (009-AC54).
+export async function toPostInChat(post: Prisma.PostGetPayload<{ select: typeof postInChat }> | null) {
+  if (!post || post.deletedAt) return null;
+  const photo = post.photos[0];
+  return {
+    id: post.id,
+    author: post.author.username,
+    caption: [...post.caption].slice(0, captionInChat).join(''),
+    photo: photo ? await fileLink(photo.smallKey) : null,
+  };
+}
+
+const toVideo = async (file?: { fileKey: string; hasSound: boolean }) =>
+  file ? { link: await fileLink(file.fileKey), hasSound: file.hasSound } : null;
+
+export const createPost = (authorId: string, { photos, ...data }: NewPost) =>
+  savePost(authorId, data, async (tx, postId) => {
+    for (const [position, photoId] of photos.entries()) {
+      const { count } = await tx.photo.updateMany({
+        where: { id: photoId, ownerId: authorId, shape: data.shape, ready: true, postId: null },
+        data: { postId, position },
+      });
+      if (count === 0) throw new ApiError('photos_missing');
+    }
+  });
+
+type PostData = Pick<Prisma.PostUncheckedCreateInput, 'requestId' | 'shape' | 'caption' | 'kind'>;
+
+// A post or a Reel and its files are saved together or not at all. The same `requestId` again gives the post
 // that is already there: the site repeats a request when the answer was lost (ADR-0013).
-export async function createPost(authorId: string, { requestId, photos, ...data }: NewPost) {
+export async function savePost(authorId: string, data: PostData, addFiles: (tx: Prisma.TransactionClient, postId: string) => Promise<void>) {
   const { saved, isNew } = await lockAccount(authorId, async (tx) => {
     const earlier = await tx.post.findUnique({
-      where: { authorId_requestId: { authorId, requestId } },
+      where: { authorId_requestId: { authorId, requestId: data.requestId } },
       select: { ...postFields, deletedAt: true },
     });
     if (earlier) {
@@ -62,26 +103,23 @@ export async function createPost(authorId: string, { requestId, photos, ...data 
     const lately = await tx.post.count({ where: { authorId, createdAt: { gt: new Date(Date.now() - hour) } } });
     if (lately >= postsPerHour) throw new ApiError('too_many_requests');
 
-    const { id } = await tx.post.create({ data: { ...data, authorId, requestId } });
-    for (const [position, photoId] of photos.entries()) {
-      const { count } = await tx.photo.updateMany({
-        where: { id: photoId, ownerId: authorId, shape: data.shape, ready: true, postId: null },
-        data: { postId: id, position },
-      });
-      if (count === 0) throw new ApiError('photos_missing');
-    }
+    const { id } = await tx.post.create({ data: { ...data, authorId } });
+    await addFiles(tx, id);
     return { saved: await tx.post.findUniqueOrThrow({ where: { id }, select: postFields }), isNew: true };
   });
 
   return { post: await toPost(saved, authorId), isNew };
 }
 
-const newestFirst = [{ createdAt: 'desc' }, { id: 'desc' }] satisfies Prisma.PostOrderByWithRelationInput[];
+export const newestFirst = [{ createdAt: 'desc' }, { id: 'desc' }] satisfies Prisma.PostOrderByWithRelationInput[];
 
 // my posts and those of people I follow: they come first in the feed, and all the others are in Explore (R-068)
 export const byMeOrFollowed = (viewerId: string): Prisma.PostWhereInput => ({
   author: { OR: [{ id: viewerId }, { followers: { some: { followerId: viewerId } } }] },
 });
+
+// Posts of everybody else. Their Reels are only on the page of Reels (012).
+export const postsOfOthers = (viewerId: string): Prisma.PostWhereInput => ({ kind: 'photo', NOT: byMeOrFollowed(viewerId) });
 
 // First the posts of people the viewer follows and the viewer's own, then the rest (004-AC24).
 export async function readFeed(viewerId: string, after: PlaceOnHome) {
@@ -95,7 +133,7 @@ export async function readFeed(viewerId: string, after: PlaceOnHome) {
   // the part in which the first group ends is filled up from the second one
   const rest =
     first.length < wanted
-      ? await readGroup({ NOT: mine }, after?.group === 'rest' ? after : undefined, wanted - first.length)
+      ? await readGroup(postsOfOthers(viewerId), after?.group === 'rest' ? after : undefined, wanted - first.length)
       : [];
 
   const { shown, next } = toPart([...first, ...rest], postsInPart, ({ id }) => id);
@@ -103,7 +141,7 @@ export async function readFeed(viewerId: string, after: PlaceOnHome) {
   return { posts: await Promise.all(shown.map((post) => toPost(post, viewerId))), next: next && `${group}_${next}` };
 }
 
-// One part of a grid, of the posts that suit `where`: the small first photo and how many there are.
+// One part of a grid, of the posts that suit `where`: the small first photo or the cover, and how many photos there are.
 export async function readGridPart(viewerId: string, where: Prisma.PostWhereInput, after: Place) {
   const found = await prisma.post.findMany({
     where: { AND: [available(viewerId), olderThan(after), where] },
@@ -113,6 +151,7 @@ export async function readGridPart(viewerId: string, where: Prisma.PostWhereInpu
       author: { select: { username: true } },
       photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
       _count: { select: { photos: true } },
+      reelFiles: { where: { kind: 'photo' }, select: { smallKey: true } },
     },
     orderBy: newestFirst,
     take: postsInGrid + 1,
@@ -120,7 +159,13 @@ export async function readGridPart(viewerId: string, where: Prisma.PostWhereInpu
 
   const { shown, next } = toPart(found, postsInGrid, ({ id }) => id);
   const posts = await Promise.all(
-    shown.map(async ({ id, author, photos, _count }) => ({ id, author: author.username, photo: await fileLink(photos[0]!.smallKey), photos: _count.photos })),
+    shown.map(async ({ id, author, photos, _count, reelFiles: [cover] }) => ({
+      id,
+      author: author.username,
+      photo: await fileLink(cover?.smallKey ?? photos[0]!.smallKey),
+      photos: cover ? 1 : _count.photos,
+      isVideo: cover !== undefined,
+    })),
   );
   return { posts, next };
 }
@@ -129,7 +174,7 @@ export async function readGridPart(viewerId: string, where: Prisma.PostWhereInpu
 export async function readGrid(viewerId: string, username: string, after: Place) {
   const authorId = await findOpenAccount(username, viewerId);
   const { posts, next } = await readGridPart(viewerId, { authorId }, after);
-  return { posts: posts.map(({ id, photo, photos }) => ({ id, photo, photos })), next };
+  return { posts: posts.map(({ id, photo, photos, isVideo }) => ({ id, photo, photos, isVideo })), next };
 }
 
 export async function readPost(viewerId: string, id: string) {

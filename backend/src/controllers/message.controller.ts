@@ -1,11 +1,16 @@
 import type { RequestHandler } from 'express';
-import { readMessage } from '../services/message.service.js';
+import { readMessage, removeMessage } from '../services/message.service.js';
 import { removeReaction, saveReaction } from '../services/reaction.service.js';
 import { reactionSchema } from '../validation/chat.schema.js';
 import { parse } from '../validation/parse.js';
 
 export const getMessage: RequestHandler<{ id: string }> = async (req, res) => {
   res.json(await readMessage(req.account!.id, req.params.id));
+};
+
+export const deleteMessage: RequestHandler<{ id: string }> = async (req, res) => {
+  await removeMessage(req.account!.id, req.params.id);
+  res.status(204).end();
 };
 
 export const putReaction: RequestHandler<{ id: string }> = async (req, res) => {

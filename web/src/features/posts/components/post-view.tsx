@@ -5,6 +5,7 @@ import { useGetProfileQuery } from '@/features/profile/api';
 import { FollowButton } from '@/features/profile/components/follow-button';
 import { Comments } from '@/features/reactions/components/comments';
 import { PostActions } from '@/features/reactions/components/post-actions';
+import { ReelInPost } from '@/features/reels/components/reel-in-post';
 import { ratios } from '@/shared/lib/photo-shapes';
 import { cn } from '@/shared/lib/utils';
 import type { Post } from '../api';
@@ -13,7 +14,7 @@ import { PostCaption } from './post-caption';
 import { PostHeader } from './post-header';
 import { PostTime } from './post-time';
 
-// An open post: the photo on the left, everything else beside it; on a phone one below the other.
+// An open post: the photo or the video on the left, everything else beside it; on a phone one below the other.
 // The place it stands in gives `--height`, and `--below-field` when something lies over the bottom of a phone's screen.
 export function PostView({ post, className }: { post: Post; className?: string }) {
   const field = useRef<HTMLTextAreaElement>(null);
@@ -32,7 +33,7 @@ export function PostView({ post, className }: { post: Post; className?: string }
         {!post.own && <FollowAuthor username={post.author} />}
       </PostHeader>
       <div className="md:@container-size md:col-start-1 md:row-span-2 md:row-start-1 md:flex md:flex-col md:justify-center md:bg-muted">
-        <PhotoCarousel post={post} near="seen" fit />
+        {post.video ? <ReelInPost post={post} near="seen" fit /> : <PhotoCarousel post={post} near="seen" fit />}
       </div>
       <Comments
         post={post}

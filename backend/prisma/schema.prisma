@@ -30,19 +30,19 @@ enum StoryKind {
 }
 
 model Account {
-  id            String         @id @default(uuid(7))
-  email         String         @unique // lower case
-  username      String         @unique // lower case
-  name          String         @default("") // up to 64 characters
-  bio           String         @default("") // up to 150 characters
+  id            String            @id @default(uuid(7))
+  email         String            @unique // lower case
+  username      String            @unique // lower case
+  name          String            @default("") // up to 64 characters
+  bio           String            @default("") // up to 150 characters
   avatarKey     String? // the file in the storage
   passwordHash  String
   locale        Locale
   theme         Theme
-  createdAt     DateTime       @default(now())
+  createdAt     DateTime          @default(now())
   sessions      Session[]
-  following     Follow[]       @relation("follower")
-  followers     Follow[]       @relation("followed")
+  following     Follow[]          @relation("follower")
+  followers     Follow[]          @relation("followed")
   posts         Post[]
   photos        Photo[]
   stories       Story[]
@@ -50,14 +50,15 @@ model Account {
   mentions      StoryMention[]
   storyViews    StoryView[]
   comments      StoryComment[]
-  chatsAsFirst  Chat[]         @relation("first")
-  chatsAsSecond Chat[]         @relation("second")
+  chatsAsFirst  Chat[]            @relation("first")
+  chatsAsSecond Chat[]            @relation("second")
   chats         ChatMember[]
   messages      Message[]
   reactions     Reaction[]
   chatPhotos    ChatPhoto[]
   postLikes     PostLike[]
   postComments  PostComment[]
+  reelFiles     ReelFile[]
   commentLikes  PostCommentLike[]
 
   // only approved followers see what the account publishes (008)
@@ -113,6 +114,10 @@ model Post {
   likes     PostLike[]
   comments  PostComment[]
   messages  Message[]
+
+  // a Reel is a post with a video (012)
+  kind      PostKind   @default(photo)
+  reelFiles ReelFile[]
 
   @@unique([authorId, requestId])
   @@index([createdAt, id])
@@ -335,6 +340,30 @@ model ChatPhoto {
   messageId String?  @unique
   message   Message? @relation(fields: [messageId], references: [id])
 
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
+}
+
+enum PostKind {
+  photo
+  video
+}
+
+// The video of a Reel and its cover. They are sent before the Reel, like photos before a post (ADR-0013).
+model ReelFile {
+  id        String   @id @default(uuid(7))
+  ownerId   String
+  owner     Account  @relation(fields: [ownerId], references: [id])
+  kind      PostKind // the photo is the cover
+  fileKey   String
+  smallKey  String? // of a cover, up to 480 px wide, for grids
+  hasSound  Boolean  @default(false) // of a video
+  ready     Boolean  @default(false) // everything is saved
+  createdAt DateTime @default(now())
+  postId    String?
+  post      Post?    @relation(fields: [postId], references: [id])
+
+  @@unique([postId, kind])
   @@index([ownerId, createdAt])
   @@index([createdAt])
 }

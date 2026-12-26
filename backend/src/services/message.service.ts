@@ -6,7 +6,8 @@ import { prisma } from '../prisma.js';
 import type { NewMessage } from '../validation/chat.schema.js';
 import { isId } from '../validation/parse.js';
 import { findPeer, openChat, pairOf, toPerson } from './chat.service.js';
-import { fileLink } from './file.service.js';
+import { deleteFile, fileLink } from './file.service.js';
+import { available, postInChat, toPostInChat } from './post.service.js';
 
 const messagesInPart = 30;
 const changesInPart = 100;
@@ -22,18 +23,21 @@ const messageFields = {
   createdAt: true,
   requestId: true,
   photo: { select: { fileKey: true, width: true, height: true } },
+  post: { select: postInChat },
   reactions: { select: { emoji: true, account: { select: { username: true } } }, orderBy: { accountId: 'asc' } },
 } satisfies Prisma.MessageSelect;
 
 type SavedMessage = Prisma.MessageGetPayload<{ select: typeof messageFields }>;
 
 // The one shape of a message in an answer. By `requestId` the author finds a message whose answer was lost (009-AC18).
-async function toMessage({ authorId, author, requestId, photo, reactions, ...message }: SavedMessage, viewerId: string) {
+async function toMessage({ authorId, author, requestId, photo, post, reactions, ...message }: SavedMessage, viewerId: string) {
   return {
     ...message,
     author: author.username,
     reactions: reactions.map(({ account, emoji }) => ({ author: account.username, emoji })),
     ...(authorId === viewerId && { requestId }),
+    // `null` stands for a post that is no longer available
+    ...(message.kind === 'post' && { post: await toPostInChat(post) }),
     ...(photo && { photo: { link: await fileLink(photo.fileKey), width: photo.width, height: photo.height } }),
   };
 }
@@ -130,14 +134,56 @@ export async function sendMessage(authorId: string, name: string, { requestId, .
     // taken while the chat is locked, so the times go in the order of the numbers
     const createdAt = new Date();
     const place = { chatId, authorId, requestId, number, version: number, createdAt };
-    const { id } = await tx.message.create({
-      data: content.photo ? { ...place, kind: 'photo' } : { ...place, kind: 'text', text: content.text },
-    });
+    const { id } = await tx.message.create({ data: { ...place, ...(await toRow(tx, authorId, content)) } });
     if (content.photo) await attachPhoto(tx, content.photo, authorId, id);
     await tx.chat.update({ where: { id: chatId }, data: { lastAt: createdAt } });
     return { saved: await tx.message.findUniqueOrThrow({ where: { id }, select: messageFields }), isNew: true };
   });
   return { message: await toMessage(saved, authorId), isNew };
+}
+
+// Takes a message away from both. Its emptied row stays, so that the other tab learns about it (D5).
+export async function removeMessage(accountId: string, id: string) {
+  const message =
+    isId(id) &&
+    (await prisma.message.findFirst({
+      where: { id, chat: { members: { some: { accountId } } } },
+      select: { authorId: true, chatId: true },
+    }));
+  if (!message) throw new ApiError('not_found');
+  if (message.authorId !== accountId) throw new ApiError('forbidden');
+
+  const { chatId } = message;
+  const photo = await prisma.$transaction(async (tx) => {
+    const version = await nextNumber(tx, chatId);
+    const { count } = await tx.message.updateMany({
+      where: { id, deletedAt: null },
+      data: { text: null, postId: null, storyId: null, deletedAt: new Date(), version },
+    });
+    // it was deleted before, in another tab
+    if (count === 0) return null;
+
+    await tx.reaction.deleteMany({ where: { messageId: id } });
+    const last = await tx.message.findFirst({
+      where: { chatId, deletedAt: null },
+      select: { createdAt: true },
+      orderBy: { number: 'desc' },
+    });
+    await tx.chat.update({ where: { id: chatId }, data: { lastAt: last?.createdAt ?? null } });
+
+    const attached = await tx.chatPhoto.findUnique({ where: { messageId: id }, select: { fileKey: true } });
+    // the row waits for the hourly cleaning: it takes the file too when the storage fails now
+    if (attached) await tx.chatPhoto.update({ where: { messageId: id }, data: { messageId: null, ready: false } });
+    return attached;
+  });
+  if (photo) await deleteFile(photo.fileKey).catch(() => {});
+}
+
+async function toRow(tx: Prisma.TransactionClient, authorId: string, { text, photo, post }: Omit<NewMessage, 'requestId'>) {
+  if (photo) return { kind: 'photo' } as const;
+  if (!post) return { kind: 'text', text } as const;
+  if (!(await tx.post.findFirst({ where: { AND: [available(authorId), { id: post }] }, select: { id: true } }))) throw new ApiError('attachment_gone');
+  return { kind: 'post', postId: post } as const;
 }
 
 // Only a photo that is saved and waits for a message can join one.

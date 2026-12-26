@@ -40,6 +40,7 @@ describe('[005-AC67] a post has only what the page shows', () => {
       caption: 'Hello',
       createdAt: createdAt.toISOString(),
       photos: [expect.stringContaining(photos[0]!.fileKey), expect.stringContaining(second!.fileKey)],
+      video: null,
     });
   });
 

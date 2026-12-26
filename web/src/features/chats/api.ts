@@ -20,6 +20,9 @@ export type ChatsPart = { chats: ChatInList[]; next: string | null };
 // the link works for 15 minutes
 export type Photo = { link: string; width: number; height: number };
 
+// `caption` is its first 100 characters
+export type PostInChat = { id: string; author: string; caption: string; photo: string | null };
+
 export type Reaction = { author: string; emoji: string };
 
 export type Message = {
@@ -32,6 +35,8 @@ export type Message = {
   kind: MessageKind;
   text: string | null;
   photo?: Photo;
+  // `null` when it is no longer available
+  post?: PostInChat | null;
   // at most one of each person
   reactions: Reaction[];
   createdAt: string;
@@ -47,7 +52,7 @@ export type Chat = Peer & { version: number; seenTo: number; messages: Message[]
 export type Changes = { version: number; seenTo: number; messages: Message[]; gone: string[]; more: boolean };
 
 // `photo` is the id of a sent file; the same `requestId` never makes a second message
-type NewMessage = { requestId: string; text: string } | { requestId: string; photo: string };
+type NewMessage = { requestId: string; text: string } | { requestId: string; photo: string } | { requestId: string; post: string };
 
 const chatWith = (username: string) => `chats/with/${username}`;
 
@@ -75,6 +80,7 @@ export const chatsApi = baseApi.injectEndpoints({
     sendMessage: build.mutation<Message, { username: string } & NewMessage>({
       query: ({ username, ...body }) => ({ url: `${chatWith(username)}/messages`, method: 'POST', body }),
     }),
+    deleteMessage: build.mutation<null, string>({ query: (id) => ({ url: `messages/${id}`, method: 'DELETE' }) }),
     // without an emoji the reaction is removed
     react: build.mutation<null, { id: string; emoji?: string }>({
       query: ({ id, emoji }) => ({
@@ -91,6 +97,7 @@ export const chatsApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useDeleteMessageMutation,
   useGetChatsInfiniteQuery,
   useGetChatQuery,
   useMarkReadMutation,

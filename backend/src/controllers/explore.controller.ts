@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { byMeOrFollowed, readGridPart } from '../services/post.service.js';
+import { postsOfOthers, readGridPart } from '../services/post.service.js';
 import { parse } from '../validation/parse.js';
 import { placeSchema } from '../validation/place.js';
 
@@ -7,5 +7,5 @@ import { placeSchema } from '../validation/place.js';
 export const getExplore: RequestHandler = async (req, res) => {
   const { after } = parse(placeSchema, req.query);
   const viewerId = req.account!.id;
-  res.json(await readGridPart(viewerId, { NOT: byMeOrFollowed(viewerId) }, after));
+  res.json(await readGridPart(viewerId, postsOfOthers(viewerId), after));
 };
