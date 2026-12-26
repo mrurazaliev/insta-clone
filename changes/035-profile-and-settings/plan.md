@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "035"
 spec: changes/035-profile-and-settings/spec.md
 created: 2026-12-27
@@ -54,3 +54,4 @@ Migration `20261227010000_website`: `Account.website`, text, default `''`. Exist
 ## Log
 
 - 2026-12-27 — written after the approval of the spec.
+- 2026-12-27 — approved: the user in the chat, «Утверждаю оба», on CR-022 and this plan.
