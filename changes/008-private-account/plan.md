@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "008"
 spec: changes/008-private-account/spec.md
 created: 2026-12-26
@@ -22,6 +22,7 @@ An account gets a yes-or-no field, a waiting request gets a table of its own. Wh
 - D7 — `isPrivate` in `PATCH /api/profiles` is optional: the published site goes on working while the server is already new.
 
 - D8 — The requests are a component of their own, `FollowRequests`, on the page «Notifications»: 017 puts its list under it. It says how many wait, and with none the page shows what it shows now.
+- D9 — One message to a private account (008-AC22): a check beside `openChat`, asked once in `sendMessage`. It counts deleted messages too. 031 replaces it.
 
 ## Contracts
 
@@ -36,6 +37,7 @@ An account gets a yes-or-no field, a waiting request gets a table of its own. Wh
 | `PUT /api/follow-requests/:username` | approves; `not_found` when it was taken back |
 | `DELETE /api/follow-requests/:username` | declines; again changes nothing |
 | `DELETE /api/followers/:username` | takes a follower away; again changes nothing |
+| `POST /api/chats/:username/messages` | a second message of a stranger to a private account: 403 `reply_awaited` |
 
 Migration `20261226160000_private_accounts`: `Account.isPrivate` with `false` by default, the table `FollowRequest` (`id`, `followerId`, `followedId`, unique pair, index by `followedId, id`). Nothing existing is rewritten. No packages.
 
@@ -47,6 +49,7 @@ Migration `20261226160000_private_accounts`: `Account.isPrivate` with `false` by
 - [ ] T4 — Site: the switch in the form, the closed profile, the button in three states · AC: 008-AC1, 008-AC4, 008-AC5, 008-AC6, 008-AC12, 008-AC18, 008-AC20 · files: web/src/features/profile/api.ts, web/src/features/profile/schema.ts, web/src/features/profile/components/, web/src/shared/lib/i18n/, web/e2e/private-account.spec.ts
 - [ ] T5 — Site: the list of requests, taking a follower away · AC: 008-AC7, 008-AC8, 008-AC9, 008-AC10, 008-AC11, 008-AC20, 008-AC21 · files: web/src/app/(main)/notifications/page.tsx, web/src/features/profile/components/follow-requests.tsx, web/src/features/profile/components/people-screen.tsx, web/src/shared/lib/i18n/, web/e2e/follow-requests.spec.ts
 - [ ] T6 — Reels under the same rule, when 012 is merged; a test that asks every route that gives posts, files or Stories as a stranger · AC: 008-AC13, 008-AC14, 008-AC15, 008-AC16 · files: backend/src/services/reel.service.ts, backend/test/strangers.test.ts
+- [ ] T8 — One message to a private account, on the server and in the chat; agreed with Agent 1, before T7 · AC: 008-AC22 · files: backend/src/services/chat.service.ts, backend/src/services/message.service.ts, backend/src/middlewares/errors.ts, backend/test/privateChat.test.ts, web/src/features/chats/, web/src/shared/lib/i18n/, web/e2e/private-account.spec.ts
 - [ ] T7 — A walk on a phone and a computer, the runs, the evidence, the delta to `specs/` · AC: all · files: changes/008-private-account/evidence.md, specs/
 
 T1 to T3 can be merged before the site: until somebody can make an account private, nothing changes for anybody.
@@ -71,6 +74,7 @@ T1 to T3 can be merged before the site: until somebody can make an account priva
 | 008-AC19 | T3 | server: a third person approves, declines, reads, takes away |
 | 008-AC20 | T4, T5 | site: a slow server, an error |
 | 008-AC21 | T5 | widths 360 to 1920 px, both themes and languages, the keyboard |
+| 008-AC22 | T8 | server: the second message, after a deleted one, two at once, after each kind of permission; site: the text stays |
 
 A stranger is tested in four forms: never asked, waiting, declined, taken away.
 
@@ -85,3 +89,4 @@ A stranger is tested in four forms: never asked, waiting, declined, taken away.
 
 - 2026-12-26 — created as a draft together with the spec.
 - 2026-12-26 — the requests moved from the profile to «Notifications» (the question of the user).
+- 2026-12-26 — approved by the user in chat, together with the spec. Their own answer to question 5 gave 008-AC22 and T8.
