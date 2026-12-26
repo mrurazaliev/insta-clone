@@ -10,7 +10,7 @@ import { Spinner } from '@/shared/ui/spinner';
 import { useGetHighlightsInfiniteQuery, type HighlightRowItem } from '../api';
 import { NewHighlight } from './new-highlight';
 
-// Circles with a cover and a name. The profile does not place this row in this change.
+// Circles with a cover and a name.
 export function HighlightsRow({ author }: { author: string }) {
   const t = useT();
   const list = useGetHighlightsInfiniteQuery(author);
@@ -36,6 +36,7 @@ export function HighlightsRow({ author }: { author: string }) {
   }
 
   if (!list.data) {
+    if (!mine) return null;
     return (
       <div className="flex h-28 items-center justify-center">
         <Spinner />
@@ -43,7 +44,8 @@ export function HighlightsRow({ author }: { author: string }) {
     );
   }
 
-  if (items.length === 0 && !mine) return <p className="px-4 py-6 text-center text-muted-foreground">{t('highlights.empty')}</p>;
+  // a foreign profile without Highlights shows neither the row nor the empty text (040-AC6)
+  if (items.length === 0 && !mine) return null;
 
   return (
     <section aria-label={t('highlights.title')} className="w-full">
@@ -58,7 +60,7 @@ export function HighlightsRow({ author }: { author: string }) {
               <span className="flex size-16 items-center justify-center rounded-full border-2 border-dashed">
                 <Plus aria-hidden className="size-7" />
               </span>
-              <span className="w-full truncate text-center text-xs">{t('highlights.new')}</span>
+              <span className="w-full truncate text-center text-xs">{t('highlights.add')}</span>
             </button>
           </li>
         )}

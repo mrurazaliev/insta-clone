@@ -66,6 +66,7 @@ export const ru: Record<TextKey, string> = {
   'profile.followersOf': 'подписчик|подписчика|подписчиков',
   'profile.followingOf': 'подписка|подписки|подписок',
   'profile.edit': 'Редактировать профиль',
+  'profile.archive': 'Посмотреть архив',
   'profile.changePhoto': 'Новое фото',
   'profile.name': 'Имя',
   'profile.bio': 'Описание',

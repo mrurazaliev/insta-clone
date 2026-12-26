@@ -1,6 +1,6 @@
 'use client';
 
-import { Bookmark, ChevronLeft, Languages, Menu, Moon, type LucideIcon } from 'lucide-react';
+import { Bookmark, ChevronLeft, Languages, Menu, Moon, Settings, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useGetAccountQuery } from '@/shared/api/account-api';
@@ -84,12 +84,20 @@ export function MoreMenu({ className }: { className?: string }) {
           <>
             {/* unknown while the session cannot be checked (002-AC73) */}
             {data && !isError && (
-              <DropdownMenuItem asChild className={row}>
-                <Link href={`/${data.username}/saved`} prefetch={false}>
-                  <Bookmark aria-hidden className="size-6 shrink-0" />
-                  {t('saved.tab')}
-                </Link>
-              </DropdownMenuItem>
+              <>
+                <DropdownMenuItem asChild className={row}>
+                  <Link href="/settings" prefetch={false}>
+                    <Settings aria-hidden className="size-6 shrink-0" />
+                    {t('settings.title')}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className={row}>
+                  <Link href={`/${data.username}/saved`} prefetch={false}>
+                    <Bookmark aria-hidden className="size-6 shrink-0" />
+                    {t('saved.tab')}
+                  </Link>
+                </DropdownMenuItem>
+              </>
             )}
             {pages.map(({ id, icon: Icon, label }) => (
               <DropdownMenuItem

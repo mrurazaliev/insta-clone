@@ -64,6 +64,7 @@ export const en = {
   'profile.followersOf': 'follower|followers',
   'profile.followingOf': 'following',
   'profile.edit': 'Edit profile',
+  'profile.archive': 'View archive',
   'profile.changePhoto': 'Change photo',
   'profile.name': 'Name',
   'profile.bio': 'Bio',

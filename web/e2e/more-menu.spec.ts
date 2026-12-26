@@ -53,6 +53,14 @@ test('[002-AC37] in an open menu «More» has its label', async ({ page }) => {
 });
 
 // since 033 the name is not there, and the language and the theme have pages of their own
+test('[040-AC2] «Settings» opens the settings and closes «More»', async ({ page }) => {
+  await page.goto('/');
+  await more(page).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await expect(page).toHaveURL('/settings');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
 test('[002-AC38] [033-AC7] the menu shows the language, the theme and «Log out»', async ({ page }) => {
   for (const [language, button, logout, pages, back] of [
     ['en', 'More', 'Log out', { Language: ['English', 'Русский'], 'Switch appearance': ['Light', 'Dark', 'Device'] }, 'Back'],
