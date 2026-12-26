@@ -1,23 +1,31 @@
 import { memo } from 'react';
-import { useLocale } from '@/shared/lib/i18n/use-t';
+import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import { cn } from '@/shared/lib/utils';
 import type { Message } from '../api';
+import { DeleteMessage } from './delete-message';
 import { ChatPicture } from './chat-picture';
 import { Reactions } from './reactions';
 import type { ChangeChat } from './use-reaction';
 
-type Props = { message: Message; own: boolean; minute: number; changeChat: ChangeChat; onGone: (id: string) => void };
+type Props = { message: Message; own: boolean; isSeen: boolean; minute: number; changeChat: ChangeChat; onGone: (id: string) => void };
 
 // One message: one's own stands at the right. `minute` is the time now, in minutes: the chat is not drawn anew more often.
-export const MessageView = memo(function MessageView({ message, own, minute, changeChat, onGone }: Props) {
+export const MessageView = memo(function MessageView({ message, own, isSeen, minute, changeChat, onGone }: Props) {
+  const t = useT();
   const [locale] = useLocale();
   const createdAt = new Date(message.createdAt);
 
   return (
     <li className={cn('flex max-w-[80%] flex-col gap-1 py-1', own ? 'items-end self-end' : 'items-start self-start')}>
       <span className="sr-only">{message.author}</span>
-      <Reactions message={message} own={own} changeChat={changeChat} onGone={onGone}>
+      <Reactions
+        message={message}
+        own={own}
+        changeChat={changeChat}
+        onGone={onGone}
+        action={own && <DeleteMessage id={message.id} changeChat={changeChat} />}
+      >
         {message.photo && <ChatPicture messageId={message.id} author={message.author} photo={message.photo} />}
         {message.text !== null && (
           <p
@@ -33,6 +41,7 @@ export const MessageView = memo(function MessageView({ message, own, minute, cha
       <time dateTime={message.createdAt} title={createdAt.toLocaleString(locale)} className="px-1 text-xs text-muted-foreground">
         {timeAgo(createdAt, new Date(minute * 60_000), locale)}
       </time>
+      {isSeen && <span className="px-1 text-xs text-muted-foreground">{t('chat.seen')}</span>}
     </li>
   );
 });

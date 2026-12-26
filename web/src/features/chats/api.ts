@@ -75,6 +75,7 @@ export const chatsApi = baseApi.injectEndpoints({
     sendMessage: build.mutation<Message, { username: string } & NewMessage>({
       query: ({ username, ...body }) => ({ url: `${chatWith(username)}/messages`, method: 'POST', body }),
     }),
+    deleteMessage: build.mutation<null, string>({ query: (id) => ({ url: `messages/${id}`, method: 'DELETE' }) }),
     // without an emoji the reaction is removed
     react: build.mutation<null, { id: string; emoji?: string }>({
       query: ({ id, emoji }) => ({
@@ -91,6 +92,7 @@ export const chatsApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useDeleteMessageMutation,
   useGetChatsInfiniteQuery,
   useGetChatQuery,
   useMarkReadMutation,
