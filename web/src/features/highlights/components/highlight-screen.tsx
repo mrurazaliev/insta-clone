@@ -74,6 +74,10 @@ export function HighlightScreen({ id }: { id: string }) {
             {stories.map((story) => (
               <li key={story.id}>
                 <button type="button" onClick={() => setOpened(story.id)} className="relative block aspect-9/16 w-full overflow-hidden bg-muted">
+                  {story.picture && (
+                    // eslint-disable-next-line @next/next/no-img-element -- a private link that changes
+                    <img src={story.picture} alt="" className="size-full object-cover" />
+                  )}
                   <span className="sr-only">{story.kind}</span>
                 </button>
               </li>

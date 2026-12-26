@@ -1,6 +1,14 @@
 import { baseApi } from '@/shared/api/base-api';
 
-export type HighlightStory = { id: string; color: string | null; createdAt: string; kind: 'photo' | 'video' | 'post'; comments: number; views: number };
+export type HighlightStory = {
+  id: string;
+  color: string | null;
+  createdAt: string;
+  kind: 'photo' | 'video' | 'post';
+  picture: string | null;
+  comments: number;
+  views: number;
+};
 export type HighlightCover = { story: string; picture: string | null } | null;
 export type Highlight = { id: string; name: string; createdAt: string; cover: HighlightCover; stories: HighlightStory[]; next: string | null };
 export type HighlightRowItem = { id: string; name: string; cover: HighlightCover };

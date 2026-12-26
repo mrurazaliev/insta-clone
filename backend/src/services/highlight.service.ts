@@ -8,6 +8,7 @@ import { isId } from '../validation/parse.js';
 import type { Place } from '../validation/place.js';
 import type { NewHighlight } from '../validation/highlight.schema.js';
 import { fileLink } from './file.service.js';
+import { readPostInStory } from './post.service.js';
 
 const foldersMax = 100;
 const storiesMax = 100;
@@ -21,6 +22,7 @@ const storyFields = {
   id: true,
   color: true,
   createdAt: true,
+  postId: true,
   files: { select: { kind: true, fileKey: true, isCover: true } },
   _count: { select: { comments: true, views: true } },
 } satisfies Prisma.StorySelect;
@@ -33,13 +35,30 @@ async function pictureOf(storyId: string) {
   return fileLink((cover ?? file).fileKey);
 }
 
-async function toStory(row: Prisma.StoryGetPayload<{ select: typeof storyFields }>) {
-  const file = row.files.find(({ isCover }) => !isCover);
-  // a Story without a file shows a post
-  return { id: row.id, color: row.color, createdAt: row.createdAt, kind: file?.kind ?? 'post', comments: row._count.comments, views: row._count.views };
+async function pictureOfStory(viewerId: string, files: Prisma.StoryGetPayload<{ select: typeof storyFields }>['files'], postId: string | null) {
+  const file = files.find(({ isCover }) => !isCover);
+  if (file) {
+    const cover = files.find(({ isCover }) => isCover);
+    return fileLink((cover ?? file).fileKey);
+  }
+  return (await readPostInStory(viewerId, postId))?.photo ?? null;
 }
 
-async function readFolder(id: string, after?: Place) {
+async function toStory(row: Prisma.StoryGetPayload<{ select: typeof storyFields }>, viewerId: string) {
+  const file = row.files.find(({ isCover }) => !isCover);
+  // a Story without a file shows a post
+  return {
+    id: row.id,
+    color: row.color,
+    createdAt: row.createdAt,
+    kind: file?.kind ?? 'post',
+    picture: await pictureOfStory(viewerId, row.files, row.postId),
+    comments: row._count.comments,
+    views: row._count.views,
+  };
+}
+
+async function readFolder(id: string, viewerId: string, after?: Place) {
   const folder = await prisma.highlight.findUnique({
     where: { id },
     select: { id: true, ownerId: true, name: true, createdAt: true },
@@ -66,7 +85,7 @@ async function readFolder(id: string, after?: Place) {
     name: folder.name,
     createdAt: folder.createdAt,
     cover: first && { story: first.storyId, picture: await pictureOf(first.storyId) },
-    stories: await Promise.all(shown.map(({ story }) => toStory(story))),
+    stories: await Promise.all(shown.map(({ story }) => toStory(story, viewerId))),
     next: last && links.length > inPart ? `${last.addedAt.toISOString()}_${last.story.id}` : null,
   };
 }
@@ -100,7 +119,7 @@ export async function createHighlight(ownerId: string, { name, stories }: NewHig
     });
     return folder;
   });
-  return readFolder(id);
+  return readFolder(id, ownerId);
 }
 
 export async function listHighlights(viewerId: string, author: string, after: Place) {
@@ -135,7 +154,7 @@ export async function listHighlights(viewerId: string, author: string, after: Pl
 }
 
 async function openFolder(viewerId: string, id: string) {
-  const folder = await readFolder(isId(id) ? id : '');
+  const folder = await readFolder(isId(id) ? id : '', viewerId);
   const owner = await prisma.account.findUniqueOrThrow({ where: { id: folder.ownerId }, select: { username: true } });
   try {
     await findOpenAccount(owner.username, viewerId);
@@ -148,7 +167,7 @@ async function openFolder(viewerId: string, id: string) {
 
 export async function readHighlight(viewerId: string, id: string, after: Place) {
   await openFolder(viewerId, id);
-  const folder = await readFolder(id, after);
+  const folder = await readFolder(id, viewerId, after);
   return { id: folder.id, name: folder.name, createdAt: folder.createdAt, cover: folder.cover, stories: folder.stories, next: folder.next };
 }
 
@@ -164,7 +183,7 @@ export async function readHighlightStory(viewerId: string, id: string, storyId: 
   const file = story.files.find(({ isCover }) => !isCover);
   const cover = story.files.find(({ isCover }) => isCover);
   return {
-    story: await toStory(story),
+    story: await toStory(story, viewerId),
     links: file ? { file: await fileLink(file.fileKey), cover: cover ? await fileLink(cover.fileKey) : null } : { file: null, cover: null },
   };
 }
@@ -172,7 +191,7 @@ export async function readHighlightStory(viewerId: string, id: string, storyId: 
 export async function renameHighlight(ownerId: string, id: string, name: string) {
   await ownFolder(ownerId, id);
   await prisma.highlight.update({ where: { id }, data: { name } });
-  return readFolder(id);
+  return readFolder(id, ownerId);
 }
 
 export async function addHighlightStory(ownerId: string, id: string, storyId: string) {
@@ -185,7 +204,7 @@ export async function addHighlightStory(ownerId: string, id: string, storyId: st
     if (count >= storiesMax) throw new ApiError('bad_request');
     await tx.highlightStory.create({ data: { highlightId: id, storyId } });
   });
-  return readFolder(id);
+  return readFolder(id, ownerId);
 }
 
 export async function removeHighlightStory(ownerId: string, id: string, storyId: string) {

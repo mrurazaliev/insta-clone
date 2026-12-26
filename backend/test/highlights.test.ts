@@ -99,6 +99,8 @@ describe('folders of Stories', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.stories[0]).toMatchObject({ id: story.id, comments: 1, views: 1 });
+    expect(res.body.stories[0].picture).toContain(story.file.fileKey);
+    expect(new URL(res.body.stories[0].picture).searchParams.get('X-Amz-Expires')).toBe('900');
   });
 
   it('[016-AC10] [016-AC15] a Story without a file does not break Highlights', async () => {
