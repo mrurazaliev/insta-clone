@@ -44,10 +44,21 @@ export async function openChat(tx: Prisma.TransactionClient, starterId: string, 
   const lately = await tx.chat.count({ where: { startedById: starterId, createdAt: { gt: new Date(Date.now() - hour) } } });
   if (lately >= chatsPerHour) throw new ApiError('too_many_requests');
 
+  return createChat(tx, starterId, peerId, starterId);
+}
+
+// A chat started by a mention has no starter, so the limit of new chats does not count it (D11).
+export async function openMentionChat(tx: Prisma.TransactionClient, authorId: string, peerId: string) {
+  const existing = await tx.chat.findUnique({ where: { firstId_secondId: pairOf(authorId, peerId) }, select: { id: true } });
+  return existing ? existing.id : createChat(tx, authorId, peerId, null);
+}
+
+async function createChat(tx: Prisma.TransactionClient, oneId: string, otherId: string, startedById: string | null) {
+  const firstId_secondId = pairOf(oneId, otherId);
   // the other person may be doing the same: this waits for them and then changes nothing
-  const { count } = await tx.chat.createMany({ data: { ...firstId_secondId, startedById: starterId }, skipDuplicates: true });
+  const { count } = await tx.chat.createMany({ data: { ...firstId_secondId, startedById }, skipDuplicates: true });
   const { id } = await tx.chat.findUniqueOrThrow({ where: { firstId_secondId }, select: { id: true } });
-  if (count === 1) await tx.chatMember.createMany({ data: [starterId, peerId].map((accountId) => ({ chatId: id, accountId })) });
+  if (count === 1) await tx.chatMember.createMany({ data: [oneId, otherId].map((accountId) => ({ chatId: id, accountId })) });
   return id;
 }
 

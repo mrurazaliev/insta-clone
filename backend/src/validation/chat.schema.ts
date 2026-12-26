@@ -17,11 +17,12 @@ const none = z.undefined().optional();
 
 const messageText = text.refine((message) => message !== '');
 
-// a text alone, or a photo or a post with a text or without
+// a text alone or about a Story, or a photo or a post with a text or without
 export const newMessageSchema = z.union([
-  z.object({ requestId: z.uuid(), text: messageText, photo: none, post: none }),
-  z.object({ requestId: z.uuid(), text: messageText.optional(), photo: z.uuid(), post: none }),
-  z.object({ requestId: z.uuid(), text: messageText.optional(), photo: none, post: z.uuid() }),
+  z.object({ requestId: z.uuid(), text: messageText, photo: none, post: none, story: none }),
+  z.object({ requestId: z.uuid(), text: messageText.optional(), photo: z.uuid(), post: none, story: none }),
+  z.object({ requestId: z.uuid(), text: messageText.optional(), photo: none, post: z.uuid(), story: none }),
+  z.object({ requestId: z.uuid(), text: messageText, photo: none, post: none, story: z.uuid() }),
 ]);
 
 export type NewMessage = z.infer<typeof newMessageSchema>;

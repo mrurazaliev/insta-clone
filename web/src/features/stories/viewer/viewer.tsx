@@ -1,10 +1,11 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, Send, Volume2, VolumeX, X } from 'lucide-react';
 import { Dialog as Primitive } from 'radix-ui';
 import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useMemo, useReducer, useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { OfflineBanner } from '@/shared/layout/offline-banner';
+import { useBetweenFeatures } from '@/shared/lib/between-features';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import { cn } from '@/shared/lib/utils';
@@ -14,12 +15,12 @@ import { Button, buttonVariants } from '@/shared/ui/button';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
-import { authorsIn, hideAuthors, hideOwnRing, useGetStoriesQuery, useGetTrayInfiniteQuery, type Links, type Story } from '../api';
+import { authorsIn, hideAuthors, hideOwnRing, useGetStoriesQuery, useGetStoryOfMessageQuery, useGetTrayInfiniteQuery, type Links, type Story } from '../api';
 import { StoryFrame } from '../story-frame';
 import { Bars } from './bars';
 import { Comments } from './comments';
 import { LikeButton, useLikes } from './like-button';
-import type { PanelHandle } from './panel';
+import { Panel, type PanelHandle } from './panel';
 import { StoryMedia, type Ready } from './story-media';
 import { StoryOptions } from './story-options';
 import { useTabHidden } from './use-progress';
@@ -40,6 +41,8 @@ type Props = {
   author: string;
   // the next authors of the row follow this one
   fromRow?: boolean;
+  // only the Story of this message is shown, however often it was watched
+  message?: string;
   // it was opened by a link: there is no page behind it to go back to
   isPage?: boolean;
   onClose: () => void;
@@ -48,10 +51,11 @@ type Props = {
 };
 
 // The screen where Stories are watched, open while it is rendered.
-export function Viewer({ ref, author, fromRow = false, isPage = false, onClose, onVisit }: Props) {
+export function Viewer({ ref, author, fromRow = false, message, isPage = false, onClose, onVisit }: Props) {
   const t = useT();
   const focus = useReturnFocus();
-  const { state, step, dispatch, request } = useViewing(author, fromRow);
+  const { state, step, dispatch, request } = useViewing(author, fromRow, message);
+  const { StoryMessageForm } = useBetweenFeatures();
   const [held, setHeld] = useState(false);
   const [paused, setPaused] = useState(false);
   // the Story whose file has loaded and is on the screen
@@ -59,7 +63,7 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose, 
   const [muted, toggleMuted] = useMuted();
   const tabHidden = useTabHidden();
   const { likeOf, toggleLike } = useLikes();
-  const [opened, setOpened] = useState<{ panel: 'viewers' | 'comments'; id: string }>();
+  const [opened, setOpened] = useState<{ panel: 'viewers' | 'comments' | 'message'; id: string }>();
   const openPanel = useRef<PanelHandle>(null);
   // the menu «…» or its question is open
   const [busy, setBusy] = useState(false);
@@ -113,7 +117,8 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose, 
   const change = useAppDispatch();
   const content = useRef<HTMLDivElement>(null);
   const onDeleted = (id: string) => {
-    if (!items.some(({ own, story }) => own && story.id !== id)) change(hideOwnRing());
+    // a chat shows one Story, the author may have others
+    if (!message && !items.some(({ own, story }) => own && story.id !== id)) change(hideOwnRing());
     // «Back» may have closed the viewer meanwhile
     if (!content.current) return;
     if (items[open + 1]?.own) dispatch({ type: 'deleted', id });
@@ -209,6 +214,7 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose, 
                     <StoryMedia
                       key={near.story.id}
                       item={near}
+                      message={message}
                       open={near === item}
                       onLinks={onLinks}
                       onGone={onGone}
@@ -252,7 +258,14 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose, 
                   <Button variant="ghost" onClick={() => setOpened({ panel: 'comments', id: story.id })}>
                     {t('comment.count', { n: story.comments })}
                   </Button>
-                  {!item.own && <LikeButton {...likeOf(story)} onToggle={() => toggleLike(story)} />}
+                  {!item.own && (
+                    <>
+                      <LikeButton {...likeOf(story)} onToggle={() => toggleLike(story)} />
+                      <IconButton label={t('chat.toAuthor')} onClick={() => setOpened({ panel: 'message', id: story.id })}>
+                        <Send aria-hidden className="size-5" />
+                      </IconButton>
+                    </>
+                  )}
                 </div>
               </footer>
             )}
@@ -273,12 +286,17 @@ export function Viewer({ ref, author, fromRow = false, isPage = false, onClose, 
           onClose={closePanel}
         />
       )}
+      {story && panel === 'message' && (
+        <Panel title={t('chat.toAuthor')} onClose={tryClose}>
+          <StoryMessageForm ref={openPanel} author={item.author} storyId={story.id} onClose={closePanel} />
+        </Panel>
+      )}
     </Primitive.Root>
   );
 }
 
 // Which Story is open, and the requests for what comes after it.
-function useViewing(author: string, fromRow: boolean) {
+function useViewing(author: string, fromRow: boolean, message?: string) {
   const [state, dispatch] = useReducer(reduceViewer, author, startViewing);
   const { asked, answered } = state;
 
@@ -288,7 +306,13 @@ function useViewing(author: string, fromRow: boolean) {
   useEffect(() => {
     latest.current = state;
   });
-  useEffect(() => () => void change(hideAuthors(watchedAuthors(latest.current))), [change]);
+  useEffect(
+    () => () => {
+      // the author of the one Story of a message may have others to watch
+      if (!message) change(hideAuthors(watchedAuthors(latest.current)));
+    },
+    [change, message],
+  );
 
   // the row is read as it is: asked for again, it would change under the hand
   const tray = useGetTrayInfiniteQuery(undefined, { skip: !fromRow, refetchOnMountOrArgChange: false, refetchOnReconnect: false });
@@ -299,7 +323,9 @@ function useViewing(author: string, fromRow: boolean) {
     if (wantsMore) void fetchNextPage();
   }, [wantsMore, fetchNextPage]);
 
-  const stories = useGetStoriesQuery(asked, { skip: answered });
+  const ofAuthor = useGetStoriesQuery(asked, { skip: answered || !!message });
+  const ofMessage = useGetStoryOfMessageQuery(message ?? '', { skip: answered || !message });
+  const stories = message ? ofMessage : ofAuthor;
   const came = stories.currentData;
   if (!answered && came) dispatch({ type: 'came', ...came });
   // nobody has this name, or there is nothing to show: the server does not say which (010-AC58)

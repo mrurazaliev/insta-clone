@@ -38,7 +38,12 @@ export function PostInChat({ messageId, post }: { messageId: string; post: Post 
           )}
         </span>
       )}
-      {post.caption && <span className="line-clamp-2 px-3 py-2 wrap-anywhere">{post.caption}</span>}
+      {post.caption && (
+        // the padding of a cut text would show a part of its next line
+        <span className="px-3 py-2">
+          <span className="line-clamp-2 wrap-anywhere">{post.caption}</span>
+        </span>
+      )}
     </Link>
   );
 }
