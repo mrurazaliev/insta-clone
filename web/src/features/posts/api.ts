@@ -26,6 +26,12 @@ export type Post = {
   shape: Shape;
   caption: string;
   createdAt: string;
+  // the caption or the mark was changed after publishing
+  isEdited: boolean;
+  // the author says that AI has made it
+  isAi: boolean;
+  // what the author wrote about each photo, '' if nothing; a Reel has none
+  alts: string[];
   // links that work for 15 minutes, in order
   photos: string[];
   // in the same order: a slide with a video has its cover among the photos
@@ -36,7 +42,10 @@ export type Post = {
 
 type FeedPart = { posts: Post[]; next: string | null };
 
-type NewPost = Pick<Post, 'shape' | 'caption' | 'photos'> & { requestId: string };
+type NewPost = Pick<Post, 'shape' | 'caption' | 'isAi' | 'alts' | 'photos'> & { requestId: string };
+
+// what the author can change after publishing
+export type PostChange = Pick<Post, 'caption' | 'isAi' | 'alts'>;
 
 const postAddress = (id: string) => `posts/${encodeURIComponent(id)}`;
 
@@ -59,8 +68,8 @@ export const postsApi = baseApi.injectEndpoints({
     }),
     // `photos` are the ids of sent photos; the same `requestId` never makes a second post (ADR-0013)
     createPost: build.mutation<Post, NewPost>({ query: (body) => ({ url: 'posts', method: 'POST', body }) }),
-    updateCaption: build.mutation<Post, { id: string; caption: string }>({
-      query: ({ id, caption }) => ({ url: postAddress(id), method: 'PATCH', body: { caption } }),
+    changePost: build.mutation<Post, { id: string } & PostChange>({
+      query: ({ id, ...body }) => ({ url: postAddress(id), method: 'PATCH', body }),
     }),
     // a post that is already deleted is no error
     deletePost: build.mutation<null, string>({ query: (id) => ({ url: postAddress(id), method: 'DELETE' }) }),
@@ -73,7 +82,7 @@ export const {
   useSendPhotoMutation,
   useSendVideoMutation,
   useCreatePostMutation,
-  useUpdateCaptionMutation,
+  useChangePostMutation,
   useDeletePostMutation,
 } = postsApi;
 
@@ -114,10 +123,8 @@ export const showNewPost = (post: Post) => (dispatch: AppDispatch, getState: () 
 
 export const hidePost = (id: string) => changeLists((pages) => removeFrom(pages, id));
 
-export const showCaption = (id: string, caption: string) => (dispatch: AppDispatch) => {
-  const change = (post?: Post) => {
-    if (post) post.caption = caption;
-  };
+export const showChange = ({ id, caption, isAi, isEdited, alts }: Post) => (dispatch: AppDispatch) => {
+  const change = (post?: Post) => void (post && Object.assign(post, { caption, isAi, isEdited, alts }));
   dispatch(changeLists((pages) => change(pages.flatMap((part) => part.posts).find((post) => post.id === id))));
   dispatch(postsApi.util.updateQueryData('getPost', id, change));
 };

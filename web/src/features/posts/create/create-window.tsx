@@ -92,7 +92,7 @@ function CreateWindow({ ref, onClose, onPublished }: Props) {
   const wentTo = (step: typeof draft.step) => () => dispatch({ type: 'wentTo', step });
 
   return (
-    <Dialog title={t('create.title')} locked={isSending} onClose={() => tryClose() && onClose()}>
+    <Dialog wide={draft.step === 'caption'} title={t('create.title')} locked={isSending} onClose={() => tryClose() && onClose()}>
       {draft.step === 'caption' ? (
         <WriteCaption draft={draft} dispatch={dispatch} publishing={publishing} reading={reading} />
       ) : (

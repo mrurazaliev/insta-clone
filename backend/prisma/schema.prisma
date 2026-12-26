@@ -125,6 +125,9 @@ model Post {
   reposts   Repost[]
   saves     SavedPost[]
 
+  editedAt  DateTime? // the caption or the mark was changed (018)
+  isAi      Boolean       @default(false) // the author says that AI has made it
+
   // a Reel is a post with a video (012)
   kind      PostKind   @default(photo)
   reelFiles ReelFile[]
@@ -146,6 +149,7 @@ model Photo {
   postId    String?
   post      Post?    @relation(fields: [postId], references: [id])
   position  Int?
+  alt       String   @default("") // what the author wrote for those who cannot see it
   video     PostVideo? // then the photo is its cover (029)
 
   @@unique([postId, position])

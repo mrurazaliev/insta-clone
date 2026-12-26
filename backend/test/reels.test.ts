@@ -61,6 +61,9 @@ describe('[012-AC6] a Reel is published by the one whose session it is', () => {
       reposts: 0,
       reposted: false,
       saved: false,
+      isEdited: false,
+      isAi: false,
+      alts: [],
       photos: [expect.stringContaining(cover!.fileKey)],
       videos: [null],
       video: { link: expect.stringContaining(video!.fileKey), hasSound: true },
@@ -203,8 +206,8 @@ it('[012-AC23] the cover is in the grid, and the Reel is in the number', async (
   const reel = await savedReel(boris.id);
 
   expect((await read(anna, `/api/profiles/${boris.username}/posts`)).posts).toEqual([
-    { id: reel.id, photo: expect.stringContaining(reel.cover.smallKey!), photos: 1, isVideo: true },
-    { id: post.id, photo: expect.stringContaining(post.photos[0]!.smallKey), photos: 1, isVideo: false },
+    { id: reel.id, photo: expect.stringContaining(reel.cover.smallKey!), alt: '', photos: 1, isVideo: true },
+    { id: post.id, photo: expect.stringContaining(post.photos[0]!.smallKey), alt: '', photos: 1, isVideo: false },
   ]);
   expect((await read(anna, `/api/profiles/${boris.username}`)).posts).toBe(2);
 });

@@ -2,6 +2,7 @@ import { expect, test, webUrl, type Page } from './fixtures';
 import { fakeFeed, madeUpPost, onlyPostsOf, publish } from './posts';
 import { otherPerson } from './reactions';
 import { fakeReelFiles, isPlaying, madeUpReel, playingOn, publishReel, shownReel } from './reels';
+import { menuItem } from './own-post';
 
 const cards = (page: Page) => page.getByRole('main').getByRole('article');
 const card = (page: Page, text: string) => cards(page).filter({ hasText: text });
@@ -112,7 +113,7 @@ test('[012-AC25] the author changes the caption and deletes the Reel, in the fee
   await page.goto('/reels');
 
   await shownReel(page).getByRole('button', { name: 'Post options' }).click();
-  await page.getByRole('menuitem', { name: 'Edit caption' }).click();
+  await menuItem(page, 'Edit').click();
   await page.getByRole('textbox', { name: 'Caption' }).fill('better words');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(shownReel(page).getByText('better words')).toBeVisible();
@@ -121,7 +122,7 @@ test('[012-AC25] the author changes the caption and deletes the Reel, in the fee
 
   await page.getByRole('navigation').getByRole('link', { name: 'Reels' }).click();
   await shownReel(page).getByRole('button', { name: 'Post options' }).click();
-  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await menuItem(page, 'Delete').click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
   await expect(page.getByText('Short videos will appear here.')).toBeVisible();

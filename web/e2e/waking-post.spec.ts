@@ -17,7 +17,7 @@ const cases: Case[] = [
     error: "Couldn't save. Try again.",
     window: editWindow,
     start: async (page) => {
-      await choose(page, 'Edit caption');
+      await choose(page, 'Edit');
       await field(page).fill('a new caption');
     },
     again: save,

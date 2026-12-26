@@ -39,8 +39,8 @@ it('[014-AC9] the tab has the reposts of this person, the newest repost first, w
 
   expect(res.body).toEqual({
     posts: [
-      { id: reel.id, author: vera.username, photo: expect.stringContaining(reel.cover.smallKey!), photos: 1, isVideo: true },
-      { id: photo.id, author: anna.username, photo: expect.stringContaining(photo.photos[0]!.smallKey), photos: 1, isVideo: false },
+      { id: reel.id, author: vera.username, photo: expect.stringContaining(reel.cover.smallKey!), alt: '', photos: 1, isVideo: true },
+      { id: photo.id, author: anna.username, photo: expect.stringContaining(photo.photos[0]!.smallKey), alt: '', photos: 1, isVideo: false },
     ],
     next: null,
   });

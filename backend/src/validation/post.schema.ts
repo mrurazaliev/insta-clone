@@ -1,25 +1,34 @@
 import { z } from 'zod';
 import { place } from './place.js';
-import { text } from './text.js';
+import { altText, text } from './text.js';
 
 const shape = z.enum(['square', 'portrait', 'landscape']);
 
 export const photoSchema = z.object({ shape });
 
-export const captionSchema = z.object({ caption: text });
+// `alts` are for all photos of the post, in their order
+const alts = z.array(altText).max(30).optional();
 
-export const newPostSchema = z.object({
-  requestId: z.uuid(),
-  shape,
-  caption: text,
-  photos: z
-    .array(z.uuid())
-    .min(1)
-    .max(30)
-    .refine((ids) => new Set(ids).size === ids.length),
-});
+// what the author changes after publishing; what is left out stays
+export const postChangeSchema = z.object({ caption: text.optional(), isAi: z.boolean().optional(), alts });
+
+export const newPostSchema = z
+  .object({
+    requestId: z.uuid(),
+    shape,
+    caption: text,
+    isAi: z.boolean().default(false),
+    photos: z
+      .array(z.uuid())
+      .min(1)
+      .max(30)
+      .refine((ids) => new Set(ids).size === ids.length),
+    alts,
+  })
+  .refine(({ photos, alts }) => !alts || alts.length === photos.length);
 
 export type NewPost = z.infer<typeof newPostSchema>;
+export type PostChange = z.infer<typeof postChangeSchema>;
 
 // The feed takes posts from two queues in turn. Its place has the turn and the place in each queue,
 // empty while nothing of that queue was shown: `turn_createdAt_id_createdAt_id`.

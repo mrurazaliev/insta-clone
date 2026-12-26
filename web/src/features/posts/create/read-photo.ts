@@ -15,7 +15,7 @@ export async function readPhoto(file: File): Promise<Photo | FileProblem> {
     const { video, ...photo } = opened;
     // the window shows only the first frame
     if (video) URL.revokeObjectURL(video.url);
-    return { id: crypto.randomUUID(), name: file.name, file, ...photo, crop: centred, video };
+    return { id: crypto.randomUUID(), name: file.name, file, ...photo, crop: centred, alt: '', video };
   } catch {
     // also a folder, or a file that is gone
     return 'broken';
