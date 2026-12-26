@@ -2,7 +2,7 @@ import { en } from '../src/shared/lib/i18n/en';
 import { ru } from '../src/shared/lib/i18n/ru';
 import { lowContrast } from './contrast';
 import { expect, prefer, test, webUrl, type Page } from './fixtures';
-import { editWindow, field, menuItem, openOwn, options, posts, postMenu } from './own-post';
+import { editWindow, menuItem, openOwn, options, posts, postMenu } from './own-post';
 
 const widths = [360, 414, 767, 768, 1024, 1280, 1920];
 
@@ -51,7 +51,8 @@ test('[018-AC22] the menu, the mark and the alternative text work from the keybo
   await expect(postMenu(page)).toBeVisible();
   await menuItem(page, 'Edit').focus();
   await page.keyboard.press('Enter');
-  await expect(field(page)).toBeFocused();
+  // like every window, it takes the focus from the page to its first button (005-AC70)
+  await expect(editWindow(page).locator(':focus')).toHaveCount(1);
 
   await editWindow(page).getByRole('switch', { name: 'AI content' }).focus();
   await page.keyboard.press('Space');
