@@ -18,7 +18,9 @@ type Props = { chat: Chat; older: { isFetching: boolean; error?: unknown }; onOl
 // The messages from old to new. Older ones are asked for when their beginning is close.
 export function Messages({ chat, older, onOlder, changeChat, onGone }: Props) {
   const t = useT();
-  const { username, messages, next } = chat;
+  const { username, messages, next, seenTo } = chat;
+  // the last of one's own messages that the other person has read
+  const seen = messages.findLast(({ author, number }) => author !== username && number <= seenTo);
   const scroller = useScrollPlace(messages);
   useReadMark(scroller, username, messages);
   const waking = useWaking(older.isFetching);
@@ -59,6 +61,7 @@ export function Messages({ chat, older, onOlder, changeChat, onGone }: Props) {
               key={message.id}
               message={message}
               own={message.author !== username}
+              isSeen={message === seen}
               minute={minute}
               changeChat={changeChat}
               onGone={onGone}

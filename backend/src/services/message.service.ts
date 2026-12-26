@@ -6,7 +6,7 @@ import { prisma } from '../prisma.js';
 import type { NewMessage } from '../validation/chat.schema.js';
 import { isId } from '../validation/parse.js';
 import { findPeer, openChat, pairOf, toPerson } from './chat.service.js';
-import { fileLink } from './file.service.js';
+import { deleteFile, fileLink } from './file.service.js';
 
 const messagesInPart = 30;
 const changesInPart = 100;
@@ -138,6 +138,43 @@ export async function sendMessage(authorId: string, name: string, { requestId, .
     return { saved: await tx.message.findUniqueOrThrow({ where: { id }, select: messageFields }), isNew: true };
   });
   return { message: await toMessage(saved, authorId), isNew };
+}
+
+// Takes a message away from both. Its emptied row stays, so that the other tab learns about it (D5).
+export async function removeMessage(accountId: string, id: string) {
+  const message =
+    isId(id) &&
+    (await prisma.message.findFirst({
+      where: { id, chat: { members: { some: { accountId } } } },
+      select: { authorId: true, chatId: true },
+    }));
+  if (!message) throw new ApiError('not_found');
+  if (message.authorId !== accountId) throw new ApiError('forbidden');
+
+  const { chatId } = message;
+  const photo = await prisma.$transaction(async (tx) => {
+    const version = await nextNumber(tx, chatId);
+    const { count } = await tx.message.updateMany({
+      where: { id, deletedAt: null },
+      data: { text: null, postId: null, storyId: null, deletedAt: new Date(), version },
+    });
+    // it was deleted before, in another tab
+    if (count === 0) return null;
+
+    await tx.reaction.deleteMany({ where: { messageId: id } });
+    const last = await tx.message.findFirst({
+      where: { chatId, deletedAt: null },
+      select: { createdAt: true },
+      orderBy: { number: 'desc' },
+    });
+    await tx.chat.update({ where: { id: chatId }, data: { lastAt: last?.createdAt ?? null } });
+
+    const attached = await tx.chatPhoto.findUnique({ where: { messageId: id }, select: { fileKey: true } });
+    // the row waits for the hourly cleaning: it takes the file too when the storage fails now
+    if (attached) await tx.chatPhoto.update({ where: { messageId: id }, data: { messageId: null, ready: false } });
+    return attached;
+  });
+  if (photo) await deleteFile(photo.fileKey).catch(() => {});
 }
 
 // Only a photo that is saved and waits for a message can join one.
