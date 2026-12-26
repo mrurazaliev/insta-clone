@@ -57,6 +57,8 @@ test('[016-AC5] [016-AC6] [016-AC29] a deleted post is restored without a questi
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete forever', exact: true }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete forever', exact: true }).click();
+  // the window closes when the server has answered
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   expect((await page.request.get(`${webUrl}/api/archive/posts/${post.id}`)).status()).toBe(404);
 });
 
