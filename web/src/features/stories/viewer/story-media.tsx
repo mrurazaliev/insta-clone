@@ -10,11 +10,16 @@ import { Button } from '@/shared/ui/button';
 import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { storiesApi, type Links } from '../api';
+import { PostInStory, PostPlace } from '../post-in-story';
 import { nameTag, Sticker, StickerLayer, StoryPicture } from '../story-frame';
 import { useMuted } from './use-sound';
 import type { Shown } from './viewer-state';
 
 export type Ready = { id: string; video?: HTMLVideoElement };
+
+const isPostGone = (links: Links) => 'post' in links && !links.post;
+// nothing has to load in place of a post that is gone
+const stepWith = (links: Links) => (isPostGone(links) ? 'ready' : 'loading');
 
 type Props = {
   item: Shown;
@@ -36,7 +41,7 @@ type Props = {
 export function StoryMedia({ item: { author, story, links }, message, open, onLinks, onGone, onReady, onVisit }: Props) {
   const t = useT();
   const dispatch = useAppDispatch();
-  const [step, setStep] = useState<'asking' | 'loading' | 'ready' | 'failed' | 'gone'>(links ? 'loading' : 'asking');
+  const [step, setStep] = useState<'asking' | 'loading' | 'ready' | 'failed' | 'gone'>(links ? stepWith(links) : 'asking');
   const [isRenewed, setIsRenewed] = useState(false);
   const waking = useWaking(step === 'asking');
   const [muted] = useMuted();
@@ -59,7 +64,7 @@ export function StoryMedia({ item: { author, story, links }, message, open, onLi
       }
       if (error || !data) return setStep('failed');
       onLinks(id, data);
-      setStep('loading');
+      setStep(stepWith(data));
     });
     return () => {
       isLeft = true;
@@ -74,6 +79,12 @@ export function StoryMedia({ item: { author, story, links }, message, open, onLi
 
   const onLoad = () => setStep('ready');
   const onError = () => (isRenewed ? setStep('failed') : renew());
+  // a new tab leaves the viewer as it is
+  const visit = (event: React.MouseEvent, href: string) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    onVisit(href);
+  };
   const renew = () => {
     setIsRenewed(true);
     setStep('asking');
@@ -86,7 +97,26 @@ export function StoryMedia({ item: { author, story, links }, message, open, onLi
           {!waking && <Spinner className="size-11" />}
         </div>
       )}
-      {links && (step === 'loading' || step === 'ready') && (
+      {links && 'post' in links && (step === 'loading' || step === 'ready') && (
+        <PostPlace>
+          {links.post ? (
+            <Link
+              href={`/p/${links.post.id}`}
+              prefetch={false}
+              aria-label={t('story.openPost', { username: links.post.username })}
+              onClick={(event) => visit(event, `/p/${links.post!.id}`)}
+              className="pointer-events-auto rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <PostInStory post={links.post} onLoad={onLoad} onError={onError} />
+            </Link>
+          ) : (
+            <p data-post="gone" className="rounded-lg bg-muted px-4 py-3 text-sm">
+              {t('chat.postUnavailable')}
+            </p>
+          )}
+        </PostPlace>
+      )}
+      {links && 'file' in links && (step === 'loading' || step === 'ready') && (
         story.kind === 'video' ? (
           <video
             ref={video}
@@ -113,12 +143,7 @@ export function StoryMedia({ item: { author, story, links }, message, open, onLi
             <Sticker key={mention.username} mention={mention}>
               <Link
                 href={`/${mention.username}`}
-                onClick={(event) => {
-                  // a new tab leaves the viewer as it is
-                  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-                  event.preventDefault();
-                  onVisit(`/${mention.username}`);
-                }}
+                onClick={(event) => visit(event, `/${mention.username}`)}
                 className="pointer-events-auto outline-none after:absolute after:inset-0 after:rounded-[2cqw] focus-visible:after:ring-2 focus-visible:after:ring-ring"
               >
                 {nameTag(mention.username)}
