@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { Button, buttonVariants } from '@/shared/ui/button';
-import type { Profile } from '../api';
+import { isClosed, type Profile } from '../api';
 import { FollowButton } from './follow-button';
 import { PostGrid } from './post-grid';
 import { ProfileForm } from './profile-form';
@@ -32,7 +32,18 @@ export function ProfileView({ profile }: { profile: Profile }) {
           </>
         )}
       </ProfileHeader>
-      <PostGrid profile={profile} />
+      {isClosed(profile) ? <ClosedProfile /> : <PostGrid profile={profile} />}
+    </div>
+  );
+}
+
+function ClosedProfile() {
+  const t = useT();
+
+  return (
+    <div className="flex flex-col items-center gap-1 border-t px-4 py-16 text-center">
+      <h2 className="font-semibold">{t('profile.private')}</h2>
+      <p className="text-muted-foreground">{t('profile.privateHint')}</p>
     </div>
   );
 }

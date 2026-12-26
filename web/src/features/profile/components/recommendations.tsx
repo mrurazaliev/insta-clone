@@ -31,7 +31,7 @@ export function Recommendations({ className }: { className?: string }) {
       </h2>
       {people && (
         <ul className="flex flex-col gap-3">
-          {people.map(({ username, name, avatar, followed = false }) => (
+          {people.map(({ username, name, avatar, ...state }) => (
             <li key={username} className="flex items-center gap-2">
               <Link
                 id={`${id}-${username}`}
@@ -46,7 +46,7 @@ export function Recommendations({ className }: { className?: string }) {
                 </span>
               </Link>
               <div className="max-w-36 shrink-0">
-                <FollowButton profile={{ username, followed }} describedBy={`${id}-${username}`} />
+                <FollowButton profile={{ username, ...state }} describedBy={`${id}-${username}`} />
               </div>
             </li>
           ))}

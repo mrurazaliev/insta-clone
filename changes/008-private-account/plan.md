@@ -92,3 +92,4 @@ A stranger is tested in four forms: never asked, waiting, declined, taken away.
 - 2026-12-26 — approved by the user in chat, together with the spec. Their own answer to question 5 gave 008-AC22 and T8.
 - 2026-12-26 — for T6, from the lead: a post sent in a chat (009 T12) is read by `toPostInChat`, which looks only at `deletedAt`. A stranger must get `null`, and sending such a post must be refused with `attachment_gone`; the compiler does not show this place. After T12 is in the joined branch.
 - 2026-12-26 — T8 goes last, after the change of Agent 1 in the form of a chat is in the joined branch.
+- 2026-12-26 — T1 to T3 done. Server without files.test.ts (it needs the keys of the storage): 751 of 764 passed in one run, during which the computer slept and was busy; the 13 others (photos, storyViews, tray) passed when their files ran alone.

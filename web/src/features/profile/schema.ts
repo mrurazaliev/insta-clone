@@ -4,6 +4,7 @@ import { z } from 'zod';
 export const profileSchema = z.object({
   name: z.string().trim().max(64, 'error.nameLong'),
   bio: z.string().trim().max(150, 'error.bioLong'),
+  isPrivate: z.boolean(),
 });
 
 export type ProfileValues = z.infer<typeof profileSchema>;
