@@ -9,10 +9,10 @@ type Section = { id: SectionId; href: string; label: TextKey; icon: LucideIcon; 
 // Both menus read this list, so they cannot differ.
 export const sections: Section[] = [
   { id: 'home', href: '/', label: 'nav.home', icon: House },
-  { id: 'search', href: '/search', label: 'nav.search', icon: Search, emptyHref: '/explore' },
-  { id: 'explore', href: '/explore', label: 'nav.explore', icon: Compass, emptyHref: '/reels' },
   { id: 'reels', href: '/reels', label: 'nav.reels', icon: Clapperboard, emptyHref: '/explore' },
   { id: 'messages', href: '/messages', label: 'nav.messages', icon: Send, emptyHref: '/search' },
+  { id: 'search', href: '/search', label: 'nav.search', icon: Search, emptyHref: '/explore' },
+  { id: 'explore', href: '/explore', label: 'nav.explore', icon: Compass, emptyHref: '/reels' },
   { id: 'notifications', href: '/notifications', label: 'nav.notifications', icon: Heart, emptyHref: '/search' },
   { id: 'profile', href: '/profile', label: 'nav.profile', icon: CircleUserRound, emptyHref: '/search' },
 ];

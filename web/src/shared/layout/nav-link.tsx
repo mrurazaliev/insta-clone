@@ -21,11 +21,11 @@ export function NavLink({ section, count, className }: Props) {
       prefetch
       title={name}
       aria-current={active ? 'page' : undefined}
-      className={cn('relative flex items-center justify-center gap-4 rounded-lg p-3 hover:bg-muted', className)}
+      className={cn('relative flex items-center justify-center gap-4 rounded-lg p-3 whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:justify-start', className)}
     >
       <Icon aria-hidden className="size-6 shrink-0" strokeWidth={active ? 2.75 : 2} />
-      {/* on narrow screens the name is read by screen readers, but not drawn */}
-      <span className={cn('sr-only xl:group-data-labels/menu:not-sr-only', active && 'font-bold')}>{name}</span>
+      {/* while the menu is closed, the name is read by screen readers, but not drawn */}
+      <span className={cn('sr-only menu-open:not-sr-only', active && 'font-bold')}>{name}</span>
       {count}
     </Link>
   );

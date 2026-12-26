@@ -34,6 +34,7 @@ async function expectMoreInColumn(page: Page, widths: readonly number[], labelle
     await page.goto('/');
 
     await expect(more(page)).toHaveAttribute('title', 'More');
+    if (labelled) await more(page).hover();
     const place = await box(page);
     expect(place.x).toBeLessThan(30);
     expect(place.y).toBeGreaterThan(680);
@@ -42,12 +43,13 @@ async function expectMoreInColumn(page: Page, widths: readonly number[], labelle
   }
 }
 
-test('[002-AC36] from 768 to 1279 px «More» is an icon at the bottom of the left column', async ({ page }) => {
-  await expectMoreInColumn(page, [768, 1279], false);
+test('[002-AC36] from 768 px «More» is an icon at the bottom of the left column', async ({ page }) => {
+  await expectMoreInColumn(page, [768, 1920], false);
 });
 
-test('[002-AC37] from 1280 px «More» has its label', async ({ page }) => {
-  await expectMoreInColumn(page, [1280, 1920], true);
+// since 032 while the mouse is on the menu
+test('[002-AC37] in an open menu «More» has its label', async ({ page }) => {
+  await expectMoreInColumn(page, [768, 1920], true);
 });
 
 test('[002-AC38] the menu shows the name, language, theme and «Log out»', async ({ page, account }) => {
