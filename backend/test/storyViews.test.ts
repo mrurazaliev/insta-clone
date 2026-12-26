@@ -8,7 +8,7 @@ await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
 const { newPerson } = await import('./posts.js');
-const { deleteStories, hoursAgo, savedStory, watch } = await import('./stories.js');
+const { deleteStories, follow, hoursAgo, savedStory, watch } = await import('./stories.js');
 
 // every account signs up from its own address
 vi.stubEnv('TRUST_PROXY', '1');
@@ -66,6 +66,7 @@ describe('a view', () => {
 
   it('[010-AC67] hides the Story from this person only', async () => {
     const vera = await newPerson(app);
+    await Promise.all([boris, vera].map((person) => follow(person.id, [anna])));
     const { id } = await savedStory(anna.id);
 
     await view(boris, id);

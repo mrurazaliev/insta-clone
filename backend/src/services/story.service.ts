@@ -111,8 +111,14 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
         available(),
         unseen(viewerId, readAt),
         { createdAt: { lte: readAt } },
-        // something must still be left to show
-        { author: { stories: { some: { AND: [available(), unseen(viewerId)] } } } },
+        {
+          author: {
+            // only the people one follows; by name the Stories stay open to everybody (R-032)
+            followers: { some: { followerId: viewerId } },
+            // something must still be left to show
+            stories: { some: { AND: [available(), unseen(viewerId)] } },
+          },
+        },
       ],
     },
     _max: { createdAt: true },
