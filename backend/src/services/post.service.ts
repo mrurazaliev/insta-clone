@@ -25,7 +25,7 @@ export const postFields = {
   caption: true,
   createdAt: true,
   photos: { select: { fileKey: true }, orderBy: { position: 'asc' } },
-  _count: { select: { likes: true, comments: true } },
+  _count: { select: { likes: true, comments: true, reposts: true } },
   reelFiles: { select: { kind: true, fileKey: true, hasSound: true } },
 } satisfies Prisma.PostSelect;
 
@@ -33,7 +33,8 @@ type SavedPost = Prisma.PostGetPayload<{ select: typeof postFields }>;
 
 // The one shape of a post in an answer (005-AC67). The links work for 15 minutes.
 export async function toPost({ authorId, author, photos, _count, reelFiles, ...post }: SavedPost, viewerId: string) {
-  const like = await prisma.postLike.findUnique({ where: { postId_accountId: { postId: post.id, accountId: viewerId } } });
+  const mine = { where: { postId_accountId: { postId: post.id, accountId: viewerId } } };
+  const [like, repost] = await Promise.all([prisma.postLike.findUnique(mine), prisma.repost.findUnique(mine)]);
   return {
     ...post,
     author: author.username,
@@ -42,6 +43,8 @@ export async function toPost({ authorId, author, photos, _count, reelFiles, ...p
     likes: _count.likes,
     liked: like !== null,
     comments: _count.comments,
+    reposts: _count.reposts,
+    reposted: repost !== null,
     // the cover of a Reel stands where the photos of a post do, so whoever knows nothing about videos shows a picture
     photos: await Promise.all([...photos, ...reelFiles.filter(({ kind }) => kind === 'photo')].map(({ fileKey }) => fileLink(fileKey))),
     video: await toVideo(reelFiles.find(({ kind }) => kind === 'video')),
@@ -121,53 +124,113 @@ export const byMeOrFollowed = (viewerId: string): Prisma.PostWhereInput => ({
 // Posts of everybody else. Their Reels are only on the page of Reels (012).
 export const postsOfOthers = (viewerId: string): Prisma.PostWhereInput => ({ kind: 'photo', NOT: byMeOrFollowed(viewerId) });
 
-// First the posts of people the viewer follows and the viewer's own, then the rest (004-AC24).
+// Who reposted a publication last, of those the viewer follows, and how many more of them did.
+type RepostedBy = { username: string; others: number };
+
+// a row of the feed: `createdAt` is its place, which for a repost is not the date of the publication
+type FeedEntry = { id: string; createdAt: Date; post: SavedPost; repostedBy: RepostedBy | null };
+
+// Publications that people the viewer follows have reposted, each once, by the newest repost (014-AC6).
+async function readRepostedEntries(viewerId: string, after: Place, take: number): Promise<FeedEntry[]> {
+  const byFollowed = { account: { followers: { some: { followerId: viewerId } } } } satisfies Prisma.RepostWhereInput;
+  const last = (date: Prisma.DateTimeFilter) => ({ createdAt: { _max: date } });
+  const found = await prisma.repost.groupBy({
+    by: 'postId',
+    where: { ...byFollowed, post: available(viewerId) },
+    having: after && { OR: [last({ lt: after.createdAt }), { ...last({ equals: after.createdAt }), postId: { lt: after.id } }] },
+    _max: { createdAt: true },
+    _count: true,
+    orderBy: [{ _max: { createdAt: 'desc' } }, { postId: 'desc' }],
+    take,
+  });
+
+  const ids = found.map(({ postId }) => postId);
+  const [posts, lastReposts] = await Promise.all([
+    prisma.post.findMany({ where: { AND: [available(viewerId), { id: { in: ids } }] }, select: postFields }),
+    prisma.repost.findMany({
+      where: { ...byFollowed, postId: { in: ids } },
+      select: { postId: true, account: { select: { username: true } } },
+      orderBy: [{ createdAt: 'desc' }, { accountId: 'desc' }],
+      distinct: 'postId',
+    }),
+  ]);
+
+  return found.flatMap(({ postId, _max, _count }) => {
+    const post = posts.find(({ id }) => id === postId);
+    const repost = lastReposts.find((one) => one.postId === postId);
+    // deleted or taken back a moment ago
+    if (!post || !repost) return [];
+    return { id: postId, createdAt: _max.createdAt!, post, repostedBy: { username: repost.account.username, others: _count - 1 } };
+  });
+}
+
+const newerFirst = (a: FeedEntry, b: FeedEntry) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1);
+
+// First the posts of people the viewer follows, their reposts and the viewer's own posts, then the rest (004-AC24, 014-AC5).
 export async function readFeed(viewerId: string, after: PlaceOnHome) {
-  const mine = byMeOrFollowed(viewerId);
-  const readGroup = (where: Prisma.PostWhereInput, from: Place, take: number) =>
-    prisma.post.findMany({ where: { AND: [available(viewerId), where, olderThan(from)] }, select: postFields, orderBy: newestFirst, take });
+  const reposted: Prisma.PostWhereInput = { reposts: { some: { account: { followers: { some: { followerId: viewerId } } } } } };
+  const readPosts = async (where: Prisma.PostWhereInput, from: Place, take: number): Promise<FeedEntry[]> => {
+    // a reposted publication stands only in the place of its repost
+    const found = await prisma.post.findMany({
+      where: { AND: [available(viewerId), where, { NOT: reposted }, olderThan(from)] },
+      select: postFields,
+      orderBy: newestFirst,
+      take,
+    });
+    return found.map((post) => ({ id: post.id, createdAt: post.createdAt, post, repostedBy: null }));
+  };
+  const readFirst = async (take: number) =>
+    (await Promise.all([readPosts(byMeOrFollowed(viewerId), after, take), readRepostedEntries(viewerId, after, take)]))
+      .flat()
+      .toSorted(newerFirst)
+      .slice(0, take);
 
   // one more, to know whether there is a next part
   const wanted = postsInPart + 1;
-  const first = after?.group === 'rest' ? [] : await readGroup(mine, after, wanted);
+  const first = after?.group === 'rest' ? [] : await readFirst(wanted);
   // the part in which the first group ends is filled up from the second one
   const rest =
     first.length < wanted
-      ? await readGroup(postsOfOthers(viewerId), after?.group === 'rest' ? after : undefined, wanted - first.length)
+      ? await readPosts(postsOfOthers(viewerId), after?.group === 'rest' ? after : undefined, wanted - first.length)
       : [];
 
   const { shown, next } = toPart([...first, ...rest], postsInPart, ({ id }) => id);
   const group = shown.length > first.length || after?.group === 'rest' ? 'rest' : 'mine';
-  return { posts: await Promise.all(shown.map((post) => toPost(post, viewerId))), next: next && `${group}_${next}` };
+  const posts = await Promise.all(shown.map(async ({ post, repostedBy }) => ({ ...(await toPost(post, viewerId)), repostedBy })));
+  return { posts, next: next && `${group}_${next}` };
 }
 
-// One part of a grid, of the posts that suit `where`: the small first photo or the cover, and how many photos there are.
+// what a grid shows of a post: the small first photo or the cover, and how many photos there are
+export const gridFields = {
+  id: true,
+  createdAt: true,
+  author: { select: { username: true } },
+  photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
+  _count: { select: { photos: true } },
+  reelFiles: { where: { kind: 'photo' }, select: { smallKey: true } },
+} satisfies Prisma.PostSelect;
+
+export async function toGridPost({ id, author, photos, _count, reelFiles: [cover] }: Prisma.PostGetPayload<{ select: typeof gridFields }>) {
+  return {
+    id,
+    author: author.username,
+    photo: await fileLink(cover?.smallKey ?? photos[0]!.smallKey),
+    photos: cover ? 1 : _count.photos,
+    isVideo: cover !== undefined,
+  };
+}
+
+// One part of a grid, of the posts that suit `where`.
 export async function readGridPart(viewerId: string, where: Prisma.PostWhereInput, after: Place) {
   const found = await prisma.post.findMany({
     where: { AND: [available(viewerId), olderThan(after), where] },
-    select: {
-      id: true,
-      createdAt: true,
-      author: { select: { username: true } },
-      photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
-      _count: { select: { photos: true } },
-      reelFiles: { where: { kind: 'photo' }, select: { smallKey: true } },
-    },
+    select: gridFields,
     orderBy: newestFirst,
     take: postsInGrid + 1,
   });
 
   const { shown, next } = toPart(found, postsInGrid, ({ id }) => id);
-  const posts = await Promise.all(
-    shown.map(async ({ id, author, photos, _count, reelFiles: [cover] }) => ({
-      id,
-      author: author.username,
-      photo: await fileLink(cover?.smallKey ?? photos[0]!.smallKey),
-      photos: cover ? 1 : _count.photos,
-      isVideo: cover !== undefined,
-    })),
-  );
-  return { posts, next };
+  return { posts: await Promise.all(shown.map(toGridPost)), next };
 }
 
 // the grid of a profile, where everybody knows the author

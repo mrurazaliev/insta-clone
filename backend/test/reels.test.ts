@@ -58,6 +58,8 @@ describe('[012-AC6] a Reel is published by the one whose session it is', () => {
       likes: 0,
       liked: false,
       comments: 0,
+      reposts: 0,
+      reposted: false,
       photos: [expect.stringContaining(cover!.fileKey)],
       video: { link: expect.stringContaining(video!.fileKey), hasSound: true },
     });
