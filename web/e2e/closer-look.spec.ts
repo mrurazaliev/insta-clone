@@ -46,6 +46,9 @@ test('[032-AC22] saving, the tab, the steps and the posts found work from the ke
   await searchField(page).focus();
   await page.keyboard.type(word);
   await expect(photos(page)).toHaveCount(1);
+  // the cross that clears the field comes first (033)
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Clear', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(photos(page)).toBeFocused();
   await page.keyboard.press('Enter');

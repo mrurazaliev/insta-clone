@@ -52,9 +52,9 @@ test('[026-AC2] every number stands in one line with its word in the right form,
     await prefer(page.request, { locale });
     await page.goto('/anna');
     await expect.poll(line).toEqual(words);
-    // the number and its word are in one line, and so are all three
+    // the number and its word are in one line, and so are all three; the links are higher for a finger (035)
     const heights = await Promise.all([main(page).getByText(words[0], { exact: true }), link(page, words[1]), link(page, words[2])].map(box));
-    expect(new Set(heights.map(({ y }) => Math.round(y))).size).toBe(1);
+    expect(new Set(heights.map(({ y, height }) => Math.round(y + height / 2))).size).toBe(1);
     expect(heights[0]!.height).toBeLessThan(30);
   }
   await expect(link(page, '3 подписчика')).toHaveAttribute('href', '/anna/followers');

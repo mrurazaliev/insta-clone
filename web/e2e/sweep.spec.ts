@@ -14,7 +14,7 @@ const widths = [360, 414, 767, 768, 1024, 1279, 1280, 1920];
 
 // the numbers of the profile are links too, and its tabs, which have no text, and its close friends
 const button = (page: Page) =>
-  page.getByRole('main').getByRole('link').filter({ hasText: /./, hasNotText: /\d|^(Close friends|Близкие друзья)$/ }).or(page.getByRole('main').getByRole('button', { name: /^(Create reel|Создать Reels)$/ })).first();
+  page.getByRole('main').getByRole('link').filter({ hasText: /./, hasNotText: /\d|^(Close friends|Близкие друзья)$/ }).or(page.getByRole('main').getByRole('button', { name: /^(Create reel|Создать Reels|Send message|Отправить сообщение)$/ })).filter({ visible: true }).first();
 
 async function setCookie(page: Page, name: 'locale' | 'theme', value: string) {
   await prefer(page.request, { [name]: value });

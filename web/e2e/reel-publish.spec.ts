@@ -48,6 +48,8 @@ test('[012-AC29] a horizontal video is published and is seen whole everywhere', 
 
   const reel = await publishedReel(page, account!.username);
   expect(reel.width).toBeGreaterThan(reel.height);
+  // not before: publishing goes to the same address
+  await onlyPostsOf(page, account!.username, 'reels');
   for (const path of ['/', `/p/${reel.id}`, '/reels']) {
     await page.goto(path);
     const video = page.getByRole('main').getByLabel(`Video by ${account!.username}`);
