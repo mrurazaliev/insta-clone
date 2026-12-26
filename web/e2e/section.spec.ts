@@ -1,7 +1,7 @@
 import { expect, prefer, test, type Page } from './fixtures';
 import { fakeExplore } from './discovery';
 import { fakeReels, reelWindow } from './reels';
-import { openAsking } from './sleeping-server';
+import { goInside, openAsking, openSite } from './sleeping-server';
 
 // spec 001, "Sections and texts"; Home shows posts since 005 (feed.spec.ts), and Reels opens a window since 012
 const empty = [
@@ -22,6 +22,8 @@ const ok = { status: 200, json: { username: 'anna', locale: 'en', theme: 'device
 const unavailable = { status: 503, json: { code: 'service_unavailable', message: 'Service unavailable' } };
 
 test('[001-AC17] while the answer is awaited, a placeholder is shown, not the empty text', async ({ page }) => {
+  // the opening screen stands over the first page
+  await openSite(page);
   let answer = () => {};
   const held = new Promise<void>((resolve) => (answer = resolve));
   await page.route(account, async (route) => {
@@ -29,7 +31,7 @@ test('[001-AC17] while the answer is awaited, a placeholder is shown, not the em
     await route.fulfill(ok);
   });
 
-  await page.goto(empty[3].path);
+  await goInside(page, empty[3].path);
 
   await expect(spinner(page)).toBeVisible();
   // a turning circle of short strokes, which stands still for those who asked for less motion

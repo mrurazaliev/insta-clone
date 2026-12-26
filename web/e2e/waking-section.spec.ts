@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './fixtures';
 import { fakeExplore } from './discovery';
 import { sections } from './sections';
-import { openAsking, sleepingServer, wakingText, type Sleep } from './sleeping-server';
+import { openAsking, openAsleep, sleepingServer, wakingText, type Sleep } from './sleeping-server';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -38,8 +38,7 @@ for (const [name, sleep] of [
   ['is replaced by a page of the hosting', 'page'],
 ] as [string, Sleep][]) {
   test(`[003-AC11] when the server ${name}, a section says that it is waking up, and the menu works`, async ({ page }) => {
-    await sleepingServer(page, sleep);
-    await openAsking(page, '/notifications');
+    await openAsleep(page, '/notifications', { sleep });
     await expect(placeholder(page)).toBeVisible();
     await expect(waking(page)).toBeHidden();
 
@@ -53,8 +52,7 @@ for (const [name, sleep] of [
   });
 
   test(`[003-AC13] when the server ${name} and then answers, the section appears without a reload`, async ({ page }) => {
-    const server = await sleepingServer(page, sleep);
-    await openAsking(page, '/notifications');
+    const server = await openAsleep(page, '/notifications', { sleep });
     await page.clock.fastForward(5 * seconds);
     await expect(waking(page)).toBeVisible();
     await mark(page);
@@ -69,8 +67,7 @@ for (const [name, sleep] of [
 
 test('[003-AC13] an error of the server that woke up is shown', async ({ page }) => {
   await page.route('**/api/account', (route) => route.fulfill({ status: 503, json: { code: 'service_unavailable' } }));
-  const server = await sleepingServer(page);
-  await openAsking(page, '/notifications');
+  const server = await openAsleep(page, '/notifications');
   await page.clock.fastForward(5 * seconds);
   await expect(waking(page)).toBeVisible();
 
@@ -81,8 +78,7 @@ test('[003-AC13] an error of the server that woke up is shown', async ({ page })
 });
 
 test('[003-AC13] a session that ended leads to login after the server woke up', async ({ page, context }) => {
-  const server = await sleepingServer(page, 'refusal');
-  await openAsking(page, '/notifications');
+  const server = await openAsleep(page, '/notifications', { sleep: 'refusal' });
   await page.clock.fastForward(5 * seconds);
   await expect(waking(page)).toBeVisible();
   await context.clearCookies();
@@ -94,8 +90,7 @@ test('[003-AC13] a session that ended leads to login after the server woke up', 
 
 for (const sleep of ['silence', 'refusal'] as const) {
   test(`[003-AC14] after 90 seconds (${sleep}) a section shows the error and «Try again»`, async ({ page }) => {
-    await sleepingServer(page, sleep);
-    await openAsking(page, '/notifications');
+    await openAsleep(page, '/notifications', { sleep });
     await page.clock.fastForward(5 * seconds);
     await expect(waking(page)).toBeVisible();
 
@@ -112,8 +107,7 @@ for (const sleep of ['silence', 'refusal'] as const) {
 }
 
 test('[003-AC14] a section opened during the wait has its own 90 seconds', async ({ page }) => {
-  await sleepingServer(page, 'refusal');
-  await openAsking(page, '/notifications');
+  await openAsleep(page, '/notifications', { sleep: 'refusal' });
   await expect(placeholder(page)).toBeVisible();
   await page.clock.fastForward(60 * seconds);
   await openSearch(page);
@@ -130,8 +124,7 @@ test('[003-AC14] a section opened during the wait has its own 90 seconds', async
 });
 
 test('[003-AC15] «Try again» starts the wait anew', async ({ page }) => {
-  const server = await sleepingServer(page);
-  await openAsking(page, '/notifications');
+  const server = await openAsleep(page, '/notifications');
   await expect(placeholder(page)).toBeVisible();
   await page.clock.fastForward(90 * seconds);
   await expect(failed(page)).toBeVisible();
@@ -152,8 +145,7 @@ test('[003-AC15] «Try again» starts the wait anew', async ({ page }) => {
 test('[003-AC20] [003-AC41] without internet «No internet» is said, and the section loads by itself when it returns', async ({ page, context }) => {
   // an answer without posts, once the server is awake
   await fakeExplore(page, 0);
-  const server = await sleepingServer(page);
-  await openAsking(page, '/search');
+  const server = await openAsleep(page, '/search', { from: '/reels' });
   await page.clock.fastForward(5 * seconds);
   await expect(waking(page)).toBeVisible();
 
@@ -188,11 +180,12 @@ test('[003-AC22] a person stays logged in while the server is waking up', async 
   const cutOff = 'http://localhost:3101';
   await sleepingServer(page);
   await openAsking(page, `${cutOff}/notifications`);
-  await expect(placeholder(page)).toBeVisible();
+  // the opening screen stays, and says it too
+  await expect(page.locator('.splash')).toBeVisible();
 
   await page.clock.fastForward(5 * seconds);
 
-  await expect(waking(page)).toBeVisible();
+  await expect(page.getByText(wakingText, { exact: true }).filter({ visible: true })).toHaveCount(1);
   await expect(page).toHaveURL(`${cutOff}/notifications`);
   await expect(page.getByRole('navigation').first().getByRole('link', { name: 'Search' })).toBeVisible();
 });

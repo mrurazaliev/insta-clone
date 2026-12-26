@@ -1,6 +1,6 @@
 import { expect, prefer, test, type Page, type Route } from './fixtures';
 import { serverError } from './panels';
-import { sleepingServer, wakingText } from './sleeping-server';
+import { openAsking, sleepingServer, wakingText } from './sleeping-server';
 import { fakeReels } from './reels';
 
 const white = 'rgb(255, 255, 255)';
@@ -144,7 +144,7 @@ test('[021-AC10] after an error the page opens and the section says it', async (
 
 test('[021-AC10] without internet the page opens too', async ({ page, context }) => {
   await sleepingServer(page);
-  await page.goto('/search');
+  await openAsking(page, '/search');
   await expect(splash(page)).toBeVisible();
   await context.setOffline(true);
   await expect(splash(page)).toHaveCount(0);
