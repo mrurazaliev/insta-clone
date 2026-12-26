@@ -1,10 +1,5 @@
-import { FollowRequests } from '@/features/profile/components/follow-requests';
-import { SectionScreen } from '@/shared/ui/section-screen';
+import { NotificationsScreen } from '@/features/notifications/components/notifications-screen';
 
 export default function NotificationsPage() {
-  return (
-    <FollowRequests>
-      <SectionScreen section="notifications" />
-    </FollowRequests>
-  );
+  return <NotificationsScreen />;
 }

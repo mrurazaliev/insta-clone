@@ -31,8 +31,8 @@ test('[009-AC29] [009-AC30] [009-AC31] a reaction is seen by both, replaced and 
   await expect(messages(his)).toHaveCount(1);
 
   await openPicker(page);
-  await expect(picker(page).getByRole('button')).toHaveText([...usual, '']);
-  await expect(picker(page).getByRole('textbox', { name: 'Another emoji' })).toBeVisible();
+  await expect(picker(page).getByRole('button')).toHaveText(usual);
+  await expect(picker(page).getByRole('textbox')).toHaveCount(0);
   await picker(page).getByRole('button', { name: '😂' }).click();
   await expect(picker(page)).toHaveCount(0);
   await expect(mine(page, '😂')).toBeVisible();
@@ -53,28 +53,6 @@ test('[009-AC29] [009-AC30] [009-AC31] a reaction is seen by both, replaced and 
   await expect(mine(page, '❤️')).toHaveCount(0);
   await expect(theirs(his, '❤️')).toHaveCount(0);
   await expect(mine(his, '👍')).toBeVisible();
-});
-
-test('[009-AC30] [009-AC32] any other emoji is typed, and only one', async ({ page, account, browser }) => {
-  await openChat(page, await newPerson(browser), account!.username);
-  let sent = 0;
-  await page.route(reaction, (route) => ((sent += 1), route.fallback()));
-
-  await openPicker(page);
-  const other = picker(page).getByRole('textbox', { name: 'Another emoji' });
-  for (const text of ['', 'ok', '😂😂']) {
-    await other.fill(text);
-    await other.press('Enter');
-    await expect(picker(page).getByText('Enter one emoji')).toBeVisible();
-  }
-  expect(sent).toBe(0);
-
-  await other.fill('👍🏽');
-  await expect(picker(page).getByText('Enter one emoji')).toHaveCount(0);
-  await other.press('Enter');
-  await expect(mine(page, '👍🏽')).toBeVisible();
-  await page.reload();
-  await expect(mine(page, '👍🏽')).toBeVisible();
 });
 
 for (const [name, text, status, code] of [
@@ -155,7 +133,7 @@ for (const wakes of [true, false]) {
   });
 }
 
-test('[009-AC30] the six emoji and the field fit the narrowest screen', async ({ page, account, browser }) => {
+test('[009-AC30] the six emoji fit the narrowest screen', async ({ page, account, browser }) => {
   await prefer(page.request, { locale: 'ru' });
   await page.setViewportSize({ width: 360, height: 640 });
   await openChat(page, await newPerson(browser), account!.username);
@@ -164,6 +142,5 @@ test('[009-AC30] the six emoji and the field fit the narrowest screen', async ({
   const window = page.getByRole('dialog', { name: 'Поставить реакцию' });
   await expect(window).toBeInViewport({ ratio: 1 });
   for (const emoji of usual) await expect(window.getByRole('button', { name: emoji })).toBeInViewport({ ratio: 1 });
-  await expect(window.getByRole('textbox')).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });

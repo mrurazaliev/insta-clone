@@ -3,6 +3,7 @@ import { changeAvatar, findProfile, updateProfile } from '../services/profile.se
 import { profileSchema, usernameSchema } from '../validation/profile.schema.js';
 import { parse } from '../validation/parse.js';
 import { readGrid } from '../services/post.service.js';
+import { readReposts } from '../services/repost.service.js';
 import { placeSchema } from '../validation/place.js';
 const usernameOf = (req: Request) => parse(usernameSchema, req.params.username);
 
@@ -22,6 +23,11 @@ export const patchProfile: RequestHandler = async (req, res) => {
 export const getGrid: RequestHandler = async (req, res) => {
   const { after } = parse(placeSchema, req.query);
   res.json(await readGrid(req.account!.id, usernameOf(req), after));
+};
+
+export const getReposts: RequestHandler = async (req, res) => {
+  const { after } = parse(placeSchema, req.query);
+  res.json(await readReposts(req.account!.id, usernameOf(req), after));
 };
 
 export async function putAvatar(photo: Buffer, req: Request, res: Response) {

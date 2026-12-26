@@ -22,6 +22,11 @@ const demoPeople = { username: { in: usernames } };
 // The database is shared with other tests, so nobody stays there.
 async function removePeople() {
   const story = { author: demoPeople };
+  // a mention in a Story starts a chat
+  const chat = { OR: [{ first: demoPeople }, { second: demoPeople }] };
+  await prisma.message.deleteMany({ where: { chat } });
+  await prisma.chatMember.deleteMany({ where: { chat } });
+  await prisma.chat.deleteMany({ where: chat });
   await prisma.storyComment.deleteMany({ where: { story } });
   await prisma.storyView.deleteMany({ where: { story } });
   await prisma.storyMention.deleteMany({ where: { story } });

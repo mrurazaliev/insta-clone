@@ -7,6 +7,7 @@ await startStorage();
 const { createApp } = await import('../src/app.js');
 const { prisma } = await import('../src/prisma.js');
 const { newPerson, savedPost } = await import('./posts.js');
+const { savedReel } = await import('./reels.js');
 const { chatOf, readChat } = await import('./chats.js');
 
 // every account signs up from its own address
@@ -38,11 +39,25 @@ describe('a post in a chat', () => {
     expect(shown.photo).toContain(post.photos[0]!.smallKey);
   });
 
+  it('[009-AC52] [009-AC53] a post with a text is one message, the text stays when the post is gone', async () => {
+    const post = await savedPost(boris.id);
+    expect((await sendPost(post.id, randomUUID(), { text: 'look' })).body).toMatchObject({ kind: 'post', text: 'look', post: { id: post.id } });
+    await remove(post.id);
+    expect(await seenBy(boris, anna)).toMatchObject({ text: 'look', post: null });
+  });
+
   it('[009-AC53] a post without a photo is shown without it', async () => {
     const post = await savedPost(boris.id);
     await prisma.photo.deleteMany({ where: { postId: post.id } });
     await sendPost(post.id);
     expect((await seenBy(boris, anna)).post).toEqual({ id: post.id, author: boris.username, caption: 'a caption', photo: null });
+  });
+
+  it('[009-AC53] a Reel is shown with its cover', async () => {
+    const reel = await savedReel(boris.id);
+    await sendPost(reel.id);
+    const cover = await prisma.reelFile.findFirstOrThrow({ where: { postId: reel.id, kind: 'photo' } });
+    expect((await seenBy(boris, anna)).post.photo).toContain(cover.smallKey);
   });
 
   it('[009-AC54] nothing of a deleted post is given', async () => {
@@ -65,7 +80,7 @@ describe('a post in a chat', () => {
       expect([refused.status, refused.body.code]).toEqual([409, 'attachment_gone']);
     }
     expect((await sendPost('x')).status).toBe(400);
-    expect((await sendPost(post.id, randomUUID(), { text: 'both' })).status).toBe(400);
+    expect((await sendPost(post.id, randomUUID(), { photo: randomUUID() })).status).toBe(400);
     expect((await chatOf(anna, boris))?.messages).toHaveLength(1);
   });
 });

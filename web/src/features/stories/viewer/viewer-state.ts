@@ -22,7 +22,8 @@ export type ViewerState = {
 };
 
 export type Action =
-  | { type: 'came'; author: string; authorAvatar?: string | null; own: boolean; stories: Story[] }
+  // `links` come at once with the one Story of a message
+  | { type: 'came'; author: string; authorAvatar?: string | null; own: boolean; stories: Story[]; links?: Links }
   | { type: 'ask'; author: string }
   | { type: 'links'; id: string; links: Links }
   // `gone` when the server gives no link: it ended, was deleted, or was watched before
@@ -44,12 +45,12 @@ export function reduceViewer(state: ViewerState, action: Action): ViewerState {
 
   switch (action.type) {
     case 'came': {
-      const { author, authorAvatar, own, stories } = action;
+      const { author, authorAvatar, own, stories, links } = action;
       return {
         ...state,
         answered: true,
         authors: [...state.authors, author],
-        items: [...items, ...stories.map((story) => ({ author, authorAvatar, own, story }))],
+        items: [...items, ...stories.map((story) => ({ author, authorAvatar, own, story, links }))],
       };
     }
     case 'ask':

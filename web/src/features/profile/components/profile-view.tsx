@@ -1,7 +1,10 @@
 'use client';
 
+import { CircleStar } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { ProfileTabs, type ProfileTab } from '@/features/reposts/components/profile-tabs';
+import { RepostGrid } from '@/features/reposts/components/repost-grid';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { isClosed, type Profile } from '../api';
@@ -10,7 +13,7 @@ import { PostGrid } from './post-grid';
 import { ProfileForm } from './profile-form';
 import { ProfileHeader } from './profile-header';
 
-export function ProfileView({ profile }: { profile: Profile }) {
+export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTab }) {
   const t = useT();
   const [editing, setEditing] = useState(false);
 
@@ -32,7 +35,23 @@ export function ProfileView({ profile }: { profile: Profile }) {
           </>
         )}
       </ProfileHeader>
-      {isClosed(profile) ? <ClosedProfile /> : <PostGrid profile={profile} />}
+      {profile.mine && (
+        <Link
+          href={`/${profile.username}/close-friends`}
+          className="mx-4 mb-4 inline-flex h-9 items-center gap-2 text-sm font-semibold hover:underline"
+        >
+          <CircleStar aria-hidden className="size-5" />
+          {t('instant.close')}
+        </Link>
+      )}
+      {isClosed(profile) ? (
+        <ClosedProfile />
+      ) : (
+        <>
+          <ProfileTabs username={profile.username} open={tab} />
+          {tab === 'reposts' ? <RepostGrid username={profile.username} /> : <PostGrid profile={profile} />}
+        </>
+      )}
     </div>
   );
 }

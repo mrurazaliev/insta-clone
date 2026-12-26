@@ -22,7 +22,7 @@ beforeEach(async () => {
 describe('the news', () => {
   it('[009-AC50] counts the chats with new messages, not the messages', async () => {
     const vera = await newPerson(app);
-    expect(await news(anna)).toEqual({ unread: 0, mark: 0 });
+    expect(await news(anna)).toEqual({ unread: 0, mark: 0, notifications: 0 });
 
     await send(boris, anna.username);
     const last = (await send(boris, anna.username)).body;
