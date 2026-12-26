@@ -3,6 +3,7 @@
 import { ArrowLeft, Search, SquarePen } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { NotesRow } from '@/features/notes/components/notes-row';
 import { InstantsCorner } from '@/features/instants/components/instants-corner';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -79,6 +80,7 @@ export function ChatsColumn({ opened, onNew, inRequests, onRequests }: Props) {
             className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
         </label>
+        <NotesRow />
         <div className="flex items-center justify-between gap-2">
           <h1 className="font-semibold">{t('nav.messages')}</h1>
           <RequestsLink onOpen={() => onRequests(true)} autoFocus={inRequests === false} />

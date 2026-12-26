@@ -35,6 +35,12 @@ export const MessageView = memo(function MessageView({ message, own, isSeen, can
         {message.voice && <VoiceInChat messageId={message.id} voice={message.voice} own={own} />}
         {message.kind === 'post' && <PostInChat messageId={message.id} post={message.post ?? null} />}
         {(message.kind === 'story' || message.kind === 'mention') && <StoryInChat message={message} />}
+        {message.kind === 'note' && (
+          <span className="flex max-w-full flex-col gap-0.5 px-1 text-xs text-muted-foreground">
+            {t('chat.aboutNote')}
+            <span className="w-max max-w-full rounded-2xl border px-2.5 py-1 wrap-anywhere">{message.note}</span>
+          </span>
+        )}
         {(message.kind === 'missed_call' || message.kind === 'missed_video_call') && (
           <p className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-2">
             <PhoneMissed aria-hidden className="size-4 shrink-0 text-danger" />
