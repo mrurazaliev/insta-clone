@@ -34,6 +34,12 @@ change: "017"
 
 The tests were written before the code they check (server) or together with it (site), and were first run after it: they were not seen to fail before the code.
 
+## Joined with 010 at `9d23510`, together with 014 and 015 (26 December 2026)
+- [x] typecheck and lint; backend 857 passed, web unit 163 passed; the migrations and the schema agree
+- [x] browser, the whole suite once in Chromium: 899 of 910 passed. Of the 11 that failed:
+  - 3 were real: `reel-post` and `reels-look` did not know the new profile and «Send in a chat», `profile-look` 026-AC3 saw a second wide button. Repaired in 014 and 015, then these files and those of close friends, Instants, `name` and `sweep` were run again: 60 of 60;
+  - 8 are known (`changes/012-reels/evidence.md`): 7 prepare video, and `viewer-once` 010-AC61
+
 ## Changed in tests of others
 - `chatNews` (server): the answer with the news has `notifications` too.
 
