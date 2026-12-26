@@ -23,7 +23,7 @@ const smallWidth = 480;
 export async function saveReelVideo(ownerId: string, file: Buffer) {
   const { video, hasSound } = await inTurn(async () => {
     const video = await rebuildVideo(file);
-    return { video, hasSound: await checkReel(video) };
+    return { video, hasSound: await hasSoundIn(video) };
   });
 
   const { id, fileKey } = await addFile({ ownerId, kind: 'video', fileKey: randomUUID(), hasSound });
@@ -43,12 +43,9 @@ export async function saveReelCover(ownerId: string, file: Buffer) {
   return markReady(id);
 }
 
-// A Reel stands upright, as it is shown and not as it is stored. Says whether there is sound.
-async function checkReel(video: Buffer) {
+async function hasSoundIn(video: Buffer) {
   const input = new Input({ formats: [MP4], source: new BufferSource(video) });
   try {
-    const pictures = (await input.getPrimaryVideoTrack())!;
-    if ((await pictures.getDisplayHeight()) <= (await pictures.getDisplayWidth())) throw new ApiError('video_rejected', { reason: 'horizontal' });
     return (await input.getPrimaryAudioTrack()) !== null;
   } finally {
     input.dispose();

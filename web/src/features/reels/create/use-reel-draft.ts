@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ChosenReel, ReelProblem } from './read-reel';
+import type { FileProblem } from '@/features/stories/create/draft';
+import type { ChosenReel } from './read-reel';
 
 // the library that opens videos is large: it is loaded only when a video was chosen (ADR-0014)
 const loadReader = () => import('./read-reel');
@@ -8,7 +9,7 @@ type Cover = { image: Blob; url: string };
 
 const makeCover = (image: Blob): Cover => ({ image, url: URL.createObjectURL(image) });
 
-async function open(file: File): Promise<ChosenReel | ReelProblem> {
+async function open(file: File): Promise<ChosenReel | FileProblem> {
   try {
     return await (await loadReader()).readReel(file);
   } catch {
@@ -26,7 +27,7 @@ export function useReelDraft() {
   const [caption, setCaption] = useState('');
   const [isAi, setIsAi] = useState(false);
   // about the last choice of a file
-  const [problem, setProblem] = useState<{ file: string; reason: ReelProblem }>();
+  const [problem, setProblem] = useState<{ file: string; reason: FileProblem }>();
   const [several, setSeveral] = useState(false);
   const [reading, setReading] = useState(false);
   const [isDrawing, setIsDrawing] = useState(false);

@@ -1,6 +1,6 @@
 import type { Route } from '@playwright/test';
 import { colourAt, edges } from './colours';
-import { caption, choose, chooseShape, createWindow, drag, file, frame, inWindow, names, openCaption, openWindow, picture, strip, zoom } from './create-window';
+import { caption, choose, chooseShape, createWindow, drag, file, frame, inWindow, names, openCaption, openWindow, picture, strip, toCaption, toOrder, zoom } from './create-window';
 import { expect, test, webUrl, type Page } from './fixtures';
 import { blue, green, png, red, yellow } from './pictures';
 import { onlyPostsOf, publish } from './posts';
@@ -55,7 +55,7 @@ test('[005-AC80] the first post of the site takes the place of the empty feed', 
   await page.goto('/');
   await page.getByRole('main').getByRole('button', { name: 'Create post' }).click();
   await choose(page, [redOne]);
-  await inWindow(page, 'Next').click();
+  await toCaption(page);
 
   await share(page);
 
@@ -78,7 +78,7 @@ test('[005-AC11] the published photo is the part that was in the frame', async (
   const framed = [];
   for (const [x, y] of places) framed.push(await colourAt(frame(page), x, y));
   expect(new Set(framed)).toEqual(new Set(['red', 'green', 'blue', 'yellow']));
-  await inWindow(page, 'Next').click();
+  await toCaption(page);
 
   await share(page);
 
@@ -98,7 +98,7 @@ test('[005-AC13] the photos stand in the chosen order', async ({ page }) => {
   await inWindow(page, 'Move later').click();
   await inWindow(page, 'Move later').click();
   expect(await names(page)).toEqual(['green.png', 'blue.png', 'red.png']);
-  await inWindow(page, 'Next').click();
+  await toCaption(page);
 
   await share(page);
 
@@ -119,16 +119,16 @@ test('[005-AC14] from the caption back to the first step and forward again nothi
   await drag(page, 0.9);
   const seen = await edges(frame(page));
   await inWindow(page, 'Move earlier').click();
-  await inWindow(page, 'Next').click();
+  await toCaption(page);
   await caption(page).fill('line one\nline two');
 
-  await inWindow(page, 'Back').click();
+  await toOrder(page);
   await inWindow(page, 'Back').click();
   await expect(createWindow(page).getByText('Drag photos and videos here')).toBeVisible();
   await inWindow(page, 'Next').click();
   expect(await names(page)).toEqual(['striped.png', 'red.png']);
   expect(await edges(frame(page))).toEqual(seen);
-  await inWindow(page, 'Next').click();
+  await toCaption(page);
 
   await expect(caption(page)).toHaveValue('line one\nline two');
 });
@@ -214,7 +214,7 @@ test('[005-AC79] a photo of a turned phone is upright in the post', async ({ pag
   await openWindow(page);
   await choose(page, [file('turned.jpg', 'image/jpeg')]);
   await chooseShape(page, '1.91:1');
-  await inWindow(page, 'Next').click();
+  await toCaption(page);
 
   await share(page);
 

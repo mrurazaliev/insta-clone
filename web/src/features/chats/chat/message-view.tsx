@@ -12,10 +12,10 @@ import { Reactions } from './reactions';
 import { StoryInChat } from './story-in-chat';
 import type { ChangeChat } from './use-reaction';
 
-type Props = { message: Message; own: boolean; isSeen: boolean; minute: number; changeChat: ChangeChat; onGone: (id: string) => void };
+type Props = { message: Message; own: boolean; isSeen: boolean; canReact: boolean; minute: number; changeChat: ChangeChat; onGone: (id: string) => void };
 
 // One message: one's own stands at the right. `minute` is the time now, in minutes: the chat is not drawn anew more often.
-export const MessageView = memo(function MessageView({ message, own, isSeen, minute, changeChat, onGone }: Props) {
+export const MessageView = memo(function MessageView({ message, own, isSeen, canReact, minute, changeChat, onGone }: Props) {
   const t = useT();
   const [locale] = useLocale();
   const createdAt = new Date(message.createdAt);
@@ -26,6 +26,7 @@ export const MessageView = memo(function MessageView({ message, own, isSeen, min
       <Reactions
         message={message}
         own={own}
+        canReact={canReact}
         changeChat={changeChat}
         onGone={onGone}
         action={own && <DeleteMessage id={message.id} changeChat={changeChat} />}

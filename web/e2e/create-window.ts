@@ -58,11 +58,27 @@ export async function drag(page: Page, right: number, down = 0) {
 export const caption = (page: Page) => createWindow(page).getByRole('textbox', { name: 'Caption' });
 export const inWindow = (page: Page, name: string) => createWindow(page).getByRole('button', { name, exact: true });
 
+export const looks = (page: Page) => createWindow(page).getByRole('group', { name: 'Filters' });
+
+// from the order of the photos to the caption: a post of videos alone has no filters between them
+export async function toCaption(page: Page) {
+  await inWindow(page, 'Next').click();
+  await looks(page).or(caption(page)).waitFor();
+  if (await looks(page).isVisible()) await inWindow(page, 'Next').click();
+  await caption(page).waitFor();
+}
+
+// from the caption to the order of the photos
+export async function toOrder(page: Page) {
+  await inWindow(page, 'Back').click();
+  if (await looks(page).isVisible()) await inWindow(page, 'Back').click();
+  await inWindow(page, 'Add more').waitFor();
+}
+
 // chooses photos and goes on to the caption
 export async function openCaption(page: Page, files: Picture[], path = '/reels') {
   await openWindow(page, path);
   await choose(page, files);
   await strip(page).nth(files.length - 1).waitFor();
-  await inWindow(page, 'Next').click();
-  await caption(page).waitFor();
+  await toCaption(page);
 }

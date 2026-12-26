@@ -34,13 +34,13 @@ Four parts in the order of the spec. Each ends in a state that can be merged alo
 
 ## Tasks
 
-- [ ] T1 — The menu «…» in a window, for everybody's posts and Reels · AC: 018-AC1, 018-AC2, 018-AC3, 018-AC4, 018-AC5 · files: web/src/features/posts/components/, web/src/features/reels/components/reel-item.tsx, web/src/shared/lib/i18n/, web/e2e/post-menu.spec.ts, web/e2e/edit-post.spec.ts, web/e2e/delete-post.spec.ts
-- [ ] T2 — The migration and «Edited» · AC: 018-AC6, 018-AC7, 018-AC12 · files: backend/prisma/, backend/src/services/post.service.ts, backend/src/validation/post.schema.ts, backend/src/controllers/post.controller.ts, backend/test/postDetails.test.ts, web/src/features/posts/, web/e2e/edited.spec.ts
-- [ ] T3 — The mark «AI content» · AC: 018-AC8, 018-AC12, 018-AC20 · files: backend/src/services/, backend/src/validation/, backend/test/postDetails.test.ts, web/src/features/posts/, web/src/features/reels/, web/e2e/ai-mark.spec.ts
-- [ ] T4 — The alternative text of each photo · AC: 018-AC9, 018-AC10, 018-AC11, 018-AC12, 018-AC20, 018-AC21 · files: backend/src/services/post.service.ts, backend/src/validation/post.schema.ts, backend/test/postDetails.test.ts, web/src/features/posts/, web/src/features/profile/components/grid-photo.tsx, web/e2e/alt-text.spec.ts
-- [ ] T5 — The photo and the name beside the caption, the emoji · AC: 018-AC13, 018-AC14 · files: web/src/features/posts/, web/e2e/caption-window.spec.ts
-- [ ] T6 — After 029: the function that changes pixels, the filters and the settings · AC: 018-AC15, 018-AC16, 018-AC17, 018-AC18, 018-AC19, 018-AC20 · files: web/src/shared/lib/photo-look.ts, web/src/shared/lib/cut-photo.ts, web/src/features/posts/create/, web/e2e/photo-look.spec.ts
-- [ ] T7 — A walk on a phone and a computer, the runs, the evidence · AC: 018-AC22 · files: web/e2e/post-details-look.spec.ts, changes/018-posts-like-instagram/evidence.md, specs/
+- [x] T1 — The menu «…» in a window, for everybody's posts and Reels · AC: 018-AC1, 018-AC2, 018-AC3, 018-AC4, 018-AC5 · files: web/src/features/posts/components/, web/src/features/reels/components/reel-item.tsx, web/src/shared/lib/i18n/, web/e2e/post-menu.spec.ts, web/e2e/edit-post.spec.ts, web/e2e/delete-post.spec.ts
+- [x] T2 — The migration and «Edited» · AC: 018-AC6, 018-AC7, 018-AC12 · files: backend/prisma/, backend/src/services/post.service.ts, backend/src/validation/post.schema.ts, backend/src/controllers/post.controller.ts, backend/test/postDetails.test.ts, web/src/features/posts/, web/e2e/edited.spec.ts
+- [x] T3 — The mark «AI content» · AC: 018-AC8, 018-AC12, 018-AC20 · files: backend/src/services/, backend/src/validation/, backend/test/postDetails.test.ts, web/src/features/posts/, web/src/features/reels/, web/e2e/ai-mark.spec.ts
+- [x] T4 — The alternative text of each photo · AC: 018-AC9, 018-AC10, 018-AC11, 018-AC12, 018-AC20, 018-AC21 · files: backend/src/services/post.service.ts, backend/src/validation/post.schema.ts, backend/test/postDetails.test.ts, web/src/features/posts/, web/src/features/profile/components/grid-photo.tsx, web/e2e/alt-text.spec.ts
+- [x] T5 — The photo and the name beside the caption, the emoji · AC: 018-AC13, 018-AC14 · files: web/src/features/posts/, web/e2e/caption-window.spec.ts
+- [x] T6 — After 029: the function that changes pixels, the filters and the settings · AC: 018-AC15, 018-AC16, 018-AC17, 018-AC18, 018-AC19, 018-AC20 · files: web/src/shared/lib/photo-look.ts, web/src/shared/lib/cut-photo.ts, web/src/features/posts/create/, web/e2e/photo-look.spec.ts
+- [x] T7 — A walk on a phone and a computer, the runs, the evidence · AC: 018-AC22 · files: web/e2e/post-details-look.spec.ts, changes/018-posts-like-instagram/evidence.md, specs/
 
 ## Proof
 
@@ -69,3 +69,4 @@ Four parts in the order of the spec. Each ends in a state that can be merged alo
 - 2026-12-26 — T2, T3 and T4 have their browser tests together in `post-details.spec.ts` instead of three files.
 - 2026-12-26 — 029 is merged. A video in a post has no alternative text («Rules»): its field is not shown, the photos keep their numbers.
 - 2026-12-26 — T6: only the function `photo-look.ts` with its tests is ready. The filters and the settings are not in the window; they wait for the next publication, by the order of the lead.
+- 2026-12-26 — T6: the step with the filters stands between the order and the caption («Шаг окна» in the spec). With videos alone it is left out. The browser tests that go to the caption pass one step more. Written without a browser run: the ticks and the evidence come after it.

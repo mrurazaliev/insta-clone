@@ -1,5 +1,7 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import { nextNumber } from '../lib/inChat.js';
+import { checkMayWrite, isOpenTo, mayWrite } from '../lib/mayWrite.js';
+import { acceptRequests } from '../lib/messageRequests.js';
 import { toPart } from '../lib/parts.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
@@ -35,11 +37,15 @@ export async function findPeer(accountId: string, name: string) {
   return peer;
 }
 
-// The chat of two people, made with the first message. Call it inside `lockAccount` of the one who starts it.
+// The chat of two people, made with the first message, if this person may write in it. Call it inside `lockAccount`
+// of the one who writes: two messages at once must not both be the first.
 export async function openChat(tx: Prisma.TransactionClient, starterId: string, peerId: string) {
   const firstId_secondId = pairOf(starterId, peerId);
   const existing = await tx.chat.findUnique({ where: { firstId_secondId }, select: { id: true } });
-  if (existing) return existing.id;
+  if (existing) {
+    await checkMayWrite(tx, starterId, peerId, existing.id);
+    return existing.id;
+  }
 
   const lately = await tx.chat.count({ where: { startedById: starterId, createdAt: { gt: new Date(Date.now() - hour) } } });
   if (lately >= chatsPerHour) throw new ApiError('too_many_requests');
@@ -48,27 +54,36 @@ export async function openChat(tx: Prisma.TransactionClient, starterId: string, 
 }
 
 // A chat started by a mention has no starter, so the limit of new chats does not count it (D11).
+// Nothing when a request to this person waits already or was declined (031-AC4).
 export async function openMentionChat(tx: Prisma.TransactionClient, authorId: string, peerId: string) {
   const existing = await tx.chat.findUnique({ where: { firstId_secondId: pairOf(authorId, peerId) }, select: { id: true } });
-  return existing ? existing.id : createChat(tx, authorId, peerId, null);
+  if (!existing) return createChat(tx, authorId, peerId, null);
+  return (await mayWrite(tx, authorId, peerId, existing.id)) ? existing.id : null;
 }
 
-async function createChat(tx: Prisma.TransactionClient, oneId: string, otherId: string, startedById: string | null) {
-  const firstId_secondId = pairOf(oneId, otherId);
+async function createChat(tx: Prisma.TransactionClient, authorId: string, peerId: string, startedById: string | null) {
+  const firstId_secondId = pairOf(authorId, peerId);
+  // a stranger only asks a private account (031-AC1)
+  const waitsForId = (await isOpenTo(tx, authorId, peerId)) ? null : peerId;
   // the other person may be doing the same: this waits for them and then changes nothing
-  const { count } = await tx.chat.createMany({ data: { ...firstId_secondId, startedById }, skipDuplicates: true });
+  const { count } = await tx.chat.createMany({ data: { ...firstId_secondId, startedById, waitsForId }, skipDuplicates: true });
   const { id } = await tx.chat.findUniqueOrThrow({ where: { firstId_secondId }, select: { id: true } });
-  if (count === 1) await tx.chatMember.createMany({ data: [oneId, otherId].map((accountId) => ({ chatId: id, accountId })) });
+  if (count === 1) await tx.chatMember.createMany({ data: [authorId, peerId].map((accountId) => ({ chatId: id, accountId })) });
+  // the other one was the first
+  else await mayWrite(tx, authorId, peerId, id);
   return id;
 }
 
-// The chats of a person, the one with the newest message first.
-export async function listChats(accountId: string, after: Place) {
+// The chats of a person, the one with the newest message first, or the requests that wait for them.
+export async function listChats(accountId: string, after: Place, requests: boolean) {
   const found = await prisma.chat.findMany({
     where: {
       members: { some: { accountId } },
       lastAt: { not: null },
-      ...(after && { OR: [{ lastAt: { lt: after.createdAt } }, { lastAt: after.createdAt, id: { lt: after.id } }] }),
+      AND: [
+        requests ? { waitsForId: accountId, isDeclined: false } : { OR: [{ waitsForId: null }, { waitsForId: { not: accountId } }] },
+        after ? { OR: [{ lastAt: { lt: after.createdAt } }, { lastAt: after.createdAt, id: { lt: after.id } }] } : {},
+      ],
     },
     select: {
       id: true,
@@ -116,8 +131,10 @@ async function newestOfOthers(accountId: string, chatIds: string[]) {
 // Everything up to this number was seen. The other person learns about it, so it is a change of the chat too.
 export async function markRead(accountId: string, name: string, to: number) {
   const peer = await findPeer(accountId, name);
-  const chat = await prisma.chat.findUnique({ where: { firstId_secondId: pairOf(accountId, peer.id) }, select: { id: true } });
+  const chat = await prisma.chat.findUnique({ where: { firstId_secondId: pairOf(accountId, peer.id) }, select: { id: true, waitsForId: true } });
   if (!chat) throw new ApiError('not_found');
+  // the sender of a request does not learn that it was seen (031-AC6)
+  if (chat.waitsForId === accountId) return;
 
   const where = { chatId_accountId: { chatId: chat.id, accountId } };
   const { readTo } = await prisma.chatMember.findUniqueOrThrow({ where, select: { readTo: true } });
@@ -131,4 +148,22 @@ export async function markRead(accountId: string, name: string, to: number) {
       data: { readTo: Math.min(to, version) },
     });
   });
+}
+
+export async function acceptRequest(ownerId: string, name: string) {
+  const { id } = await findPeer(ownerId, name);
+  const where = { ...pairOf(ownerId, id), waitsForId: ownerId, isDeclined: false };
+  const { count } = await prisma.$transaction((tx) => acceptRequests(tx, where));
+  // it was answered in another tab
+  if (count === 0) throw new ApiError('not_found');
+}
+
+// The sender is not told, so the version stays: they would see it grow. The owner's tabs learn from their news.
+export async function declineRequest(ownerId: string, name: string) {
+  const { id } = await findPeer(ownerId, name);
+  const { count } = await prisma.chat.updateMany({
+    where: { ...pairOf(ownerId, id), waitsForId: ownerId, isDeclined: false },
+    data: { isDeclined: true },
+  });
+  if (count === 0) throw new ApiError('not_found');
 }

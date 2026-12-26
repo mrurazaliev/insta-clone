@@ -182,7 +182,11 @@ export const chats: DemoChat[] = [
   {
     people: ['utro_s_kofe', 'polya_ryzhaya'],
     hoursAgo: 20,
-    messages: [], // come together with the videos of the Reels
+    messages: [
+      { from: 'utro_s_kofe', post: 'reel-0203.jpg', text: 'Пересматриваю четвёртый раз', reaction: '❤️' },
+      { from: 'polya_ryzhaya', text: 'Он бы тебе ни одного ореха не дал' },
+      { from: 'utro_s_kofe', text: 'И правильно' },
+    ],
   },
   {
     people: ['utro_s_kofe', 'nika.sad'],
@@ -233,7 +237,12 @@ export const chats: DemoChat[] = [
     people: ['mark_outside', 'coastline.ada'],
     hoursAgo: 3,
     isUnread: true,
-    messages: [], // come together with the videos of the Reels
+    messages: [
+      { from: 'coastline.ada', text: 'Are you still doing the ridge on Sunday?' },
+      { from: 'mark_outside', text: 'If the rain behaves' },
+      { from: 'coastline.ada', post: 'reel-0201.jpg', text: 'Plan B', reaction: '😮' },
+      { from: 'mark_outside', text: 'I am better at falling off mountains' },
+    ],
   },
   {
     people: ['coastline.ada', 'bridge.and.brick'],

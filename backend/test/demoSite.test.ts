@@ -214,7 +214,7 @@ describe('after one run', () => {
     const unread: boolean[] = [];
     for (const { username } of people) {
       const { id } = await prisma.account.findUniqueOrThrow({ where: { username } });
-      const { chats } = await listChats(id, undefined);
+      const { chats } = await listChats(id, undefined, false);
       expect(chats.length, username).toBeGreaterThanOrEqual(2);
       unread.push(...chats.map((chat) => chat.unread));
     }
@@ -254,7 +254,7 @@ describe('after one run', () => {
     const find = async () => {
       for (const { username } of people) {
         const { id } = await prisma.account.findUniqueOrThrow({ where: { username } });
-        const chat = (await listChats(id, undefined)).chats.find(({ unread }) => unread);
+        const chat = (await listChats(id, undefined, false)).chats.find(({ unread }) => unread);
         if (chat) return { id, name: chat.username };
       }
       throw new Error('no unread chat');
@@ -266,7 +266,7 @@ describe('after one run', () => {
 
     await addDemoData(ownPassword);
 
-    expect((await listChats(id, undefined)).chats.find(({ username }) => username === name)!.unread).toBe(false);
+    expect((await listChats(id, undefined, false)).chats.find(({ username }) => username === name)!.unread).toBe(false);
     expect((await prisma.message.findUniqueOrThrow({ where: { id: last.id } })).deletedAt).not.toBeNull();
   }, patience);
 

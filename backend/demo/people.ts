@@ -132,7 +132,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0074.jpg', shape: 'landscape', daysAgo: 22, caption: 'The city from the quiet side' },
       { picture: 'post-0068.jpg', shape: 'landscape', daysAgo: 40, caption: 'Windy. Very windy.' },
     ],
-    reels: [],
+    reels: [{ cover: 'reel-0201.jpg', video: 'reel-0201.mp4', daysAgo: 4, caption: 'Surfing in the middle of a city. Hannover, of all places\nVideo: Asio otus, CC BY-SA 3.0, Wikimedia Commons' }],
     stories: [
       {
         picture: 'story-0100.jpg',
@@ -269,7 +269,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0085.jpg', shape: 'portrait', daysAgo: 21, caption: 'Последнее сено' },
       { picture: 'post-0071.jpg', shape: 'landscape', daysAgo: 37, caption: 'Качели с лучшим видом' },
     ],
-    reels: [],
+    reels: [{ cover: 'reel-0203.jpg', video: 'reel-0203.mp4', daysAgo: 6, caption: 'Орех не отдам\nВидео: Grendelkhan, CC BY-SA 4.0, Wikimedia Commons' }],
     stories: [
       {
         picture: 'story-0099.jpg',
@@ -299,7 +299,7 @@ export const people: DemoPerson[] = [
       { picture: 'post-0072.jpg', shape: 'square', daysAgo: 26, caption: 'Grass, vol. 48' },
       { picture: 'post-0094.jpg', shape: 'square', daysAgo: 33, caption: 'Lay down for a minute. Two hours ago.' },
     ],
-    reels: [],
+    reels: [{ cover: 'reel-0202.jpg', video: 'reel-0202.mp4', daysAgo: 9, caption: 'Everybody talks at once here\nVideo: Flickr 127662106@N04, CC BY-SA 2.0, Wikimedia Commons' }],
     stories: [
       {
         picture: 'story-0098.jpg',

@@ -6,23 +6,26 @@ import { useWaking } from '@/shared/lib/use-waking';
 import { LoadError } from '@/shared/ui/load-error';
 import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
-import { useLastNews, type Chat } from '../api';
+import { useLastNews, type Chat, type Message } from '../api';
 import { ChatStart } from './chat-start';
 import { MessageView } from './message-view';
 import type { ChangeChat } from './use-reaction';
 import { useReadMark } from './use-read-mark';
 import { useScrollPlace } from './use-scroll-place';
 
+const none: Message[] = [];
+
 type Props = { chat: Chat; older: { isFetching: boolean; error?: unknown }; onOlder: () => void; changeChat: ChangeChat; onGone: (id: string) => void };
 
 // The messages from old to new. Older ones are asked for when their beginning is close.
 export function Messages({ chat, older, onOlder, changeChat, onGone }: Props) {
   const t = useT();
-  const { username, messages, next, seenTo } = chat;
+  const { username, messages, next, seenTo, request } = chat;
   // the last of one's own messages that the other person has read
   const seen = messages.findLast(({ author, number }) => author !== username && number <= seenTo);
   const scroller = useScrollPlace(messages);
-  useReadMark(scroller, username, messages);
+  // the sender of a request does not learn that it was seen
+  useReadMark(scroller, username, request ? none : messages);
   const waking = useWaking(older.isFetching);
   const [openedAt] = useState(() => Date.now());
   const minute = Math.floor((useLastNews().fulfilledTimeStamp ?? openedAt) / 60_000);
@@ -62,6 +65,7 @@ export function Messages({ chat, older, onOlder, changeChat, onGone }: Props) {
               message={message}
               own={message.author !== username}
               isSeen={message === seen}
+              canReact={!request}
               minute={minute}
               changeChat={changeChat}
               onGone={onGone}
