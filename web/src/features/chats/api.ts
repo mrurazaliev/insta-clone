@@ -38,6 +38,8 @@ export type Message = {
   photo?: Photo;
   // `null` when it is no longer available
   post?: PostInChat | null;
+  // only whose it is; `null` when this person may not open it
+  story?: { author: string } | null;
   // at most one of each person
   reactions: Reaction[];
   createdAt: string;
@@ -53,7 +55,7 @@ export type Chat = Peer & { version: number; seenTo: number; messages: Message[]
 export type Changes = { version: number; seenTo: number; messages: Message[]; gone: string[]; more: boolean };
 
 // `photo` is the id of a sent file; the same `requestId` never makes a second message
-type NewMessage = { requestId: string } & ({ text: string } | { photo: string; text?: string } | { post: string; text?: string });
+type NewMessage = { requestId: string } & ({ text: string } | { photo: string; text?: string } | { post: string; text?: string } | { story: string; text: string });
 
 const chatWith = (username: string) => `chats/with/${username}`;
 

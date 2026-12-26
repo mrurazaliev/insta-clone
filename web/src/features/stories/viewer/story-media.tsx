@@ -18,6 +18,8 @@ export type Ready = { id: string; video?: HTMLVideoElement };
 
 type Props = {
   item: Shown;
+  // the message the Story was opened from
+  message?: string;
   // false for the next Story, which only loads
   open: boolean;
   onLinks: (id: string, links: Links) => void;
@@ -31,7 +33,7 @@ type Props = {
 
 // The file of one Story: it asks for the links when it is about to be loaded (ADR-0015).
 // They work for 15 minutes: when they have expired, it asks for new ones once (010-AC60).
-export function StoryMedia({ item: { author, story, links }, open, onLinks, onGone, onReady, onVisit }: Props) {
+export function StoryMedia({ item: { author, story, links }, message, open, onLinks, onGone, onReady, onVisit }: Props) {
   const t = useT();
   const dispatch = useAppDispatch();
   const [step, setStep] = useState<'asking' | 'loading' | 'ready' | 'failed' | 'gone'>(links ? 'loading' : 'asking');
@@ -44,7 +46,12 @@ export function StoryMedia({ item: { author, story, links }, open, onLinks, onGo
   useEffect(() => {
     if (step !== 'asking') return;
     let isLeft = false;
-    void dispatch(storiesApi.endpoints.getLinks.initiate(id, { forceRefetch: true, subscribe: false })).then(({ data, error }) => {
+    const { getLinks, getStoryOfMessage } = storiesApi.endpoints;
+    const options = { forceRefetch: true, subscribe: false };
+    const asked = message
+      ? dispatch(getStoryOfMessage.initiate(message, options)).then(({ data, error }) => ({ data: data?.links, error }))
+      : dispatch(getLinks.initiate(id, options));
+    void asked.then(({ data, error }) => {
       if (isLeft) return;
       if (errorData(error).code === 'not_found') {
         setStep('gone');
@@ -57,7 +64,7 @@ export function StoryMedia({ item: { author, story, links }, open, onLinks, onGo
     return () => {
       isLeft = true;
     };
-  }, [step, id, dispatch, onLinks, onGone]);
+  }, [step, id, message, dispatch, onLinks, onGone]);
 
   useEffect(() => {
     if (!open || step !== 'ready') return;

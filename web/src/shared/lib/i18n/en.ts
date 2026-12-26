@@ -236,6 +236,7 @@ export const en = {
   'chat.nobody': 'No such username',
   'chat.sent': 'Sent',
   'chat.postUnavailable': 'Post unavailable',
+  'chat.replyAwaited': 'You have already written to this person. Wait for a reply.',
   'chat.toAuthor': 'Message the author',
   'chat.aboutStory': 'Message about a story',
   'chat.storyOf': "{username}'s story",

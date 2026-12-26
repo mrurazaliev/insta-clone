@@ -2,11 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { BetweenFeaturesProvider, useBetweenFeatures } from '@/shared/lib/between-features';
 import { useBackGuard } from '@/shared/lib/use-back-guard';
 import type { PanelHandle } from './panel';
 import { Viewer } from './viewer';
 
-type Opened = { author: string; fromRow: boolean };
+// `message` when only the Story of this message is shown
+type Opened = { author: string; fromRow?: boolean; message?: string };
 
 const OpenViewer = createContext<(opened: Opened) => void>(() => {});
 
@@ -19,6 +21,7 @@ export function useOpenStories(username: string, fromRow = false) {
 // The viewer above the page it was opened from.
 export function ViewerProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const others = useBetweenFeatures();
   const [opened, setOpened] = useState<Opened>();
   const viewer = useRef<PanelHandle>(null);
   const { enter, leave } = useBackGuard(() => {
@@ -44,7 +47,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <OpenViewer value={open}>
-      {children}
+      <BetweenFeaturesProvider value={{ ...others, openStory: (message, author) => open({ author, message }) }}>{children}</BetweenFeaturesProvider>
       {opened && <Viewer ref={viewer} {...opened} onClose={close} onVisit={visit} />}
     </OpenViewer>
   );

@@ -238,6 +238,7 @@ export const ru: Record<TextKey, string> = {
   'chat.nobody': 'Такого имени нет',
   'chat.sent': 'Отправлено',
   'chat.postUnavailable': 'Публикация недоступна',
+  'chat.replyAwaited': 'Вы уже написали этому человеку. Дождитесь ответа.',
   'chat.toAuthor': 'Написать автору',
   'chat.aboutStory': 'Сообщение о Story',
   'chat.storyOf': 'Story автора {username}',
