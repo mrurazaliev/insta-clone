@@ -1,7 +1,5 @@
-import { fakeSearch, loadError, madeUpPeople, main, people, searchField, tryAgain } from './discovery';
+import { fakeExplore, fakeSearch, loadError, madeUpPeople, main, people, photos, searchField, tryAgain } from './discovery';
 import { createAccount, expect, prefer, test, webUrl } from './fixtures';
-
-const emptyText = 'People you find will appear here. Meanwhile, take a look at new posts.';
 
 test('[007-AC1] any part of the username or the name finds a person', async ({ page, request }) => {
   const { username } = await createAccount(request);
@@ -91,24 +89,24 @@ test('[007-AC5] a person opens, «Back» returns the text and the list, a reload
   await expect(page).toHaveURL('/');
 });
 
-test('[007-AC6] an empty field has the text of the section, and nobody found is said', async ({ page }) => {
+test('[007-AC6] [032-AC9] an empty field has Explore under it, and nothing found is said', async ({ page }) => {
+  await fakeExplore(page, 3);
   await fakeSearch(page, { people: [], more: false });
-  for (const [locale, field, empty, open, nobody] of [
-    ['en', 'Search', emptyText, 'Open Explore', 'Nobody found. Check the spelling.'],
-    ['ru', 'Поиск', 'Здесь появятся люди, которых вы найдёте. Пока посмотрите новые публикации.', 'Открыть Интересное', 'Никого не нашли. Проверьте, нет ли ошибки.'],
+  for (const [locale, field, nothing] of [
+    ['en', 'Search', 'Nothing found.'],
+    ['ru', 'Поиск', 'Ничего не нашлось.'],
   ] as const) {
     await prefer(page.request, { locale });
     await page.goto('/search');
     const box = main(page).getByRole('searchbox', { name: field });
-    await expect(main(page).getByText(empty)).toBeVisible();
-    await expect(main(page).getByRole('link', { name: open })).toHaveAttribute('href', '/explore');
+    await expect(photos(page)).toHaveCount(3);
 
     await box.fill('nobody');
-    await expect(main(page).getByRole('status').filter({ hasText: nobody })).toBeVisible();
-    await expect(main(page).getByText(empty)).toBeHidden();
+    await expect(main(page).getByRole('status').filter({ hasText: nothing })).toBeVisible();
+    await expect(photos(page)).toHaveCount(0);
 
     await box.fill(' @ ');
-    await expect(main(page).getByText(empty)).toBeVisible();
+    await expect(photos(page)).toHaveCount(3);
   }
 });
 

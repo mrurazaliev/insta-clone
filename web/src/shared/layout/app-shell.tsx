@@ -10,7 +10,7 @@ import { MoreMenu } from './more-menu';
 import { NavLink } from './nav-link';
 import { sections } from './sections';
 
-// Phones have no room for seven icons below: notifications move to the top bar.
+// Phones have no room for all the icons below: notifications move to the top bar.
 const bottomSections = sections.filter((section) => section.id !== 'notifications');
 const notifications = sections.filter((section) => section.id === 'notifications');
 

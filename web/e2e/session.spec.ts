@@ -31,13 +31,13 @@ test('[002-AC32] a session that ended sends to login, then back to the wanted se
   const { value } = (await context.cookies()).find((cookie) => cookie.name === 'session')!;
   await request.post(`${webUrl}/api/auth/logout`, { headers: { Cookie: `session=${value}` } });
 
-  await menu(page).getByRole('link', { name: 'Explore' }).click();
+  await menu(page).getByRole('link', { name: 'Search' }).click();
 
-  await expect(page).toHaveURL('/login?next=%2Fexplore');
+  await expect(page).toHaveURL('/login?next=%2Fsearch');
   await page.getByLabel('Username or email').fill(account!.username);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/search');
 });
 
 const failures = [
@@ -60,8 +60,8 @@ for (const [name, kind] of failures) {
 
     await expect(content(page).getByText(loadError)).toBeVisible();
     await expect(content(page).getByRole('button', { name: 'Try again' })).toBeVisible();
-    await menu(page).getByRole('link', { name: 'Explore' }).click();
-    await expect(page).toHaveURL(`${cutOff}/explore`);
+    await menu(page).getByRole('link', { name: 'Search' }).click();
+    await expect(page).toHaveURL(`${cutOff}/search`);
   });
 }
 
@@ -87,6 +87,6 @@ test('[002-AC69] too many requests is said in the section, the person stays logg
 
   await expect(content(page).getByText('Too many requests. Try again later.')).toBeVisible();
   await expect(content(page).getByRole('button', { name: 'Try again' })).toBeVisible();
-  await expect(menu(page).getByRole('link', { name: 'Explore' })).toBeVisible();
+  await expect(menu(page).getByRole('link', { name: 'Search' })).toBeVisible();
   await expect(page).toHaveURL('/notifications');
 });

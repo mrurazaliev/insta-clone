@@ -122,8 +122,8 @@ for (const [name, kind] of [
 
     await expect(page.getByRole('alert').filter({ hasText: logoutFailed })).toBeVisible({ timeout: 13_000 });
     await page.keyboard.press('Escape');
-    await page.getByRole('navigation').getByRole('link', { name: 'Explore' }).click();
-    await expect(page).toHaveURL('/explore');
+    await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
+    await expect(page).toHaveURL('/search');
   });
 }
 

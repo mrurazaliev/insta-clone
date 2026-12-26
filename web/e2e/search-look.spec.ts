@@ -25,7 +25,7 @@ for (const [language, t] of Object.entries({ en, ru })) {
       await prefer(page.request, { theme });
       await page.goto('/search');
       const box = main(page).getByRole('searchbox', { name: t['nav.search'] });
-      await expect(main(page).getByText(t['empty.search.text'])).toBeVisible();
+      await expect(photos(page)).toHaveCount(12);
       await fits(page, `${theme} empty`);
 
       await box.fill('w');
@@ -34,13 +34,9 @@ for (const [language, t] of Object.entries({ en, ru })) {
 
       server.answer = { people: [], more: false };
       await box.fill('nobody');
-      await expect(main(page).getByText(t['search.nobody'])).toBeVisible();
+      await expect(main(page).getByText(t['search.nothing'])).toBeVisible();
       await fits(page, `${theme} nobody`);
       server.answer = { people: [longest, ...madeUpPeople(29)], more: true };
-
-      await page.goto('/explore');
-      await expect(photos(page)).toHaveCount(12);
-      await fits(page, `${theme} Explore`);
     }
   });
 }
@@ -60,7 +56,7 @@ test('[007-AC15] search and Explore work from the keyboard', async ({ page, requ
   await expect(page).toHaveURL(`/${username}`);
 
   await fakeExplore(page, 3);
-  await page.goto('/explore');
+  await page.goto('/search');
   await photos(page).first().focus();
   await page.keyboard.press('Tab');
   await expect(photos(page).nth(1)).toBeFocused();

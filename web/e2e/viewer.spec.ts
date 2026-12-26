@@ -310,7 +310,7 @@ const exits = [
 for (const [name, leave] of exits) {
   test(`[010-AC56] ${name} closes the viewer and leads back to the row`, async ({ page }) => {
     await fakeStories(page, { boris: 2, vera: 1 });
-    await page.goto('/explore');
+    await page.goto('/search');
     await openFromRow(page, 'vera');
     await expectOpen(page, 'vera-1');
     await page.evaluate(() => Object.assign(window, { sameTab: true }));
@@ -322,12 +322,12 @@ for (const [name, leave] of exits) {
     expect(await page.evaluate(() => 'sameTab' in window)).toBe(true);
     // «Back» leads where it did before
     await back(page);
-    await expect(page).toHaveURL('/explore');
+    await expect(page).toHaveURL('/search');
   });
 
   test(`[010-AC56] ${name} leads from a link to Home`, async ({ page }) => {
     await fakeStories(page, { boris: 2 });
-    await page.goto('/explore');
+    await page.goto('/search');
     await page.goto('/stories/boris');
     await expectOpen(page, 'boris-1');
 
@@ -338,7 +338,7 @@ for (const [name, leave] of exits) {
     await expect(own(page)).toBeVisible();
     // the link is not in the history any more
     await back(page);
-    await expect(page).toHaveURL('/explore');
+    await expect(page).toHaveURL('/search');
   });
 }
 
