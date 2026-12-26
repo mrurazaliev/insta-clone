@@ -1,0 +1,46 @@
+---
+status: review
+change: "017"
+---
+
+# 017 — Evidence
+
+## Evidence
+| AC | Status | Evidence |
+|---|---|---|
+| 017-AC1 | ✅ | tests `[017-AC1]`: notifications (server), notifications (site); [phone](evidence/phone-list.png), [laptop](evidence/laptop-list.png) |
+| 017-AC2 | ✅ | tests `[017-AC2]`: notifications (server) |
+| 017-AC3 | ✅ | tests `[017-AC3]`: notifications (server) |
+| 017-AC4 | ✅ | tests `[017-AC4]`: notifications (server), notifications (site) |
+| 017-AC5 | ✅ | tests `[017-AC5]`: notifications (site) |
+| 017-AC6 | ✅ | tests `[017-AC6]`: notifications-new (site), notificationsSeen (server); [phone](evidence/phone-number.png) |
+| 017-AC7 | ✅ | tests `[017-AC7]`: notifications-new (site), notificationsSeen (server) |
+| 017-AC8 | ✅ | tests `[017-AC8]`: notifications-new (site) |
+| 017-AC9 | ✅ | tests `[017-AC9]`: notifications-new (site) |
+| 017-AC10 | ✅ | tests `[017-AC10]`: notifications (site) |
+| 017-AC11 | ⚠️ | tests `[017-AC11]`: notifications (server), notifications (site); a Story that has ended is a row, a deleted Story leaves none: 010 erases its likes and comments |
+| 017-AC12 | ✅ | tests `[017-AC12]`: notifications (server) |
+| 017-AC13 | ✅ | tests `[017-AC13]`: notifications-look (site) |
+
+## Checks (26 December 2026, on top of 015 at `c638aa2`)
+- [x] typecheck and lint, backend and web
+- [x] backend tests, the whole suite: 818 passed. `files.test.ts` (9 tests) did not run: no `AWS_…` keys here
+- [x] web unit tests: 160 passed
+- [x] `prisma migrate diff`: the migrations and the schema agree
+- [x] browser tests, the whole suite once, in Chromium of Playwright on Linux: 859 of 869 passed. The 10 that failed fail in the same way without 017 (`changes/012-reels/evidence.md`): 8 prepare video, and `auth-screens` 002-AC8 and `viewer-once` 010-AC61
+- [ ] Edge, a real phone, Safari and Firefox: not run
+- [ ] how fast the number is counted with many likes and comments: not measured
+- [ ] review: the reviewers of `aw` did not run, the plugin is not installed
+
+The tests were written before the code they check (server) or together with it (site), and were first run after it: they were not seen to fail before the code.
+
+## Changed in tests of others
+- `chatNews` (server): the answer with the news has `notifications` too.
+
+## Open
+- 017-AC11: a deleted Story leaves no rows. Deleting it erases its likes and comments (010), and notifications are read from them.
+- The list of follow requests, `FollowRequests`, is made by the other developer. It goes above `<NotificationsList />` in `notifications/page.tsx`. Whether requests count in the number of the menu is not decided.
+
+## Decided while building
+- A row about a Story opens the viewer above the list, not its page: «Back» on the page of a Story leads to Home (010-AC56).
+- The badge of the menu is one component, `shared/layout/nav-count.tsx`, for messages and notifications.
