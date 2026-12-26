@@ -2,8 +2,8 @@ import { baseApi } from '@/shared/api/base-api';
 import type { IncomingCall } from '@/shared/lib/between-features';
 
 // `unread` is the number of chats with new messages; `mark` grows with every change in any chat (ADR-0016),
-// `notifications` is how many notifications are new, `call` rings for this person now
-export type News = { unread: number; mark: number; notifications: number; call: IncomingCall | null };
+// `requests` is how many strangers wait for an answer (031), `notifications` is how many notifications are new, `call` rings for this person now
+export type News = { unread: number; mark: number; requests: number; notifications: number; call: IncomingCall | null };
 
 export type MessageKind = 'text' | 'photo' | 'post' | 'story' | 'mention' | 'voice' | 'missed_call' | 'missed_video_call';
 
@@ -52,12 +52,15 @@ export type Message = {
   requestId?: string;
 };
 
+// only its owner knows that a chat is a request; a declined one becomes ordinary when they write (031)
+export type Request = 'waiting' | 'declined' | null;
+
 // The messages go from old to new; `next` is the number before which there are older ones, `seenTo` is how far
 // the other person has read.
-export type Chat = Peer & { version: number; seenTo: number; messages: Message[]; next: number | null };
+export type Chat = Peer & { version: number; seenTo: number; request: Request; messages: Message[]; next: number | null };
 
 // what has changed since a version; `more` says that this is not all
-export type Changes = { version: number; seenTo: number; messages: Message[]; gone: string[]; more: boolean };
+export type Changes = { version: number; seenTo: number; request: Request; messages: Message[]; gone: string[]; more: boolean };
 
 // `photo` and `voice` are ids of sent files; the same `requestId` never makes a second message
 type NewMessage = { requestId: string } & ({ text: string } | { photo: string; text?: string } | { post: string; text?: string } | { story: string; text: string } | { voice: string; bars: number[] });
@@ -67,9 +70,13 @@ const chatWith = (username: string) => `chats/with/${username}`;
 export const chatsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getNews: build.query<News, void>({ query: () => 'chats/news', extraOptions: { quiet: true } }),
-    getChats: build.infiniteQuery<ChatsPart, void, string | null>({
+    // the chats, or the requests
+    getChats: build.infiniteQuery<ChatsPart, 'chats' | 'requests', string | null>({
       infiniteQueryOptions: { initialPageParam: null, getNextPageParam: (part) => part.next ?? undefined },
-      query: ({ pageParam }) => (pageParam ? `chats?after=${encodeURIComponent(pageParam)}` : 'chats'),
+      query: ({ queryArg, pageParam }) => {
+        const asked = [queryArg === 'requests' && 'requests=1', pageParam && `after=${encodeURIComponent(pageParam)}`].filter(Boolean);
+        return asked.length ? `chats?${asked.join('&')}` : 'chats';
+      },
     }),
     // The open chat lives here: older parts and changes are put into it (use-chat.ts).
     getChat: build.query<Chat, string>({ query: chatWith, keepUnusedDataFor: 0 }),
@@ -92,6 +99,9 @@ export const chatsApi = baseApi.injectEndpoints({
     sendMessage: build.mutation<Message, { username: string } & NewMessage>({
       query: ({ username, ...body }) => ({ url: `${chatWith(username)}/messages`, method: 'POST', body }),
     }),
+    answerMessageRequest: build.mutation<null, { username: string; accept: boolean }>({
+      query: ({ username, accept }) => ({ url: `${chatWith(username)}/${accept ? 'accept' : 'decline'}`, method: 'POST' }),
+    }),
     deleteMessage: build.mutation<null, string>({ query: (id) => ({ url: `messages/${id}`, method: 'DELETE' }) }),
     // without an emoji the reaction is removed
     react: build.mutation<null, { id: string; emoji?: string }>({
@@ -109,6 +119,7 @@ export const chatsApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useAnswerMessageRequestMutation,
   useDeleteMessageMutation,
   useGetChatsInfiniteQuery,
   useGetChatQuery,

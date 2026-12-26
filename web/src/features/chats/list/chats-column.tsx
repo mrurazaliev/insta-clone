@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, SquarePen } from 'lucide-react';
+import { ArrowLeft, Search, SquarePen } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { NewInstant } from '@/features/instants/components/new-instant';
@@ -10,6 +10,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { Button } from '@/shared/ui/button';
 import { cleanSearch, FoundPeople, longestSearch, PersonLine, personRow } from '../new/found-people';
 import { ChatList } from './chat-list';
+import { NoRequests, RequestsLine } from './requests-line';
 
 // The list of chats; while something is typed above it, people take its place.
 export function ChatsColumn({ opened, onNew }: { opened: string | null; onNew: () => void }) {
@@ -17,6 +18,8 @@ export function ChatsColumn({ opened, onNew }: { opened: string | null; onNew: (
   const me = useGetAccountQuery().data?.username;
   const [typed, setTyped] = useState('');
   const text = cleanSearch(typed);
+  // empty until the requests were opened once
+  const [inRequests, setInRequests] = useState<boolean>();
   // a chat is open: the search has done its work
   const [before, setBefore] = useState(opened);
   if (opened !== before) {
@@ -56,7 +59,14 @@ export function ChatsColumn({ opened, onNew }: { opened: string | null; onNew: (
             className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
         </label>
-        <h1 className="font-semibold">{t('nav.messages')}</h1>
+        <div className="flex items-center gap-1">
+          {inRequests && (
+            <Button variant="ghost" size="icon" autoFocus aria-label={t('create.back')} title={t('create.back')} onClick={() => setInRequests(false)}>
+              <ArrowLeft aria-hidden className="size-5" />
+            </Button>
+          )}
+          <h1 className="font-semibold">{t(inRequests ? 'chat.requestsTitle' : 'nav.messages')}</h1>
+        </div>
       </div>
       {/* `relative` keeps the hidden texts of the rows inside, otherwise the page itself gets longer */}
       <div className="relative py-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
@@ -70,9 +80,12 @@ export function ChatsColumn({ opened, onNew }: { opened: string | null; onNew: (
               )}
             </FoundPeople>
           </div>
+        ) : inRequests ? (
+          <ChatList key="requests" requests opened={opened} empty={<NoRequests />} />
         ) : (
           <>
             <WaitingInstants />
+            <RequestsLine onOpen={() => setInRequests(true)} autoFocus={inRequests === false} />
             <ChatList opened={opened} />
           </>
         )}

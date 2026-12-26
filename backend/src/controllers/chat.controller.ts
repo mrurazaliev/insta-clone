@@ -1,8 +1,8 @@
 import type { RequestHandler } from 'express';
-import { listChats, markRead } from '../services/chat.service.js';
+import { acceptRequest, declineRequest, listChats, markRead } from '../services/chat.service.js';
 import { readNews } from '../services/chatNews.service.js';
 import { readChanges, readChat, sendMessage } from '../services/message.service.js';
-import { beforeSchema, newMessageSchema, readSchema, sinceSchema } from '../validation/chat.schema.js';
+import { beforeSchema, listSchema, newMessageSchema, readSchema, sinceSchema } from '../validation/chat.schema.js';
 import { parse } from '../validation/parse.js';
 import { placeSchema } from '../validation/place.js';
 
@@ -11,7 +11,8 @@ export const getNews: RequestHandler = async (req, res) => {
 };
 
 export const getChats: RequestHandler = async (req, res) => {
-  res.json(await listChats(req.account!.id, parse(placeSchema, req.query).after));
+  const { requests } = parse(listSchema, req.query);
+  res.json(await listChats(req.account!.id, parse(placeSchema, req.query).after, requests === '1'));
 };
 
 export const getChat: RequestHandler<{ username: string }> = async (req, res) => {
@@ -24,6 +25,16 @@ export const getChanges: RequestHandler<{ username: string }> = async (req, res)
 
 export const putRead: RequestHandler<{ username: string }> = async (req, res) => {
   await markRead(req.account!.id, req.params.username, parse(readSchema, req.body).to);
+  res.sendStatus(204);
+};
+
+export const postAccept: RequestHandler<{ username: string }> = async (req, res) => {
+  await acceptRequest(req.account!.id, req.params.username);
+  res.sendStatus(204);
+};
+
+export const postDecline: RequestHandler<{ username: string }> = async (req, res) => {
+  await declineRequest(req.account!.id, req.params.username);
   res.sendStatus(204);
 };
 
