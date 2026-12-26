@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "011"
 spec: changes/011-post-in-story/spec.md
 created: 2026-12-26
@@ -60,3 +60,4 @@ A Story gets a link to a post instead of a file. The picture is never copied: wh
 ## Log
 
 - 2026-12-26 — created as a draft together with the spec.
+- 2026-12-26 — the user approved in the chat of this session («Утверждаю всё»): the spec with all four recommended answers, and this plan.
