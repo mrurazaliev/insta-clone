@@ -5,6 +5,7 @@ import { useChange } from '@/shared/api/use-change';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
+import { Dialog } from '@/shared/ui/dialog';
 import { TextField } from '@/shared/ui/text-field';
 import { useCreateHighlightMutation } from '../api';
 import { PickWait, StoryPick, usePickStories } from './story-pick';
@@ -30,14 +31,15 @@ export function NewHighlight({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
-      <form onSubmit={(event) => void submit(event)} className="flex w-full max-w-sm flex-col gap-3 rounded-xl bg-background p-4">
-        <h2 className="text-lg font-semibold">{t('highlights.new')}</h2>
-        <TextField label={t('highlights.name')} value={name} onChange={(event) => setName(event.target.value)} />
-        <StoryPick stories={stories} picked={picked} multiple onToggle={toggle} />
-        <PickWait loading={loading} />
-        <ChangeError error={error} failed="highlights.failed" />
-        <div className="flex justify-end gap-2">
+    <Dialog title={t('highlights.new')} locked={state !== 'idle'} onClose={onClose}>
+      <form onSubmit={(event) => void submit(event)} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+          <TextField label={t('highlights.name')} value={name} onChange={(event) => setName(event.target.value)} />
+          <StoryPick stories={stories} picked={picked} multiple onToggle={toggle} />
+          <PickWait loading={loading} />
+          <ChangeError error={error} failed="highlights.failed" />
+        </div>
+        <div className="flex justify-end gap-2 border-t p-3">
           <Button type="button" variant="ghost" onClick={onClose}>
             {t('action.cancel')}
           </Button>
@@ -46,6 +48,6 @@ export function NewHighlight({ onClose }: { onClose: () => void }) {
           </Button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }

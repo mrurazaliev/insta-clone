@@ -10,6 +10,7 @@ import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { Confirm } from '@/shared/ui/confirm';
+import { Dialog } from '@/shared/ui/dialog';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
@@ -210,35 +211,34 @@ function StoryView({ id, onClose }: { id: string; onClose: () => void }) {
   return (
     <LoadState request={request}>
       {(story) => (
-        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/90 p-4">
-          <div className="relative aspect-9/16 w-full max-w-sm overflow-hidden" style={{ backgroundColor: story.color ?? '#000' }}>
-            {story.kind === 'video' ? (
-              <video src={story.links.file} poster={story.links.cover ?? undefined} controls className="size-full object-contain" />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element -- a private link that changes
-              <img src={story.links.file} alt={t('archive.story')} className="size-full object-contain" />
+        <Dialog title={t('archive.story')} onClose={onClose}>
+          <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto p-4">
+            <div className="relative aspect-9/16 w-full max-w-sm overflow-hidden" style={{ backgroundColor: story.color ?? '#000' }}>
+              {story.kind === 'video' ? (
+                <video src={story.links.file} poster={story.links.cover ?? undefined} controls className="size-full object-contain" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- a private link that changes
+                <img src={story.links.file} alt={t('archive.story')} className="size-full object-contain" />
+              )}
+            </div>
+            <p className="mt-3 text-sm">{t('story.seen', { n: story.views })}</p>
+            <div className="mt-3 flex gap-2">
+              <Button onClick={() => setAsking(true)}>{t('archive.erase')}</Button>
+            </div>
+            {asking && (
+              <Confirm
+                question={t('archive.eraseQuestion')}
+                action={t('archive.erase')}
+                locked={state === 'sending'}
+                waiting={state === 'waiting'}
+                onConfirm={() => void eraseNow()}
+                onCancel={() => setAsking(false)}
+              >
+                <ChangeError error={error} failed="archive.failed" gone="story.unavailable" />
+              </Confirm>
             )}
           </div>
-          <p className="mt-3 text-sm text-white">{t('story.seen', { n: story.views })}</p>
-          <div className="mt-3 flex gap-2">
-            <Button variant="ghost" className="text-white" onClick={onClose}>
-              {t('action.close')}
-            </Button>
-            <Button onClick={() => setAsking(true)}>{t('archive.erase')}</Button>
-          </div>
-          {asking && (
-            <Confirm
-              question={t('archive.eraseQuestion')}
-              action={t('archive.erase')}
-              locked={state === 'sending'}
-              waiting={state === 'waiting'}
-              onConfirm={() => void eraseNow()}
-              onCancel={() => setAsking(false)}
-            >
-              <ChangeError error={error} failed="archive.failed" gone="story.unavailable" />
-            </Confirm>
-          )}
-        </div>
+        </Dialog>
       )}
     </LoadState>
   );
@@ -280,8 +280,8 @@ function PostView({ id, kind, onClose }: { id: string; kind: 'posts' | 'reels'; 
   return (
     <LoadState request={request}>
       {(post) => (
-        <div className="fixed inset-0 z-40 overflow-auto bg-background p-4">
-          <div className="mx-auto flex max-w-lg flex-col gap-3">
+        <Dialog wide title={kind === 'reels' ? t('archive.reels') : t('archive.posts')} locked={state !== 'idle'} onClose={onClose}>
+          <div className="mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col gap-3 overflow-y-auto p-4">
             {post.photos.map((photo, n) => (
               // eslint-disable-next-line @next/next/no-img-element -- a private link that changes
               <img key={photo} src={photo} alt={post.alts[n] || t('post.photo', { n: n + 1, total: post.photos.length, username: post.author })} className="w-full" />
@@ -289,9 +289,6 @@ function PostView({ id, kind, onClose }: { id: string; kind: 'posts' | 'reels'; 
             {post.video && <video src={post.video.link} controls className="w-full" />}
             <ChangeError error={error} failed="archive.failed" gone="post.unavailable" />
             <div className="flex flex-wrap gap-2">
-              <Button variant="ghost" onClick={onClose}>
-                {t('action.close')}
-              </Button>
               <Button onClick={() => void restoreNow()} disabled={state !== 'idle'}>
                 {t('archive.restore')}
               </Button>
@@ -312,7 +309,7 @@ function PostView({ id, kind, onClose }: { id: string; kind: 'posts' | 'reels'; 
               <ChangeError error={error} failed="archive.failed" gone="post.unavailable" />
             </Confirm>
           )}
-        </div>
+        </Dialog>
       )}
     </LoadState>
   );

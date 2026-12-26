@@ -26,16 +26,17 @@ test('[016-AC10] [016-AC23] a folder is named in a form with type submit', async
   await publishStory(page.request);
   await page.goto('/highlights');
   await main(page).getByRole('button', { name: 'New', exact: true }).click();
-  const form = page.locator('form');
+  const form = page.getByRole('dialog').locator('form');
   await expect(form.getByRole('button', { name: 'Save', exact: true })).toHaveAttribute('type', 'submit');
   await form.getByLabel('Name').fill('Sea');
   await form.getByRole('checkbox').first().check();
+  await expect(form.locator('img').first()).toBeVisible();
   await form.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(main(page).getByRole('link', { name: 'Sea' })).toBeVisible();
 
   await main(page).getByRole('link', { name: 'Sea' }).click();
   await main(page).getByRole('button', { name: 'Rename', exact: true }).click();
-  const rename = page.locator('form');
+  const rename = page.getByRole('dialog').locator('form');
   await expect(rename.getByRole('button', { name: 'Rename', exact: true })).toHaveAttribute('type', 'submit');
   await rename.getByLabel('Name').fill('Lake');
   await rename.getByRole('button', { name: 'Rename', exact: true }).click();
@@ -63,14 +64,16 @@ test('[016-AC11] [016-AC12] [016-AC13] [016-AC15] stories can be added, taken ou
 
   await page.goto(`/highlights/${folder.id}`);
   await main(page).getByRole('button', { name: 'Add', exact: true }).click();
-  const add = page.locator('form');
+  const add = page.getByRole('dialog').locator('form');
   await expect(add.getByRole('button', { name: 'Add', exact: true })).toHaveAttribute('type', 'submit');
   await add.getByRole('radio').first().check();
   await add.getByRole('button', { name: 'Add', exact: true }).click();
   expect(((await (await page.request.get(`${webUrl}/api/highlights/${folder.id}`)).json()) as { stories: { id: string }[] }).stories).toHaveLength(2);
 
   await main(page).locator('ul button').first().click();
-  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByRole('dialog').locator('img').first()).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
   expect(((await (await page.request.get(`${webUrl}/api/highlights/${folder.id}`)).json()) as { stories: { id: string }[] }).stories.map(({ id }) => id)).toEqual([
     second.id,
   ]);
@@ -93,7 +96,7 @@ test('[016-AC25] a failed rename keeps the typed name and Try again is for loadi
   await page.goto(`/highlights/${folder.id}`);
   await page.route(`**/api/highlights/${folder.id}`, (route) => (route.request().method() === 'PATCH' ? serverError(route) : route.continue()));
   await main(page).getByRole('button', { name: 'Rename', exact: true }).click();
-  const form = page.locator('form');
+  const form = page.getByRole('dialog').locator('form');
   await form.getByLabel('Name').fill('Lake');
   await form.getByRole('button', { name: 'Rename', exact: true }).click();
   await expect(form.getByRole('alert')).toBeVisible();

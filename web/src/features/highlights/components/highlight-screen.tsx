@@ -10,6 +10,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { Confirm } from '@/shared/ui/confirm';
+import { Dialog } from '@/shared/ui/dialog';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
 import { TextField } from '@/shared/ui/text-field';
@@ -116,11 +117,13 @@ function RenameForm({ id, name, onClose }: { id: string; name: string; onClose: 
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
-      <form onSubmit={(event) => void submit(event)} className="flex w-full max-w-sm flex-col gap-3 rounded-xl bg-background p-4">
-        <TextField label={t('highlights.name')} value={value} onChange={(event) => setValue(event.target.value)} />
-        <ChangeError error={error} failed="highlights.failed" />
-        <div className="flex justify-end gap-2">
+    <Dialog title={t('highlights.rename')} locked={state !== 'idle'} onClose={onClose}>
+      <form onSubmit={(event) => void submit(event)} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex flex-1 flex-col gap-3 p-4">
+          <TextField label={t('highlights.name')} value={value} onChange={(event) => setValue(event.target.value)} />
+          <ChangeError error={error} failed="highlights.failed" />
+        </div>
+        <div className="flex justify-end gap-2 border-t p-3">
           <Button type="button" variant="ghost" onClick={onClose}>
             {t('action.cancel')}
           </Button>
@@ -129,7 +132,7 @@ function RenameForm({ id, name, onClose }: { id: string; name: string; onClose: 
           </Button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }
 
@@ -151,12 +154,14 @@ function AddStory({ id, taken, onClose }: { id: string; taken: string[]; onClose
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
-      <form onSubmit={(event) => void submit(event)} className="flex w-full max-w-sm flex-col gap-3 rounded-xl bg-background p-4">
-        <StoryPick stories={stories} picked={story ? [story] : []} multiple={false} onToggle={setStory} />
-        <PickWait loading={loading} />
-        <ChangeError error={error} failed="highlights.failed" />
-        <div className="flex justify-end gap-2">
+    <Dialog title={t('highlights.add')} locked={state !== 'idle'} onClose={onClose}>
+      <form onSubmit={(event) => void submit(event)} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+          <StoryPick stories={stories} picked={story ? [story] : []} multiple={false} onToggle={setStory} />
+          <PickWait loading={loading} />
+          <ChangeError error={error} failed="highlights.failed" />
+        </div>
+        <div className="flex justify-end gap-2 border-t p-3">
           <Button type="button" variant="ghost" onClick={onClose}>
             {t('action.cancel')}
           </Button>
@@ -165,7 +170,7 @@ function AddStory({ id, taken, onClose }: { id: string; taken: string[]; onClose
           </Button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }
 

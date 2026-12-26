@@ -39,7 +39,7 @@ test('[016-AC5] [016-AC6] [016-AC29] a deleted post is restored without a questi
   await page.goto('/archive');
   await main(page).getByRole('button', { name: 'Posts', exact: true }).click();
   await main(page).locator('button img').first().click();
-  await main(page).getByRole('button', { name: 'Restore', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Restore', exact: true }).click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   expect((await page.request.get(`${webUrl}/api/posts/${post.id}`)).status()).toBe(200);
 
@@ -47,10 +47,10 @@ test('[016-AC5] [016-AC6] [016-AC29] a deleted post is restored without a questi
   await page.goto('/archive');
   await main(page).getByRole('button', { name: 'Posts', exact: true }).click();
   await main(page).locator('button img').first().click();
-  await main(page).getByRole('button', { name: 'Delete forever', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete forever', exact: true }).click();
   await expect(page.getByRole('alertdialog', { name: 'Delete forever? It cannot be restored.' })).toBeVisible();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel', exact: true }).click();
-  await main(page).getByRole('button', { name: 'Delete forever', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete forever', exact: true }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete forever', exact: true }).click();
   expect((await page.request.get(`${webUrl}/api/archive/posts/${post.id}`)).status()).toBe(404);
 });
