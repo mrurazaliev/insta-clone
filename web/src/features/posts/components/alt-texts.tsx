@@ -6,8 +6,8 @@ import { isTooLong, maxAlt, textLength } from '@/shared/lib/text-rules';
 
 type Props = {
   ref: React.Ref<HTMLDetailsElement>;
-  // the photos in their order, with a small picture of each
-  photos: { key: string; picture: React.ReactNode; alt: string }[];
+  // the photos in their order, with a small picture of each; a video among them has no text
+  photos: { key: string; picture: React.ReactNode; alt: string; isVideo: boolean }[];
   readOnly: boolean;
   onChange: (index: number, alt: string) => void;
 };
@@ -22,6 +22,7 @@ export function showLongAlt(texts: HTMLDetailsElement | null) {
 // What each photo shows, for those who cannot see it. Closed at first: most authors write only a caption.
 export function AltTexts({ ref, photos, readOnly, onChange }: Props) {
   const t = useT();
+  if (photos.every(({ isVideo }) => isVideo)) return null;
 
   return (
     <details ref={ref} className="group">
@@ -31,7 +32,8 @@ export function AltTexts({ ref, photos, readOnly, onChange }: Props) {
       </summary>
       <p className="py-1 text-sm text-muted-foreground">{t('post.altHint')}</p>
       <ol className="flex flex-col gap-3">
-        {photos.map(({ key, picture, alt }, index) => {
+        {photos.map(({ key, picture, alt, isVideo }, index) => {
+          if (isVideo) return null;
           const tooLong = isTooLong(alt, maxAlt);
           return (
             <li key={key} className="flex gap-3">

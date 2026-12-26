@@ -98,7 +98,7 @@ function CreateWindow({ ref, onClose, onPublished }: Props) {
       ) : (
         <>
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-            <FileProblems problems={draft.problems} tooMany={draft.tooMany} />
+            <FileProblems problems={draft.problems} tooMany={draft.tooMany} tooManyVideos={draft.tooManyVideos} />
             {draft.step === 'choose' ? (
               <ChoosePhotos onFiles={addFiles} reading={reading} onReel={hasContent ? undefined : () => void onClose().then(openReelWindow)} />
             ) : (

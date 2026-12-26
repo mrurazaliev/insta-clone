@@ -80,7 +80,7 @@ export function EditPost({ ref, post, onClose, onGone }: Props) {
 
   return (
     <Dialog wide title={t('post.edit')} locked={isSending} onClose={() => tryClose() && onClose()}>
-      <BesidePhoto photo={<PhotoCarousel post={post} near="seen" />} username={post.author} avatar={post.authorAvatar}>
+      <BesidePhoto photo={<PhotoCarousel post={post} near="seen" silent />} username={post.author} avatar={post.authorAvatar}>
         <CaptionField
           ref={field}
           value={text}
@@ -92,14 +92,18 @@ export function EditPost({ ref, post, onClose, onGone }: Props) {
           }}
         />
         <Switch label={t('post.ai')} hint={t('post.aiHint')} checked={isAi} disabled={locked} onChange={(event) => setIsAi(event.target.checked)} />
-        {alts.length > 0 && (
-          <AltTexts
-            ref={texts}
-            photos={alts.map((alt, index) => ({ key: String(index), picture: <PostPhoto post={post} index={index} load />, alt }))}
-            readOnly={locked}
-            onChange={(index, alt) => setAlts(alts.with(index, alt))}
-          />
-        )}
+        {/* a Reel has no photos, so there are no texts */}
+        <AltTexts
+          ref={texts}
+          photos={alts.map((alt, index) => ({
+            key: String(index),
+            picture: <PostPhoto post={post} index={index} load />,
+            alt,
+            isVideo: Boolean(post.videos[index]),
+          }))}
+          readOnly={locked}
+          onChange={(index, alt) => setAlts(alts.with(index, alt))}
+        />
         <ChangeError error={error} failed="error.save" gone="post.unavailable" />
         {waking && <WakingMessage className="text-sm" />}
       </BesidePhoto>

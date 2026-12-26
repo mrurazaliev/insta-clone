@@ -13,11 +13,13 @@ import { isForPage } from './keys';
 import { ReelPlayer } from './reel-player';
 import { ReelSound } from './reel-sound';
 import { usePaused } from './use-paused';
+import { usePlayable } from './use-playable';
 
 type Props = { post: Post; load: 'nothing' | 'cover' | 'video'; onScreen: boolean; onComments: () => void };
 
 // One Reel of the section, as high as the screen. What is written on it is light on dark in both themes.
 export function ReelItem({ post, load, onScreen, onComments }: Props) {
+  const playable = usePlayable(post);
   const [muted] = useMuted();
   const [paused, setPaused] = usePaused(onScreen);
 
@@ -39,7 +41,7 @@ export function ReelItem({ post, load, onScreen, onComments }: Props) {
       inert={!onScreen}
       className="relative mx-auto h-full w-full snap-start snap-always on-video overflow-hidden bg-black text-white md:aspect-9/16 md:w-auto"
     >
-      <ReelPlayer post={post} load={load} onScreen={onScreen} paused={paused} onPause={setPaused} muted={muted} className="object-contain" />
+      <ReelPlayer {...playable} load={load} onScreen={onScreen} paused={paused} onPause={setPaused} muted={muted} className="object-contain" />
       <div className="absolute inset-x-0 bottom-0 z-2 bg-black/60 pb-1 text-sm">
         <div className="flex h-12 items-center justify-between gap-2 pr-1 pl-3">
           <h2 className="min-w-0 font-semibold">
@@ -61,7 +63,7 @@ export function ReelItem({ post, load, onScreen, onComments }: Props) {
         <div className="flex items-start justify-between">
           <PostActions post={post} onComments={onComments} />
           <div className="mt-1 flex h-10 items-center pr-1">
-            <ReelSound post={post} />
+            <ReelSound hasSound={post.video!.hasSound} />
           </div>
         </div>
       </div>

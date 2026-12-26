@@ -1,18 +1,17 @@
 'use client';
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { Post } from '@/features/posts/api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
-import { useAppDispatch } from '@/shared/store/hooks';
 import { Button } from '@/shared/ui/button';
 import { Spinner } from '@/shared/ui/spinner';
-import { reelsApi } from '../api';
 
 type State = { step: 'renewing' | 'failed' } | { step: 'loading' | 'ready'; link: string; isNew: boolean };
 
-type Props = {
-  post: Post;
+// what to play, whose it is and how to get a new link; without one the video cannot be shown
+export type Playable = { author: string; link: string; renew: () => Promise<string | undefined> };
+
+type Props = Playable & {
   playing: boolean;
   muted: boolean;
   // the browser does not let it play by itself
@@ -20,15 +19,14 @@ type Props = {
   className: string;
 };
 
-// The video of a Reel, it plays in a loop. A link works for 15 minutes: when it has expired, the video asks for
+// The video of a Reel or a post, it plays in a loop. A link works for 15 minutes: when it has expired, the video asks for
 // a new one once and goes on from the same moment (012-AC26). It keeps its link when newer data comes, as photos do.
-export function ReelVideo({ post, playing, muted, onRefused, className }: Props) {
+export function ReelVideo({ author, link: first, renew: getNewLink, playing, muted, onRefused, className }: Props) {
   const t = useT();
-  const dispatch = useAppDispatch();
   const video = useRef<HTMLVideoElement>(null);
   // where the video was when its link stopped working
   const stoppedAt = useRef(0);
-  const [state, setState] = useState<State>({ step: 'loading', link: post.video!.link, isNew: false });
+  const [state, setState] = useState<State>({ step: 'loading', link: first, isNew: false });
   const refuse = useEffectEvent(onRefused);
   const isReady = state.step === 'ready';
 
@@ -41,7 +39,7 @@ export function ReelVideo({ post, playing, muted, onRefused, className }: Props)
 
   const renew = async () => {
     setState({ step: 'renewing' });
-    const { data: link } = await dispatch(reelsApi.endpoints.getNewVideoLink.initiate(post.id, { forceRefetch: true, subscribe: false }));
+    const link = await getNewLink();
     setState(link ? { step: 'loading', link, isNew: true } : { step: 'failed' });
   };
 
@@ -51,7 +49,7 @@ export function ReelVideo({ post, playing, muted, onRefused, className }: Props)
         <video
           ref={video}
           src={state.link}
-          aria-label={t('story.video', { username: post.author })}
+          aria-label={t('story.video', { username: author })}
           loop
           muted={muted}
           playsInline

@@ -9,13 +9,13 @@ import { PostCaption } from './post-caption';
 import { PostHeader } from './post-header';
 import { PostTime } from './post-time';
 
-// `folded` is for the feed: only two lines of a long caption, and a Reel without sound.
+// `folded` is for the feed: only two lines of a long caption, and videos without sound.
 export function PostCard({ post, near, folded }: { post: Post; near: Near; folded?: boolean }) {
   return (
     <article className="mx-auto w-full max-w-feed">
       {post.repostedBy && <RepostedBy {...post.repostedBy} />}
       <PostHeader post={post} />
-      {post.video ? <ReelInPost post={post} near={near} silent={folded} /> : <PhotoCarousel post={post} near={near} />}
+      {post.video ? <ReelInPost post={post} near={near} silent={folded} /> : <PhotoCarousel post={post} near={near} silent={folded} />}
       <PostActions post={post} />
       <div className="flex flex-col items-start gap-1 px-3 py-3 text-sm">
         {post.caption && <PostCaption text={post.caption} folded={folded} />}

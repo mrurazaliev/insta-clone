@@ -1,10 +1,11 @@
 import { centred, type Crop } from '@/shared/lib/crop';
-import type { PhotoProblem } from '@/shared/lib/photo-file';
+import type { ChosenVideo, FileProblem } from '@/features/stories/create/draft';
 import type { Shape } from '@/shared/lib/photo-shapes';
 
 // a file that did not suit, by its name
-export type Problem = { file: string; reason: PhotoProblem };
+export type Problem = { file: string; reason: FileProblem };
 
+// a photo, or a video that is shown by its first frame
 export type Photo = {
   id: string;
   name: string;
@@ -13,14 +14,16 @@ export type Photo = {
   preview: string;
   width: number;
   height: number;
+  // of a photo only: a video is seen whole
   crop: Crop;
   // what it shows, for those who cannot see it
   alt: string;
+  video?: Pick<ChosenVideo, 'cover' | 'losesSound'>;
 };
 
 export type Draft = {
   step: 'choose' | 'arrange' | 'caption';
-  // one for all photos
+  // one for all photos and videos
   shape: Shape;
   photos: Photo[];
   // the photo that the buttons act on
@@ -30,6 +33,7 @@ export type Draft = {
   // about the last choice of files
   problems: Problem[];
   tooMany: boolean;
+  tooManyVideos: boolean;
 };
 
 export type DraftAction =
@@ -45,6 +49,8 @@ export type DraftAction =
   | { type: 'wentTo'; step: Draft['step'] };
 
 const maxPhotos = 30;
+// the server has the same limit in backend/src/services/post.service.ts
+const maxVideos = 5;
 
 export const emptyDraft: Draft = {
   step: 'choose',
@@ -55,13 +61,15 @@ export const emptyDraft: Draft = {
   isAi: false,
   problems: [],
   tooMany: false,
+  tooManyVideos: false,
 };
 
 // Everything that is put together in the window of a new post.
 export function reduceDraft(draft: Draft, action: DraftAction): Draft {
   switch (action.type) {
     case 'added': {
-      const all = [...draft.photos, ...action.photos];
+      let videos = draft.photos.filter(({ video }) => video).length;
+      const all = [...draft.photos, ...action.photos.filter(({ video }) => !video || ++videos <= maxVideos)];
       const photos = all.slice(0, maxPhotos);
       return {
         ...draft,
@@ -70,6 +78,7 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
         selected: draft.selected ?? photos[0]?.id,
         problems: action.problems,
         tooMany: all.length > maxPhotos,
+        tooManyVideos: videos > maxVideos,
       };
     }
 
@@ -77,7 +86,7 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
       const index = draft.photos.findIndex((photo) => photo.id === action.id);
       const photos = draft.photos.filter((photo) => photo.id !== action.id);
       if (photos.length === 0) return { ...emptyDraft, caption: draft.caption, isAi: draft.isAi };
-      return { ...draft, photos, selected: (photos[index] ?? photos.at(-1))?.id, problems: [], tooMany: false };
+      return { ...draft, photos, selected: (photos[index] ?? photos.at(-1))?.id, problems: [], tooMany: false, tooManyVideos: false };
     }
 
     case 'selected':
@@ -107,6 +116,6 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
       return { ...draft, photos: draft.photos.map((photo) => (photo.id === action.id ? { ...photo, alt: action.alt } : photo)) };
 
     case 'wentTo':
-      return { ...draft, step: action.step, problems: [], tooMany: false };
+      return { ...draft, step: action.step, problems: [], tooMany: false, tooManyVideos: false };
   }
 }

@@ -33,7 +33,8 @@ export function GridPhoto({ post, username, renew }: Props) {
         />
       )}
       {post.isVideo && <Clapperboard aria-hidden className="absolute top-2 right-2 size-5 text-white drop-shadow" />}
-      {post.photos > 1 && <Images aria-hidden className="absolute top-2 right-2 size-5 text-white drop-shadow" />}
+      {/* the corner has a place for one sign */}
+      {post.photos > 1 && !post.isVideo && <Images aria-hidden className="absolute top-2 right-2 size-5 text-white drop-shadow" />}
     </Link>
   );
 }

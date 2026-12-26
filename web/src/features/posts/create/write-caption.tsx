@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useGetProfileQuery } from '@/features/profile/api';
 import { useGetAccountQuery } from '@/shared/api/account-api';
+import { notPrepared } from '@/features/reels/create/use-publish-reel';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { isTooLong, maxAlt } from '@/shared/lib/text-rules';
@@ -31,7 +32,7 @@ type Props = {
 // The last step: the caption and the sending.
 export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
   const t = useT();
-  const { publish, cancel, clearErrors, isSending, isUnknown, waking, sentCount, error, refused } = publishing;
+  const { publish, cancel, clearErrors, isSending, isUnknown, waking, preparing, sentCount, error, refused } = publishing;
   const field = useRef<HTMLTextAreaElement>(null);
   const texts = useRef<HTMLDetailsElement>(null);
   // what was sent may be in the post already
@@ -52,7 +53,10 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
   };
 
   // while the post may exist, the repeat is the only way on
-  const canRepeat = isUnknown || errorData(error).code !== 'too_many_requests';
+  const { code } = errorData(error);
+  const canRepeat = isUnknown || code !== 'too_many_requests';
+  // the server refuses only what was prepared wrong
+  const isVideoWrong = code === notPrepared || code === 'video_rejected';
   const retry = (
     <Button variant="ghost" disabled={reading} onClick={share} className="text-foreground">
       {t('action.retry')}
@@ -69,7 +73,7 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
     <>
       <BesidePhoto
         photo={
-          <Carousel shape={draft.shape} total={draft.photos.length} username={username}>
+          <Carousel shape={draft.shape} total={draft.photos.length} username={username} isVideo={(index) => Boolean(draft.photos[index]!.video)}>
             {(index) => (
               <div className="relative size-full overflow-hidden">
                 <CroppedPhoto photo={draft.photos[index]!} shape={draft.shape} />
@@ -99,12 +103,25 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
         />
         <AltTexts
           ref={texts}
-          photos={draft.photos.map((photo) => ({ key: photo.id, picture: <CroppedPhoto photo={photo} shape={draft.shape} />, alt: photo.alt }))}
+          photos={draft.photos.map((photo) => ({
+            key: photo.id,
+            picture: <CroppedPhoto photo={photo} shape={draft.shape} />,
+            alt: photo.alt,
+            isVideo: Boolean(photo.video),
+          }))}
           readOnly={locked}
           onChange={(index, alt) => dispatch({ type: 'described', id: draft.photos[index]!.id, alt })}
         />
+        {draft.photos.map(
+          ({ id, name, video }) =>
+            video?.losesSound && (
+              <p key={id} role="status" className="text-center text-sm wrap-anywhere">
+                {t('create.noSound', { file: name })}
+              </p>
+            ),
+        )}
         <FileProblems problems={refused ? [refused] : []} />
-        <ChangeError error={error} failed="error.send">
+        <ChangeError error={error} failed={isVideoWrong ? 'newStory.notPrepared' : 'error.send'}>
           {canRepeat && retry}
         </ChangeError>
         {/* the repeat was cancelled, but the post may exist */}
@@ -120,8 +137,9 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
               {t('action.cancel')}
             </Button>
           )}
-          <p role="status" className="ml-auto py-2 text-sm">
-            {t('create.sending', { n: sentCount, total: draft.photos.length })}
+          {/* a screen reader does not read every percent aloud */}
+          <p role="status" aria-live={preparing ? 'off' : 'polite'} className="ml-auto py-2 text-sm">
+            {preparing ? t('create.preparing', preparing) : t('create.sending', { n: sentCount, total: draft.photos.length })}
           </p>
         </WindowFooter>
       )}

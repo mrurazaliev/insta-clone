@@ -209,7 +209,7 @@ test('[005-AC32] the server refuses the second photo: its name and the reason', 
 
   await share(page);
 
-  await expect(alert(page)).toHaveText("green.png: couldn't open the photo");
+  await expect(alert(page)).toHaveText("green.png: couldn't open the file");
   expect(sent.posts).toBe(0);
   await expectKept(page);
 

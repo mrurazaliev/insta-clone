@@ -7,6 +7,7 @@ import { cn } from '@/shared/lib/utils';
 import type { Post } from '../api';
 import { ratios, type Shape } from '@/shared/lib/photo-shapes';
 import { PostPhoto } from './post-photo';
+import { PostVideo } from './post-video';
 
 // how close the person is to the post: they have seen it, it is the next one, or it is further
 export type Near = 'seen' | 'next' | 'far';
@@ -14,14 +15,23 @@ export type Near = 'seen' | 'next' | 'far';
 // a shorter move of a finger is not a swipe
 const swipe = 50;
 
-// The photos of a post.
-export function PhotoCarousel({ post, near, fit }: { post: Post; near: Near; fit?: boolean }) {
+type PostProps = {
+  post: Post;
+  near: Near;
+  fit?: boolean;
+  // videos have no sound and no button for it
+  silent?: boolean;
+};
+
+// The photos and videos of a post.
+export function PhotoCarousel({ post, near, fit, silent = false }: PostProps) {
   return (
-    <Carousel shape={post.shape} total={post.photos.length} username={post.author} fit={fit}>
-      {(index, furthest) => {
+    <Carousel shape={post.shape} total={post.photos.length} username={post.author} fit={fit} isVideo={(index) => Boolean(post.videos[index])}>
+      {(index, open, furthest) => {
         // only what is seen and the nearest next photo, downloads are limited (005-AC48)
         const toLoad = { seen: furthest + 2, next: 1, far: 0 }[near];
-        return <PostPhoto post={post} index={index} load={index < toLoad} />;
+        const slide = { post, index, load: index < toLoad };
+        return post.videos[index] ? <PostVideo {...slide} isOpen={index === open} silent={silent} /> : <PostPhoto {...slide} />;
       }}
     </Carousel>
   );
@@ -32,13 +42,14 @@ type Props = {
   total: number;
   username: string;
   fit?: boolean;
-  // one photo; `furthest` is the last one that was seen
-  children: (index: number, furthest: number) => React.ReactNode;
+  isVideo: (index: number) => boolean;
+  // one slide; `open` is the one that is seen now, `furthest` is the last one that was seen
+  children: (index: number, open: number, furthest: number) => React.ReactNode;
 };
 
-// One photo at a time. The others stand in a row beside it and the row moves.
+// One photo or video at a time. The others stand in a row beside it and the row moves.
 // With `fit` a photo is never higher than the box around it, or than the screen of a phone.
-export function Carousel({ shape, total, username, fit, children }: Props) {
+export function Carousel({ shape, total, username, fit, isVideo, children }: Props) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(0);
@@ -59,8 +70,9 @@ export function Carousel({ shape, total, username, fit, children }: Props) {
     if (index < 0 || index > last) return;
     setOpen(index);
     setFurthest(Math.max(furthest, index));
-    // the button that was pressed disappears on the first and the last photo: keep the focus here
-    if ((index === 0 || index === last) && box.current?.contains(document.activeElement)) box.current.focus();
+    // what was pressed disappears on the first and the last photo, or is on the slide that has gone: keep the focus here
+    const pressed = document.activeElement;
+    if (box.current?.contains(pressed) && (index === 0 || index === last || pressed?.closest('[data-slide]'))) box.current.focus();
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -77,8 +89,8 @@ export function Carousel({ shape, total, username, fit, children }: Props) {
 
   if (total === 1) {
     return (
-      <div className="mx-auto" style={size}>
-        {children(0, furthest)}
+      <div data-slide className="mx-auto" style={size}>
+        {children(0, open, furthest)}
       </div>
     );
   }
@@ -92,7 +104,7 @@ export function Carousel({ shape, total, username, fit, children }: Props) {
         ref={box}
         role="group"
         tabIndex={0}
-        aria-label={t('post.photo', { n: open + 1, total, username })}
+        aria-label={t(isVideo(open) ? 'post.video' : 'post.photo', { n: open + 1, total, username })}
         onKeyDown={onKeyDown}
         onPointerDown={(event) => {
           if (event.pointerType !== 'mouse' && event.isPrimary) setFinger({ start: event.clientX, moved: 0 });
@@ -111,8 +123,8 @@ export function Carousel({ shape, total, username, fit, children }: Props) {
           style={{ transform: `translateX(calc(${-open * 100}% + ${finger?.moved ?? 0}px))` }}
         >
           {Array.from({ length: total }, (_, index) => (
-            <div key={index} inert={index !== open} className="size-full shrink-0">
-              {children(index, furthest)}
+            <div key={index} data-slide inert={index !== open} className="size-full shrink-0">
+              {children(index, open, furthest)}
             </div>
           ))}
         </div>

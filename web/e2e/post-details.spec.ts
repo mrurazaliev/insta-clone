@@ -155,3 +155,14 @@ test('[018-AC20] what was not saved or sent stays in the window', async ({ page,
   await expect(mark(page)).toBeChecked();
   await expect(textOf(page, 1)).toHaveValue('a dog');
 });
+
+test('[018-AC9] a video among the photos has no alternative text, and the photo after it keeps its number', async ({ page }) => {
+  const post = madeUpPost(1);
+  const photos = [post.photos[0]!, post.photos[0]!];
+  await fakeFeed(page, [{ ...post, own: true, photos, alts: ['', 'a cat'], videos: [{ link: '/no.mp4', hasSound: false }, null] }]);
+  await page.goto('/');
+  await choose(page, 'Edit');
+  await openTexts(page);
+  await expect(textOf(page, 2)).toHaveValue('a cat');
+  await expect(textOf(page, 1)).toHaveCount(0);
+});

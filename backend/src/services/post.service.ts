@@ -14,6 +14,7 @@ const postsPerHour = 20;
 const hour = 60 * 60_000;
 const postsInPart = 10;
 const postsInGrid = 12;
+const videosInPost = 5;
 
 // Which posts a person may see: the only place that decides it.
 export const available = (viewerId: string) => ({ deletedAt: null, author: openTo(viewerId) }) satisfies Prisma.PostWhereInput;
@@ -27,7 +28,7 @@ export const postFields = {
   createdAt: true,
   editedAt: true,
   isAi: true,
-  photos: { select: { fileKey: true, alt: true }, orderBy: { position: 'asc' } },
+  photos: { select: { fileKey: true, alt: true, video: { select: { fileKey: true, hasSound: true } } }, orderBy: { position: 'asc' } },
   _count: { select: { likes: true, comments: true, reposts: true } },
   reelFiles: { select: { kind: true, fileKey: true, hasSound: true } },
 } satisfies Prisma.PostSelect;
@@ -42,6 +43,9 @@ export async function toPost({ authorId, author, editedAt, photos, _count, reelF
     prisma.repost.findUnique(mine),
     prisma.savedPost.findUnique(mine),
   ]);
+  // the cover of a Reel stands where the photos of a post do, so whoever knows nothing about videos shows a picture
+  const covers = reelFiles.filter(({ kind }) => kind === 'photo').map(({ fileKey }) => ({ fileKey, video: null }));
+  const slides = [...photos, ...covers];
   return {
     ...post,
     author: author.username,
@@ -56,8 +60,9 @@ export async function toPost({ authorId, author, editedAt, photos, _count, reelF
     isEdited: editedAt !== null,
     // what the author wrote about each photo; a Reel has none
     alts: photos.map(({ alt }) => alt),
-    // the cover of a Reel stands where the photos of a post do, so whoever knows nothing about videos shows a picture
-    photos: await Promise.all([...photos, ...reelFiles.filter(({ kind }) => kind === 'photo')].map(({ fileKey }) => fileLink(fileKey))),
+    photos: await Promise.all(slides.map(({ fileKey }) => fileLink(fileKey))),
+    // in the same order: a slide with a video has its cover among the photos (029)
+    videos: await Promise.all(slides.map(({ video }) => toVideo(video))),
     video: await toVideo(reelFiles.find(({ kind }) => kind === 'video')),
   };
 }
@@ -86,14 +91,15 @@ export async function readPostInChat(viewerId: string, id: string | null) {
   };
 }
 
-const toVideo = async (file?: { fileKey: string; hasSound: boolean }) =>
+const toVideo = async (file?: { fileKey: string; hasSound: boolean } | null) =>
   file ? { link: await fileLink(file.fileKey), hasSound: file.hasSound } : null;
 
 export const createPost = (authorId: string, { photos, alts, ...data }: NewPost) =>
   savePost(authorId, data, async (tx, postId) => {
+    if ((await tx.postVideo.count({ where: { photoId: { in: photos } } })) > videosInPost) throw new ApiError('bad_request');
     for (const [position, photoId] of photos.entries()) {
       const { count } = await tx.photo.updateMany({
-        where: { id: photoId, ownerId: authorId, shape: data.shape, ready: true, postId: null },
+        where: { id: photoId, ownerId: authorId, shape: data.shape, ready: true, postId: null, OR: [{ video: null }, { video: { ready: true } }] },
         data: { postId, position, alt: alts?.[position] },
       });
       if (count === 0) throw new ApiError('photos_missing');
@@ -214,12 +220,12 @@ export async function readFeed(viewerId: string, after: PlaceOnHome) {
   return { posts, next };
 }
 
-// what a grid shows of a post: the small first photo or the cover, and how many photos there are
+// what a grid shows of a post: the small first photo or the cover, whether it is of a video, and how many photos there are
 export const gridFields = {
   id: true,
   createdAt: true,
   author: { select: { username: true } },
-  photos: { select: { smallKey: true, alt: true }, orderBy: { position: 'asc' }, take: 1 },
+  photos: { select: { smallKey: true, alt: true, video: { select: { photoId: true } } }, orderBy: { position: 'asc' }, take: 1 },
   _count: { select: { photos: true } },
   reelFiles: { where: { kind: 'photo' }, select: { smallKey: true } },
 } satisfies Prisma.PostSelect;
@@ -231,7 +237,7 @@ export async function toGridPost({ id, author, photos, _count, reelFiles: [cover
     photo: await fileLink(cover?.smallKey ?? photos[0]!.smallKey),
     alt: cover ? '' : photos[0]!.alt,
     photos: cover ? 1 : _count.photos,
-    isVideo: cover !== undefined,
+    isVideo: Boolean(cover ?? photos[0]!.video),
   };
 }
 

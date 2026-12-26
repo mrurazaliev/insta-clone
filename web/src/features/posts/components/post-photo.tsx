@@ -23,7 +23,7 @@ export function PostPhoto({ post, index, load }: { post: Post; index: number; lo
   const renew = async () => {
     setState({ step: 'renewing' });
     const { data } = await dispatch(postsApi.endpoints.getNewLinks.initiate(post.id, { forceRefetch: true, subscribe: false }));
-    const link = data?.[index];
+    const link = data?.photos[index];
     setState(link ? { step: 'loading', link, isNew: true } : { step: 'failed' });
   };
 

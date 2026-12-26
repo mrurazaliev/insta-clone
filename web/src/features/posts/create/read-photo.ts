@@ -1,10 +1,23 @@
+import { openFile, videoTypes } from '@/features/stories/create/read-file';
+import type { FileProblem } from '@/features/stories/create/draft';
 import { centred } from '@/shared/lib/crop';
-import { openPhoto, type PhotoProblem } from '@/shared/lib/photo-file';
+import { photoTypes } from '@/shared/lib/photo-file';
 import type { Photo } from './draft';
 
-// Opens a chosen file as a photo of the post, or says why it does not suit.
-export async function readPhoto(file: File): Promise<Photo | PhotoProblem> {
-  const opened = await openPhoto(file);
-  if (typeof opened === 'string') return opened;
-  return { id: crypto.randomUUID(), name: file.name, file, ...opened, crop: centred, alt: '' };
+// what the file dialog offers
+export const slideTypes = `${photoTypes},${videoTypes}`;
+
+// Opens a chosen file as a photo or a video of the post, or says why it does not suit.
+export async function readPhoto(file: File): Promise<Photo | FileProblem> {
+  try {
+    const opened = await openFile(file);
+    if (typeof opened === 'string') return opened;
+    const { video, ...photo } = opened;
+    // the window shows only the first frame
+    if (video) URL.revokeObjectURL(video.url);
+    return { id: crypto.randomUUID(), name: file.name, file, ...photo, crop: centred, alt: '', video };
+  } catch {
+    // also a folder, or a file that is gone
+    return 'broken';
+  }
 }

@@ -17,6 +17,9 @@ const arrows: Record<string, [right: number, down: number]> = {
   ArrowDown: [0, step],
 };
 
+// never higher than half of the window, so that the buttons are seen too
+export const frameSize = (shape: Shape) => ({ aspectRatio: ratios[shape], width: `min(100%, ${45 * ratios[shape]}dvh)` });
+
 // The photo as it will be in the post. It is moved with the mouse, a finger or the arrow keys.
 export function CropFrame({ photo, shape, onCrop }: Props) {
   const ratio = ratios[shape];
@@ -53,8 +56,7 @@ export function CropFrame({ photo, shape, onCrop }: Props) {
         event.preventDefault();
         onCrop(move(photo, ratio, photo.crop, ...arrow));
       }}
-      // never higher than half of the window, so that the buttons are seen too
-      style={{ aspectRatio: ratio, width: `min(100%, ${45 * ratio}dvh)` }}
+      style={frameSize(shape)}
       className="relative mx-auto shrink-0 cursor-grab touch-none overflow-hidden bg-muted outline-none select-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
     >
       <CroppedPhoto photo={photo} shape={shape} />
