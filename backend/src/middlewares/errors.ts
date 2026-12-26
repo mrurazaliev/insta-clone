@@ -12,6 +12,7 @@ const errors = {
   comment_not_found: [404, 'Comment not found'],
   taken: [409, 'Already taken'],
   photos_missing: [409, 'Some photos are not waiting for a post'],
+  attachment_gone: [409, 'It is no longer available'],
   files_missing: [409, 'Some files are not waiting for a story'],
   too_large: [413, 'Request body is too large'],
   photo_rejected: [422, 'Photo rejected'],
