@@ -22,13 +22,13 @@ A voice message goes the way of a photo in a chat: the file first, then the mess
 - `POST /api/chat-voices`, the file as the body → `201 {id}`; `422 voice_rejected`, `429 too_many_requests`.
 - `POST /api/chats/with/:username/messages` takes `{requestId, voice}` and nothing else beside it; `409 files_missing` when the file waited too long.
 - A message: `kind: 'voice'`, `voice: {link, seconds}`. In the list of chats: `kind: 'voice'`.
-- Table `ChatVoice`: id, ownerId, fileKey, seconds, ready, createdAt, messageId. Migration `20261226170000_voice_messages`.
+- Table `ChatVoice`: id, ownerId, fileKey, seconds, ready, createdAt, messageId. Migration `20261226190000_voice_messages`.
 
 ## Files
 See the tasks.
 
 ## Tasks
-- [ ] T1 — Server: the file of a voice message is checked and rebuilt, 60 an hour, unused ones are deleted · AC: 027-AC9, 027-AC16, 027-AC17 · files: backend/prisma/schema.prisma, backend/prisma/migrations/20261226170000_voice_messages/migration.sql, backend/src/lib/rebuildVoice.ts, backend/src/services/chatVoice.service.ts, backend/src/controllers/chatVoice.controller.ts, backend/src/routes/chatVoice.routes.ts, backend/src/app.ts, backend/src/server.ts, backend/src/middlewares/errors.ts, backend/test/chatVoices.test.ts
+- [ ] T1 — Server: the file of a voice message is checked and rebuilt, 60 an hour, unused ones are deleted · AC: 027-AC9, 027-AC16, 027-AC17 · files: backend/prisma/schema.prisma, backend/prisma/migrations/20261226190000_voice_messages/migration.sql, backend/src/lib/rebuildVoice.ts, backend/src/services/chatVoice.service.ts, backend/src/controllers/chatVoice.controller.ts, backend/src/routes/chatVoice.routes.ts, backend/src/app.ts, backend/src/server.ts, backend/src/middlewares/errors.ts, backend/test/chatVoices.test.ts
 - [ ] T2 — Server: a message with a voice, its deletion with the file, who gets the link · AC: 027-AC7, 027-AC8, 027-AC9, 027-AC13 · files: backend/src/validation/chat.schema.ts, backend/src/services/message.service.ts, backend/test/chatVoices.test.ts
 - [ ] T3 — Site: recording, listening to it before sending, the errors of the microphone, leaving · AC: 027-AC1, 027-AC2, 027-AC3, 027-AC4, 027-AC5, 027-AC6, 027-AC15 · files: web/src/features/chats/voice/to-wav.ts, web/src/features/chats/voice/use-recorder.ts, web/src/features/chats/voice/voice-form.tsx, web/src/features/chats/chat/message-form.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/test/to-wav.test.ts, web/e2e/chat-voice.spec.ts
 - [ ] T4 — Site: sending, the player in the chat, the list of chats · AC: 027-AC7, 027-AC8, 027-AC10, 027-AC11, 027-AC12, 027-AC13, 027-AC17 · files: web/src/features/chats/voice/use-send-voice.ts, web/src/features/chats/voice/voice-player.tsx, web/src/features/chats/chat/message-view.tsx, web/src/features/chats/list/chat-row.tsx, web/src/features/chats/api.ts, web/e2e/chat-voice.spec.ts
