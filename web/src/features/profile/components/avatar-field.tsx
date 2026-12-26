@@ -19,6 +19,7 @@ export function AvatarField({ profile: { username, avatar: link }, avatar, disab
         <Avatar username={username} link={link} className="size-14" />
         <p className="min-w-0 flex-1 truncate font-semibold">{username}</p>
         <FilesButton
+          className="h-11 md:h-9"
           accept={avatarTypes}
           disabled={disabled || avatar.busy}
           reading={avatar.busy}

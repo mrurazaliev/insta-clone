@@ -45,7 +45,7 @@ function PrivateAccount({ profile }: { profile: Profile }) {
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border p-4">
+    <div className="flex flex-col gap-3 rounded-2xl border p-4 [&_label]:min-h-11 md:[&_label]:min-h-0">
       <Switch
         label={t('profile.privateAccount')}
         hint={t('profile.privateAccountHint')}

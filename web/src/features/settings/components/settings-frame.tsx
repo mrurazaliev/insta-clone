@@ -49,7 +49,7 @@ export function SettingsFrame({ children }: { children: React.ReactNode }) {
       <div className={cn('min-w-0 flex-1', isList && 'max-md:hidden')}>
         <Link
           href="/settings"
-          className="m-2 inline-flex h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+          className="m-2 inline-flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:hidden"
         >
           <ArrowLeft aria-hidden className="size-5" />
           {t('settings.title')}

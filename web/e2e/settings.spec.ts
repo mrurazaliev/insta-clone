@@ -1,6 +1,7 @@
 import type { Locator } from '@playwright/test';
 import { lowContrast } from './contrast';
 import { expect, prefer, test, webUrl, type Page } from './fixtures';
+import { otherPerson } from './reactions';
 import { editProfile, field, part, save, saved, settingsList } from './settings';
 
 const main = (page: Page) => page.getByRole('main');
@@ -136,3 +137,32 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
     }
   });
 }
+
+test('[035-AC17] on a phone of 375 px everything that is pressed is as high as a finger needs', async ({ page, account, playwright }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.request.patch(`${webUrl}/api/profiles`, { data: { website: 'example.com/anna' } });
+  const friend = await otherPerson(playwright);
+  await friend.request.put(`${webUrl}/api/profiles/${account!.username}/follow`);
+  const tooLow = (places: Locator) =>
+    places.evaluateAll((all) =>
+      all
+        .filter((one) => one.checkVisibility())
+        // a switch and a choice are pressed by their label
+        .map((one) => one.closest('label') ?? one)
+        .filter((one) => one.getBoundingClientRect().height < 43.5 && getComputedStyle(one).display !== 'inline')
+        .map((one) => one.ariaLabel ?? one.textContent),
+    );
+
+  for (const path of ['/profile', '/settings', '/settings/profile', '/settings/privacy', '/settings/close-friends', '/settings/look']) {
+    await page.goto(path);
+    await expect(main(page).getByRole('status', { name: 'Loading' })).toHaveCount(0);
+    if (path === '/settings/close-friends') await expect(main(page).getByRole('button', { name: 'Add', exact: true })).toBeVisible();
+    expect(await tooLow(main(page).locator('a, button, input:not([hidden])')), path).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(375);
+  }
+
+  await page.goto('/profile');
+  await main(page).getByRole('button', { name: 'Profile options' }).click();
+  await expect(page.getByRole('menuitem')).toHaveCount(3);
+  expect(await tooLow(page.getByRole('menuitem'))).toEqual([]);
+});

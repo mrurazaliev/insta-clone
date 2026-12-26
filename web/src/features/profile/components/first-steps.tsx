@@ -28,7 +28,7 @@ export function FirstSteps({ profile: { name, bio, avatar } }: { profile: Profil
       hint: t('steps.photoHint'),
       Icon: Camera,
       done: false,
-      action: <Button onClick={openCreateWindow}>{t('steps.photoAction')}</Button>,
+      action: <Button className="h-11 md:h-9" onClick={openCreateWindow}>{t('steps.photoAction')}</Button>,
     },
     { label: t('steps.profile'), hint: t('steps.profileHint'), Icon: SquarePen, done: !!name && !!bio, action: <ToForm label={t('profile.edit')} /> },
     { label: t('steps.avatar'), hint: t('steps.avatarHint'), Icon: CircleUserRound, done: !!avatar, action: <ToForm label={t('steps.avatarAction')} /> },
@@ -59,7 +59,7 @@ export function FirstSteps({ profile: { name, bio, avatar } }: { profile: Profil
         tabIndex={-1}
         aria-hidden
         onClick={turn}
-        className="absolute top-1/2 right-2 flex size-8 items-center justify-center rounded-full border bg-background shadow-md @3xl:hidden"
+        className="absolute top-1/2 right-2 flex size-11 items-center justify-center rounded-full border bg-background shadow-md md:size-8 @3xl:hidden"
       >
         <ChevronRight className="size-5" />
       </button>
@@ -68,7 +68,7 @@ export function FirstSteps({ profile: { name, bio, avatar } }: { profile: Profil
 }
 
 const ToForm = ({ label }: { label: string }) => (
-  <Link href="/settings/profile" className={buttonVariants()}>
+  <Link href="/settings/profile" className={buttonVariants({ className: 'h-11 md:h-9' })}>
     {label}
   </Link>
 );

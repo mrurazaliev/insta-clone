@@ -7,6 +7,9 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
 import { WakingMessage } from '@/shared/ui/waking-message';
 
+// high enough for a finger
+const row = 'min-h-11 md:min-h-0';
+
 // The gear beside my username.
 export function ProfileOptions() {
   const t = useT();
@@ -17,18 +20,19 @@ export function ProfileOptions() {
       <DropdownMenuTrigger
         aria-label={t('settings.options')}
         title={t('settings.options')}
-        className="-my-1 flex size-10 shrink-0 items-center justify-center rounded-lg outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        className="-my-1 flex size-11 md:size-10 shrink-0 items-center justify-center rounded-lg outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Settings aria-hidden className="size-6" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
         <DropdownMenuItem asChild>
-          <Link href="/settings">{t('settings.open')}</Link>
+          <Link href="/settings" className={row}>{t('settings.open')}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/notifications">{t('nav.notifications')}</Link>
+          <Link href="/notifications" className={row}>{t('nav.notifications')}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem
+          className={row}
           onSelect={(event) => {
             event.preventDefault();
             void leave();

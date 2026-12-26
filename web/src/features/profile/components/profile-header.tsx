@@ -33,7 +33,7 @@ export function ProfileHeader({ profile, children }: { profile: Profile; childre
           </div>
           {bio && <p className="wrap-anywhere whitespace-pre-line">{bio}</p>}
           {website && (
-            <a href={website} target="_blank" rel="noopener noreferrer nofollow" className="self-start text-sm font-semibold wrap-anywhere text-link hover:underline">
+            <a href={website} target="_blank" rel="noopener noreferrer nofollow" className="-my-3 self-start py-3 text-sm font-semibold wrap-anywhere text-link hover:underline">
               {shortAddress(website)}
             </a>
           )}
@@ -50,7 +50,7 @@ function PeopleNumber({ profile, side }: { profile: Profile; side: Side }) {
 
   if (isClosed(profile)) return <p>{number}</p>;
   return (
-    <Link href={`/${profile.username}/${side}`} className="hover:underline">
+    <Link href={`/${profile.username}/${side}`} className="-my-2.5 py-2.5 hover:underline">
       {number}
     </Link>
   );
