@@ -79,6 +79,7 @@ test('[016-AC11] [016-AC12] [016-AC13] [016-AC15] stories can be added, taken ou
   ]);
 
   await main(page).getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByRole('alertdialog', { name: 'Delete this highlight? Its Stories stay in the archive.' })).toBeVisible();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click();
   expect((await page.request.get(`${webUrl}/api/highlights/${folder.id}`)).status()).toBe(404);
   expect((await page.request.get(`${webUrl}/api/stories?author=${(await (await page.request.get(`${webUrl}/api/account`)).json()).username}`)).status()).toBe(200);
@@ -89,6 +90,8 @@ test('[016-AC24] Highlights texts are in Russian when that language is chosen', 
   await page.goto(`/highlights/${folder.id}`);
   await chooseInMore(page, 'Русский');
   await expect(main(page).getByRole('button', { name: 'Переименовать', exact: true })).toBeVisible();
+  await main(page).getByRole('button', { name: 'Удалить', exact: true }).click();
+  await expect(page.getByRole('alertdialog', { name: 'Удалить папку? Stories останутся в архиве.' })).toBeVisible();
 });
 
 test('[016-AC25] a failed rename keeps the typed name and Try again is for loading', async ({ page }) => {

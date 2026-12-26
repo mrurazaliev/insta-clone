@@ -407,6 +407,8 @@ export const ru: Record<TextKey, string> = {
   'archive.eraseQuestion': 'Стереть навсегда? Вернуть будет нельзя.',
   'archive.story': 'Story из архива',
   'archive.failed': 'Не удалось изменить архив',
+  'archive.photo': 'Фото',
+  'archive.video': 'Видео',
 
   'highlights.title': 'Актуальное',
   'highlights.new': 'Новое',
@@ -419,4 +421,8 @@ export const ru: Record<TextKey, string> = {
   'highlights.unavailable': 'Недоступно',
   'highlights.failed': 'Не удалось изменить Актуальное',
   'highlights.pick': 'Stories',
+  'highlights.photo': 'Фото',
+  'highlights.video': 'Видео',
+  'highlights.post': 'Пост',
+  'highlights.deleteQuestion': 'Удалить папку? Stories останутся в архиве.',
 };

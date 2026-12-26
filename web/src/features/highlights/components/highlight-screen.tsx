@@ -83,7 +83,7 @@ export function HighlightScreen({ id }: { id: string }) {
                     // eslint-disable-next-line @next/next/no-img-element -- a private link that changes
                     <img src={story.picture} alt="" className="size-full object-cover" />
                   )}
-                  <span className="sr-only">{story.kind}</span>
+                  <span className="sr-only">{t(story.kind === 'video' ? 'highlights.video' : story.kind === 'post' ? 'highlights.post' : 'highlights.photo')}</span>
                 </button>
               </li>
             ))}
@@ -189,7 +189,7 @@ function DeleteFolder({ id, onGone, onClose }: { id: string; onGone: () => void;
   };
 
   return (
-    <Confirm question={t('highlights.delete')} action={t('highlights.delete')} locked={state === 'sending'} waiting={state === 'waiting'} onConfirm={() => void confirm()} onCancel={onClose}>
+    <Confirm question={t('highlights.deleteQuestion')} action={t('highlights.delete')} locked={state === 'sending'} waiting={state === 'waiting'} onConfirm={() => void confirm()} onCancel={onClose}>
       <ChangeError error={error} failed="highlights.failed" gone="highlights.unavailable" />
     </Confirm>
   );

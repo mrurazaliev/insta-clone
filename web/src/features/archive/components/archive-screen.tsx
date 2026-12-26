@@ -66,9 +66,18 @@ export function ArchiveScreen() {
 }
 
 function StoriesGrid({ onOpen }: { onOpen: (id: string) => void }) {
+  const t = useT();
   const list = useGetArchiveStoriesInfiniteQuery();
   const stories = useMemo(() => list.data?.pages.flatMap((part) => part.stories) ?? [], [list.data]);
-  return <PictureGrid items={stories} list={list} picture={(story) => story.picture} onOpen={onOpen} label={(story) => story.kind} />;
+  return (
+    <PictureGrid
+      items={stories}
+      list={list}
+      picture={(story) => story.picture}
+      onOpen={onOpen}
+      label={(story) => t(story.kind === 'video' ? 'archive.video' : 'archive.photo')}
+    />
+  );
 }
 
 function PostsGrid({ onOpen }: { onOpen: (id: string) => void }) {

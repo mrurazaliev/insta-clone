@@ -405,6 +405,8 @@ export const en = {
   'archive.eraseQuestion': 'Delete forever? It cannot be restored.',
   'archive.story': 'Archived Story',
   'archive.failed': "Couldn't change the archive",
+  'archive.photo': 'Photo',
+  'archive.video': 'Video',
 
   'highlights.title': 'Highlights',
   'highlights.new': 'New',
@@ -417,6 +419,10 @@ export const en = {
   'highlights.unavailable': 'Unavailable',
   'highlights.failed': "Couldn't change Highlights",
   'highlights.pick': 'Stories',
+  'highlights.photo': 'Photo',
+  'highlights.video': 'Video',
+  'highlights.post': 'Post',
+  'highlights.deleteQuestion': 'Delete this highlight? Its Stories stay in the archive.',
 };
 
 export type TextKey = keyof typeof en;
