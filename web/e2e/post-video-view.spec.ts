@@ -9,7 +9,8 @@ import { clip } from './videos';
 const posts = (page: Page) => page.getByRole('main').getByRole('article');
 const video = (page: Page, n = 1) => posts(page).nth(n - 1).locator('[data-slide]:not([inert]) video');
 const slides = (page: Page) => posts(page).first().getByRole('group');
-const button = (page: Page, name: string) => posts(page).first().getByRole('button', { name, exact: true });
+// not on the slides that are closed
+const button = (page: Page, name: string) => posts(page).first().locator('button:not([inert] *)').and(page.getByRole('button', { name, exact: true }));
 
 // A post that only the page knows: 'p' is a photo, 'v' is a video, 's' is a video without sound.
 const postOf = (n: number, kinds: string, changes: Partial<Post> = {}) =>

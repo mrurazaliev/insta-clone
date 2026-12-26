@@ -162,7 +162,7 @@ test('[005-AC6] when nothing suits, the choice of files stays with the reasons',
   await dialog.getByRole('button', { name: 'Выбрать на устройстве' }).click();
   await (await chooser).setFiles([picture('текст.png', Buffer.from('just a text'))]);
 
-  await expect(dialog.getByRole('alert')).toHaveText('текст.png: подойдут только фото JPEG, PNG и WebP');
+  await expect(dialog.getByRole('alert')).toHaveText('текст.png: подойдут фото JPEG, PNG, WebP и видео MP4, MOV, WebM');
   await expect(dialog.getByText('Перетащите сюда фото и видео')).toBeVisible();
 });
 
