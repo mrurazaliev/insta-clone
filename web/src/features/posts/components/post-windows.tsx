@@ -9,7 +9,7 @@ import { renewReposts } from '@/features/reposts/api';
 import { renewSaved } from '@/features/saved/api';
 import { hidePost, type Post } from '../api';
 import { DeletePost } from './delete-post';
-import { EditCaption } from './edit-caption';
+import { EditPost } from './edit-post';
 import { PostMenu } from './post-menu';
 
 // What a window of a post tells its owner when «Back» is pressed: may it close now?
@@ -81,7 +81,7 @@ export function PostWindowsProvider({ children }: { children: React.ReactNode })
         />
       )}
       {opened?.kind === 'edit' && (
-        <EditCaption ref={handle} post={opened.post} onClose={close} onGone={() => onGone(opened.post)} />
+        <EditPost ref={handle} post={opened.post} onClose={close} onGone={() => onGone(opened.post)} />
       )}
       {opened?.kind === 'delete' && (
         <DeletePost ref={handle} id={opened.post.id} onClose={close} onGone={() => onGone(opened.post)} />

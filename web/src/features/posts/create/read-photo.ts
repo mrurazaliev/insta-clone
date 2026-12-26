@@ -6,5 +6,5 @@ import type { Photo } from './draft';
 export async function readPhoto(file: File): Promise<Photo | PhotoProblem> {
   const opened = await openPhoto(file);
   if (typeof opened === 'string') return opened;
-  return { id: crypto.randomUUID(), name: file.name, file, ...opened, crop: centred };
+  return { id: crypto.randomUUID(), name: file.name, file, ...opened, crop: centred, alt: '' };
 }

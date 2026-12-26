@@ -3,12 +3,15 @@
 import { useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
-import { isTooLong } from '@/shared/lib/text-rules';
+import { isTooLong, maxAlt } from '@/shared/lib/text-rules';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
+import { Switch } from '@/shared/ui/switch';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { WindowFooter } from '@/shared/ui/window-footer';
+import { AltTexts, showLongAlt } from '../components/alt-texts';
 import { CaptionField } from '../components/caption-field';
+import { CroppedPhoto } from './cropped-photo';
 import type { Draft, DraftAction } from './draft';
 import { FileProblems } from './file-problems';
 import type { usePublish } from './use-publish';
@@ -26,6 +29,9 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
   const t = useT();
   const { publish, cancel, clearErrors, isSending, isUnknown, waking, sentCount, error, refused } = publishing;
   const field = useRef<HTMLTextAreaElement>(null);
+  const texts = useRef<HTMLDetailsElement>(null);
+  // what was sent may be in the post already
+  const locked = isSending || isUnknown;
   const [tooLong, setTooLong] = useState(false);
 
   const share = () => {
@@ -35,6 +41,7 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
       field.current?.focus();
       return;
     }
+    if (draft.photos.some(({ alt }) => isTooLong(alt, maxAlt))) return showLongAlt(texts.current);
     void publish();
   };
 
@@ -59,11 +66,24 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
           ref={field}
           value={draft.caption}
           tooLong={tooLong}
-          readOnly={isSending || isUnknown}
+          readOnly={locked}
           onChange={(caption) => {
             setTooLong(false);
             dispatch({ type: 'wrote', caption });
           }}
+        />
+        <Switch
+          label={t('post.ai')}
+          hint={t('post.aiHint')}
+          checked={draft.isAi}
+          disabled={locked}
+          onChange={(event) => dispatch({ type: 'marked', isAi: event.target.checked })}
+        />
+        <AltTexts
+          ref={texts}
+          photos={draft.photos.map((photo) => ({ key: photo.id, picture: <CroppedPhoto photo={photo} shape={draft.shape} />, alt: photo.alt }))}
+          readOnly={locked}
+          onChange={(index, alt) => dispatch({ type: 'described', id: draft.photos[index]!.id, alt })}
         />
         <FileProblems problems={refused ? [refused] : []} />
         <ChangeError error={error} failed="error.send">

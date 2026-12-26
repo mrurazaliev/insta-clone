@@ -26,7 +26,7 @@ export function GridPhoto({ post, username, renew }: Props) {
         // eslint-disable-next-line @next/next/no-img-element -- a private link that changes: Next.js cannot prepare it
         <img
           src={post.photo}
-          alt={post.isVideo ? t('story.video', { username }) : t('post.photo', { n: 1, total: post.photos, username })}
+          alt={post.alt || (post.isVideo ? t('story.video', { username }) : t('post.photo', { n: 1, total: post.photos, username }))}
           loading="lazy"
           onError={() => void renewLink()}
           className="size-full object-cover"

@@ -68,7 +68,14 @@ export function usePublish(draft: Draft, onPublished: (post?: Post) => void) {
 
   const createOnce = async (photos: string[]) => {
     setIsCreating(true);
-    const { data, error } = await createPost({ requestId, shape: draft.shape, caption: cleanText(draft.caption), photos });
+    const { data, error } = await createPost({
+      requestId,
+      shape: draft.shape,
+      caption: cleanText(draft.caption),
+      isAi: draft.isAi,
+      alts: draft.photos.map(({ alt }) => cleanText(alt)),
+      photos,
+    });
     setIsCreating(false);
 
     const { code } = errorData(error);

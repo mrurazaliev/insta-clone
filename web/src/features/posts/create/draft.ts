@@ -14,6 +14,8 @@ export type Photo = {
   width: number;
   height: number;
   crop: Crop;
+  // what it shows, for those who cannot see it
+  alt: string;
 };
 
 export type Draft = {
@@ -24,6 +26,7 @@ export type Draft = {
   // the photo that the buttons act on
   selected?: string;
   caption: string;
+  isAi: boolean;
   // about the last choice of files
   problems: Problem[];
   tooMany: boolean;
@@ -37,6 +40,8 @@ export type DraftAction =
   | { type: 'cropped'; id: string; crop: Crop }
   | { type: 'moved'; id: string; to: number }
   | { type: 'wrote'; caption: string }
+  | { type: 'marked'; isAi: boolean }
+  | { type: 'described'; id: string; alt: string }
   | { type: 'wentTo'; step: Draft['step'] };
 
 const maxPhotos = 30;
@@ -47,6 +52,7 @@ export const emptyDraft: Draft = {
   photos: [],
   selected: undefined,
   caption: '',
+  isAi: false,
   problems: [],
   tooMany: false,
 };
@@ -70,7 +76,7 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
     case 'removed': {
       const index = draft.photos.findIndex((photo) => photo.id === action.id);
       const photos = draft.photos.filter((photo) => photo.id !== action.id);
-      if (photos.length === 0) return { ...emptyDraft, caption: draft.caption };
+      if (photos.length === 0) return { ...emptyDraft, caption: draft.caption, isAi: draft.isAi };
       return { ...draft, photos, selected: (photos[index] ?? photos.at(-1))?.id, problems: [], tooMany: false };
     }
 
@@ -93,6 +99,12 @@ export function reduceDraft(draft: Draft, action: DraftAction): Draft {
 
     case 'wrote':
       return { ...draft, caption: action.caption };
+
+    case 'marked':
+      return { ...draft, isAi: action.isAi };
+
+    case 'described':
+      return { ...draft, photos: draft.photos.map((photo) => (photo.id === action.id ? { ...photo, alt: action.alt } : photo)) };
 
     case 'wentTo':
       return { ...draft, step: action.step, problems: [], tooMany: false };

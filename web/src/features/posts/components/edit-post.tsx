@@ -4,15 +4,18 @@ import { useImperativeHandle, useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
 import { useT } from '@/shared/lib/i18n/use-t';
-import { cleanText, isTooLong } from '@/shared/lib/text-rules';
+import { cleanText, isTooLong, maxAlt } from '@/shared/lib/text-rules';
 import { useAppDispatch } from '@/shared/store/hooks';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { Confirm } from '@/shared/ui/confirm';
 import { Dialog } from '@/shared/ui/dialog';
+import { Switch } from '@/shared/ui/switch';
 import { WakingMessage } from '@/shared/ui/waking-message';
-import { showCaption, useUpdateCaptionMutation, type Post } from '../api';
+import { showChange, useChangePostMutation, type Post } from '../api';
+import { AltTexts, showLongAlt } from './alt-texts';
 import { CaptionField } from './caption-field';
+import { PostPhoto } from './post-photo';
 import type { WindowHandle } from './post-windows';
 
 type Props = {
@@ -23,21 +26,26 @@ type Props = {
   onGone: () => void;
 };
 
-// The window with the caption of one's own post.
-export function EditCaption({ ref, post, onClose, onGone }: Props) {
+// The window with what the author can change in a post.
+export function EditPost({ ref, post, onClose, onGone }: Props) {
   const t = useT();
   const dispatch = useAppDispatch();
-  const [updateCaption] = useUpdateCaptionMutation();
+  const [changePost] = useChangePostMutation();
   const { run, state, waking } = useChange();
   const field = useRef<HTMLTextAreaElement>(null);
+  const texts = useRef<HTMLDetailsElement>(null);
   const [text, setText] = useState(post.caption);
+  const [isAi, setIsAi] = useState(post.isAi);
+  const [alts, setAlts] = useState(post.alts);
   const [tooLong, setTooLong] = useState(false);
   const [error, setError] = useState<unknown>();
   const [isAsking, setIsAsking] = useState(false);
 
   const isSending = state === 'sending';
   const isGone = errorData(error).code === 'not_found';
-  const isChanged = cleanText(text) !== post.caption;
+  const locked = state !== 'idle' || isGone;
+  const change = { caption: cleanText(text), isAi, alts: alts.map(cleanText) };
+  const isChanged = change.caption !== post.caption || isAi !== post.isAi || change.alts.some((alt, index) => alt !== post.alts[index]);
 
   const tryClose = () => {
     if (isSending) return false;
@@ -58,13 +66,13 @@ export function EditCaption({ ref, post, onClose, onGone }: Props) {
       field.current?.focus();
       return;
     }
+    if (alts.some((alt) => isTooLong(alt, maxAlt))) return showLongAlt(texts.current);
 
-    const caption = cleanText(text);
-    const result = await run(() => updateCaption({ id: post.id, caption }));
+    const result = await run(() => changePost({ id: post.id, ...change }));
     if (!result) return;
     setError(result.error);
-    if (result.error) return;
-    dispatch(showCaption(post.id, caption));
+    if (!result.data) return;
+    dispatch(showChange(result.data));
     onClose();
   };
 
@@ -75,17 +83,26 @@ export function EditCaption({ ref, post, onClose, onGone }: Props) {
           ref={field}
           value={text}
           tooLong={tooLong}
-          readOnly={state !== 'idle' || isGone}
+          readOnly={locked}
           onChange={(value) => {
             setTooLong(false);
             setText(value);
           }}
         />
+        <Switch label={t('post.ai')} hint={t('post.aiHint')} checked={isAi} disabled={locked} onChange={(event) => setIsAi(event.target.checked)} />
+        {alts.length > 0 && (
+          <AltTexts
+            ref={texts}
+            photos={alts.map((alt, index) => ({ key: String(index), picture: <PostPhoto post={post} index={index} load />, alt }))}
+            readOnly={locked}
+            onChange={(index, alt) => setAlts(alts.with(index, alt))}
+          />
+        )}
         <ChangeError error={error} failed="error.save" gone="post.unavailable" />
         {waking && <WakingMessage className="text-sm" />}
       </div>
       <footer className="flex shrink-0 justify-end border-t p-3">
-        <Button disabled={state !== 'idle' || isGone} onClick={save}>
+        <Button disabled={locked} onClick={save}>
           {t('post.save')}
         </Button>
       </footer>

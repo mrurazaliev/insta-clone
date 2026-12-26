@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useEffectEvent } from 'react';
 import type { Post } from '@/features/posts/api';
 import { PostCaption } from '@/features/posts/components/post-caption';
+import { PostMarks } from '@/features/posts/components/post-marks';
 import { PostOptions } from '@/features/posts/components/post-options';
 import { PostActions } from '@/features/reactions/components/post-actions';
 import { useMuted } from '@/features/stories/viewer/use-sound';
@@ -54,6 +55,9 @@ export function ReelItem({ post, load, onScreen, onComments }: Props) {
             <PostCaption text={post.caption} folded />
           </div>
         )}
+        <p className="flex flex-wrap gap-x-3 px-3 pt-1 text-xs empty:hidden">
+          <PostMarks post={post} />
+        </p>
         <div className="flex items-start justify-between">
           <PostActions post={post} onComments={onComments} />
           <div className="mt-1 flex h-10 items-center pr-1">
