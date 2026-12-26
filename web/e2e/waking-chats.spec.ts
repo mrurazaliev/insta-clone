@@ -20,7 +20,7 @@ test('[009-AC20] «Messages» waits for a sleeping server', async ({ page }) => 
   await expect(waking(page)).toBeVisible();
 
   await server.wake();
-  await expect(content(page).getByText('Your chats will appear here.')).toBeVisible();
+  await expect(content(page).getByText('Chats will appear here when you send or receive a message')).toBeVisible();
   await expect(waking(page)).toHaveCount(0);
 });
 
@@ -35,7 +35,7 @@ test('[009-AC20] after 90 seconds: an error and «Try again»', async ({ page })
 
   await server.wake();
   await content(page).getByRole('button', { name: 'Try again' }).click();
-  await expect(content(page).getByText('Your chats will appear here.')).toBeVisible();
+  await expect(content(page).getByText('Chats will appear here when you send or receive a message')).toBeVisible();
 });
 
 test('[009-AC20] a chat waits for a sleeping server', async ({ page, browser }) => {

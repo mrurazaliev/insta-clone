@@ -7,7 +7,7 @@ import { fails, makePrivate } from './private';
 const soon = { timeout: 5000 };
 const main = (page: Page) => page.getByRole('main');
 const button = (place: Page | Locator, name: string) => place.getByRole('button', { name, exact: true });
-const line = (place: Page | Locator, count = 1) => button(place, `Requests: ${count}`);
+const line = (place: Page | Locator, count = 1) => button(place, `Requests (${count})`);
 const row = (place: Page | Locator, name: string) => place.getByRole('listitem').filter({ hasText: name });
 const seenTo = async (person: Awaited<ReturnType<typeof newPerson>>, name: string) =>
   ((await (await person.request.get(`${webUrl}/api/chats/with/${name}`)).json()) as { seenTo: number }).seenTo;
@@ -31,7 +31,7 @@ test('[031-AC5] [031-AC6] [031-AC7] a request waits apart, shows no trace of the
   await expect(row(main(page), stranger.username)).toHaveCount(0);
   await expect(page.getByRole('link', { name: /^Messages/ })).toHaveAccessibleName('Messages');
   await line(main(page)).click();
-  await expect(main(page).getByRole('heading', { name: 'Message requests' })).toBeVisible();
+  await expect(main(page).getByRole('heading', { name: 'Message requests', level: 1 })).toBeVisible();
   await row(main(page), stranger.username).getByRole('link').click();
 
   await expect(messages(page)).toContainText(['May I ask?']);
@@ -176,7 +176,7 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
         if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/request-${screen}-${locale}-${width}.png` });
       }
     };
-    const requests = button(main(page), { en: 'Requests: 1', ru: 'Запросы: 1' }[locale]);
+    const requests = button(main(page), { en: 'Requests (1)', ru: 'Запросы (1)' }[locale]);
     await page.goto('/messages');
     await expect(requests).toBeVisible(soon);
     await check('line');

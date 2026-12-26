@@ -12,7 +12,7 @@ import { Chat } from '../chat/chat';
 import { ChatPerson } from '../chat/chat-person';
 import type { LeaveHandle } from '../chat/message-form';
 import { ChatList } from '../list/chat-list';
-import { NoRequests, RequestsLine } from '../list/requests-line';
+import { NoRequests, RequestsLink } from '../list/requests-link';
 import { NewMessage } from '../new/new-message';
 import { UnreadCount } from '../unread-count';
 
@@ -107,7 +107,9 @@ function OpenWindow({ view, onView, className }: { view: View; onView: (view: Vi
       </header>
       {view.name === 'list' && (
         <div className="relative min-h-0 flex-1 overflow-y-auto">
-          <RequestsLine onOpen={() => onView({ name: 'requests' })} />
+          <div className="flex justify-end px-3 pt-2">
+            <RequestsLink onOpen={() => onView({ name: 'requests' })} />
+          </div>
           <ChatList onOpen={openChat} empty={<p className="px-8 py-16 text-center text-muted-foreground">{t('chat.noneYet')}</p>} />
         </div>
       )}

@@ -10,21 +10,43 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { Button } from '@/shared/ui/button';
 import { cleanSearch, FoundPeople, longestSearch, PersonLine, personRow } from '../new/found-people';
 import { ChatList } from './chat-list';
-import { NoRequests, RequestsLine } from './requests-line';
+import { NoRequests, RequestsLink } from './requests-link';
 
-// The list of chats; while something is typed above it, people take its place.
-export function ChatsColumn({ opened, onNew }: { opened: string | null; onNew: () => void }) {
+type Props = {
+  opened: string | null;
+  onNew: () => void;
+  // empty until the requests were opened once
+  inRequests?: boolean;
+  onRequests: (isOpen: boolean) => void;
+};
+
+// The list of chats; while something is typed above it, people take its place. Or the requests of strangers (031).
+export function ChatsColumn({ opened, onNew, inRequests, onRequests }: Props) {
   const t = useT();
   const me = useGetAccountQuery().data?.username;
   const [typed, setTyped] = useState('');
   const text = cleanSearch(typed);
-  // empty until the requests were opened once
-  const [inRequests, setInRequests] = useState<boolean>();
   // a chat is open: the search has done its work
   const [before, setBefore] = useState(opened);
   if (opened !== before) {
     setBefore(opened);
     setTyped('');
+  }
+
+  if (inRequests) {
+    return (
+      <>
+        <div className="flex shrink-0 items-center gap-2 px-2 pt-4 pb-2">
+          <Button variant="ghost" size="icon" autoFocus aria-label={t('create.back')} title={t('create.back')} onClick={() => onRequests(false)}>
+            <ArrowLeft aria-hidden className="size-6" />
+          </Button>
+          <h1 className="min-w-0 truncate text-xl font-bold">{t('chat.requestsTitle')}</h1>
+        </div>
+        <div className={scrolls}>
+          <ChatList requests opened={opened} empty={<NoRequests />} />
+        </div>
+      </>
+    );
   }
 
   return (
@@ -59,17 +81,12 @@ export function ChatsColumn({ opened, onNew }: { opened: string | null; onNew: (
             className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
         </label>
-        <div className="flex items-center gap-1">
-          {inRequests && (
-            <Button variant="ghost" size="icon" autoFocus aria-label={t('create.back')} title={t('create.back')} onClick={() => setInRequests(false)}>
-              <ArrowLeft aria-hidden className="size-5" />
-            </Button>
-          )}
-          <h1 className="font-semibold">{t(inRequests ? 'chat.requestsTitle' : 'nav.messages')}</h1>
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="font-semibold">{t('nav.messages')}</h1>
+          <RequestsLink onOpen={() => onRequests(true)} autoFocus={inRequests === false} />
         </div>
       </div>
-      {/* `relative` keeps the hidden texts of the rows inside, otherwise the page itself gets longer */}
-      <div className="relative py-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+      <div className={scrolls}>
         {text ? (
           <div className="px-2">
             <FoundPeople text={text}>
@@ -80,16 +97,29 @@ export function ChatsColumn({ opened, onNew }: { opened: string | null; onNew: (
               )}
             </FoundPeople>
           </div>
-        ) : inRequests ? (
-          <ChatList key="requests" requests opened={opened} empty={<NoRequests />} />
         ) : (
           <>
             <WaitingInstants />
-            <RequestsLine onOpen={() => setInRequests(true)} autoFocus={inRequests === false} />
-            <ChatList opened={opened} />
+            <ChatList opened={opened} empty={<NoChats onNew={onNew} />} />
           </>
         )}
       </div>
     </>
+  );
+}
+
+// `relative` keeps the hidden texts of the rows inside, otherwise the page itself gets longer
+const scrolls = 'relative py-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto';
+
+// On a wide screen the button stands at the right (chats-screen.tsx).
+function NoChats({ onNew }: { onNew: () => void }) {
+  const t = useT();
+  return (
+    <div className="flex flex-col items-start gap-4 px-4 py-3">
+      <p className="text-sm text-muted-foreground">{t('chat.noneYet')}</p>
+      <Button onClick={onNew} className="h-11 md:h-9 lg:hidden">
+        {t('chat.start')}
+      </Button>
+    </div>
   );
 }

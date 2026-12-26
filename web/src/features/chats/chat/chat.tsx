@@ -66,7 +66,7 @@ export function Chat({ username, leaveRef, header, onDeclined }: Props) {
             <MessageForm
               chat={chat}
               leaveRef={leaveRef}
-              takesFocus={wasRequest}
+              takesFocus={wasRequest || (chat.messages.length === 0 && window.matchMedia('(min-width: 1024px)').matches)}
               onSent={(message) => {
                 setHasGone(false);
                 add(message);

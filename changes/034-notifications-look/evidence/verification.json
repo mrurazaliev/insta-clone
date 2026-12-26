@@ -1,0 +1,313 @@
+{
+  "baseCommit": "408db5e",
+  "branch": "work/2026-12-27-034-notifications-look",
+  "commonBranchAtReview": "79ff535",
+  "workers": 1,
+  "sourceHashes": [
+    {
+      "file": "web/src/features/notifications/components/seen-notifications.tsx",
+      "sha256": "e7eeb108ff895349ac4297bdd5256b6b81bd1e0871d5fc794808605c6e150e5f"
+    },
+    {
+      "file": "web/src/features/notifications/components/notifications-list.tsx",
+      "sha256": "9c2253f713012157a1c704cfaa4b3bb5cd9c6ef01c45cb5efc442894e1beda5b"
+    },
+    {
+      "file": "web/e2e/notifications-filters.spec.ts",
+      "sha256": "2781a40c60fbf3dea47c963a3eba2206af7c4f079ddcd07d4ee721fb696931c4"
+    },
+    {
+      "file": "web/e2e/chats-like-instagram.spec.ts",
+      "sha256": "941c2da2f1214e1f6878fe19da42e26eb90855c7d56bebe1650e14169c33cfb0"
+    },
+    {
+      "file": "web/e2e/chat-columns.spec.ts",
+      "sha256": "8218afe3c72ac8685779bf2c32fcc37206bb79bec523a8b7f224456a772cf6c2"
+    }
+  ],
+  "attempts": [
+    {
+      "file": "notifications-filters.spec.ts",
+      "scenario": "new 034-AC7 regression before the fix",
+      "passed": 0,
+      "failed": 1
+    },
+    {
+      "file": "notifications-filters.spec.ts",
+      "scenario": "first fix exposed a filtered-list refresh race",
+      "passed": 10,
+      "failed": 1
+    },
+    {
+      "file": "notifications-filters.spec.ts",
+      "scenario": "API connection lost near the end; unchanged rerun passed",
+      "passed": 9,
+      "failed": 2
+    },
+    {
+      "kind": "browser",
+      "file": "chat-columns.spec.ts",
+      "passed": 5,
+      "failed": 1,
+      "exitCode": 1,
+      "scenario": "explicit retry raced background news recovery; isolated news polling in this test"
+    },
+    {
+      "kind": "browser",
+      "file": "chat-window.spec.ts",
+      "passed": 8,
+      "failed": 1,
+      "exitCode": 1,
+      "scenario": "Playwright worker exited before light scenario: code 3221226505; unchanged file repeated"
+    },
+    {
+      "kind": "browser",
+      "file": "chat-window.spec.ts",
+      "passed": 5,
+      "failed": 4,
+      "exitCode": 1,
+      "scenario": "Local web server became unavailable during scenario 6; following fixtures got ECONNREFUSED on port 3100. Cause not established."
+    }
+  ],
+  "runs": [
+    {
+      "kind": "backend",
+      "file": "notificationFilters.test.ts",
+      "passed": 4,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "notifications-filters.spec.ts",
+      "passed": 11,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "backend",
+      "file": "notifications.test.ts",
+      "passed": 8,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "backend",
+      "file": "notificationsSeen.test.ts",
+      "passed": 3,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "backend",
+      "file": "chatNews.test.ts",
+      "passed": 3,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "backend",
+      "file": "messageRequests.test.ts",
+      "passed": 20,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "backend",
+      "file": "storyInChat.test.ts",
+      "passed": 9,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "backend",
+      "file": "calls.test.ts",
+      "passed": 16,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "unit",
+      "file": "groups.test.ts",
+      "passed": 11,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "unit",
+      "file": "i18n.test.ts",
+      "passed": 8,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "chats-like-instagram.spec.ts",
+      "passed": 9,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "notifications.spec.ts",
+      "passed": 4,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "notifications-new.spec.ts",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "notifications-look.spec.ts",
+      "passed": 3,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "notifications-panel.spec.ts",
+      "passed": 12,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "chat-columns.spec.ts",
+      "passed": 6,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "chat-list.spec.ts",
+      "passed": 10,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "message-requests.spec.ts",
+      "passed": 8,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "section.spec.ts",
+      "passed": 24,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "waking-chats.spec.ts",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "new-message.spec.ts",
+      "passed": 9,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "chat-keyboard.spec.ts",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "chat-enter.spec.ts",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "chat-send.spec.ts",
+      "passed": 10,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "chat-window.spec.ts",
+      "passed": 9,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "caption-window.spec.ts",
+      "passed": 3,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "story-mentions.spec.ts",
+      "passed": 14,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "kind": "browser",
+      "file": "calls.spec.ts",
+      "passed": 17,
+      "failed": 0,
+      "exitCode": 0
+    }
+  ],
+  "recordedAt": "2026-12-26T22:10:47.415Z",
+  "runtime": "v24.15.0",
+  "checks": [
+    {
+      "package": "backend",
+      "command": "typecheck",
+      "exitCode": 0
+    },
+    {
+      "package": "backend",
+      "command": "lint",
+      "exitCode": 0
+    },
+    {
+      "package": "web",
+      "command": "typecheck",
+      "exitCode": 0
+    },
+    {
+      "package": "web",
+      "command": "lint",
+      "exitCode": 0
+    }
+  ],
+  "summary": {
+    "passed": 250,
+    "failed": 0,
+    "files": 28
+  },
+  "execution": {
+    "oneFileAtATime": true,
+    "workers": 1,
+    "localTestDatabaseOnly": true
+  },
+  "notChecked": [
+    "whole repository suite",
+    "joined 033/034/035/016 behavior",
+    "real phone",
+    "Safari",
+    "Firefox",
+    "calls across different networks",
+    "independent aw review"
+  ]
+}

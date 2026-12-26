@@ -14,12 +14,14 @@ type Props = {
   locked?: boolean;
   // from md, for a window with two columns
   wide?: boolean;
+  // the title stands in the middle
+  centred?: boolean;
   children: React.ReactNode;
 };
 
 // A window above the page, open while it is rendered. On a phone it takes the whole screen. The focus stays inside.
 // A click beside it does not close it: too easy to lose what was done.
-export function Dialog({ title, onClose, locked, wide, children }: Props) {
+export function Dialog({ title, onClose, locked, wide, centred, children }: Props) {
   const t = useT();
   const focus = useReturnFocus();
 
@@ -37,7 +39,7 @@ export function Dialog({ title, onClose, locked, wide, children }: Props) {
           )}
         >
           <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b pr-2 pl-4">
-            <Primitive.Title className="truncate font-semibold">{title}</Primitive.Title>
+            <Primitive.Title className={cn('truncate font-semibold', centred && 'flex-1 pl-7 text-center')}>{title}</Primitive.Title>
             <Primitive.Close
               disabled={locked}
               aria-label={t('action.close')}

@@ -20,7 +20,7 @@ export function NewMessage({ onChat }: { onChat: (username: string) => void }) {
     >
       <PersonSearch picked={picked} onPick={setPicked} />
       <footer className="shrink-0 p-4">
-        <Button type="submit" disabled={!picked} className="w-full">
+        <Button type="submit" disabled={!picked} className="h-11 w-full md:h-9">
           {t('chat.open')}
         </Button>
       </footer>

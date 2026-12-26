@@ -21,19 +21,22 @@ const usual = [
 ].flatMap((row) => row.split(' '));
 
 // `onClosed` comes when the list has closed: the place of the focus is there.
-export function EmojiPicker({ disabled, onPick, onClosed }: { disabled?: boolean; onPick: (emoji: string) => void; onClosed: () => void }) {
+type Props = { label?: string; disabled?: boolean; onPick: (emoji: string) => void; onClosed: () => void };
+
+export function EmojiPicker({ label, disabled, onPick, onClosed }: Props) {
   const t = useT();
+  const name = label ?? t('post.emoji');
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" disabled={disabled} aria-label={t('post.emoji')} title={t('post.emoji')} className="shrink-0">
+        <Button variant="ghost" size="icon" disabled={disabled} aria-label={name} title={name} className="shrink-0">
           <Smile aria-hidden className="size-5" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        aria-label={t('post.emoji')}
+        aria-label={name}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onClosed();

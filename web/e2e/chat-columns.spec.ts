@@ -57,7 +57,7 @@ test('[025-AC3] no chat is open: what the section is for, and the way to «New m
 
   await expect(content(page).getByRole('heading', { name: 'Your messages' })).toBeVisible();
   await expect(content(page).getByText('Send photos and messages to a friend')).toBeVisible();
-  await expect(content(page).getByText('Your chats will appear here.')).toBeVisible();
+  await expect(content(page).getByText('Chats will appear here when you send or receive a message')).toBeVisible();
   await content(page).getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByRole('dialog', { name: 'New message' })).toBeVisible();
 });
@@ -107,6 +107,8 @@ test('[025-AC5] another chat asks about an unsent text', async ({ page, account,
 test('[025-AC6] one column fails, the other works', async ({ page, account, browser }) => {
   const [boris] = await twoChats(browser, account!.username);
   await page.setViewportSize(wide);
+  // Exercise the explicit retry without the news poll recovering the list first.
+  await page.route(/\/api\/chats\/news$/, (route) => route.abort());
   const fails = (address: RegExp) =>
     page.route(address, (route) => route.fulfill({ status: 503, json: { code: 'service_unavailable', message: 'Service unavailable' } }));
 

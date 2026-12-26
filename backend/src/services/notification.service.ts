@@ -2,6 +2,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { toPart } from '../lib/parts.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
+import type { filters } from '../validation/notification.schema.js';
 import type { Place } from '../validation/place.js';
 import { avatarLink } from './file.service.js';
 import { available, gridFields, toGridPost } from './post.service.js';
@@ -11,7 +12,7 @@ const notificationsInPart = 20;
 // the site shows «99+»
 const biggestNumber = 100;
 
-type Kind = 'postLike' | 'postComment' | 'answer' | 'commentLike' | 'repost' | 'storyLike' | 'storyComment' | 'follow' | 'missedCall' | 'missedVideoCall' | 'messageRequest';
+type Kind = 'postLike' | 'postComment' | 'answer' | 'commentLike' | 'repost' | 'storyLike' | 'storyComment' | 'follow' | 'missedCall' | 'missedVideoCall' | 'messageRequest' | 'mention';
 type Event = {
   kind: Kind;
   // tells rows with the same date apart; made of ids, but does not show them (R-054)
@@ -74,7 +75,21 @@ UNION ALL
     SELECT * FROM "Message" WHERE "chatId" = c.id AND "deletedAt" IS NULL ORDER BY number DESC LIMIT 1
   ) m ON true
   WHERE c."waitsForId" = ${me} AND NOT c."isDeclined"
+UNION ALL
+  -- the Story lies in the chat; a request to write has its own row
+  SELECT 'mention', m.id, m."authorId", m."createdAt", NULL, NULL, NULL
+  FROM "ChatMember" mine JOIN "Chat" c ON c.id = mine."chatId" JOIN "Message" m ON m."chatId" = c.id
+  WHERE mine."accountId" = ${me} AND m."authorId" <> ${me} AND m."deletedAt" IS NULL AND m.kind = 'mention'
+    AND c."waitsForId" IS DISTINCT FROM ${me}
 )`;
+
+const conditionOf = (filter: (typeof filters)[number], me: string) =>
+  ({
+    following: Prisma.sql`"actorId" IN (SELECT "followedId" FROM "Follow" WHERE "followerId" = ${me})`,
+    comments: Prisma.sql`kind IN ('postComment', 'answer', 'storyComment')`,
+    follows: Prisma.sql`kind = 'follow'`,
+    mentions: Prisma.sql`kind = 'mention'`,
+  })[filter];
 
 const findSeen = (accountId: string) => prisma.notificationSeen.findUnique({ where: { accountId } });
 
@@ -95,15 +110,19 @@ export async function markSeen(accountId: string, to: Date) {
     ON CONFLICT ("accountId") DO UPDATE SET "seenTo" = greatest("NotificationSeen"."seenTo", excluded."seenTo")`;
 }
 
-export async function readNotifications(accountId: string, after: Place) {
-  const older = after ? Prisma.sql`WHERE ("createdAt", key) < (${at(after.createdAt)}, ${after.id})` : Prisma.empty;
+export async function readNotifications(accountId: string, after: Place, filter?: (typeof filters)[number]) {
+  const wanted = [
+    Prisma.sql`TRUE`,
+    ...(after ? [Prisma.sql`("createdAt", key) < (${at(after.createdAt)}, ${after.id})`] : []),
+    ...(filter ? [conditionOf(filter, accountId)] : []),
+  ];
   const [seen, found] = await Promise.all([
     findSeen(accountId),
     prisma.$queryRaw<Event[]>`
       SELECT * FROM (
         SELECT kind, md5(kind || ':' || id) AS key, "actorId", "createdAt", "postId", "storyId", left(text, 100) AS text
         FROM ${eventsOf(accountId)} AS event
-      ) AS row ${older}
+      ) AS row WHERE ${Prisma.join(wanted, ' AND ')}
       ORDER BY "createdAt" DESC, key DESC LIMIT ${notificationsInPart + 1}`,
   ]);
   const { shown, next } = toPart(found, notificationsInPart, ({ key }) => key);
@@ -114,8 +133,12 @@ export async function readNotifications(accountId: string, after: Place) {
 // neither a photo nor an id (R-091), and a comment there is not shown either (008-AC14).
 async function toRows(events: Event[], accountId: string) {
   const idsOf = (name: 'postId' | 'storyId') => [...new Set(events.flatMap((event) => event[name] ?? []))];
+  const mine = { where: { followerId: accountId }, select: { id: true } };
   const [people, posts, stories] = await Promise.all([
-    prisma.account.findMany({ where: { id: { in: events.map(({ actorId }) => actorId) } }, select: { id: true, username: true, avatarKey: true } }),
+    prisma.account.findMany({
+      where: { id: { in: events.map(({ actorId }) => actorId) } },
+      select: { id: true, username: true, avatarKey: true, isPrivate: true, followers: mine, requestsReceived: mine },
+    }),
     prisma.post.findMany({ where: { AND: [available(accountId), { id: { in: idsOf('postId') } }] }, select: gridFields }),
     Promise.all(idsOf('storyId').map(async (id) => [id, await storyPhoto(accountId, id)] as const)),
   ]);
@@ -125,11 +148,12 @@ async function toRows(events: Event[], accountId: string) {
 
   return Promise.all(
     events.map(async ({ kind, key, actorId, createdAt, postId, storyId, text }) => {
-      const { username, avatarKey } = persons.get(actorId)!;
+      const { username, avatarKey, isPrivate, followers, requestsReceived } = persons.get(actorId)!;
       const photo = photos.get(postId ?? storyId ?? '') ?? null;
       // these are not about a publication
-      const isAvailable = ['follow', 'missedCall', 'missedVideoCall', 'messageRequest'].includes(kind) || photo !== null;
-      return { key, kind, username, avatar: await avatarLink(avatarKey), createdAt, text: isAvailable ? text : null, postId: isAvailable ? postId : null, photo, available: isAvailable };
+      const follow = { followed: followers.length > 0, requested: requestsReceived.length > 0, isPrivate };
+      const isAvailable = ['follow', 'missedCall', 'missedVideoCall', 'messageRequest', 'mention'].includes(kind) || photo !== null;
+      return { key, kind, username, avatar: await avatarLink(avatarKey), createdAt, text: isAvailable ? text : null, postId: isAvailable ? postId : null, photo, available: isAvailable, ...(kind === 'follow' && { follow }) };
     }),
   );
 }
