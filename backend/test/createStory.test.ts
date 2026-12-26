@@ -42,6 +42,7 @@ it('[010-AC24] a Story has its author, the file, the colour and the mentions', a
     kind: 'photo',
     color: '#a1b2c3',
     createdAt: expect.any(String),
+    picture: expect.any(String),
     mentions: expect.arrayContaining([at(boris.username, 0, 100), at(vera.username, 12.5, 40)]),
     liked: false,
     comments: 0,

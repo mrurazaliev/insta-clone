@@ -47,6 +47,16 @@ describe('folders of Stories', () => {
     expect((await anna.patch(`/api/highlights/${res.body.id}`, { name: '1234567890123456' })).status).toBe(400);
   });
 
+  it('[016-AC11] an active Story of the owner has a picture, like a Story in the archive', async () => {
+    const story = await savedStory(anna.id);
+
+    const res = await anna.get(`/api/stories?author=${anna.username}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.stories[0].picture).toContain(story.file.fileKey);
+    expect(new URL(res.body.stories[0].picture).searchParams.get('X-Amz-Expires')).toBe('900');
+  });
+
   it('[016-AC11] [016-AC36] takes an active Story and a Story from the archive, and the same Story in two folders', async () => {
     const active = await savedStory(anna.id);
     const archived = await savedStory(anna.id, { createdAt: hoursAgo(25) });

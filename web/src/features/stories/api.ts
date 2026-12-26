@@ -10,6 +10,8 @@ export type Story = {
   // of the empty place around the picture
   color: string;
   createdAt: string;
+  // a signed link that works for 15 minutes; `null` when a post Story has no picture left
+  picture: string | null;
   mentions: Mention[];
   // by the person who looks
   liked: boolean;

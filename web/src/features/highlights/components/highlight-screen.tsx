@@ -3,8 +3,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { useGetArchiveStoriesInfiniteQuery } from '@/features/archive/api';
-import { useGetStoriesQuery } from '@/features/stories/api';
 import { errorData } from '@/shared/api/api-error';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useChange } from '@/shared/api/use-change';
@@ -25,6 +23,7 @@ import {
   useRenameHighlightMutation,
 } from '../api';
 import { HighlightsRow } from './highlights-row';
+import { PickWait, StoryPick, usePickStories } from './story-pick';
 
 export function HighlightScreen({ id }: { id: string }) {
   const t = useT();
@@ -179,18 +178,11 @@ function RenameForm({ id, name, onClose }: { id: string; name: string; onClose: 
 
 function AddStory({ id, taken, onClose }: { id: string; taken: string[]; onClose: () => void }) {
   const t = useT();
-  const username = useGetAccountQuery().data?.username ?? '';
-  const active = useGetStoriesQuery(username, { skip: !username });
-  const archived = useGetArchiveStoriesInfiniteQuery();
+  const { stories, loading } = usePickStories(taken);
   const [add] = useAddHighlightStoryMutation();
   const { run, state } = useChange();
   const [story, setStory] = useState('');
   const [error, setError] = useState<unknown>();
-  const choices = useMemo(() => {
-    const live = active.data?.stories.map(({ id: storyId }) => storyId) ?? [];
-    const old = archived.data?.pages.flatMap((part) => part.stories.map(({ id: storyId }) => storyId)) ?? [];
-    return [...live, ...old.filter((one) => !live.includes(one))].filter((one) => !taken.includes(one));
-  }, [active.data, archived.data, taken]);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -204,15 +196,8 @@ function AddStory({ id, taken, onClose }: { id: string; taken: string[]; onClose
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
       <form onSubmit={(event) => void submit(event)} className="flex w-full max-w-sm flex-col gap-3 rounded-xl bg-background p-4">
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm text-muted-foreground">{t('highlights.pick')}</legend>
-          {choices.map((one) => (
-            <label key={one} className="flex items-center gap-2 text-sm">
-              <input type="radio" name="story" checked={story === one} onChange={() => setStory(one)} />
-              {one}
-            </label>
-          ))}
-        </fieldset>
+        <StoryPick stories={stories} picked={story ? [story] : []} multiple={false} onToggle={setStory} />
+        <PickWait loading={loading} />
         <ChangeError error={error} failed="highlights.failed" />
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>

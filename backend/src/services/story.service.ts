@@ -33,7 +33,8 @@ const storyFields = (viewerId: string) =>
     authorId: true,
     color: true,
     createdAt: true,
-    files: { where: { isCover: false }, select: { kind: true } },
+    postId: true,
+    files: { select: { kind: true, fileKey: true, isCover: true } },
     mentions: { select: { account: { select: { username: true } }, x: true, y: true }, orderBy: { accountId: 'asc' } },
     // only the viewer's own like
     views: { where: { viewerId }, select: { likedAt: true } },
@@ -42,12 +43,23 @@ const storyFields = (viewerId: string) =>
 
 type SavedStory = Prisma.StoryGetPayload<{ select: ReturnType<typeof storyFields> }>;
 
+async function pictureOf(viewerId: string, files: SavedStory['files'], postId: string | null) {
+  const file = files.find(({ isCover }) => !isCover);
+  if (file) {
+    const cover = files.find(({ isCover }) => isCover);
+    return fileLink((cover ?? file).fileKey);
+  }
+  return (await readPostInStory(viewerId, postId))?.photo ?? null;
+}
+
 // The one shape of a Story in an answer (010-AC100). How many have seen it is only for its author.
-function toStory({ authorId, files, mentions, views, _count, ...story }: SavedStory, viewerId: string) {
+async function toStory({ authorId, files, mentions, views, _count, postId, ...story }: SavedStory, viewerId: string) {
+  const file = files.find(({ isCover }) => !isCover);
   return {
     ...story,
     // a Story without a file shows a post
-    kind: files[0]?.kind ?? ('post' as const),
+    kind: file?.kind ?? ('post' as const),
+    picture: await pictureOf(viewerId, files, postId),
     mentions: mentions.map(({ account, x, y }) => ({ username: account.username, x, y })),
     liked: views.some(({ likedAt }) => likedAt),
     comments: _count.comments,
@@ -75,7 +87,7 @@ export async function createStory(authorId: string, { requestId, ...content }: N
     return { saved: await tx.story.findUniqueOrThrow({ where: { id }, select: storyFields(authorId) }), isNew: true };
   });
 
-  return { story: toStory(saved, authorId), isNew };
+  return { story: await toStory(saved, authorId), isNew };
 }
 
 async function savePostStory(tx: Prisma.TransactionClient, authorId: string, requestId: string, post: string) {
@@ -205,7 +217,7 @@ export async function readStories(viewerId: string, author: string) {
     author: account.username,
     authorAvatar: await avatarLink(account.avatarKey),
     own,
-    stories: stories.map((story) => toStory(story, viewerId)),
+    stories: await Promise.all(stories.map((story) => toStory(story, viewerId))),
   };
 }
 
@@ -304,7 +316,7 @@ export async function readStoryForChat(viewerId: string, id: string) {
     author: more.author.username,
     authorAvatar: await avatarLink(more.author.avatarKey),
     own: story.authorId === viewerId,
-    story: toStory(story, viewerId),
+    story: await toStory(story, viewerId),
     links: await toLinks(viewerId, more),
   };
 }
