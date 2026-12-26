@@ -19,7 +19,12 @@ A video in a post is a photo, its cover, with a video attached to it. The cover 
 - D4 — An answer with a post keeps `photos` as it is and gets `videos`, as long as `photos`: `{ link, hasSound }` or `null`. Whoever knows nothing about videos shows the covers.
 - D5 — The preparing is `prepareVideo` of Stories, one video at a time. What is ready and what was sent is remembered by the file, as in `use-publish-reel.ts`.
 - D6 — The player of Reels takes a link, a cover and a way to get a new link, not a whole post. Reels and slides share it.
-- D7 — Links go through `available(viewerId)` of 008, as those of photos do.
+- D7 — Links go through `available(viewerId)` of 008, as those of photos do. `postFields` and `toPost` get the videos in one place, so the feed, the reposts in it and the page of a post have them without a change of their own.
+- D8 — Such a post keeps `kind: 'photo'`: `video` in Prisma means a Reel. So Explore shows it (`postsOfOthers`) and the page of Reels does not.
+- D9 — `gridFields` and `toGridPost` also say whether the first slide has a video. Profiles, Explore, reposts and search take it from there. Chats (`readPostInChat`) and notifications take the small photo, which is the cover, so nothing changes in them.
+- D10 — In a grid the icon of a video and the icon of several photos have the same corner (`grid-photo.tsx`): with a video first only the icon of a video is shown.
+- D11 — `deleteUnused` learns of one more file of a row, the video. The row of `PostVideo` goes with its photo.
+- D12 — When the shape of the post changes, the covers are drawn and the videos sent again, but not prepared again.
 
 ## Contracts
 
@@ -32,10 +37,10 @@ A video in a post is a photo, its cover, with a video attached to it. The cover 
 
 ## Tasks
 
-- [ ] T1 — Server: the table, sending a video, the checks, the cleaning, the answers · AC: 029-AC14, 029-AC15, 029-AC16, 029-AC17, 029-AC18 · files: backend/prisma/, backend/src/services/postVideo.service.ts, backend/src/services/photo.service.ts, backend/src/services/post.service.ts, backend/src/controllers/, backend/src/routes/photo.routes.ts, backend/test/postVideos.test.ts
+- [ ] T1 — Server: the table, sending a video, the checks, the cleaning, the answers · AC: 029-AC14, 029-AC15, 029-AC16, 029-AC17, 029-AC18 · files: backend/prisma/, backend/src/services/postVideo.service.ts, backend/src/services/photo.service.ts, backend/src/services/post.service.ts, backend/src/lib/deleteUnused.ts, backend/src/controllers/, backend/src/routes/photo.routes.ts, backend/test/postVideos.test.ts
 - [ ] T2 — Site: a video in the window of a new post: choosing, order, reasons, limits · AC: 029-AC1, 029-AC2, 029-AC3, 029-AC4, 029-AC5 · files: web/src/features/posts/create/, web/src/shared/lib/i18n/, web/e2e/post-video-create.spec.ts
 - [ ] T3 — Site: preparing and sending, the repeat, the cancel · AC: 029-AC6, 029-AC7, 029-AC8 · files: web/src/features/posts/create/, web/src/features/posts/api.ts, web/e2e/post-video-publish.spec.ts
-- [ ] T4 — Site: the slide with a video in the carousel, the icon in the grids · AC: 029-AC9, 029-AC10, 029-AC11, 029-AC12, 029-AC13, 029-AC14 · files: web/src/features/posts/components/, web/src/features/reels/components/, web/e2e/post-video-view.spec.ts
+- [ ] T4 — Site: the slide with a video in the carousel, the icon in the grids · AC: 029-AC9, 029-AC10, 029-AC11, 029-AC12, 029-AC13, 029-AC14 · files: web/src/features/posts/components/, web/src/features/reels/components/, web/src/features/profile/components/grid-photo.tsx, web/e2e/post-video-view.spec.ts
 - [ ] T5 — A walk on a phone and a computer, the runs, the evidence · AC: 029-AC19 · files: web/e2e/post-video-look.spec.ts, changes/029-post-video/evidence.md, specs/
 
 ## Proof
@@ -51,9 +56,11 @@ A video in a post is a photo, its cover, with a video attached to it. The cover 
 
 ## Risks
 
-- `post.service.ts` and `photo-carousel.tsx` are shared with the reposts (014): whoever merges second joins them.
+- 032 moves `photo-grid.tsx` and changes `feed.tsx`, `post-card.tsx` and the search at the same time. 029 changes only `grid-photo.tsx` there, which 032 leaves alone.
+- The migration is `20261226210000_post_videos`; 190000 and 200000 belong to 027 and 028.
 - The player of Reels changes its shape in T4: the tests of Reels run with it.
 
 ## Log
 
 - 2026-12-26 — created as a draft together with the spec.
+- 2026-12-26 — compared with the joined branch at 98c1662 (private accounts, reposts, chats, notifications): D7 is wider, D8 to D12 are new, the risks are up to date. Still a draft.
