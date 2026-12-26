@@ -5,7 +5,7 @@ import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import type { NewMessage } from '../validation/chat.schema.js';
 import { isId } from '../validation/parse.js';
-import { findPeer, openChat, pairOf } from './chat.service.js';
+import { findPeer, openChat, pairOf, toPerson } from './chat.service.js';
 import { fileLink } from './file.service.js';
 
 const messagesInPart = 30;
@@ -63,7 +63,7 @@ export async function readChat(viewerId: string, name: string, before?: number) 
 
   const messages = found.slice(0, messagesInPart).reverse();
   return {
-    username: peer.username,
+    ...(await toPerson(peer)),
     version,
     seenTo,
     messages: await Promise.all(messages.map((message) => toMessage(message, viewerId))),

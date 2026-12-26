@@ -5,6 +5,7 @@ import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import { username } from '../validation/auth.schema.js';
 import type { Place } from '../validation/place.js';
+import { avatarLink } from './profile.service.js';
 
 const chatsPerHour = 20;
 const hour = 60 * 60_000;
@@ -16,10 +17,20 @@ export function pairOf(oneId: string, otherId: string) {
   return { firstId, secondId };
 }
 
+const personFields = { username: true, name: true, avatarKey: true } satisfies Prisma.AccountSelect;
+
+// How the other person is shown in a chat and in the list.
+export const toPerson = async ({ username, name, avatarKey }: Prisma.AccountGetPayload<{ select: typeof personFields }>) => ({
+  username,
+  name,
+  avatar: await avatarLink(avatarKey),
+});
+
 // The person on the other side of a chat. Nobody writes to themselves (009-AC3).
 export async function findPeer(accountId: string, name: string) {
   const checked = username.safeParse(name);
-  const peer = checked.success && (await prisma.account.findUnique({ where: { username: checked.data }, select: { id: true, username: true } }));
+  const peer =
+    checked.success && (await prisma.account.findUnique({ where: { username: checked.data }, select: { id: true, ...personFields } }));
   if (!peer || peer.id === accountId) throw new ApiError('not_found');
   return peer;
 }
@@ -51,7 +62,7 @@ export async function listChats(accountId: string, after: Place) {
     select: {
       id: true,
       lastAt: true,
-      members: { select: { accountId: true, readTo: true, account: { select: { username: true } } } },
+      members: { select: { accountId: true, readTo: true, account: { select: personFields } } },
       messages: {
         where: { deletedAt: null },
         select: { authorId: true, kind: true, text: true, createdAt: true },
@@ -66,19 +77,19 @@ export async function listChats(accountId: string, after: Place) {
   const { shown, next } = toPart(rows, chatsInPart, ({ id }) => id);
   const newest = await newestOfOthers(accountId, shown.map(({ id }) => id));
 
-  const chats = shown.flatMap(({ id, members, messages: [last] }) => {
+  const chats = shown.flatMap(async ({ id, members, messages: [last] }) => {
     // the last message may be deleted between two questions to the database
     if (!last) return [];
     const { authorId, text, ...rest } = last;
     const me = members.find((member) => member.accountId === accountId)!;
     const peer = members.find((member) => member.accountId !== accountId)!;
     return {
-      username: peer.account.username,
+      ...(await toPerson(peer.account)),
       unread: (newest.get(id) ?? 0) > me.readTo,
       last: { ...rest, own: authorId === accountId, text: text && [...text].slice(0, 100).join('') },
     };
   });
-  return { chats, next };
+  return { chats: (await Promise.all(chats)).flat(), next };
 }
 
 // The number of the last message of the other person in each chat.
