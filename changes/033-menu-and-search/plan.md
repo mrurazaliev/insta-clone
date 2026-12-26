@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "033"
 spec: changes/033-menu-and-search/spec.md
 created: 2026-12-27
@@ -48,3 +48,4 @@ Old tests that change with the look: `more-menu.spec.ts`, `preferences.spec.ts`,
 ## Log
 
 - 2026-12-27 — created.
+- 2026-12-27 — approved by the user in chat, with the spec: «Утверждаю всё».
