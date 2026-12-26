@@ -1,6 +1,6 @@
 import { setHidden } from './chats';
 import { expect, test } from './fixtures';
-import { bell, fakeList, main, put, rows, withNumber } from './notifications';
+import { bell, fakeList, inPanel, main, put, rows, withNumber } from './notifications';
 import { publish } from './posts';
 import { addComment, otherPerson } from './reactions';
 
@@ -20,8 +20,9 @@ test('[017-AC6] [017-AC7] the number comes by itself, opening the section takes 
   await expect(bell(device)).toHaveAccessibleName(withNumber(2), soon);
 
   await bell(page).click();
-  await expect(rows(page)).toHaveCount(2);
-  await expect(rows(page).getByText('New.', { exact: true })).toHaveCount(2);
+  await expect(inPanel(page)).toHaveCount(2);
+  await expect(inPanel(page).getByText('New.', { exact: true })).toHaveCount(2);
+  await page.keyboard.press('Escape');
   await expect(bell(page)).toHaveAccessibleName('Notifications', soon);
   await expect(bell(device)).toHaveAccessibleName('Notifications', soon);
 

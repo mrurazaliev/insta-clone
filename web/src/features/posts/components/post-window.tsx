@@ -3,8 +3,9 @@
 import { X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { Dialog } from 'radix-ui';
-import { createContext, useContext, useEffect, useRef } from 'react';
+import { createContext, useContext } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { useGoBackOnce } from '@/shared/lib/use-go-back-once';
 import { buttonVariants } from '@/shared/ui/button';
 import { cn } from '@/shared/lib/utils';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
@@ -51,23 +52,4 @@ export function PostWindow({ id }: { id: string }) {
       </Dialog.Portal>
     </Dialog.Root>
   );
-}
-
-// Pressed twice, it goes back once. The person may stay because of an unsent text, then it works again.
-function useGoBackOnce() {
-  const isLeaving = useRef(false);
-
-  useEffect(() => {
-    const onPopState = () => {
-      isLeaving.current = false;
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  return () => {
-    if (isLeaving.current) return;
-    isLeaving.current = true;
-    window.history.back();
-  };
 }

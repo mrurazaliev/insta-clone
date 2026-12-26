@@ -1,5 +1,5 @@
-import { NotificationsList } from '@/features/notifications/components/notifications-list';
+import { NotificationsScreen } from '@/features/notifications/components/notifications-screen';
 
 export default function NotificationsPage() {
-  return <NotificationsList />;
+  return <NotificationsScreen />;
 }

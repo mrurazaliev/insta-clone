@@ -4,6 +4,9 @@ import { webUrl } from './fixtures';
 // The section «Notifications» and its number in the menu.
 export const main = (page: Page) => page.getByRole('main');
 export const rows = (page: Page) => main(page).getByRole('list').getByRole('listitem');
+// opened from the menu
+export const panel = (page: Page) => page.getByRole('dialog', { name: /^(Notifications|Уведомления)$/ });
+export const inPanel = (page: Page) => panel(page).getByRole('listitem');
 export const empty = (page: Page) => main(page).getByText('Likes, comments and new followers will appear here.');
 export const bell = (page: Page) => page.getByRole('link', { name: /^Notifications/ });
 export const withNumber = (n: number | string) => `Notifications New notifications: ${n}`;

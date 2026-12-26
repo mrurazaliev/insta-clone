@@ -48,6 +48,9 @@ created: 2026-12-26
 - 017-AC10 — КОГДА человек нажимает на строку, СИСТЕМА ДОЛЖНА открыть публикацию, у подписки профиль этого человека, у Story мои активные Stories; имя и аватар ведут в профиль. «Назад» возвращает к списку. · R: R-091
 - 017-AC11 — ЕСЛИ публикация удалена или Story истекла либо удалена, ТО СИСТЕМА ДОЛЖНА оставить строку без фото и ссылки и написать, что публикация или Story недоступна. · R: R-091
 
+### Панель
+- 017-AC14 — КОГДА человек нажимает «Уведомления» в меню, СИСТЕМА ДОЛЖНА открыть список панелью слева поверх страницы, рядом с меню, а на телефоне на весь экран; крестик, Escape, «Назад», нажатие рядом и повторное нажатие «Уведомлений» закрывают её, страница под ней остаётся на месте, а меню работает как всегда. По прямому адресу `/notifications` раздел открывается страницей.
+
 ### Доступ и вид
 - 017-AC12 — ЕСЛИ запрос прислал гость, ТО СИСТЕМА ДОЛЖНА отказать; чьи уведомления, сервер берёт только из сессии, в ответах нет id аккаунтов. · R: R-054, R-055
 - 017-AC13 — СИСТЕМА ДОЛЖНА работать на двух языках, в обеих темах, при ширине от 360 до 1920 px, с клавиатуры и с названиями для программы чтения с экрана. · R: R-058, R-064, R-072
@@ -86,3 +89,4 @@ created: 2026-12-26
 - 2026-12-26 09:41 UTC — approved by Habiba on the decision card («Ҳа, тасдиқ мекунам»), with all 5 recommended answers.
 - 2026-12-26 09:47 UTC — the colleague, forwarded by Habiba: follow requests are a component of their own, `FollowRequests` in `features/profile/components/follow-requests.tsx`, made by them; this list stands under it.
 - 2026-12-26 — found while building: a deleted Story leaves no rows, see Known limits. Habiba has to know, 017-AC11 says otherwise about it.
+- 2026-12-26 10:57 UTC — the colleague's request, forwarded by Habiba: the section opens as a panel at the left with a cross, `FollowRequests` stands at its top. 017-AC14 is added from these words. That the direct address stays a page is our choice, [ASSUMPTION], like the window of a post (023).

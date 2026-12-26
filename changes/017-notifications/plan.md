@@ -21,6 +21,7 @@ The branch starts from the finished 014, because reposts are among the notificat
 - D6 — A place in the list is `<time>_<key>`; `key` is a hash of the kind and the ids of the row, so no id of an account is shown, so equal dates neither repeat nor miss.
 - D7 — A row about a deleted publication or a Story that is over has `available: false` and no photo. My own Stories are always open to me while active, so the question of CR-007 about watched ones does not arise.
 - D8 — While the section is open and visible, a number above zero reads the first part again and marks it as seen.
+- D9 — The panel is a route of the slot `@window`, like the window of a post (023): the menu does not change, and the panel is a step in the history.
 
 No decision here needs a new ADR: D4 is a consequence of ADR-0016.
 
@@ -55,6 +56,7 @@ Migration `20261226180000_notifications`, after that of 015.
 - [x] T3 — Site: the list and where a row leads · AC: 017-AC1, 017-AC4, 017-AC5, 017-AC10, 017-AC11 · files: web/src/features/notifications, web/src/app/(main)/notifications/page.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/notifications.spec.ts
 - [x] T4 — Site: the number, new ones by themselves · AC: 017-AC6, 017-AC7, 017-AC8, 017-AC9 · files: web/src/features/notifications, web/src/features/chats/api.ts, web/src/shared/layout/app-shell.tsx, web/src/app/(main)/layout.tsx, web/e2e/notifications-new.spec.ts
 - [x] T5 — Languages, themes, widths, keyboard · AC: 017-AC13 · files: web/e2e/notifications-look.spec.ts
+- [x] T6 — Site: the panel · AC: 017-AC14 · files: web/src/features/notifications, web/src/app/(main)/@window/(.)notifications/page.tsx, web/src/app/(main)/notifications/page.tsx, web/src/shared/lib/use-go-back-once.ts, web/src/features/posts/components/post-window.tsx, web/e2e/notifications-panel.spec.ts
 
 Tests are written first and seen to fail.
 
@@ -74,6 +76,7 @@ Tests are written first and seen to fail.
 | 017-AC11 | T1, T3 | tests `[017-AC11] a deleted publication is unavailable` (server and site) |
 | 017-AC12 | T1, T2 | tests `[017-AC12] a guest is refused, no ids of accounts` (server) |
 | 017-AC13 | T5 | test `[017-AC13] languages, themes, widths and the keyboard` (site), screenshots |
+| 017-AC14 | T6 | tests `[017-AC14]` from the menu, the ways to close, a row and «Back» (site) |
 
 ## Risks
 - The number is counted every 3 seconds for each visible tab. Every source is read by an index that begins with my publications, and the count stops at 100. If it becomes slow, the number can be asked less often without a change on the site.

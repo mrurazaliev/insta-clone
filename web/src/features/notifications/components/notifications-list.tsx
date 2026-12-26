@@ -58,8 +58,7 @@ function List({ me }: { me: string }) {
         notifications.length === 0 ? (
           <EmptyState text={t('empty.notifications.text')} action={t('empty.notifications.action')} href="/search" />
         ) : (
-          <div className="mx-auto flex max-w-xl flex-col gap-4 px-2 py-6 sm:px-4">
-            <h1 className="px-2 text-xl font-semibold">{t('nav.notifications')}</h1>
+          <div className="flex flex-col px-2 pb-6">
             <ul ref={rows} className="flex flex-col">
               {notifications.map((notification) => (
                 <NotificationRow
