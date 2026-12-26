@@ -14,7 +14,7 @@ export function PostTime({ post }: { post: Post }) {
   const createdAt = new Date(post.createdAt);
 
   return (
-    <p className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+    <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
       {/* not fetched in advance: a feed has many of them */}
       <Link href={`/p/${post.id}`} prefetch={false} className="rounded-sm hover:underline">
         <time dateTime={post.createdAt} title={createdAt.toLocaleString(locale)}>
@@ -22,7 +22,7 @@ export function PostTime({ post }: { post: Post }) {
         </time>
       </Link>
       <PostMarks post={post} />
-    </p>
+    </div>
   );
 }
 
