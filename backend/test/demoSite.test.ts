@@ -79,6 +79,8 @@ const readAllStories = () =>
     select: {
       id: true,
       createdAt: true,
+      authorId: true,
+      post: { select: { authorId: true } },
       files: { select: { kind: true, isCover: true, ready: true } },
       mentions: { select: { accountId: true } },
       views: { select: { viewerId: true, likedAt: true } },
@@ -154,12 +156,19 @@ describe('after one run', () => {
   it('[020-AC3] there are Stories with a mention, views, likes and comments', async () => {
     const stories = await readAllStories();
 
-    expect(stories).toHaveLength(12);
-    expect(stories.every(({ files }) => files.length > 0 && files.every(({ ready }) => ready))).toBe(true);
+    expect(stories).toHaveLength(13);
+    expect(stories.every(({ files, post }) => (post ? files.length === 0 : files.length > 0) && files.every(({ ready }) => ready))).toBe(true);
     expect(stories.some(({ mentions }) => mentions.length > 0)).toBe(true);
     expect(stories.some(({ comments }) => comments.length > 0)).toBe(true);
     const views = stories.flatMap((story) => story.views);
     expect([views.some(({ likedAt }) => likedAt), views.some(({ likedAt }) => !likedAt)]).toEqual([true, true]);
+  });
+
+  it('[020-AC19] one Story shows a post of somebody else', async () => {
+    const shared = (await readAllStories()).filter(({ post }) => post);
+
+    expect(shared).toHaveLength(1);
+    expect(shared[0]!.post!.authorId).not.toBe(shared[0]!.authorId);
   });
 
   it('[020-AC3] one Story is a video with its first picture', async () => {
@@ -269,7 +278,7 @@ describe('after one run', () => {
 
   it('[020-AC6] a day later a run adds fresh Stories, the old ones stay for the archive', async () => {
     const old = await readAllStories();
-    expect(old).toHaveLength(12);
+    expect(old).toHaveLength(13);
     await prisma.story.updateMany({ where: { author: demoPeople }, data: { createdAt: new Date(Date.now() - day - 1000) } });
 
     await addDemoData(ownPassword);
@@ -295,7 +304,7 @@ it('[020-AC7] [020-AC18] a run after an interrupted one adds what is missing', a
   await addDemoData(ownPassword);
 
   const { accounts, posts, stories, reels, life, messages } = await readAll();
-  expect([accounts.length, posts.length, stories.length]).toEqual([12, 31, 12]);
+  expect([accounts.length, posts.length, stories.length]).toEqual([12, 31, 13]);
   expect([reels.length, life.likes.length, life.comments.length, life.reposts.length, messages.length].every((count) => count > 2)).toBe(true);
   expect(posts.every(({ createdAt }) => createdAt.getTime() < Date.now() - day + patience)).toBe(true);
 }, patience);
