@@ -17,7 +17,7 @@ for (const [language, t] of Object.entries({ en, ru })) {
     const places = [
       ['/', page.getByRole('main').getByRole('button', { name: t['saved.make'], exact: true }).first()],
       [`/p/${id}`, page.getByRole('button', { name: t['saved.undo'], exact: true })],
-      [`/${account!.username}`, main(page).getByRole('button', { name: t['steps.avatar'] })],
+      [`/${account!.username}`, main(page).getByRole('heading', { name: t['steps.avatar'] })],
       [`/${account!.username}/saved`, photos(page)],
       [`/search?q=${word}`, photos(page)],
     ] as const;
@@ -63,7 +63,7 @@ test('[032-AC22] saving, the tab, the steps and the posts found work from the ke
   await expect(photos(page)).toHaveCount(1);
 
   await page.goto('/profile');
-  await main(page).getByRole('button', { name: 'Complete your profile' }).focus();
+  await main(page).getByRole('region', { name: 'Getting started' }).getByRole('link', { name: 'Edit profile' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Edit profile' })).toBeVisible();
 });

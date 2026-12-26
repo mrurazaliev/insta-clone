@@ -6,7 +6,7 @@ import { useGetGridInfiniteQuery, type Profile } from '../api';
 import { FirstSteps } from './first-steps';
 import { PhotoGrid } from './photo-grid';
 
-export function PostGrid({ profile, onEdit }: { profile: Profile; onEdit: () => void }) {
+export function PostGrid({ profile }: { profile: Profile }) {
   const t = useT();
   const { username, mine } = profile;
   const grid = useGetGridInfiniteQuery(username);
@@ -18,7 +18,7 @@ export function PostGrid({ profile, onEdit }: { profile: Profile; onEdit: () => 
       empty={
         mine ? (
           <>
-            <FirstSteps profile={profile} onEdit={onEdit} />
+            <FirstSteps profile={profile} />
             <EmptyState text={t('empty.profile.text')} action={t('empty.profile.action')} href="/search" className="min-h-0 py-12" />
           </>
         ) : (

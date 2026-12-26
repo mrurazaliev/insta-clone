@@ -1,5 +1,6 @@
 import { field, newPerson } from './chats';
 import { expect, prefer, test, webUrl, type Page } from './fixtures';
+import { editProfile, saved } from './settings';
 
 const myProfile = '**/api/profiles';
 const content = (page: Page) => page.getByRole('main');
@@ -58,14 +59,17 @@ test('[004-AC12] a placeholder while waiting, then an error, then «Try again» 
 });
 async function edit(page: Page, name: string, bio: string) {
   await page.goto('/profile');
-  await content(page).getByRole('button', { name: 'Edit profile' }).click();
+  await editProfile(page).click();
   await page.getByLabel('Name', { exact: true }).fill(name);
   await page.getByLabel('Bio', { exact: true }).fill(bio);
   await page.getByRole('button', { name: 'Save' }).click();
 }
 
-test('[004-AC5] the new name and bio are seen at once and after a reload', async ({ page }) => {
+test('[004-AC5] the new name and bio are seen at once and after a reload', async ({ page, account }) => {
   await edit(page, 'Anna', 'Hello');
+  await expect(saved(page)).toBeVisible();
+  await page.goBack();
+  await expect(content(page).getByRole('heading', { name: account!.username })).toBeVisible();
   await expect(content(page).getByText('Anna', { exact: true })).toBeVisible();
   await expect(content(page).getByText('Hello', { exact: true })).toBeVisible();
 
@@ -93,7 +97,7 @@ test('[004-AC6] after an error the text stays and can be sent again', async ({ p
 
   await page.unroute(myProfile);
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(content(page).getByText('Anna', { exact: true })).toBeVisible();
+  await expect(saved(page)).toBeVisible();
 });
 
 test('[009-AC1] «Message» in the profile of another person opens the chat, my own profile has none', async ({ page, account, browser }) => {
@@ -107,7 +111,7 @@ test('[009-AC1] «Message» in the profile of another person opens the chat, my 
 
   for (const path of ['/profile', `/${account!.username}`]) {
     await page.goto(path);
-    await expect(content(page).getByRole('button', { name: 'Edit profile' })).toBeVisible();
+    await expect(editProfile(page)).toBeVisible();
     await expect(write('Message')).toHaveCount(0);
   }
 

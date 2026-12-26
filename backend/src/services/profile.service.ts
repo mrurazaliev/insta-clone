@@ -17,6 +17,7 @@ export async function findProfile(username: string, viewerId: string) {
       username: true,
       name: true,
       bio: true,
+      website: true,
       avatarKey: true,
       isPrivate: true,
       // the numbers are the same for everybody, also in a private account

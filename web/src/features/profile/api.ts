@@ -7,6 +7,8 @@ export type Profile = {
   username: string;
   name: string;
   bio: string;
+  // with http or https, '' for none
+  website: string;
   // a link that works for 15 minutes
   avatar: string | null;
   posts: number;
@@ -92,7 +94,7 @@ export const profileApi = baseApi.injectEndpoints({
         queryFulfilled.then(hide, () => {});
       },
     }),
-    updateProfile: build.mutation<Profile, ProfileValues>({
+    updateProfile: build.mutation<Profile, Partial<ProfileValues & Pick<Profile, 'isPrivate'>>>({
       query: (body) => ({ url: 'profiles', method: 'PATCH', body }),
       onQueryStarted: (_, { dispatch, queryFulfilled }) => {
         queryFulfilled.then(({ data }) => dispatch(showProfile(data)), () => {});
