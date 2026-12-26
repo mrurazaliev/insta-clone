@@ -11,7 +11,7 @@ export function PostInChat({ messageId, post }: { messageId: string; post: Post 
   const t = useT();
   const dispatch = useAppDispatch();
   // a link works for 15 minutes; a new one is asked for once
-  const [renewed, setRenewed] = useState<{ link?: string }>();
+  const [renewed, setRenewed] = useState<{ link?: string | null }>();
 
   if (!post) return <p className="rounded-2xl bg-muted px-3 py-2 text-muted-foreground">{t('chat.postUnavailable')}</p>;
 
@@ -30,12 +30,14 @@ export function PostInChat({ messageId, post }: { messageId: string; post: Post 
       className="flex w-56 max-w-full flex-col overflow-hidden rounded-2xl bg-muted text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="truncate px-3 py-2 font-semibold">{post.author}</span>
-      <span className="aspect-square w-full bg-border">
-        {link && (
-          // eslint-disable-next-line @next/next/no-img-element -- a private link that changes: Next.js cannot prepare it
-          <img loading="lazy" src={link} alt="" draggable={false} onError={() => void renew()} className="size-full object-cover" />
-        )}
-      </span>
+      {post.photo && (
+        <span className="aspect-square w-full bg-border">
+          {link && (
+            // eslint-disable-next-line @next/next/no-img-element -- a private link that changes: Next.js cannot prepare it
+            <img loading="lazy" src={link} alt="" draggable={false} onError={() => void renew()} className="size-full object-cover" />
+          )}
+        </span>
+      )}
       {post.caption && <span className="line-clamp-2 px-3 py-2 wrap-anywhere">{post.caption}</span>}
     </Link>
   );

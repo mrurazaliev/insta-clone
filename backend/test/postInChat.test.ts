@@ -38,6 +38,13 @@ describe('a post in a chat', () => {
     expect(shown.photo).toContain(post.photos[0]!.smallKey);
   });
 
+  it('[009-AC53] a post without a photo is shown without it', async () => {
+    const post = await savedPost(boris.id);
+    await prisma.photo.deleteMany({ where: { postId: post.id } });
+    await sendPost(post.id);
+    expect((await seenBy(boris, anna)).post).toEqual({ id: post.id, author: boris.username, caption: 'a caption', photo: null });
+  });
+
   it('[009-AC54] nothing of a deleted post is given', async () => {
     const post = await savedPost(boris.id);
     await sendPost(post.id);

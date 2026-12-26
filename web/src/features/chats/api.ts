@@ -21,7 +21,7 @@ export type ChatsPart = { chats: ChatInList[]; next: string | null };
 export type Photo = { link: string; width: number; height: number };
 
 // `caption` is its first 100 characters
-export type PostInChat = { id: string; author: string; caption: string; photo: string };
+export type PostInChat = { id: string; author: string; caption: string; photo: string | null };
 
 export type Reaction = { author: string; emoji: string };
 
