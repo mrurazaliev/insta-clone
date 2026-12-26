@@ -42,3 +42,7 @@ export async function savedPost(authorId: string, changes: Partial<Prisma.PostUn
   const photos = await waitingPhotos(authorId, 1, { postId: post.id, position: 0 });
   return { ...post, photos };
 }
+
+// The video of a photo, as it lies in the database.
+export const videoOf = (photoId: string, changes: Partial<Prisma.PostVideoUncheckedCreateInput> = {}) =>
+  prisma.postVideo.create({ data: { photoId, fileKey: randomUUID(), hasSound: true, ready: true, ...changes } });
