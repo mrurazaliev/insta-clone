@@ -366,6 +366,29 @@ export const en = {
   'notification.unavailable': 'Post unavailable',
   'notification.isNew': 'New.',
   'notification.new': 'New notifications: {n}',
+
+  'archive.title': 'Archive',
+  'archive.stories': 'Stories',
+  'archive.posts': 'Posts',
+  'archive.reels': 'Reels',
+  'archive.empty': 'Nothing in the archive yet',
+  'archive.restore': 'Restore',
+  'archive.erase': 'Delete forever',
+  'archive.eraseQuestion': 'Delete forever? It cannot be restored.',
+  'archive.story': 'Archived Story',
+  'archive.failed': "Couldn't change the archive",
+
+  'highlights.title': 'Highlights',
+  'highlights.new': 'New',
+  'highlights.name': 'Name',
+  'highlights.rename': 'Rename',
+  'highlights.add': 'Add',
+  'highlights.remove': 'Remove',
+  'highlights.delete': 'Delete',
+  'highlights.empty': 'No highlights yet',
+  'highlights.unavailable': 'Unavailable',
+  'highlights.failed': "Couldn't change Highlights",
+  'highlights.pick': 'Stories',
 };
 
 export type TextKey = keyof typeof en;

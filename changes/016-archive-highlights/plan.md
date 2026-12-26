@@ -101,7 +101,7 @@ web/                 T6–T7, сейчас не начинаем
 - [x] T5 — Уборка не стирает файлы архива и Highlights · AC: 016-AC20 · files: backend/src/services/photo.service.ts, backend/src/services/storyFile.service.ts, backend/src/services/reelFile.service.ts, backend/test/archiveFiles.test.ts
 
 Сайт:
-- [ ] T6 — Страница архива: списки, возврат, стирание, пустой экран, ошибки, гость · AC: 016-AC1, 016-AC3, 016-AC5, 016-AC6, 016-AC21, 016-AC23, 016-AC24, 016-AC25, 016-AC26, 016-AC29, 016-AC40 · files: web/src/proxy.ts, web/src/app/(main)/archive/page.tsx, web/src/features/archive, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/archive.spec.ts
+- [x] T6 — Страница архива: списки, возврат, стирание, пустой экран, ошибки, гость · AC: 016-AC1, 016-AC3, 016-AC5, 016-AC6, 016-AC21, 016-AC23, 016-AC24, 016-AC25, 016-AC26, 016-AC29, 016-AC40 · files: web/src/proxy.ts, web/src/app/(main)/archive/page.tsx, web/src/features/archive, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/archive.spec.ts
 - [ ] T7 — Готовый ряд Highlights, создание, название, состав, удаление; в профиль не ставить · AC: 016-AC10, 016-AC11, 016-AC12, 016-AC13, 016-AC15, 016-AC17, 016-AC22, 016-AC23, 016-AC24, 016-AC25, 016-AC40 · files: web/src/features/highlights, web/src/app/(main)/highlights/[id]/page.tsx, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts, web/e2e/highlights.spec.ts
 
 Задачи T6 и T7 сейчас не начинаются: общий код сильно изменился, сначала нужна новая версия. Браузерные тесты не запускать: порты заняты.
