@@ -1,9 +1,12 @@
 'use client';
 
+import { useCallback, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadState } from '@/shared/ui/load-state';
+import type { Peer } from '../api';
+import { dropMessage } from '../merge-changes';
 import { MessageForm, type LeaveHandle } from './message-form';
 import { Messages } from './messages';
 import { useChat } from './use-chat';
@@ -12,14 +15,24 @@ type Props = {
   username: string;
   // with it the chat stands in a window: only what closes the window asks about an unsent text
   leaveRef?: React.Ref<LeaveHandle>;
-  // above the messages, with the username as its owner wrote it
-  header?: (username: string) => React.ReactNode;
+  // above the messages
+  header?: (person: Peer) => React.ReactNode;
 };
 
 // A chat with one person. It fills the column it stands in.
 export function Chat({ username, leaveRef, header }: Props) {
   const t = useT();
-  const { request, older, loadOlder, add } = useChat(username);
+  const { request, older, loadOlder, add, change } = useChat(username);
+  const [hasGone, setHasGone] = useState(false);
+
+  // someone has deleted the message before the reaction came
+  const drop = useCallback(
+    (id: string) => {
+      change((chat) => dropMessage(chat, id));
+      setHasGone(true);
+    },
+    [change],
+  );
 
   // nobody has such a name, or it is one's own
   if (errorData(request.error).code === 'not_found') {
@@ -30,9 +43,21 @@ export function Chat({ username, leaveRef, header }: Props) {
     <LoadState request={request}>
       {(chat) => (
         <>
-          {header?.(chat.username)}
-          <Messages chat={chat} older={older} onOlder={loadOlder} />
-          <MessageForm chat={chat} leaveRef={leaveRef} onSent={add} />
+          {header?.(chat)}
+          <Messages chat={chat} older={older} onOlder={loadOlder} changeChat={change} onGone={drop} />
+          {hasGone && (
+            <p role="alert" className="shrink-0 py-2 text-center text-sm">
+              {t('chat.deleted')}
+            </p>
+          )}
+          <MessageForm
+            chat={chat}
+            leaveRef={leaveRef}
+            onSent={(message) => {
+              setHasGone(false);
+              add(message);
+            }}
+          />
         </>
       )}
     </LoadState>

@@ -16,12 +16,14 @@ import { ChatRow } from './chat-row';
 type Props = {
   // opens a chat in another way than by its page
   onOpen?: (username: string) => void;
+  // whose chat stands beside the list
+  opened?: string | null;
   // what to show when there are no chats
   empty?: React.ReactNode;
 };
 
 // All chats of the person. The list reads itself again when something changes in any of them.
-export function ChatList({ onOpen, empty }: Props) {
+export function ChatList({ onOpen, opened, empty }: Props) {
   const t = useT();
   const list = useGetChatsInfiniteQuery();
   const { data, error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = list;
@@ -50,7 +52,7 @@ export function ChatList({ onOpen, empty }: Props) {
             <ul ref={rows}>
               {chats.map((chat) => (
                 <li key={chat.username}>
-                  <ChatRow chat={chat} now={new Date(list.fulfilledTimeStamp!)} onOpen={onOpen} />
+                  <ChatRow chat={chat} now={new Date(list.fulfilledTimeStamp!)} isOpen={chat.username === opened} onOpen={onOpen} />
                 </li>
               ))}
             </ul>

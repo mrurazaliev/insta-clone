@@ -5,8 +5,10 @@ export type News = { unread: number; mark: number };
 
 export type MessageKind = 'text' | 'photo' | 'post' | 'story' | 'mention';
 
-export type ChatInList = {
-  username: string;
+// the other person of a chat; the link works for 15 minutes
+export type Peer = { username: string; name: string; avatar: string | null };
+
+export type ChatInList = Peer & {
   unread: boolean;
   // the first 100 characters of the text
   last: { own: boolean; kind: MessageKind; text: string | null; createdAt: string };
@@ -18,6 +20,8 @@ export type ChatsPart = { chats: ChatInList[]; next: string | null };
 // the link works for 15 minutes
 export type Photo = { link: string; width: number; height: number };
 
+export type Reaction = { author: string; emoji: string };
+
 export type Message = {
   id: string;
   // its place in the chat
@@ -28,6 +32,8 @@ export type Message = {
   kind: MessageKind;
   text: string | null;
   photo?: Photo;
+  // at most one of each person
+  reactions: Reaction[];
   createdAt: string;
   // only in one's own
   requestId?: string;
@@ -35,7 +41,7 @@ export type Message = {
 
 // The messages go from old to new; `next` is the number before which there are older ones, `seenTo` is how far
 // the other person has read.
-export type Chat = { username: string; version: number; seenTo: number; messages: Message[]; next: number | null };
+export type Chat = Peer & { version: number; seenTo: number; messages: Message[]; next: number | null };
 
 // what has changed since a version; `more` says that this is not all
 export type Changes = { version: number; seenTo: number; messages: Message[]; gone: string[]; more: boolean };
@@ -69,6 +75,14 @@ export const chatsApi = baseApi.injectEndpoints({
     sendMessage: build.mutation<Message, { username: string } & NewMessage>({
       query: ({ username, ...body }) => ({ url: `${chatWith(username)}/messages`, method: 'POST', body }),
     }),
+    // without an emoji the reaction is removed
+    react: build.mutation<null, { id: string; emoji?: string }>({
+      query: ({ id, emoji }) => ({
+        url: `messages/${id}/reaction`,
+        method: emoji ? 'PUT' : 'DELETE',
+        body: emoji && { emoji },
+      }),
+    }),
     markRead: build.mutation<null, { username: string; to: number }>({
       query: ({ username, to }) => ({ url: `${chatWith(username)}/read`, method: 'PUT', body: { to } }),
       extraOptions: { quiet: true },
@@ -76,7 +90,15 @@ export const chatsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetChatsInfiniteQuery, useGetChatQuery, useMarkReadMutation, useSendChatPhotoMutation, useSendMessageMutation } = chatsApi;
+export const {
+  useGetChatsInfiniteQuery,
+  useGetChatQuery,
+  useMarkReadMutation,
+  useReactMutation,
+  useSendChatPhotoMutation,
+  useSendMessageMutation,
+} = chatsApi;
 
 // what the last answer said, without asking
 export const useLastNews = () => chatsApi.endpoints.getNews.useQueryState();
+export const useOpenChat = (username: string) => chatsApi.endpoints.getChat.useQueryState(username).data;

@@ -38,7 +38,7 @@ test('[009-AC12] the name, the beginning or the kind of the last message and its
   ]);
   await page.goto('/messages');
 
-  await expect(content(page).getByRole('heading', { name: 'Messages' })).toBeVisible();
+  await expect(content(page).getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
   await expect(rows(page)).toHaveText([
     /^text\.of\.other.*Hello.*5m$/,
     /^own\.text.*You: My answer.*5m$/,
@@ -98,7 +98,7 @@ test('[001-AC22] without internet the section still opens, with its message', as
 
   await page.getByRole('navigation').getByRole('link', { name: 'Messages' }).click();
 
-  await expect(content(page).getByRole('heading', { name: 'Messages' })).toBeVisible();
+  await expect(content(page).getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
   await expect(page.getByRole('alert').filter({ hasText: 'No internet connection' })).toBeVisible();
 });
 
