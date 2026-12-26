@@ -3,7 +3,7 @@ import { lowContrast } from './contrast';
 import { expect, prefer, test, webUrl, type APIRequestContext, type Browser, type Locator, type Page } from './fixtures';
 import { tabTo } from './keyboard';
 import { bell, inPanel, withNumber } from './notifications';
-import { sleepingServer, wakingText } from './sleeping-server';
+import { sleepingServer, unanswered, wakingText } from './sleeping-server';
 
 // a false microphone that beeps and a false camera whose picture moves, and nobody asks about them
 test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } });
@@ -61,6 +61,11 @@ async function twoPeople(page: Page, me: string, browser: Browser) {
   await Promise.all([remember(page), remember(his)]);
   await Promise.all([page.goto(`/messages/${boris.username}`), his.goto('/explore')]);
   await expect(button(page, 'Call')).toBeVisible();
+  // a browser that has just started turns the microphone on for up to 2.5 seconds: not the time of a call
+  await page.evaluate(async () => {
+    const media = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+    media.getTracks().forEach((track) => track.stop());
+  });
   return { boris, his };
 }
 
@@ -319,14 +324,18 @@ test('[028-AC14] without the internet or with an error nobody is called, and not
 });
 
 test('[028-AC14] a sleeping server: the wait is said, and a cancelled call is not made later', async ({ page, account, browser }) => {
+  const requests = unanswered(page);
   const { his } = await twoPeople(page, account!.username, browser);
   await page.clock.install();
+  // an answer that comes later would show an awake server
+  await expect.poll(() => requests.size).toBe(0);
   const server = await sleepingServer(page);
   // the last answer is old, so the server is asked first
   await page.clock.fastForward(16 * 60_000);
   await button(page.getByRole('main'), 'Call').click();
   await expect(callWindow(page)).toBeVisible();
-  await page.waitForTimeout(500);
+  // after the microphone, which takes its time
+  await expect.poll(() => server.count('GET /api/health')).toBe(1);
   await page.clock.fastForward(6000);
   await expect(callWindow(page).getByText(wakingText)).toBeVisible();
   await button(callWindow(page), 'Hang up').click();

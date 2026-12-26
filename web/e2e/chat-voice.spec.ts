@@ -4,7 +4,7 @@ import { field, messages, newPerson, send, sendText } from './chats';
 import { lowContrast } from './contrast';
 import { expect, filesUrl, prefer, test, webUrl, type APIRequestContext, type Locator, type Page } from './fixtures';
 import { tabTo } from './keyboard';
-import { sleepingServer, wakingText } from './sleeping-server';
+import { sleepingServer, unanswered, wakingText } from './sleeping-server';
 
 // a false microphone that beeps, and nobody asks about it
 test.use({
@@ -247,14 +247,16 @@ test('[027-AC8] [027-AC17] an error keeps the recording, and there is no second 
 
 test('[027-AC8] a sleeping server: the wait is said, then the voice is sent once', async ({ page, account, browser }) => {
   const boris = await newPerson(browser);
+  const requests = unanswered(page);
   await openChat(page, boris.username);
   await recordVoice(page);
   await page.clock.install();
+  await expect.poll(() => requests.size).toBe(0);
   const server = await sleepingServer(page);
   // the last answer is old, so the server is asked first
   await page.clock.fastForward(16 * 60_000);
   await send(page).click();
-  await page.waitForTimeout(500);
+  await expect.poll(() => server.count('GET /api/health')).toBe(1);
   await page.clock.fastForward(6000);
   await expect(main(page).getByText(wakingText)).toBeVisible();
   await expect(button(main(page), 'Play')).toBeVisible();
@@ -370,6 +372,8 @@ for (const [locale, theme, play] of [['en', 'dark', 'Play'], ['ru', 'light', 'С
     await button(main(page), { en: 'Record a voice message', ru: 'Записать голосовое' }[locale]).click();
     await expect(main(page).getByText({ en: 'Recording', ru: 'Идёт запись' }[locale], { exact: true })).toBeVisible();
     await check('recording');
+    // one shorter than a second is not kept
+    await expect(main(page).getByText('0:02', { exact: true })).toBeVisible();
     await button(main(page), { en: 'Stop', ru: 'Остановить' }[locale]).click();
     // of the recording, the last of three
     await expect(button(main(page), play)).toHaveCount(3);

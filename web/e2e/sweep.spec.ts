@@ -179,8 +179,8 @@ const problemsOf = (page: Page) =>
     const window = [...document.querySelectorAll('[role=dialog], [role=alertdialog], [role=menu]')].at(-1);
     const wide = [...(window ?? document.querySelector('main')!).querySelectorAll('*')].filter((element) => {
       const { left, right, width } = element.getBoundingClientRect();
-      // a photo is wider than its frame on purpose, and a list of photos can be scrolled
-      return width > 1 && element.tagName !== 'IMG' && !element.closest('ul, ol') && (left < -1 || right > page.clientWidth + 1);
+      // a photo is wider than its frame on purpose, a list of photos can be scrolled, and the other slides stand beside the frame unseen
+      return width > 1 && element.tagName !== 'IMG' && !element.closest('ul, ol, [data-slide][inert]') && (left < -1 || right > page.clientWidth + 1);
     });
     return [page.scrollWidth - page.clientWidth, ...wide.map((element) => element.outerHTML.slice(0, 120))];
   });
