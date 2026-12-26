@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useSearchPeopleQuery, type Person } from '@/shared/api/search-api';
+import type { TextKey } from '@/shared/lib/i18n';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useWaking } from '@/shared/lib/use-waking';
 import { Avatar } from '@/shared/ui/avatar';
@@ -17,10 +18,15 @@ export const longestSearch = 64;
 // people are used to «@» before a username
 export const cleanSearch = (typed: string) => typed.trim().replace(/^@/, '').trim();
 
-type Props = { text: string; children: (person: Person) => React.ReactNode };
+type Props = {
+  text: string;
+  // what to say when nobody is found
+  none?: TextKey;
+  children: (person: Person) => React.ReactNode;
+};
 
 // The people with this text in the username or the name; `children` draws one of them.
-export function FoundPeople({ text, children }: Props) {
+export function FoundPeople({ text, none, children }: Props) {
   const [asked, setAsked] = useState('');
 
   useEffect(() => {
@@ -29,7 +35,7 @@ export function FoundPeople({ text, children }: Props) {
   }, [text]);
 
   if (!text) return null;
-  return asked === text ? <Found text={text}>{children}</Found> : <Spinner className="mx-auto my-4" />;
+  return asked === text ? <Found text={text} none={none}>{children}</Found> : <Spinner className="mx-auto my-4" />;
 }
 
 // The common search also finds oneself and the middle of a username, and here they are not wanted (009-AC68).
@@ -38,7 +44,7 @@ function suits({ username, name }: Person, text: string) {
   return username.startsWith(part) || name.toLowerCase().includes(part);
 }
 
-function Found({ text, children }: Props) {
+function Found({ text, none = 'chat.noResults', children }: Props) {
   const t = useT();
   const { currentData, error, isError, isFetching, refetch } = useSearchPeopleQuery(text);
   const me = useGetAccountQuery().data?.username;
@@ -52,7 +58,7 @@ function Found({ text, children }: Props) {
   if (people.length === 0) {
     return (
       <p role="status" className="py-4 text-center text-sm text-muted-foreground">
-        {t('chat.noResults')}
+        {t(none)}
       </p>
     );
   }

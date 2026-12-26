@@ -3,7 +3,8 @@ import { deleteFile } from '../services/file.service.js';
 // a window can stay open for long, but a file must be gone within a day (010-AC47, 009-AC28)
 const unusedLifetime = 6 * 60 * 60_000;
 
-type Waiting = { id: string; fileKey: string };
+// a photo of a post has a small copy
+type Waiting = { id: string; fileKey: string; smallKey?: string };
 type Table = {
   // files that wait since before this time can no longer be used, or whoever took one would lose it
   close: (before: Date) => Promise<unknown>;
@@ -16,8 +17,9 @@ export async function deleteUnused({ close, findClosed, forget }: Table) {
   const before = new Date(Date.now() - unusedLifetime);
   await close(before);
 
-  for (const { id, fileKey } of await findClosed(before)) {
+  for (const { id, fileKey, smallKey } of await findClosed(before)) {
     await deleteFile(fileKey);
+    if (smallKey) await deleteFile(smallKey);
     // the row goes last: without it nobody would know about the file
     await forget(id);
   }

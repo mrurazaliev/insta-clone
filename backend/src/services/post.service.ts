@@ -44,6 +44,27 @@ async function toPost({ authorId, author, photos, _count, ...post }: SavedPost, 
   };
 }
 
+const captionInChat = 100;
+
+export const postInChat = {
+  id: true,
+  deletedAt: true,
+  author: { select: { username: true } },
+  caption: true,
+  photos: { select: { smallKey: true }, orderBy: { position: 'asc' }, take: 1 },
+} satisfies Prisma.PostSelect;
+
+// What a chat shows of a post; nothing of one that may no longer be seen (009-AC54).
+export async function toPostInChat(post: Prisma.PostGetPayload<{ select: typeof postInChat }> | null) {
+  if (!post || post.deletedAt) return null;
+  return {
+    id: post.id,
+    author: post.author.username,
+    caption: [...post.caption].slice(0, captionInChat).join(''),
+    photo: await fileLink(post.photos[0]!.smallKey),
+  };
+}
+
 // The post and its photos are saved together or not at all. The same `requestId` again gives the post
 // that is already there: the site repeats a request when the answer was lost (ADR-0013).
 export async function createPost(authorId: string, { requestId, photos, ...data }: NewPost) {
