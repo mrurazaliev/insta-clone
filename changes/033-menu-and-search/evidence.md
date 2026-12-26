@@ -80,4 +80,28 @@ The six pictures linked above were refreshed from the passing `search-field.spec
 - When 035 is joined later, `menu-look.spec.ts` `[033-AC3]` must follow the new Edit profile link to settings: 033 currently tests the earlier form button. The Settings row in «More» belongs to the integration step after the branches are joined.
 - No push or merge was performed. 034 and 035 were not reviewed or joined in this pass. 036 was not started.
 
-Real phone hardware, Safari, Firefox and the published site remain unverified. Status stays `review`, pending the author's separate permission to join the branch.
+At that pre-merge checkpoint, real phone hardware, Safari, Firefox and the published site remained unverified, and status stayed `review` pending permission to join the branch.
+
+## Local integration verification — 27 December 2026
+
+033 (`cb73048`) was joined locally into `work/2026-12-25-010-stories-photo-video`, previously `34f30fe`, as merge commit `88479d6`. Git combined the two translation files without conflicts. No other feature branches were joined, `main` was not changed and nothing was pushed to GitHub.
+
+The checks below ran in the common worktree after this merge. The existing uncommitted changes in `web/e2e/posts.ts` and `web/e2e/reel-publish.spec.ts` were present during verification and remain uncommitted.
+
+| Check | Result |
+|---|---|
+| `npm.cmd --prefix backend run typecheck` | passed |
+| `npm.cmd --prefix backend run lint` | passed |
+| `npm.cmd --prefix web run typecheck` | passed |
+| `npm.cmd --prefix web run lint` | passed |
+| `npm.cmd --prefix web test -- test/i18n.test.ts --maxWorkers=1` | 8 passed, 0 failed |
+| The same 14 browser files listed in the review above, each a separate `npm.cmd --prefix web run e2e -- <file> --workers=1` command | 98 passed, 0 failed |
+| **Completed tests after the merge** | **106 passed, 0 failed** |
+
+Per-file results, the exact tested commit, preserved input files and exit codes are recorded in [post-merge-verification.json](evidence/post-merge-verification.json). Browser files ran sequentially with one worker, using only the local test database. No environment files were edited or printed.
+
+One initial `search-field.spec.ts` attempt stopped before any test body: PostgreSQL briefly became unreachable (`P1001`) while the tool runtime connection was interrupted. The saved report allowed the sequence to resume without rerunning the completed menu file. PostgreSQL was already accepting connections again, so no service restart or configuration change was needed. The successful retry and all remaining files completed; the setup failure is retained separately in `setupAttempts`.
+
+Before the merge, byte-for-byte backups and SHA-256 checksums were saved for the two uncommitted test files, `docs/GUIDE.md` and `web/AGENTS.md`. All four still matched after verification. Those files and `.workflow/` were kept out of the merge/evidence commits.
+
+The full browser suite, remaining web unit tests, backend tests, the published site, real phone hardware, Safari and Firefox were not checked in this integration pass. 034 and 035 remain separate, and their combined behaviour is not yet verified. The earlier note about adapting `[033-AC3]` when 035 is joined still applies. Status remains `review` until the later integration/review steps are complete.

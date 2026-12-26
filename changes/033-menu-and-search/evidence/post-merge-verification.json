@@ -1,0 +1,147 @@
+{
+  "testedCommit": "88479d6",
+  "previousHead": "34f30fe",
+  "mergedSource": "cb73048",
+  "branch": "work/2026-12-25-010-stories-photo-video",
+  "browser": "Chromium headless",
+  "workers": 1,
+  "preservedUncommittedFiles": [
+    "web/e2e/posts.ts",
+    "web/e2e/reel-publish.spec.ts"
+  ],
+  "checks": {
+    "backendTypecheck": 0,
+    "backendLint": 0,
+    "webTypecheck": 0,
+    "webLint": 0
+  },
+  "unitRuns": [
+    {
+      "file": "test/i18n.test.ts",
+      "passed": 8,
+      "failed": 0,
+      "exitCode": 0
+    }
+  ],
+  "runs": [
+    {
+      "file": "menu-look.spec.ts",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "search-field.spec.ts",
+      "passed": 9,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "more-menu.spec.ts",
+      "passed": 14,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "preferences.spec.ts",
+      "passed": 10,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "theme.spec.ts",
+      "passed": 3,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "language.spec.ts",
+      "passed": 3,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "layout.spec.ts",
+      "passed": 4,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "notifications-new.spec.ts",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "offline.spec.ts",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "waking-menu.spec.ts",
+      "passed": 14,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "search-look.spec.ts",
+      "passed": 3,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "search.spec.ts",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "search-posts.spec.ts",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "explore.spec.ts",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0
+    }
+  ],
+  "recordedAt": "2026-12-26T21:25:30.523Z",
+  "setupAttempts": [
+    {
+      "file": "search-field.spec.ts",
+      "passed": 0,
+      "failed": 0,
+      "exitCode": 1,
+      "testBodiesStarted": false,
+      "reason": "P1001: local PostgreSQL briefly unavailable during runtime reconnect"
+    }
+  ],
+  "preservedFileChecks": [
+    {
+      "file": "web/e2e/posts.ts",
+      "unchanged": true
+    },
+    {
+      "file": "web/e2e/reel-publish.spec.ts",
+      "unchanged": true
+    },
+    {
+      "file": "docs/GUIDE.md",
+      "unchanged": true
+    },
+    {
+      "file": "web/AGENTS.md",
+      "unchanged": true
+    }
+  ],
+  "summary": {
+    "browserPassed": 98,
+    "unitPassed": 8,
+    "passed": 106,
+    "failed": 0
+  }
+}
