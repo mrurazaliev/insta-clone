@@ -28,9 +28,9 @@ Old tests that change with the look: `more-menu.spec.ts`, `preferences.spec.ts`,
 
 ## Tasks
 
-- [ ] T1 — The menu: icons, the open section, the own photo, the red point · AC: 033-AC1, 033-AC2, 033-AC3, 033-AC4
-- [ ] T2 — «More» with rows, and the pages of appearance and language · AC: 033-AC5, 033-AC6, 033-AC7, 033-AC8
-- [ ] T3 — The field, the rows of people, the tall grid; the look of everything, evidence · AC: 033-AC9, 033-AC10, 033-AC11, 033-AC12, 033-AC13
+- [x] T1 — The menu: icons, the open section, the own photo, the red point · AC: 033-AC1, 033-AC2, 033-AC3, 033-AC4
+- [x] T2 — «More» with rows, and the pages of appearance and language · AC: 033-AC5, 033-AC6, 033-AC7, 033-AC8
+- [x] T3 — The field, the rows of people, the tall grid; the look of everything, evidence · AC: 033-AC9, 033-AC10, 033-AC11, 033-AC12, 033-AC13
 
 ## Coverage matrix
 
@@ -49,3 +49,7 @@ Old tests that change with the look: `more-menu.spec.ts`, `preferences.spec.ts`,
 
 - 2026-12-27 — created.
 - 2026-12-27 — approved by the user in chat, with the spec: «Утверждаю всё».
+- 2026-12-27 — T1 to T3 done. One red commit for all three (`ae07dd1`), because the old tests of «More» change with the first of them; the code came in two `wip` commits and `ae798dd`.
+- 2026-12-27 — files of others, a few lines each: `new-count.tsx` (Agent 1), `photo-grid.tsx` and `grid-photo.tsx` (Agent 2).
+- 2026-12-27 — old tests that changed with the look, beyond the list above: `layout.spec.ts`, `offline.spec.ts`, `search-look.spec.ts` (one more Tab). In `more-menu` and `waking-menu` «Back» stands before «Log out».
+- 2026-12-27 — the lead asked to check a phone, 375 px: the buttons of the menu, «More» and the search are at least 44 px, a test `[033-AC13]` holds it. The window «More» stands 8 px from the edge.
