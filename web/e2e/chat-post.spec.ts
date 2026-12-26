@@ -24,7 +24,7 @@ test('[009-AC52] [009-AC53] a post goes to a chat and to a found person, and ope
   const post = await publish(page.request, { caption: 'a quiet evening by the sea' });
 
   await openWindow(page, post.id);
-  const note = window(page).getByRole('textbox', { name: 'Write a message' });
+  const note = window(page).getByRole('textbox', { name: 'Message…' });
   await note.fill('a'.repeat(2201));
   await expect(window(page).getByText('No more than 2,200 characters')).toBeVisible();
   await expect(person(page, boris.username)).toBeDisabled();
