@@ -15,6 +15,7 @@ import {
   savedStories,
   storyWindow,
 } from './stories';
+import { clip } from './videos';
 
 const sendFailed = "Couldn't send. Check your connection and try again.";
 const connectionLost = "Connection lost. Try again when you're back online.";
@@ -200,6 +201,24 @@ test('[010-AC30] silence: 60 seconds for the file, 10 for the Story', async ({ p
   await expectOneStory(page, account!.username);
   // the file of the second try was not sent once more
   expect([sent.files, new Set(sent.ids).size]).toEqual([2, 1]);
+});
+
+test('[010-AC30] silence: 120 seconds for a video', async ({ page }) => {
+  // its cover, a photo, goes first and gets its answer
+  const file = await hold(page, '**/api/story-files?kind=video');
+  await openStoryWindow(page);
+  await chooseFile(page, clip('silent.mp4'));
+  await page.clock.install();
+  await share(page);
+  await expect.poll(() => file.held.length).toBe(1);
+
+  // longer than a photo has
+  await page.clock.fastForward(118_000);
+  await expect(sharing(page)).toBeVisible();
+  await page.clock.fastForward(3_000);
+  await expect(alert(page)).toContainText(sendFailed);
+  await expect(inStoryWindow(page, 'Try again')).toBeEnabled();
+  await file.stop();
 });
 
 test('[010-AC31] without internet nothing is sent, and it is not sent by itself later', async ({ page, account, context }) => {
