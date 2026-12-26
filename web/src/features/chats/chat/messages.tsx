@@ -8,13 +8,14 @@ import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useLastNews, type Chat } from '../api';
 import { MessageView } from './message-view';
+import type { ChangeChat } from './use-reaction';
 import { useReadMark } from './use-read-mark';
 import { useScrollPlace } from './use-scroll-place';
 
-type Props = { chat: Chat; older: { isFetching: boolean; error?: unknown }; onOlder: () => void };
+type Props = { chat: Chat; older: { isFetching: boolean; error?: unknown }; onOlder: () => void; changeChat: ChangeChat; onGone: (id: string) => void };
 
 // The messages from old to new. Older ones are asked for when their beginning is close.
-export function Messages({ chat, older, onOlder }: Props) {
+export function Messages({ chat, older, onOlder, changeChat, onGone }: Props) {
   const t = useT();
   const { username, messages, next } = chat;
   const scroller = useScrollPlace(messages);
@@ -52,7 +53,14 @@ export function Messages({ chat, older, onOlder }: Props) {
       ) : (
         <ul className="flex flex-col py-3">
           {messages.map((message) => (
-            <MessageView key={message.id} message={message} own={message.author !== username} minute={minute} />
+            <MessageView
+              key={message.id}
+              message={message}
+              own={message.author !== username}
+              minute={minute}
+              changeChat={changeChat}
+              onGone={onGone}
+            />
           ))}
         </ul>
       )}

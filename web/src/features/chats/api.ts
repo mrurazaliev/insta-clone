@@ -18,6 +18,8 @@ export type ChatsPart = { chats: ChatInList[]; next: string | null };
 // the link works for 15 minutes
 export type Photo = { link: string; width: number; height: number };
 
+export type Reaction = { author: string; emoji: string };
+
 export type Message = {
   id: string;
   // its place in the chat
@@ -28,6 +30,8 @@ export type Message = {
   kind: MessageKind;
   text: string | null;
   photo?: Photo;
+  // at most one of each person
+  reactions: Reaction[];
   createdAt: string;
   // only in one's own
   requestId?: string;
@@ -69,6 +73,14 @@ export const chatsApi = baseApi.injectEndpoints({
     sendMessage: build.mutation<Message, { username: string } & NewMessage>({
       query: ({ username, ...body }) => ({ url: `${chatWith(username)}/messages`, method: 'POST', body }),
     }),
+    // without an emoji the reaction is removed
+    react: build.mutation<null, { id: string; emoji?: string }>({
+      query: ({ id, emoji }) => ({
+        url: `messages/${id}/reaction`,
+        method: emoji ? 'PUT' : 'DELETE',
+        body: emoji && { emoji },
+      }),
+    }),
     markRead: build.mutation<null, { username: string; to: number }>({
       query: ({ username, to }) => ({ url: `${chatWith(username)}/read`, method: 'PUT', body: { to } }),
       extraOptions: { quiet: true },
@@ -76,7 +88,14 @@ export const chatsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetChatsInfiniteQuery, useGetChatQuery, useMarkReadMutation, useSendChatPhotoMutation, useSendMessageMutation } = chatsApi;
+export const {
+  useGetChatsInfiniteQuery,
+  useGetChatQuery,
+  useMarkReadMutation,
+  useReactMutation,
+  useSendChatPhotoMutation,
+  useSendMessageMutation,
+} = chatsApi;
 
 // what the last answer said, without asking
 export const useLastNews = () => chatsApi.endpoints.getNews.useQueryState();
