@@ -102,7 +102,7 @@ function OpenWindow({ view, onView, className }: { view: View; onView: (view: Vi
         <IconButton icon={X} label={t('action.close')} onClick={() => leave(() => onView(null))} />
       </header>
       {view.name === 'list' && (
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="relative min-h-0 flex-1 overflow-y-auto">
           <ChatList onOpen={openChat} empty={<p className="px-8 py-16 text-center text-muted-foreground">{t('chat.noneYet')}</p>} />
         </div>
       )}

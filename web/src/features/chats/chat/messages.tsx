@@ -44,7 +44,7 @@ export function Messages({ chat, older, onOlder, changeChat, onGone }: Props) {
 
   return (
     // the browser must not move it too (use-scroll-place.ts)
-    <div ref={scroller} role="log" aria-label={username} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto px-4 [overflow-anchor:none]">
+    <div ref={scroller} role="log" aria-label={username} tabIndex={0} className="relative min-h-0 flex-1 overflow-y-auto px-4 [overflow-anchor:none]">
       <div ref={beginning} />
       {waking && <WakingMessage className="py-4" />}
       {older.isFetching && !waking && <Spinner className="mx-auto my-3" />}

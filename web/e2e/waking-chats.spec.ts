@@ -6,7 +6,7 @@ const loadError = "Couldn't load. Check your connection and try again.";
 const seconds = 1000;
 
 const content = (page: Page) => page.getByRole('main');
-const waking = (page: Page) => content(page).getByText(wakingText, { exact: true });
+const waking = (page: Page) => content(page).getByText(wakingText, { exact: true }).filter({ visible: true });
 
 test.beforeEach(({ page }) => page.clock.install());
 
@@ -14,7 +14,7 @@ test('[009-AC20] «Messages» waits for a sleeping server', async ({ page }) => 
   const server = await sleepingServer(page);
   await page.goto('/messages');
   await expect.poll(() => server.count('GET /api/chats')).toBe(1);
-  await expect(content(page).getByRole('status', { name: 'Loading' })).toBeVisible();
+  await expect(content(page).getByRole('status', { name: 'Loading' }).filter({ visible: true })).toBeVisible();
 
   await page.clock.fastForward(5 * seconds);
   await expect(waking(page)).toBeVisible();
@@ -45,7 +45,7 @@ test('[009-AC20] a chat waits for a sleeping server', async ({ page, browser }) 
   const server = await sleepingServer(page);
   await page.goto(`/messages/${boris.username}`);
   await expect.poll(() => server.count(`GET /api/chats/with/${boris.username}`)).toBe(1);
-  await expect(content(page).getByRole('status', { name: 'Loading' })).toBeVisible();
+  await expect(content(page).getByRole('status', { name: 'Loading' }).filter({ visible: true })).toBeVisible();
 
   await page.clock.fastForward(5 * seconds);
   await expect(waking(page)).toBeVisible();

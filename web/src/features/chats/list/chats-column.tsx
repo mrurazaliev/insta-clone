@@ -55,7 +55,8 @@ export function ChatsColumn({ opened, onNew }: { opened: string | null; onNew: (
         </label>
         <h1 className="font-semibold">{t('nav.messages')}</h1>
       </div>
-      <div className="py-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+      {/* `relative` keeps the hidden texts of the rows inside, otherwise the page itself gets longer */}
+      <div className="relative py-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
         {text ? (
           <div className="px-2">
             <FoundPeople text={text}>
