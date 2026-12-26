@@ -131,8 +131,8 @@ describe('after one run', () => {
       const { id } = await prisma.account.findUniqueOrThrow({ where: { username } });
       const near = people.filter((person) => follows.includes(person.username)).flatMap((person) => [...person.posts, ...person.reels]).length + posts.length + reels.length;
       const feed = await readFeed(id, undefined);
-      // the order of R-068 since 032, while there are posts of the followed
-      const isNear = feed.posts.slice(0, Math.floor(near / 2) * 3).map(({ author }) => author === username || follows.includes(author));
+      // the order of R-068 since 032, while there are posts of the followed; what they have reposted stands among theirs (014)
+      const isNear = feed.posts.slice(0, Math.floor(near / 2) * 3).map(({ author, repostedBy }) => author === username || follows.includes(repostedBy?.username ?? author));
 
       expect(isNear.length).toBeGreaterThan(3);
       expect(isNear).toEqual(isNear.map((_, i) => i % 3 !== 2));

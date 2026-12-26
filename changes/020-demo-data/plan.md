@@ -46,8 +46,8 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 - [x] T2 — People with profiles, avatars and follows; posts with dates; a second and an interrupted run · AC: 020-AC1, 020-AC2, 020-AC4, 020-AC5, 020-AC7, 020-AC8 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts
 - [x] T3 — Stories with a mention, views, likes, comments, and a short video if Chromium can make one from a picture; the command and README · AC: 020-AC3, 020-AC5, 020-AC6 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts, backend/package.json, README.md
 - [x] T4 — The published site: its own password, the place, a failure that does not stop the publication, render.yaml and README · AC: 020-AC9, 020-AC10, 020-AC11, 020-AC12 · files: backend/demo/checkPlace.ts, backend/demo/demo.ts, backend/demo/run.ts, backend/package.json, render.yaml, README.md, backend/test/demo.test.ts, backend/test/demoSite.test.ts
-- [ ] T5 — Reels: the files, their authors, the step of the script · AC: 020-AC13, 020-AC17, 020-AC18 · files: backend/demo/reels/, backend/demo/pictures/CREDITS.txt, backend/demo/people.ts, backend/demo/demo.ts, backend/test/demoSite.test.ts
-- [ ] T6 — Likes, comments with answers, reposts and chats, with their dates; two runs by hand; README · AC: 020-AC14, 020-AC15, 020-AC16, 020-AC17, 020-AC18 · files: backend/demo/life.ts, backend/demo/demo.ts, backend/test/demoSite.test.ts, README.md
+- [x] T5 — Reels: the files, their authors, the step of the script · AC: 020-AC13, 020-AC17, 020-AC18 · files: backend/demo/reels/, backend/demo/pictures/CREDITS.txt, backend/demo/people.ts, backend/demo/demo.ts, backend/test/demoSite.test.ts
+- [x] T6 — Likes, comments with answers, reposts and chats, with their dates; two runs by hand; README · AC: 020-AC14, 020-AC15, 020-AC16, 020-AC17, 020-AC18 · files: backend/demo/life.ts, backend/demo/demo.ts, backend/test/demoSite.test.ts, README.md
 
 ## Coverage matrix
 
@@ -80,3 +80,8 @@ After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 - 2026-12-26 — T4: the tests of the demo files 24 of 24, types and lint clean. The command gets 10 minutes in the publication, so that a storage that hangs does not stop it. Not tried: the publication itself, and whether Render makes `DEMO_PASSWORD` for a service that exists already.
 - 2026-12-26 — a draft of T5 and T6: Reels, likes, comments, reposts and chats, together with the second change of the spec.
 - 2026-12-26 — T5 and T6 approved by the user in chat, with the spec and the reading of the Reels from the local database: «Утверждаю всё».
+- 2026-12-26 — T5: three Reels of the six are taken, 15 MB together. The frames were looked at: in the concert, in Prague and in the one with the seagull people can be recognised.
+- 2026-12-26 — T6: instead of D15, every run marks a chat as read up to the last message of the script, and in an unread chat up to the one before it. Reading never goes back, so a chat that somebody has read stays read, and an interrupted run is completed too.
+- 2026-12-26 — T6: a deleted message is not sent again, a deleted post gets nothing more. A demo person who was made private by hand would stop the run at the first stranger's like; the publication goes on (020-AC12).
+- 2026-12-26 — T6: the test of 020-AC4 now counts a repost of a followed person as theirs, as 014 says; the one of 020-AC2 counts posts without Reels.
+- 2026-12-26 — two runs on a test database of its own with the storage in memory: 14.7 s and 2.6 s, the same number of rows in every table and the same versions of the chats after both. Not tried: the real storage, the publication, the site in a browser with this data.
