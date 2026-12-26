@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { getComments, postComment, removeComment } from '../controllers/postComment.controller.js';
+import { deleteCommentLike, putCommentLike } from '../controllers/commentLike.controller.js';
+import { getAnswers, getComments, postComment, removeComment } from '../controllers/postComment.controller.js';
 import { deleteLike, putLike } from '../controllers/postLike.controller.js';
 import type { Limits } from '../middlewares/limits.js';
 
@@ -16,6 +17,13 @@ export function reactionRouter({ likesPerAddress, likesPerAccount, commentsPerAd
   router.get('/:id/comments', getComments); // GET /api/posts/:id/comments?after=…
   router.post('/:id/comments', commentsPerAddress, commentsPerAccount, postComment); // POST /api/posts/:id/comments
   router.delete('/:id/comments/:commentId', removeComment); // DELETE /api/posts/:id/comments/:commentId
+
+  router.get('/:id/comments/:commentId/answers', getAnswers); // GET /api/posts/:id/comments/:commentId/answers?after=…
+  router
+    .route('/:id/comments/:commentId/like') // PUT and DELETE /api/posts/:id/comments/:commentId/like
+    .all(likesPerAddress, likesPerAccount)
+    .put(putCommentLike)
+    .delete(deleteCommentLike);
 
   return router;
 }

@@ -7,10 +7,12 @@ const enough = 0.25;
 let observer: IntersectionObserver | undefined;
 
 function choose() {
-  const shares = [...watched.values()].map(({ share }) => share);
-  const most = Math.max(...shares);
-  const best = most >= enough ? shares.indexOf(most) : -1;
-  [...watched.values()].forEach(({ tell }, index) => tell(index === best));
+  const inWindow = [...watched].filter(([element]) => element.closest('[role=dialog]'));
+  // a window lies above the videos of the page
+  const candidates = (inWindow.length ? inWindow : [...watched]).map(([, video]) => video);
+  const most = Math.max(...candidates.map(({ share }) => share));
+  const best = most >= enough ? candidates.find(({ share }) => share === most) : undefined;
+  watched.forEach((video) => video.tell(video === best));
 }
 
 const getObserver = () =>

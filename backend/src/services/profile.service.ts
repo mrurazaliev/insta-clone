@@ -4,11 +4,8 @@ import { recreatePhoto } from '../lib/recreatePhoto.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import type { ProfileInput } from '../validation/profile.schema.js';
-import { deleteFile, fileLink, saveFile } from './file.service.js';
+import { avatarLink, deleteFile, saveFile } from './file.service.js';
 import { available } from './post.service.js';
-
-// the link works for 15 minutes
-const avatarLink = async (key: string | null) => (key ? fileLink(key) : null);
 
 // The profile as the viewer sees it, with nothing private in it (R-054).
 export async function findProfile(username: string, viewerId: string) {

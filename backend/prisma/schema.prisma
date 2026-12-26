@@ -30,19 +30,19 @@ enum StoryKind {
 }
 
 model Account {
-  id            String         @id @default(uuid(7))
-  email         String         @unique // lower case
-  username      String         @unique // lower case
-  name          String         @default("") // up to 64 characters
-  bio           String         @default("") // up to 150 characters
+  id            String            @id @default(uuid(7))
+  email         String            @unique // lower case
+  username      String            @unique // lower case
+  name          String            @default("") // up to 64 characters
+  bio           String            @default("") // up to 150 characters
   avatarKey     String? // the file in the storage
   passwordHash  String
   locale        Locale
   theme         Theme
-  createdAt     DateTime       @default(now())
+  createdAt     DateTime          @default(now())
   sessions      Session[]
-  following     Follow[]       @relation("follower")
-  followers     Follow[]       @relation("followed")
+  following     Follow[]          @relation("follower")
+  followers     Follow[]          @relation("followed")
   posts         Post[]
   photos        Photo[]
   stories       Story[]
@@ -50,8 +50,8 @@ model Account {
   mentions      StoryMention[]
   storyViews    StoryView[]
   comments      StoryComment[]
-  chatsAsFirst  Chat[]         @relation("first")
-  chatsAsSecond Chat[]         @relation("second")
+  chatsAsFirst  Chat[]            @relation("first")
+  chatsAsSecond Chat[]            @relation("second")
   chats         ChatMember[]
   messages      Message[]
   reactions     Reaction[]
@@ -59,6 +59,7 @@ model Account {
   postLikes     PostLike[]
   postComments  PostComment[]
   reelFiles     ReelFile[]
+  commentLikes  PostCommentLike[]
 }
 
 model Session {
@@ -210,17 +211,32 @@ model PostLike {
 }
 
 model PostComment {
-  id        String   @id @default(uuid(7))
+  id        String            @id @default(uuid(7))
   postId    String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post      Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
   authorId  String
-  author    Account  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  author    Account           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   requestId String // one sending makes one comment
   text      String
-  createdAt DateTime @default(now())
+  createdAt DateTime          @default(now())
+  parentId  String? // an answer stands under this comment
+  parent    PostComment?      @relation("answers", fields: [parentId], references: [id], onDelete: Cascade)
+  answers   PostComment[]     @relation("answers")
+  likes     PostCommentLike[]
 
   @@unique([authorId, requestId])
   @@index([postId, createdAt])
+  @@index([parentId, createdAt])
+}
+
+model PostCommentLike {
+  commentId String
+  comment   PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@id([commentId, accountId])
 }
 
 enum MessageKind {

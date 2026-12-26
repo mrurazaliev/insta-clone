@@ -77,8 +77,28 @@ test('[012-AC24] the page of a Reel plays it, with its caption, likes, comments 
   await page.getByRole('button', { name: 'Like', exact: true }).click();
   await expect(page.getByText('Likes: 1', { exact: true })).toBeVisible();
   await page.getByRole('textbox', { name: 'Add a comment' }).fill('lovely');
-  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await page.getByRole('region').getByRole('button', { name: 'Post', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Comments: 1' }).getByText('lovely')).toBeVisible();
+});
+
+test('[012-AC24] a Reel opened from the feed plays in the window, and the one below it stops', async ({ page, account }) => {
+  await onlyPostsOf(page, account!.username);
+  const { id } = await publishReel(page.request, 'look at this');
+  await page.goto('/');
+  const below = card(page, 'look at this').first().locator('video');
+  await expect.poll(() => isPlaying(below)).toBe(true);
+
+  await card(page, 'look at this').getByRole('link', { name: 'Comments: 0' }).click();
+
+  const window = page.getByRole('dialog', { name: 'Post' });
+  await expect(page).toHaveURL(new RegExp(`/p/${id}`));
+  await expect.poll(() => isPlaying(window.locator('video'))).toBe(true);
+  await expect.poll(() => playingOn(page)).toBe(1);
+  await expect(window.getByRole('button', { name: 'Unmute' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(window).toHaveCount(0);
+  await expect.poll(() => isPlaying(below)).toBe(true);
 });
 
 test('[012-AC25] the author changes the caption and deletes the Reel, in the feed and in the section', async ({ page, account }) => {

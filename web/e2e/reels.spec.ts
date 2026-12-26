@@ -7,7 +7,13 @@ const button = (page: Page, name: string) => page.getByRole('main').getByRole('b
 const inReel = (page: Page, name: string | RegExp) => shownReel(page).getByRole('button', { name });
 const video = (page: Page) => shownReel(page).locator('video');
 const reelsOf = (total: number) => Array.from({ length: total }, (_, i) => madeUpReel(i + 1));
-const onScreen = (page: Page, n: number) => expect(shownReel(page).getByText(`reel ${n}`, { exact: true })).toBeInViewport({ ratio: 1 });
+// this Reel is on the screen, and the list stands still
+async function onScreen(page: Page, reel: number | string) {
+  const caption = typeof reel === 'string' ? reel : `reel ${reel}`;
+  await expect(shownReel(page).getByText(caption, { exact: true })).toBeInViewport({ ratio: 1 });
+  const offset = () => shownReel(page).evaluate((reel) => Math.abs(reel.getBoundingClientRect().top - reel.parentElement!.getBoundingClientRect().top));
+  await expect.poll(offset).toBeLessThan(1);
+}
 
 async function open(page: Page, total: number) {
   const server = await fakeReels(page, reelsOf(total));
@@ -165,7 +171,7 @@ test('[012-AC20] comments open above the video, and the same Reel stays after th
   await page.goto('/reels');
   await onScreen(page, 1);
   await page.keyboard.press('ArrowDown');
-  await expect(shownReel(page).getByText('talk to me')).toBeInViewport({ ratio: 1 });
+  await onScreen(page, 'talk to me');
 
   await inReel(page, 'Comments: 0').click();
   const comments = page.getByRole('dialog', { name: 'Comments' });
@@ -173,12 +179,12 @@ test('[012-AC20] comments open above the video, and the same Reel stays after th
   // keys belong to the field now
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press(' ');
-  await comments.getByRole('button', { name: 'Send', exact: true }).click();
+  await comments.getByRole('button', { name: 'Post', exact: true }).click();
   await expect(comments.getByRole('listitem')).toHaveCount(1);
   await comments.getByRole('button', { name: 'Close' }).click();
 
   await expect(comments).toHaveCount(0);
-  await expect(shownReel(page).getByText('talk to me')).toBeInViewport({ ratio: 1 });
+  await onScreen(page, 'talk to me');
   await expect(inReel(page, 'Comments: 1')).toBeVisible();
 
   // «Back» closes them too
@@ -187,8 +193,47 @@ test('[012-AC20] comments open above the video, and the same Reel stays after th
   await page.goBack();
   await expect(comments).toHaveCount(0);
   await expect(page).toHaveURL('/reels');
-  await expect(shownReel(page).getByText('talk to me')).toBeInViewport({ ratio: 1 });
+  await onScreen(page, 'talk to me');
   expect(server.asked).toEqual(['']);
+});
+
+test('[012-AC20] an unfinished comment is not lost: the cross, Escape and «Back» ask first', async ({ page }) => {
+  await open(page, 3);
+  await page.keyboard.press('ArrowDown');
+  await onScreen(page, 2);
+  await page.route('**/api/posts/post-2/comments*', (route) => route.fulfill({ json: { count: 0, comments: [], next: null } }));
+  const comments = page.getByRole('dialog', { name: 'Comments' });
+  const field = comments.getByRole('textbox', { name: 'Add a comment' });
+  const question = page.getByRole('alertdialog', { name: /^Discard changes\?/ });
+  await inReel(page, 'Comments: 0').click();
+  await field.fill('not finished');
+
+  const ways = {
+    cross: () => comments.getByRole('button', { name: 'Close' }).click(),
+    escape: () => page.keyboard.press('Escape'),
+    back: () => page.evaluate(() => window.history.back()),
+  };
+  for (const close of Object.values(ways)) {
+    await close();
+    await expect(question).toBeVisible();
+    await question.getByRole('button', { name: 'Cancel' }).click();
+    await expect(question).toHaveCount(0);
+    await expect(field).toHaveValue('not finished');
+  }
+
+  await ways.cross();
+  await question.getByRole('button', { name: 'Discard' }).click();
+  await expect(comments).toHaveCount(0);
+  await expect(page).toHaveURL('/reels');
+  await onScreen(page, 2);
+
+  // nothing is left behind: they open and close without a question
+  await inReel(page, 'Comments: 0').click();
+  await expect(field).toHaveValue('');
+  await page.goBack();
+  await expect(comments).toHaveCount(0);
+  await expect(question).toHaveCount(0);
+  await onScreen(page, 2);
 });
 
 test('[012-AC1] a Reel is created from the section that already shows some', async ({ page }) => {

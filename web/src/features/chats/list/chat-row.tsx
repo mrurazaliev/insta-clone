@@ -7,14 +7,16 @@ import type { ChatInList } from '../api';
 // what stands in the list instead of a text
 const kinds = { photo: 'chat.photo', post: 'chat.post', mention: 'chat.mention' } as const;
 
-export function ChatRow({ chat: { username, unread, last }, now }: { chat: ChatInList; now: Date }) {
+type Props = { chat: ChatInList; now: Date; onOpen?: (username: string) => void };
+
+export function ChatRow({ chat: { username, unread, last }, now, onOpen }: Props) {
   const t = useT();
   const [locale] = useLocale();
   const createdAt = new Date(last.createdAt);
   const said = last.kind === 'text' || last.kind === 'story' ? last.text : t(kinds[last.kind]);
 
-  return (
-    <Link href={`/messages/${username}`} prefetch={false} className="flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-muted">
+  const content = (
+    <>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn('truncate', unread && 'font-bold')}>{username}</span>{' '}
         <span className={cn('flex gap-2 text-sm', unread ? 'font-bold' : 'text-muted-foreground')}>
@@ -32,6 +34,17 @@ export function ChatRow({ chat: { username, unread, last }, now }: { chat: ChatI
           <span className="sr-only">{t('chat.new')}</span>
         </span>
       )}
+    </>
+  );
+  const className = 'flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left hover:bg-muted';
+
+  return onOpen ? (
+    <button type="button" onClick={() => onOpen(username)} className={className}>
+      {content}
+    </button>
+  ) : (
+    <Link href={`/messages/${username}`} prefetch={false} className={className}>
+      {content}
     </Link>
   );
 }

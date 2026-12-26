@@ -22,7 +22,11 @@ beforeEach(async () => {
   [anna, boris, vera] = await Promise.all([newPerson(app), newPerson(app), newPerson(app)]);
 });
 
-const tray = async (person: Person, after = '') => (await person.get(`/api/tray${after && `?after=${after}`}`)).body;
+// the row with only the names of the authors; their avatars have tests of their own (022-AC7)
+const tray = async (person: Person, after = '') => {
+  const { own, authors, next } = (await person.get(`/api/tray${after && `?after=${after}`}`)).body;
+  return { own, authors: authors.map(({ username }: { username: string }) => username), next };
+};
 
 describe('[010-AC1] the row has the authors of unseen Stories', () => {
   it('those with a newer unseen Story go first', async () => {

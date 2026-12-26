@@ -13,8 +13,15 @@ import { useGetChatsInfiniteQuery, type ChatInList } from '../api';
 import { useOnNews } from '../use-news';
 import { ChatRow } from './chat-row';
 
+type Props = {
+  // opens a chat in another way than by its page
+  onOpen?: (username: string) => void;
+  // what to show when there are no chats
+  empty?: React.ReactNode;
+};
+
 // All chats of the person. The list reads itself again when something changes in any of them.
-export function ChatList() {
+export function ChatList({ onOpen, empty }: Props) {
   const t = useT();
   const list = useGetChatsInfiniteQuery();
   const { data, error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = list;
@@ -37,13 +44,13 @@ export function ChatList() {
     <LoadState request={{ ...list, isError: isError && !data }}>
       {() =>
         chats.length === 0 ? (
-          <EmptyState text={t('empty.messages.text')} action={t('empty.messages.action')} href="/search" />
+          (empty ?? <EmptyState text={t('empty.messages.text')} action={t('empty.messages.action')} href="/search" />)
         ) : (
           <>
             <ul ref={rows}>
               {chats.map((chat) => (
                 <li key={chat.username}>
-                  <ChatRow chat={chat} now={new Date(list.fulfilledTimeStamp!)} />
+                  <ChatRow chat={chat} now={new Date(list.fulfilledTimeStamp!)} onOpen={onOpen} />
                 </li>
               ))}
             </ul>

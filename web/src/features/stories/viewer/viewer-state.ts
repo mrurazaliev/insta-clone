@@ -1,7 +1,7 @@
 import type { Links, Story } from '../api';
 
 // a Story of this viewing and whose it is; its links are kept for coming back to it, and `seen` says that it was shown
-export type Shown = { author: string; own: boolean; story: Story; links?: Links; seen?: boolean };
+export type Shown = { author: string; authorAvatar?: string | null; own: boolean; story: Story; links?: Links; seen?: boolean };
 
 // the authors of the row that are known now; a link to one author has none
 export type Row = { authors: string[]; more: boolean };
@@ -22,7 +22,7 @@ export type ViewerState = {
 };
 
 export type Action =
-  | { type: 'came'; author: string; own: boolean; stories: Story[] }
+  | { type: 'came'; author: string; authorAvatar?: string | null; own: boolean; stories: Story[] }
   | { type: 'ask'; author: string }
   | { type: 'links'; id: string; links: Links }
   // `gone` when the server gives no link: it ended, was deleted, or was watched before
@@ -44,12 +44,12 @@ export function reduceViewer(state: ViewerState, action: Action): ViewerState {
 
   switch (action.type) {
     case 'came': {
-      const { author, own, stories } = action;
+      const { author, authorAvatar, own, stories } = action;
       return {
         ...state,
         answered: true,
         authors: [...state.authors, author],
-        items: [...items, ...stories.map((story) => ({ author, own, story }))],
+        items: [...items, ...stories.map((story) => ({ author, authorAvatar, own, story }))],
       };
     }
     case 'ask':

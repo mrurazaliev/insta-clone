@@ -4,7 +4,6 @@ import { ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Comments } from '@/features/reactions/components/comments';
 import { useT } from '@/shared/lib/i18n/use-t';
-import { useBackGuard } from '@/shared/lib/use-back-guard';
 import { useWaking } from '@/shared/lib/use-waking';
 import { Dialog } from '@/shared/ui/dialog';
 import { LoadError } from '@/shared/ui/load-error';
@@ -16,6 +15,7 @@ import { useGetReelsInfiniteQuery } from '../api';
 import { CreateReelButton } from '../create/create-reel';
 import { isForPage } from './keys';
 import { ReelItem } from './reel-item';
+import { useCommentsStep } from './use-comments-step';
 
 // The section «Reels»: one on the screen, the others above and below it, from new to old.
 export function ReelsScreen() {
@@ -25,13 +25,9 @@ export function ReelsScreen() {
   const posts = useMemo(() => data?.pages.flatMap((part) => part.posts) ?? [], [data]);
   const list = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
-  // the Reel whose comments are open
-  const [commentsOf, setCommentsOf] = useState<string>();
-  const discussed = posts.find((post) => post.id === commentsOf);
-  const { enter, leave } = useBackGuard(() => {
-    setCommentsOf(undefined);
-    return true;
-  });
+  const comments = useCommentsStep();
+  const discussed = posts.find((post) => post.id === comments.openId);
+  const field = useRef<HTMLTextAreaElement>(null);
 
   // the next part comes at the last but one
   const wantsMore = hasNextPage && current >= posts.length - 2 && !isFetching && !isError;
@@ -69,15 +65,6 @@ export function ReelsScreen() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const openComments = (id: string) => {
-    enter();
-    setCommentsOf(id);
-  };
-  const closeComments = () => {
-    setCommentsOf(undefined);
-    void leave();
-  };
-
   const hasEnd = reels.isFetchingNextPage || (isError && !isFetching);
 
   return (
@@ -101,7 +88,7 @@ export function ReelsScreen() {
                   post={post}
                   load={index === current || index === current + 1 ? 'video' : index < current ? 'cover' : 'nothing'}
                   onScreen={index === current}
-                  onComments={() => openComments(post.id)}
+                  onComments={() => comments.open(post.id)}
                 />
               ))}
               {hasEnd && (
@@ -116,9 +103,10 @@ export function ReelsScreen() {
             </div>
             <CreateReelButton className="absolute top-3 right-3 z-3" />
             {discussed && (
-              <Dialog title={t('reel.comments')} onClose={closeComments}>
-                <div className="min-h-0 flex-1 overflow-y-auto">
-                  <Comments post={discussed} />
+              <Dialog title={t('reel.comments')} onClose={comments.close}>
+                {/* on a phone all of this scrolls, on a wider screen only the list */}
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:overflow-hidden md:rounded-b-xl">
+                  <Comments post={discussed} field={field} className="md:flex-1" />
                 </div>
               </Dialog>
             )}

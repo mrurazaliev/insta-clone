@@ -15,10 +15,12 @@ type Props = {
   near: Near;
   // in the feed videos have no sound
   silent?: boolean;
+  // never higher than the box around it, as photos (photo-carousel.tsx)
+  fit?: boolean;
 };
 
 // A Reel where a post has its photos. Among several on a page only the one that is seen best plays (012-AC22).
-export function ReelInPost({ post, near, silent = false }: Props) {
+export function ReelInPost({ post, near, silent = false, fit }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const isBest = useMostVisible(frame);
   const [wasBest, setWasBest] = useState(false);
@@ -26,10 +28,12 @@ export function ReelInPost({ post, near, silent = false }: Props) {
   const [muted] = useMuted();
   if (isBest && !wasBest) setWasBest(true);
 
+  const ratio = ratios[post.shape];
+  const width = fit ? `min(100cqw, 100cqh * ${ratio})` : undefined;
   const load = wasBest ? 'video' : near === 'far' ? 'nothing' : 'cover';
 
   return (
-    <div ref={frame} className="relative on-video overflow-hidden bg-black text-white" style={{ aspectRatio: ratios[post.shape] }}>
+    <div ref={frame} className="relative mx-auto on-video overflow-hidden bg-black text-white" style={{ aspectRatio: ratio, width }}>
       <ReelPlayer post={post} load={load} onScreen={isBest} paused={paused} onPause={setPaused} muted={silent || muted} className="object-cover" />
       {!silent && (
         <div className="absolute right-2 bottom-2 z-2 rounded-lg bg-black/60">

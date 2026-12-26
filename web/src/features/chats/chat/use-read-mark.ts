@@ -12,7 +12,8 @@ export function useReadMark(scroller: React.RefObject<HTMLElement | null>, usern
   const [seen, setSeen] = useState(0);
 
   const look = useEffectEvent(() => {
-    if (hidden || !scroller.current) return;
+    // the small window of chats can be open and not shown (chat-window.tsx)
+    if (hidden || !scroller.current?.clientHeight) return;
     const { bottom } = scroller.current.getBoundingClientRect();
     const rows = scroller.current.querySelectorAll('li');
     // the rows stand in the order of the messages

@@ -33,7 +33,7 @@ export async function saveReelVideo(ownerId: string, file: Buffer) {
 
 export async function saveReelCover(ownerId: string, file: Buffer) {
   const { large, small } = await inTurn(async () => {
-    const large = await recreateWholePhoto(file);
+    const { photo: large } = await recreateWholePhoto(file);
     return { large, small: await sharp(large).resize({ width: smallWidth, withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer() };
   });
 

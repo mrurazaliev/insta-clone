@@ -1,3 +1,4 @@
+import { field, newPerson } from './chats';
 import { expect, prefer, test, webUrl, type Page } from './fixtures';
 
 const myProfile = '**/api/profiles';
@@ -93,4 +94,27 @@ test('[004-AC6] after an error the text stays and can be sent again', async ({ p
   await page.unroute(myProfile);
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(content(page).getByText('Anna', { exact: true })).toBeVisible();
+});
+
+test('[009-AC1] «Message» in the profile of another person opens the chat, my own profile has none', async ({ page, account, browser }) => {
+  const boris = await newPerson(browser);
+  const write = (name: string) => content(page).getByRole('link', { name, exact: true });
+
+  await page.goto(`/${boris.username}`);
+  await write('Message').click();
+  await expect(page).toHaveURL(`${webUrl}/messages/${boris.username}`);
+  await expect(field(page)).toBeVisible();
+
+  for (const path of ['/profile', `/${account!.username}`]) {
+    await page.goto(path);
+    await expect(content(page).getByRole('button', { name: 'Edit profile' })).toBeVisible();
+    await expect(write('Message')).toHaveCount(0);
+  }
+
+  // the longest pair of buttons fits the narrowest screen
+  await prefer(page.request, { locale: 'ru' });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(`/${boris.username}`);
+  await expect(write('Написать')).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });

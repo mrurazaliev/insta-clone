@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useSta
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import { useAppDispatch } from '@/shared/store/hooks';
+import { Avatar } from '@/shared/ui/avatar';
 import { Button } from '@/shared/ui/button';
 import { hideComment, showNewComment, useGetCommentsInfiniteQuery, type Comment, type Story } from '../api';
 import { CommentForm } from './comment-form';
@@ -72,7 +73,7 @@ export function Comments({ ref, story, onCount, onClose }: Props) {
   );
 }
 
-function CommentItem({ comment: { author, text, createdAt, mayDelete }, onDelete }: { comment: Comment; onDelete: () => void }) {
+function CommentItem({ comment: { author, authorAvatar, text, createdAt, mayDelete }, onDelete }: { comment: Comment; onDelete: () => void }) {
   const t = useT();
   const [locale] = useLocale();
   const [now] = useState(() => new Date());
@@ -80,6 +81,7 @@ function CommentItem({ comment: { author, text, createdAt, mayDelete }, onDelete
 
   return (
     <li className="flex items-start gap-2 py-2 pr-2 pl-4 text-sm">
+      <Avatar username={author} link={authorAvatar} letter className="mt-1 size-8 font-semibold" />
       <div className="min-w-0 flex-1 py-1">
         <div className="flex gap-2">
           <span className="truncate font-semibold">{author}</span>

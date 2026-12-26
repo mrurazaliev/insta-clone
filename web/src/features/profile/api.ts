@@ -97,3 +97,19 @@ export const {
   useChangeAvatarMutation,
   useFollowMutation,
 } = profileApi;
+
+// A post of one's own was deleted above the profile: the grid and the number below lose it.
+export const hideFromProfile = (username: string, id: string) => (dispatch: AppDispatch) => {
+  dispatch(
+    profileApi.util.updateQueryData('getGrid', username, ({ pages }) => {
+      for (const part of pages) part.posts = part.posts.filter((post) => post.id !== id);
+    }),
+  );
+  for (const name of [undefined, username]) {
+    dispatch(
+      profileApi.util.updateQueryData('getProfile', name, (profile) => {
+        profile.posts -= 1;
+      }),
+    );
+  }
+};

@@ -15,6 +15,8 @@ export async function tourOfPosts(page: Page, language: Language, check: (screen
   const t = { en, ru }[language];
   await prefer(page.request, { locale: language });
   const button = (name: string) => page.getByRole('button', { name, exact: true });
+  // the page of a post has a field for a comment too
+  const caption = page.getByRole('dialog').getByRole('textbox');
   const waitForMotion = () => page.waitForTimeout(200);
 
   const own = madeUpPosts(3).map((post) => ({ ...post, own: true, author: 'a'.repeat(30), caption: longCaption }));
@@ -48,12 +50,12 @@ export async function tourOfPosts(page: Page, language: Language, check: (screen
 
   await button(t['post.options']).click();
   await page.getByRole('menuitem', { name: t['post.edit'] }).click();
-  await page.getByRole('dialog').getByRole('textbox').fill(`${longCaption}!`);
+  await caption.fill(`${longCaption}!`);
   await button(t['post.save']).click();
   await expect(page.getByText(t['error.save'])).toBeVisible();
   await waitForMotion();
   await check('editing, not saved');
-  await page.getByRole('dialog').getByRole('textbox').fill('a'.repeat(2201));
+  await caption.fill('a'.repeat(2201));
   await button(t['post.save']).click();
   await expect(page.getByText(t['post.captionLong'])).toBeVisible();
   // the old error is about another try
@@ -78,7 +80,7 @@ export async function tourOfPosts(page: Page, language: Language, check: (screen
   await check('arranging 30 photos, some files refused');
 
   await button(t['create.next']).click();
-  await page.getByRole('dialog').getByRole('textbox').fill(longCaption);
+  await caption.fill(longCaption);
   await page.route('**/api/photos*', (route) => route.fulfill({ status: 500, json: { code: 'server_error' } }));
   await button(t['create.share']).click();
   await expect(page.getByText(t['error.send'])).toBeVisible();

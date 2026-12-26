@@ -4,7 +4,9 @@ import { lockAccount } from '../lib/lockAccount.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 import type { NewMessage } from '../validation/chat.schema.js';
+import { isId } from '../validation/parse.js';
 import { findPeer, openChat, pairOf } from './chat.service.js';
+import { fileLink } from './file.service.js';
 
 const messagesInPart = 30;
 const changesInPart = 100;
@@ -19,16 +21,20 @@ const messageFields = {
   text: true,
   createdAt: true,
   requestId: true,
+  photo: { select: { fileKey: true, width: true, height: true } },
 } satisfies Prisma.MessageSelect;
 
 type SavedMessage = Prisma.MessageGetPayload<{ select: typeof messageFields }>;
 
 // The one shape of a message in an answer. By `requestId` the author finds a message whose answer was lost (009-AC18).
-const toMessage = ({ authorId, author, requestId, ...message }: SavedMessage, viewerId: string) => ({
-  ...message,
-  author: author.username,
-  ...(authorId === viewerId && { requestId }),
-});
+async function toMessage({ authorId, author, requestId, photo, ...message }: SavedMessage, viewerId: string) {
+  return {
+    ...message,
+    author: author.username,
+    ...(authorId === viewerId && { requestId }),
+    ...(photo && { photo: { link: await fileLink(photo.fileKey), width: photo.width, height: photo.height } }),
+  };
+}
 
 // The chat with a person. `version` is read before the messages: what changes in between comes once more
 // with the next changes, and nothing is skipped (ADR-0016).
@@ -58,7 +64,7 @@ export async function readChat(viewerId: string, name: string, before?: number) 
     username: peer.username,
     version,
     seenTo,
-    messages: messages.map((message) => toMessage(message, viewerId)),
+    messages: await Promise.all(messages.map((message) => toMessage(message, viewerId))),
     next: found.length > messagesInPart ? messages[0]!.number : null,
   };
 }
@@ -77,21 +83,34 @@ export async function readChanges(viewerId: string, name: string, since: number)
 
   const changed = found.slice(0, changesInPart);
   const more = found.length > changesInPart;
+  const messages = changed.flatMap(({ deletedAt, ...message }) => (deletedAt ? [] : toMessage(message, viewerId)));
   return {
     version: more ? changed.at(-1)!.version : version,
     seenTo,
-    messages: changed.flatMap(({ deletedAt, ...message }) => (deletedAt ? [] : toMessage(message, viewerId))),
+    messages: await Promise.all(messages),
     gone: changed.filter(({ deletedAt }) => deletedAt).map((message) => message.id),
     more,
   };
 }
 
+// One message with fresh links, for the two of its chat only.
+export async function readMessage(viewerId: string, id: string) {
+  const found =
+    isId(id) &&
+    (await prisma.message.findFirst({
+      where: { id, deletedAt: null, chat: { members: { some: { accountId: viewerId } } } },
+      select: messageFields,
+    }));
+  if (!found) throw new ApiError('not_found');
+  return toMessage(found, viewerId);
+}
+
 // The same `requestId` again gives the message that is already there: the site repeats a request
 // when the answer was lost (ADR-0013).
-export async function sendMessage(authorId: string, name: string, { requestId, text }: NewMessage) {
+export async function sendMessage(authorId: string, name: string, { requestId, ...content }: NewMessage) {
   const peer = await findPeer(authorId, name);
 
-  return lockAccount(authorId, async (tx) => {
+  const { saved, isNew } = await lockAccount(authorId, async (tx) => {
     const earlier = await tx.message.findUnique({
       where: { authorId_requestId: { authorId, requestId } },
       select: { ...messageFields, deletedAt: true, chat: { select: { firstId: true, secondId: true } } },
@@ -101,18 +120,26 @@ export async function sendMessage(authorId: string, name: string, { requestId, t
       const { firstId, secondId } = pairOf(authorId, peer.id);
       if (chat.firstId !== firstId || chat.secondId !== secondId) throw new ApiError('bad_request');
       if (deletedAt) throw new ApiError('not_found');
-      return { message: toMessage(saved, authorId), isNew: false };
+      return { saved, isNew: false };
     }
 
     const chatId = await openChat(tx, authorId, peer.id);
     const number = await nextNumber(tx, chatId);
     // taken while the chat is locked, so the times go in the order of the numbers
     const createdAt = new Date();
-    const saved = await tx.message.create({
-      data: { chatId, authorId, requestId, kind: 'text', text, number, version: number, createdAt },
-      select: messageFields,
+    const place = { chatId, authorId, requestId, number, version: number, createdAt };
+    const { id } = await tx.message.create({
+      data: content.photo ? { ...place, kind: 'photo' } : { ...place, kind: 'text', text: content.text },
     });
+    if (content.photo) await attachPhoto(tx, content.photo, authorId, id);
     await tx.chat.update({ where: { id: chatId }, data: { lastAt: createdAt } });
-    return { message: toMessage(saved, authorId), isNew: true };
+    return { saved: await tx.message.findUniqueOrThrow({ where: { id }, select: messageFields }), isNew: true };
   });
+  return { message: await toMessage(saved, authorId), isNew };
+}
+
+// Only a photo that is saved and waits for a message can join one.
+async function attachPhoto(tx: Prisma.TransactionClient, id: string, ownerId: string, messageId: string) {
+  const { count } = await tx.chatPhoto.updateMany({ where: { id, ownerId, ready: true, messageId: null }, data: { messageId } });
+  if (count === 0) throw new ApiError('files_missing');
 }

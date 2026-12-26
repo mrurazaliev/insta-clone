@@ -39,30 +39,29 @@ Browser tests: `web/e2e/reel-create.spec.ts`, `reel-publish.spec.ts`, `reels.spe
 | 012-AC27 | ✅ | tests `[012-AC27]`: server |
 | 012-AC28 | ✅ | tests `[012-AC28]`: reels-look |
 
-## Checks (26 December 2026)
+## Checks (26 December 2026, joined with 010 at `ef3d5f9`)
 - [x] typecheck and lint, backend and web
-- [x] backend tests: 714 passed. `files.test.ts` (9 tests) did not run: no `AWS_…` keys here
+- [x] backend tests: 756 passed. `files.test.ts` (9 tests) did not run: no `AWS_…` keys here
 - [x] web unit tests: 155 passed
-- [x] `prisma migrate diff`: the migration and the schema agree
-- [x] browser tests, the whole suite once, after the last change of the code: 710 of 720 passed, 10 failed:
+- [x] `prisma migrate diff`: the migrations and the schema agree
+- [x] browser tests, the whole suite once, in Chromium of Playwright on Linux: 797 of 807 passed, 10 failed:
   - 3 of publishing a Reel with sound (012-AC4, 012-AC6) and 3 of Stories (010-AC26): this Chromium cannot make AAC, `AudioEncoder.isConfigSupported` says no;
-  - `[012-AC9]` and `[010-AC29]` «Cancel» while preparing: the same failure in the test of Stories, whose code 012 did not touch. The cause was not looked for;
+  - `[012-AC9]` and `[010-AC29]` «Cancel» while preparing: Chromium on Linux only;
   - `auth-screens.spec.ts` 002-AC8 (the splash is sometimes still there) and `viewer-once.spec.ts` 010-AC61: known from 007, they fail without 012 too.
-- [x] the 8 tests about preparing a video, in Edge 159 on Windows with Intel Iris Xe, on `fc811d2`: they pass. All of `reel-create`, `reel-publish`, `reels`, `reel-post`, `reels-look` and `story-video` ran there: 62 of 62
-- [ ] review (gate 4): the reviewers of `aw` did not run, the plugin is not installed. The other developer has to review it
-
-The whole suite ran in Chromium of Playwright on Linux.
+- [x] before the joining (`fc811d2`), in Edge 159 on Windows with Intel Iris Xe: `reel-create`, `reel-publish`, `reels`, `reel-post`, `reels-look` and `story-video`, 62 of 62. The 8 tests above about preparing a video are among them
+- [x] review: the other developer read the code before the joining, without remarks about it. The reviewers of `aw` did not run, the plugin is not installed
 
 The code of T5 and T6 was written before its tests, not after them as the plan says: they were not seen to fail without the code.
 
 ## Changed in tests of others
 - `waking-section`, `waking-menu`, `offline`, `files`, `session`, `more-menu`, `preferences`, `section` (001-AC20): a plain section is needed there, and «Reels» has its own request now. They open «Notifications», which is the same screen; the checks are the same. 001-AC22 goes on to «Search».
 - `section`, `sweep`, `name`: Reels get an empty answer or one Reel. The button of the empty section is «Create reel», as 012-AC21 says.
-- `post-tour.ts`: the caption is written into the field of the window. The page of a post has a field for comments too, and the text sometimes went there.
 
 ## Decided while building
 - In the feed a video plays when at least a quarter of it is seen: less is not worth the traffic.
 - In the feed there is no button for sound; on `/p/…` there is.
+- An unfinished comment under a Reel is not lost: the cross, Escape and «Back» ask first, as in the window of a post.
+- In the window of a post a Reel plays, and the one in the feed below it stops.
 - A video stands still while another tab is open, as Stories do.
 
 ## Not done
