@@ -2,10 +2,9 @@
 
 import { ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { Comments } from '@/features/reactions/components/comments';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useWaking } from '@/shared/lib/use-waking';
-import { Dialog } from '@/shared/ui/dialog';
+import { cn } from '@/shared/lib/utils';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadState } from '@/shared/ui/load-state';
 import { Message } from '@/shared/ui/message';
@@ -14,6 +13,7 @@ import { WakingMessage } from '@/shared/ui/waking-message';
 import { useGetReelsInfiniteQuery } from '../api';
 import { CreateReelButton } from '../create/create-reel';
 import { isForPage } from './keys';
+import { ReelComments } from './reel-comments';
 import { ReelItem } from './reel-item';
 import { useCommentsStep } from './use-comments-step';
 
@@ -27,7 +27,6 @@ export function ReelsScreen() {
   const [current, setCurrent] = useState(0);
   const comments = useCommentsStep();
   const discussed = posts.find((post) => post.id === comments.openId);
-  const field = useRef<HTMLTextAreaElement>(null);
 
   // the next part comes at the last but one
   const wantsMore = hasNextPage && current >= posts.length - 2 && !isFetching && !isError;
@@ -56,7 +55,8 @@ export function ReelsScreen() {
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     const step = ({ ArrowDown: 1, ArrowUp: -1 } as const)[event.key];
-    if (!step || !list.current || !isForPage(event)) return;
+    // an unfinished comment belongs to the Reel that is open
+    if (!step || discussed || !list.current || !isForPage(event)) return;
     event.preventDefault();
     go(step);
   });
@@ -80,7 +80,10 @@ export function ReelsScreen() {
             <div
               ref={list}
               tabIndex={-1}
-              className="h-[calc(100dvh-7rem)] snap-y snap-mandatory overflow-y-auto overscroll-contain outline-none [scrollbar-width:none] md:h-dvh"
+              className={cn(
+                'h-[calc(100dvh-7rem)] snap-y snap-mandatory overscroll-contain outline-none [scrollbar-width:none] md:h-dvh',
+                discussed ? 'overflow-y-hidden' : 'overflow-y-auto',
+              )}
             >
               {posts.map((post, index) => (
                 <ReelItem
@@ -88,7 +91,8 @@ export function ReelsScreen() {
                   post={post}
                   load={index === current || index === current + 1 ? 'video' : index < current ? 'cover' : 'nothing'}
                   onScreen={index === current}
-                  onComments={() => comments.open(post.id)}
+                  commented={!!discussed}
+                  onComments={() => (discussed ? comments.close() : comments.open(post.id))}
                 />
               ))}
               {hasEnd && (
@@ -97,19 +101,12 @@ export function ReelsScreen() {
                 </div>
               )}
             </div>
-            <div className="absolute top-1/2 right-3 z-3 hidden -translate-y-1/2 flex-col gap-2 md:flex">
+            <div className={cn('absolute top-1/2 right-3 z-3 hidden -translate-y-1/2 flex-col gap-2', !discussed && 'md:flex')}>
               <Arrow label={t('reel.previous')} icon={ChevronUp} disabled={current === 0} onClick={() => go(-1)} />
               <Arrow label={t('reel.next')} icon={ChevronDown} disabled={current >= posts.length - (hasEnd ? 0 : 1)} onClick={() => go(1)} />
             </div>
             <CreateReelButton className="absolute top-3 left-3 z-3 max-md:h-11 md:right-3 md:left-auto" />
-            {discussed && (
-              <Dialog title={t('reel.comments')} onClose={comments.close}>
-                {/* on a phone all of this scrolls, on a wider screen only the list */}
-                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:overflow-hidden md:rounded-b-xl">
-                  <Comments post={discussed} field={field} className="md:flex-1" />
-                </div>
-              </Dialog>
-            )}
+            {discussed && <ReelComments post={discussed} onClose={comments.close} />}
           </div>
         )
       }
