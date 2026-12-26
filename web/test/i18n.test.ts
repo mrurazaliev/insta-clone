@@ -89,7 +89,21 @@ const postTexts = {
   'post.captionLong': ['No more than 2,200 characters', 'Не больше 2200 знаков'],
   'post.discard': ["Discard changes? If you leave, they won't be saved.", 'Сбросить изменения? Если уйти, они не сохранятся.'],
   'post.options': ['Post options', 'Действия с публикацией'],
-  'post.edit': ['Edit caption', 'Изменить подпись'],
+  // the window changes more than the caption since 018
+  'post.edit': ['Edit', 'Редактировать'],
+  'post.goTo': ['Go to post', 'Перейти к публикации'],
+  'post.copyLink': ['Copy link', 'Копировать ссылку'],
+  'post.linkCopied': ['Link copied', 'Ссылка скопирована'],
+  'post.linkNotCopied': ["Couldn't copy the link.", 'Не удалось скопировать ссылку.'],
+  'post.emoji': ['Emoji', 'Эмодзи'],
+  'post.edited': ['Edited', 'Отредактировано'],
+  'post.ai': ['AI content', 'ИИ-контент'],
+  'post.aiHint': [
+    'Turn this on if the post was made or greatly changed with AI.',
+    'Включите, если публикация сделана или сильно изменена с помощью ИИ.',
+  ],
+  'post.alt': ['Alt text', 'Альтернативный текст'],
+  'post.altHint': ["Describe the photo for people who can't see it.", 'Опишите фото для тех, кто его не видит.'],
   'post.save': ['Save', 'Сохранить'],
   'post.deleteQuestion': [
     "Delete post? It will disappear from the site. You can't restore it yet.",

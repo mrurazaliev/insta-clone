@@ -66,3 +66,6 @@ Four parts in the order of the spec. Each ends in a state that can be merged alo
 
 - 2026-12-26 — created as a draft together with the spec.
 - 2026-12-26 — approved by the user in chat, with the spec: «Согласен со всеми рекомендациями, утверждаю 018, описание и план».
+- 2026-12-26 — T2, T3 and T4 have their browser tests together in `post-details.spec.ts` instead of three files.
+- 2026-12-26 — 029 is merged. A video in a post has no alternative text («Rules»): its field is not shown, the photos keep their numbers.
+- 2026-12-26 — T6: only the function `photo-look.ts` with its tests is ready. The filters and the settings are not in the window; they wait for the next publication, by the order of the lead.
