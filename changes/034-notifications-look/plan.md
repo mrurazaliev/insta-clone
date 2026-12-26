@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "034"
 spec: changes/034-notifications-look/spec.md
 created: 2026-12-27
