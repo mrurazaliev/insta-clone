@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "016"
 spec: changes/016-archive-highlights/spec.md
 created: 2026-12-26
@@ -161,3 +161,4 @@ web/                 T6–T7, сейчас не начинаем
 ## Log
 - 2026-12-26 — created as draft, together with the spec. Code is not started.
 - 2026-12-26 — ответы автора внесены в черновик плана. Миграция `20261226230000`. T6–T7 ждут новую общую версию.
+- 2026-12-27 — T1–T7 сделаны до записи об утверждении, слиты в общую ветку (`9f31dd0`). Автор утвердил в чате: «Утверждаю 016».
