@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useImperativeHandle, useRef, useState } from 'react';
+import { useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
 import type { StoryMessageProps } from '@/shared/lib/between-features';
@@ -20,11 +20,18 @@ export function StoryMessageForm({ ref, author, storyId, onClose }: StoryMessage
   const id = useId();
   const [sendMessage] = useSendMessageMutation();
   const { run, state, waking } = useChange();
+  const field = useRef<HTMLTextAreaElement>(null);
   // by text: when an answer was lost, the same text again does not make a second message (009-AC18)
   const requestIds = useRef(new Map<string, string>());
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<unknown>();
   const [isAsking, setIsAsking] = useState(false);
+
+  // after the panel has put the focus on its first button
+  useEffect(() => {
+    const timer = setTimeout(() => field.current?.focus());
+    return () => clearTimeout(timer);
+  }, []);
 
   const text = cleanText(typed);
   const tooLong = isTooLong(typed);
@@ -63,7 +70,7 @@ export function StoryMessageForm({ ref, author, storyId, onClose }: StoryMessage
       </label>
       <textarea
         id={id}
-        autoFocus
+        ref={field}
         rows={4}
         enterKeyHint="send"
         value={typed}
