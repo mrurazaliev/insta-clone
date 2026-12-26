@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "028"
 spec: changes/028-calls/spec.md
 created: 2026-12-26

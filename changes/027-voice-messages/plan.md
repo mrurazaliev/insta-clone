@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "027"
 spec: changes/027-voice-messages/spec.md
 created: 2026-12-26
