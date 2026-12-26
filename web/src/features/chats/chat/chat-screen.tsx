@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { buttonVariants } from '@/shared/ui/button';
+import { CallButtons } from './call-buttons';
 import { Chat } from './chat';
 import { ChatPerson } from './chat-person';
 
@@ -16,12 +17,14 @@ export function ChatScreen({ username }: { username: string }) {
     <div className="mx-auto flex h-[calc(100dvh-7rem)] max-w-2xl flex-col md:h-dvh md:border-x lg:max-w-none lg:border-x-0">
       <Chat
         username={username}
-        header={(person) => (
+        header={(chat) => (
           <header className="flex shrink-0 items-center gap-2 border-b p-2">
             <Link href="/messages" aria-label={t('nav.messages')} className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'shrink-0 lg:hidden' })}>
               <ArrowLeft aria-hidden className="size-5" />
             </Link>
-            <ChatPerson person={person} />
+            <ChatPerson person={chat} />
+            {/* before the first message there is no chat to call in */}
+            {chat.version > 0 && <CallButtons peer={chat} />}
           </header>
         )}
       />
