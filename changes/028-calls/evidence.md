@@ -1,0 +1,39 @@
+---
+status: review
+change: "028"
+---
+
+# 028 — Evidence
+
+"Server" is `backend/test/calls.test.ts`, "browser" is `web/e2e/calls.spec.ts`: two people in two browsers with a false camera and microphone, connected inside one computer.
+🔁 passed at `1f5db16`, but its code or its test was changed after that (`f181324`) and waits for one more run.
+
+## Evidence
+| AC | Status | Evidence |
+|---|---|---|
+| 028-AC1 | 🔁 | server and browser `[028-AC1]` |
+| 028-AC2 | 🔁 | browser `[028-AC2]`: the sound comes, the pictures move |
+| 028-AC3 | 🔁 | server and browser `[028-AC3]`: «Hang up» and a closed tab |
+| 028-AC4 | ✅ | server and browser `[028-AC4]` |
+| 028-AC5 | ✅ | server and browser `[028-AC5]`: 30 seconds, and cancelled earlier |
+| 028-AC6 | ✅ | server and browser `[028-AC6]` |
+| 028-AC7 | ✅ | browser `[028-AC7]`: a connection that never comes, and a lost one |
+| 028-AC8 | ✅ | browser `[028-AC8]` |
+| 028-AC9 | 🔁 | browser `[028-AC9]` |
+| 028-AC10 | ✅ | browser `[028-AC10]`: other pages, a hidden tab |
+| 028-AC11 | ✅ | server `[028-AC11]` |
+| 028-AC12 | ✅ | browser `[028-AC12]`: the keyboard, widths, themes, languages |
+| 028-AC13 | ✅ | server and browser `[028-AC13]`: two tabs of one person |
+| 028-AC14 | 🔁 | server and browser `[028-AC14]` |
+| 028-AC15 | ✅ | server and browser `[028-AC15]` |
+
+## Checks (26 December 2026)
+- [x] typecheck, lint and build at `f181324`
+- [x] server: `calls`, `chatNews`, `notificationsSeen` and the chat tests beside them; the migrations and the schema agree
+- [x] browser at `1f5db16`: all of `calls` passed once; repeated 5 times, the sleeping server of 028-AC14 failed 3 times
+- [ ] browser at `f181324`
+- [ ] Edge at `f181324`; at `1f5db16` it passed but for a call with a voice, a video call and the sleeping server
+- [ ] a call between two real networks, by the author and another person on the published site
+- [ ] Firefox, Safari; review by the reviewers of `aw`
+
+What was found by repeating: the first start of the microphone takes up to 2.5 seconds in Edge that has just started, and the search of addresses together with the news could need more than the 5 seconds of 028-AC1. The search takes at most 1 second now.
