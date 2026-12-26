@@ -1,7 +1,7 @@
 import { createAccount, expect, prefer, test, uniqueName, type Page } from './fixtures';
 
 const content = (page: Page) => page.getByRole('main');
-const number = (page: Page, label: string) => content(page).getByText(label, { exact: true }).locator('..');
+const followers = (page: Page) => content(page).getByRole('link', { name: /follower/ });
 const button = (page: Page, name: string) => content(page).getByRole('button', { name, exact: true });
 
 test('[004-AC2] another person has «Follow», I have «Edit profile»', async ({ page, request, account }) => {
@@ -37,16 +37,16 @@ test('[004-AC4] another person without posts has their own empty text', async ({
 test('[004-AC9] following and unfollowing change the button and the number', async ({ page, request }) => {
   const other = await createAccount(request);
   await page.goto(`/${other.username}`);
-  await expect(number(page, 'Followers')).toContainText('0');
+  await expect(followers(page)).toHaveText('0 followers');
 
   await button(page, 'Follow').click();
   await expect(button(page, 'Unfollow')).toBeVisible();
-  await expect(number(page, 'Followers')).toContainText('1');
+  await expect(followers(page)).toHaveText('1 follower');
 
   await page.reload();
   await button(page, 'Unfollow').click();
   await expect(button(page, 'Follow')).toBeVisible();
-  await expect(number(page, 'Followers')).toContainText('0');
+  await expect(followers(page)).toHaveText('0 followers');
 });
 
 test('[004-AC12] a follow that failed is said and can be repeated', async ({ page, request }) => {

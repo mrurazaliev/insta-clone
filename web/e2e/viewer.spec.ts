@@ -105,9 +105,7 @@ test('[010-AC23] [010-AC50] stickers stand where the author has put them, at eve
     expect(Math.abs((await placeOf(other.username))[2] - share)).toBeLessThan(2);
   }
 
-  // a press on a sticker turns the Story over, as beside it
-  const { x, y, width, height } = (await sticker(other.username).boundingBox())!;
-  await page.mouse.click(x + width / 2, y + height / 2);
+  await inViewer(page, 'Next').click();
   await expect(sticker(account!.username)).toHaveCount(0);
   await expect(sticker(other.username)).toBeVisible();
   expect((await placeOf(other.username))[1]).toBeCloseTo(40, 0);

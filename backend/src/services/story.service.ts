@@ -159,6 +159,12 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
   };
 }
 
+// Whether `readStories` has something to give to this person.
+export async function hasStories(viewerId: string, authorId: string) {
+  const toWatch = authorId === viewerId ? { authorId } : { AND: [{ authorId }, unseen(viewerId)] };
+  return (await prisma.story.findFirst({ where: { AND: [available(), toWatch] }, select: { id: true } })) !== null;
+}
+
 // The author gets all of their active Stories, everybody else those they have not seen.
 export async function readStories(viewerId: string, author: string) {
   const name = username.safeParse(author);
