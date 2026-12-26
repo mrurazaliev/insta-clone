@@ -1,5 +1,5 @@
 ---
-status: approved
+status: draft
 change: "020"
 spec: changes/020-demo-data/spec.md
 created: 2026-12-25
@@ -24,6 +24,12 @@ A script beside the server, `backend/demo/`, calls the services that the site it
 - D8 — The published server is known by `NODE_ENV=production`, as now. There `checkPlace` asks for `DEMO_PASSWORD` instead of a local address, and the accounts get this password.
 - D9 — `render.yaml` runs the command after `npm run migrate` and goes on when it fails. `DEMO_PASSWORD` has `generateValue: true`. The documentation of Render does not say plainly that a value is made for a service that exists already; if it is not, the command says so and the user types it in on Render.
 - D10 — The pictures and the script are read from the repository during the build. `dist/` stays without them.
+- D11 — The Reels are files too: `backend/demo/reels/<name>.mp4` and `.jpg`, 30 MB together at most. They are read once from the local `insta_clone` and `insta-clone-dev`, and only read. The script sends them through `saveReelVideo` and `saveReelCover`, so the server checks them again.
+- D12 — Likes, comments, chats and reposts are data in a file of their own, `backend/demo/life.ts`; `people.ts` stays for people and what they publish.
+- D13 — Every comment and message has a fixed `requestId` made from its place in `life.ts`, as posts have (D3). Likes, reposts and reactions are the same when they are repeated. So a second run adds only what is missing.
+- D14 — The services write the time of now. After that the script moves the dates of what it has just added, and only of rows of its own accounts, as D5 does for posts. A comment, a like and a repost follow their post, an answer follows its comment, and `lastAt` of a chat follows its last message.
+- D15 — A chat is marked as read only in the run that adds its last message. So a chat that somebody has read stays read.
+- D16 — The services limit new chats (20 an hour for a person) and files; the plan of `life.ts` stays far below. The limits per minute belong to the routes and are not met here.
 
 ## Contracts
 
@@ -40,6 +46,8 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 - [x] T2 — People with profiles, avatars and follows; posts with dates; a second and an interrupted run · AC: 020-AC1, 020-AC2, 020-AC4, 020-AC5, 020-AC7, 020-AC8 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts
 - [x] T3 — Stories with a mention, views, likes, comments, and a short video if Chromium can make one from a picture; the command and README · AC: 020-AC3, 020-AC5, 020-AC6 · files: backend/demo/demo.ts, backend/demo/people.ts, backend/demo/pictures/, backend/test/demo.test.ts, backend/package.json, README.md
 - [x] T4 — The published site: its own password, the place, a failure that does not stop the publication, render.yaml and README · AC: 020-AC9, 020-AC10, 020-AC11, 020-AC12 · files: backend/demo/checkPlace.ts, backend/demo/demo.ts, backend/demo/run.ts, backend/package.json, render.yaml, README.md, backend/test/demo.test.ts, backend/test/demoSite.test.ts
+- [ ] T5 — Reels: the files, their authors, the step of the script · AC: 020-AC13, 020-AC17, 020-AC18 · files: backend/demo/reels/, backend/demo/pictures/CREDITS.txt, backend/demo/people.ts, backend/demo/demo.ts, backend/test/demoSite.test.ts
+- [ ] T6 — Likes, comments with answers, reposts and chats, with their dates; two runs by hand; README · AC: 020-AC14, 020-AC15, 020-AC16, 020-AC17, 020-AC18 · files: backend/demo/life.ts, backend/demo/demo.ts, backend/test/demoSite.test.ts, README.md
 
 ## Coverage matrix
 
@@ -49,6 +57,7 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 | 020-AC3, AC5, AC6 | T3 | the same; for AC6 the dates of the Stories are moved back by a day |
 | 020-AC9 | T1 | tests with foreign addresses |
 | 020-AC10, AC11, AC12 | T4 | tests of the place, the password and the ending of the command; render.yaml is read by eye, the first publication by its log |
+| 020-AC13 to AC18 | T5, T6 | tests on the test database through the API as a demo person sees it; a second run and one that was interrupted |
 
 After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 
@@ -69,3 +78,4 @@ After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 - 2026-12-26 — a draft of T4: the demo people on the published site, together with the change of the spec.
 - 2026-12-26 — T4 approved by the user in chat, with the spec: «Согласен, утверждаю 020, описание и план».
 - 2026-12-26 — T4: the tests of the demo files 24 of 24, types and lint clean. The command gets 10 minutes in the publication, so that a storage that hangs does not stop it. Not tried: the publication itself, and whether Render makes `DEMO_PASSWORD` for a service that exists already.
+- 2026-12-26 — a draft of T5 and T6: Reels, likes, comments, reposts and chats, together with the second change of the spec.
