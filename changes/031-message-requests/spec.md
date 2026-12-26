@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: M
 branch: work/2026-12-26-031-message-requests
 created: 2026-12-26

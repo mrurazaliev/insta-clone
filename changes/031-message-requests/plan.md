@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "031"
 spec: changes/031-message-requests/spec.md
 created: 2026-12-26
