@@ -23,6 +23,18 @@ async function openDevices(video: boolean) {
   }
 }
 
+// Takes the addresses out of a description, each with the number of its part.
+function splitAddresses(sdp: string) {
+  const addresses: RTCIceCandidateInit[] = [];
+  let part = -1;
+  const lines = sdp.split('\r\n').filter((line) => {
+    if (line.startsWith('m=')) part++;
+    if (line.startsWith('a=candidate:')) addresses.push({ candidate: line.slice(2), sdpMLineIndex: part });
+    return !line.startsWith('a=candidate:') && line !== 'a=end-of-candidates';
+  });
+  return { rest: lines.join('\r\n'), addresses };
+}
+
 export type Connection = Awaited<ReturnType<typeof openConnection>>;
 
 // One side of a conversation: the microphone, the camera and the way to the other browser.
@@ -50,14 +62,23 @@ export async function openConnection(video: boolean, onChange: () => void) {
     return peer.localDescription!.sdp;
   };
 
+  let callerAddresses: RTCIceCandidateInit[] = [];
+
   return {
     local,
     remote,
     state: () => peer.connectionState,
     offer: describe,
     answer: async (offer: string) => {
-      await peer.setRemoteDescription({ type: 'offer', sdp: offer });
+      const { rest, addresses } = splitAddresses(offer);
+      callerAddresses = addresses;
+      await peer.setRemoteDescription({ type: 'offer', sdp: rest });
       return describe();
+    },
+    // Only when the server has taken this answer: a tab that was late, or a try that failed, must not reach
+    // the caller's browser, which would then wait for it and not for the right one.
+    reach: async () => {
+      for (const address of callerAddresses) await peer.addIceCandidate(address).catch(() => {});
     },
     accept: (answer: string) => peer.setRemoteDescription({ type: 'answer', sdp: answer }),
     // a track that is off sends silence or a black picture

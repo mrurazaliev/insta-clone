@@ -142,8 +142,7 @@ class CallControl {
       const { local, remote } = connection;
       this.set({ incoming: null, talk: { peer, video, stage: 'connecting', mic: true, camera: true, local, remote } });
       this.waitFor(connectsIn, 'call.blocked');
-      // it may have connected before the server said that the answer arrived
-      this.connectionChanged();
+      void connection.reach();
       void this.follow(attempt, id);
     } catch (error) {
       if (attempt !== this.attempt) return;
