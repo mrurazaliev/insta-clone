@@ -48,6 +48,7 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 - [x] T4 — The published site: its own password, the place, a failure that does not stop the publication, render.yaml and README · AC: 020-AC9, 020-AC10, 020-AC11, 020-AC12 · files: backend/demo/checkPlace.ts, backend/demo/demo.ts, backend/demo/run.ts, backend/package.json, render.yaml, README.md, backend/test/demo.test.ts, backend/test/demoSite.test.ts
 - [x] T5 — Reels: the files, their authors, the step of the script · AC: 020-AC13, 020-AC17, 020-AC18 · files: backend/demo/reels/, backend/demo/pictures/CREDITS.txt, backend/demo/people.ts, backend/demo/demo.ts, backend/test/demoSite.test.ts
 - [x] T6 — Likes, comments with answers, reposts and chats, with their dates; two runs by hand; README · AC: 020-AC14, 020-AC15, 020-AC16, 020-AC17, 020-AC18 · files: backend/demo/life.ts, backend/demo/demo.ts, backend/test/demoSite.test.ts, README.md
+- [x] T7 — One Story with a post of somebody else (011) · AC: 020-AC19 · files: backend/demo/people.ts, backend/demo/demo.ts, backend/test/demoSite.test.ts
 
 ## Coverage matrix
 
@@ -57,7 +58,7 @@ Modify: `backend/package.json` (one script), `backend/tsconfig.json` (`demo` is 
 | 020-AC3, AC5, AC6 | T3 | the same; for AC6 the dates of the Stories are moved back by a day |
 | 020-AC9 | T1 | tests with foreign addresses |
 | 020-AC10, AC11, AC12 | T4 | tests of the place, the password and the ending of the command; render.yaml is read by eye, the first publication by its log |
-| 020-AC13 to AC18 | T5, T6 | tests on the test database through the API as a demo person sees it; a second run and one that was interrupted |
+| 020-AC13 to AC19 | T5, T6, T7 | tests on the test database through the API as a demo person sees it; a second run and one that was interrupted |
 
 After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 
@@ -85,3 +86,4 @@ After T3: two runs by hand on `insta_clone_viewer_test`, never on `insta_clone`.
 - 2026-12-26 — T6: a deleted message is not sent again, a deleted post gets nothing more. A demo person who was made private by hand would stop the run at the first stranger's like; the publication goes on (020-AC12).
 - 2026-12-26 — T6: the test of 020-AC4 now counts a repost of a followed person as theirs, as 014 says; the one of 020-AC2 counts posts without Reels.
 - 2026-12-26 — two runs on a test database of its own with the storage in memory: 14.7 s and 2.6 s, the same number of rows in every table and the same versions of the chats after both. Not tried: the real storage, the publication, the site in a browser with this data.
+- 2026-12-26 — T7: proposed by the lead, approved by the user in chat together with the local merge of the joined branch: «Да, влить и добавить». The Stories are now added after all posts, because one of them shows a post. Two runs on an empty test database: 11.2 s and 3.8 s, 13 Stories, nothing twice.

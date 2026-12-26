@@ -41,14 +41,19 @@ export async function addDemoData(password: string) {
   for (const person of people) ids.set(person.username, await addPerson(person, password));
   const idOf = (username: string) => ids.get(username)!;
 
-  for (const { username, follows, posts, reels, stories } of people) {
+  for (const { username, follows, posts, reels } of people) {
     const id = idOf(username);
     for (const followed of follows) await followAccount(followed, id);
     for (const post of posts) await addPost(id, post);
     for (const reel of reels) await addReel(id, reel);
+  }
+  const posts = await findPosts([...ids.values()]);
 
+  for (const { username, stories } of people) {
     for (const story of stories) {
-      const { id: storyId, requestId } = await addStory(id, story);
+      const added = await addStory(idOf(username), posts, story);
+      if (!added) continue;
+      const { id: storyId, requestId } = added;
       for (const viewer of story.seenBy) await addView(idOf(viewer), storyId);
       for (const viewer of story.likedBy) await addLike(idOf(viewer), storyId);
       // nobody comments on a Story twice here, so its own requestId is enough
@@ -56,7 +61,6 @@ export async function addDemoData(password: string) {
     }
   }
 
-  const posts = await findPosts([...ids.values()]);
   for (const response of responses) await addResponse(ids, posts, response);
   for (const [i, chat] of chats.entries()) await addChat(ids, posts, chat, i + 1);
 }
@@ -206,19 +210,29 @@ const ago = (time: number) => new Date(Date.now() - time);
 const moveTo = <Where>(createdAt: Date, where: Where) => ({ where: { ...where, createdAt: { gt: createdAt } }, data: { createdAt } });
 
 // A Story lives for 24 hours, then the next run adds a fresh one. The end of its requestId tells which picture it is.
-async function addStory(authorId: string, { picture, video, color, mention }: DemoStory) {
+async function addStory(authorId: string, posts: Posts, story: DemoStory) {
+  const number = numberOf(story.post ?? story.picture);
   const shown = await prisma.story.findFirst({
-    where: { authorId, requestId: { endsWith: numberOf(picture) }, deletedAt: null, createdAt: { gt: new Date(Date.now() - day) } },
+    where: { authorId, requestId: { endsWith: number }, deletedAt: null, createdAt: { gt: new Date(Date.now() - day) } },
     select: { id: true, requestId: true },
   });
   if (shown) return shown;
 
+  const requestId = randomUUID().slice(0, -12) + number;
+  if (story.post !== undefined) {
+    const post = posts.get(requestIdOf(story.post));
+    // the post was deleted since
+    if (!post) return null;
+    const { story: saved } = await createStory(authorId, { requestId, post: post.id });
+    return { id: saved.id, requestId };
+  }
+
+  const { picture, video, color, mention } = story;
   const photo = await saveStoryFile(authorId, await readPicture(picture), 'photo');
   const files = video ? { file: await saveStoryFile(authorId, await readPicture(video), 'video'), cover: photo } : { file: photo };
-  const requestId = randomUUID().slice(0, -12) + numberOf(picture);
   const mentions = mention ? [{ username: mention, x: 50, y: 75 }] : [];
-  const { story } = await createStory(authorId, { requestId, ...files, color, mentions });
-  return { id: story.id, requestId };
+  const { story: saved } = await createStory(authorId, { requestId, ...files, color, mentions });
+  return { id: saved.id, requestId };
 }
 
 // post-0070.jpg → 000000000070, the last part of a UUID
