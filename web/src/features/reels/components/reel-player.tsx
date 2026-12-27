@@ -17,10 +17,12 @@ type Props = Playable & {
   muted: boolean;
   // an upright video fills the whole frame; another one is always seen whole
   fill?: boolean;
+  // the triangle of a pause stands in a circle
+  circled?: boolean;
 };
 
 // The cover, the video above it and a press that stops and starts it. It fills the frame it stands in.
-export function ReelPlayer({ cover, load, onScreen, paused, onPause, muted, fill = false, ...playable }: Props) {
+export function ReelPlayer({ cover, load, onScreen, paused, onPause, muted, fill = false, circled = false, ...playable }: Props) {
   const t = useT();
   const tabHidden = useTabHidden();
   const [isUpright, setIsUpright] = useState(true);
@@ -47,7 +49,11 @@ export function ReelPlayer({ cover, load, onScreen, paused, onPause, muted, fill
         onClick={() => onPause(!paused)}
         className="absolute inset-0 z-1 flex items-center justify-center text-white outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
       >
-        {paused && <Play aria-hidden className="size-16 fill-current drop-shadow-lg" />}
+        {paused && (
+          <span className={cn('flex', circled && 'size-24 items-center justify-center rounded-full bg-black/60')}>
+            <Play aria-hidden className={cn('fill-current', circled ? 'ml-1 size-10' : 'size-16 drop-shadow-lg')} />
+          </span>
+        )}
       </button>
       {load === 'video' && (
         <ReelVideo {...playable} playing={onScreen && !paused && !tabHidden} muted={muted} onRefused={() => onPause(true)} className={fit} />

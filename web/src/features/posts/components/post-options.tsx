@@ -5,12 +5,12 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { Button } from '@/shared/ui/button';
 import type { Post } from '../api';
 import { useClosePost } from './post-window';
-import { useOpenPostMenu } from './post-windows';
+import { useOpenPostWindow } from './post-windows';
 
 // «…» on every post. Its menu is a window (post-menu.tsx).
 export function PostOptions({ post }: { post: Post }) {
   const t = useT();
-  const openMenu = useOpenPostMenu();
+  const openWindow = useOpenPostWindow();
   const closePost = useClosePost();
 
   return (
@@ -20,7 +20,7 @@ export function PostOptions({ post }: { post: Post }) {
       aria-haspopup="dialog"
       aria-label={t('post.options')}
       title={t('post.options')}
-      onClick={() => openMenu(post, closePost)}
+      onClick={() => openWindow(post, 'menu', closePost)}
       className="shrink-0"
     >
       <Ellipsis aria-hidden className="size-5" />

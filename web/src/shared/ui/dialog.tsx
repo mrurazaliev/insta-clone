@@ -14,14 +14,16 @@ type Props = {
   locked?: boolean;
   // from md, for a window with two columns
   wide?: boolean;
+  // in the middle of the screen also on a phone
+  small?: boolean;
   // the title stands in the middle
   centred?: boolean;
   children: React.ReactNode;
 };
 
-// A window above the page, open while it is rendered. On a phone it takes the whole screen. The focus stays inside.
+// A window above the page, open while it is rendered. On a phone it takes the whole screen, if it is not small. The focus stays inside.
 // A click beside it does not close it: too easy to lose what was done.
-export function Dialog({ title, onClose, locked, wide, centred, children }: Props) {
+export function Dialog({ title, onClose, locked, wide, small, centred, children }: Props) {
   const t = useT();
   const focus = useReturnFocus();
 
@@ -36,6 +38,7 @@ export function Dialog({ title, onClose, locked, wide, centred, children }: Prop
           className={cn(
             'fixed inset-0 z-50 flex flex-col bg-popover text-popover-foreground outline-none md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[92dvh] md:-translate-1/2 md:rounded-xl',
             wide ? 'md:w-[min(56rem,calc(100vw-2rem))]' : 'md:w-[32rem]',
+            small && 'inset-auto top-1/2 left-1/2 w-[min(24rem,calc(100vw-2rem))] -translate-1/2 rounded-xl md:w-96',
           )}
         >
           <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b pr-2 pl-4">
@@ -44,7 +47,7 @@ export function Dialog({ title, onClose, locked, wide, centred, children }: Prop
               disabled={locked}
               aria-label={t('action.close')}
               title={t('action.close')}
-              className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+              className={buttonVariants({ variant: 'ghost', size: 'icon', className: small && 'size-11' })}
             >
               <X aria-hidden className="size-5" />
             </Primitive.Close>
