@@ -106,10 +106,18 @@ export function NewNote({ onBusy, onClose }: { onBusy: (busy: boolean) => void; 
         </div>
         {song && (
           <div className="flex max-w-full items-center gap-1 text-sm">
-            <PlaySong key={song.id} song={song} />
+            <PlaySong key={song.id} song={song} className="size-11 shrink-0 md:size-10" />
             <Music aria-hidden className="size-4 shrink-0" />
             <span className="truncate">{[song.title, song.author].join(' · ')}</span>
-            <Button variant="ghost" size="icon" disabled={!isIdle} aria-label={t('note.removeSong')} title={t('note.removeSong')} onClick={() => setSong(undefined)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={!isIdle}
+              aria-label={t('note.removeSong')}
+              title={t('note.removeSong')}
+              onClick={() => setSong(undefined)}
+              className="size-11 shrink-0 md:size-10"
+            >
               <X aria-hidden className="size-4" />
             </Button>
           </div>
