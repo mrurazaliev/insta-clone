@@ -31,7 +31,8 @@ export function CameraWindow({ onDone, onClose }: { onDone: (file: File) => void
             <video
               ref={(element) => {
                 video.current = element;
-                if (element) element.srcObject = state.stream;
+                // set once more, even the same one would load anew, and for a moment there would be nothing to take
+                if (element && element.srcObject !== state.stream) element.srcObject = state.stream;
               }}
               autoPlay
               muted

@@ -12,12 +12,13 @@ const inCamera = (page: Page, name: string) => camera(page).getByRole('button', 
 const button = (page: Page, name = 'Take a photo') => main(page).getByRole('button', { name, exact: true });
 const chosen = (page: Page) => main(page).getByRole('img', { name: 'Photo', exact: true });
 
-type Seen = { seen: { asked: MediaStreamConstraints[]; tracks: MediaStreamTrack[] } };
+type Seen = { seen: { asked: MediaStreamConstraints[]; tracks: MediaStreamTrack[]; loads: number } };
 // remembers what was asked for and every camera that was turned on
 const remember = (page: Page) =>
   page.addInitScript(() => {
-    const seen = { asked: [] as MediaStreamConstraints[], tracks: [] as MediaStreamTrack[] };
+    const seen = { asked: [] as MediaStreamConstraints[], tracks: [] as MediaStreamTrack[], loads: 0 };
     Object.assign(window, { seen });
+    document.addEventListener('loadstart', ({ target }) => target instanceof HTMLVideoElement && seen.loads++, true);
     const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async (wanted) => {
       seen.asked.push(wanted!);
@@ -47,6 +48,9 @@ test('[042-AC1] [042-AC4] [042-AC5] in a chat: taken, retaken, sent as an ordina
   await isOn(page);
   expect(await page.evaluate(() => (window as unknown as Seen).seen.asked.map(({ audio, video }) => [!!audio, !!video]))).toEqual([[false, true]]);
   expect(await cameras(page)).toEqual(['video live']);
+  // the picture is not started again when it is ready
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as Seen).seen.loads)).toBe(1);
 
   await inCamera(page, 'Take').click();
   await expect(camera(page).getByRole('img', { name: 'The photo you took' })).toBeVisible();
