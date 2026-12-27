@@ -1,14 +1,16 @@
 'use client';
 
-import { Camera } from 'lucide-react';
+import { Camera, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useBackGuard } from '@/shared/lib/use-back-guard';
+import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { SendInstant } from './send-instant';
 
-// The button of the section «Messages», its window, and the word that it was sent.
-export function NewInstant() {
+// The round button, its window, and the word that it was sent. `small` stands beside the Instants that wait.
+export function NewInstant({ small }: { small: boolean }) {
+  const Icon = small ? Plus : Camera;
   const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [isSent, setIsSent] = useState(false);
@@ -31,11 +33,18 @@ export function NewInstant() {
 
   return (
     <>
-      <span role="status" className="ml-auto text-sm text-muted-foreground">
+      <span role="status" className={isSent ? 'rounded-full border bg-popover px-3 py-1 text-sm shadow-lg' : undefined}>
         {isSent && t('instant.sent')}
       </span>
-      <Button variant="ghost" size="icon" aria-label={t('instant.new')} title={t('instant.new')} onClick={open}>
-        <Camera aria-hidden className="size-6" />
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t('instant.new')}
+        title={t('instant.new')}
+        onClick={open}
+        className={cn('rounded-full border bg-popover shadow-lg', small ? 'size-11' : 'size-14')}
+      >
+        <Icon aria-hidden className="size-6" />
       </Button>
       {isOpen && (
         <SendInstant

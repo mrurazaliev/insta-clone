@@ -14,7 +14,7 @@ export function ChatRow({ chat: { username, name, avatar, unread, last }, now, i
   const t = useT();
   const [locale] = useLocale();
   const createdAt = new Date(last.createdAt);
-  const said = last.kind === 'text' || last.kind === 'story' ? last.text : (last.text ?? t(kinds[last.kind]));
+  const said = last.kind === 'text' || last.kind === 'story' || last.kind === 'note' ? last.text : (last.text ?? t(kinds[last.kind]));
 
   const content = (
     <>

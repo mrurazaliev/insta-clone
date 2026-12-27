@@ -175,7 +175,7 @@ test('[009-AC13] an open chat is read: not marked in the list, no number in the 
   await expect(message(page, 'Hello')).toBeVisible();
   await expect.poll(() => seenTo(boris, account!.username)).toBe(number);
   await page.getByRole('navigation').getByRole('link', { name: /^Messages/ }).click();
-  await expect(content(page).getByRole('listitem')).toHaveCount(1);
+  await expect(content(page).getByRole('listitem').getByRole('link')).toHaveCount(1);
   await expect(content(page).getByText('New messages')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Messages', exact: true })).toBeVisible(soon);
 });
