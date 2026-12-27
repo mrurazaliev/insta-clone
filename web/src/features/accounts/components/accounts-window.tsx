@@ -6,7 +6,9 @@ import { ChangeError } from '@/shared/ui/change-error';
 import { Dialog } from '@/shared/ui/dialog';
 import { LoadState } from '@/shared/ui/load-state';
 import { errorData } from '@/shared/api/api-error';
+import { openPage } from '@/shared/lib/open-page';
 import { useGetAccountsQuery, useRemoveAccountMutation, useSwitchAccountMutation } from '../api';
+import { tellTabs } from '../tabs';
 import { AccountList } from './account-list';
 import { AddAccountForm } from './add-account-form';
 
@@ -25,7 +27,13 @@ export function AccountsWindow({ onClose }: { onClose: () => void }) {
     setError(undefined);
     const result = await work();
     setBusy(false);
-    if (!result.error) return;
+    if (!result.error) {
+      if (username) {
+        tellTabs();
+        openPage('/');
+      }
+      return;
+    }
     if (username && errorData(result.error).code === 'not_found') setAgain(username);
     else setError(result.error);
   };

@@ -14,6 +14,7 @@ import { Button } from '@/shared/ui/button';
 import { PasswordField } from '@/shared/ui/password-field';
 import { TextField } from '@/shared/ui/text-field';
 import { useAddAccountMutation } from '../api';
+import { tellTabs } from '../tabs';
 
 // Login and password in the same window. A wrong password leaves the open account as it is.
 export function AddAccountForm({ loginName }: { loginName?: string }) {
@@ -35,6 +36,7 @@ export function AddAccountForm({ loginName }: { loginName?: string }) {
       () => addAccount(values),
       (result) => {
         if (result.error) return false;
+        tellTabs();
         openPage('/');
         return true;
       },
