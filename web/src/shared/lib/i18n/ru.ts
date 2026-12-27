@@ -472,4 +472,9 @@ export const ru: Record<TextKey, string> = {
   'problem.field': 'Расскажите, что не работает',
   'problem.send': 'Отправить',
   'problem.saved': 'Спасибо, сообщение сохранено',
+  'accounts.switch': 'Переключение между аккаунтами',
+  'accounts.add': 'Добавить аккаунт',
+  'accounts.remove': 'Убрать',
+  'accounts.limit': 'Можно держать не больше 5 аккаунтов',
+  'accounts.again': 'Войдите в этот аккаунт снова',
 };

@@ -470,6 +470,11 @@ export const en = {
   'problem.field': 'Tell us what is not working',
   'problem.send': 'Send',
   'problem.saved': 'Thank you, your message is saved',
+  'accounts.switch': 'Switch accounts',
+  'accounts.add': 'Add account',
+  'accounts.remove': 'Remove',
+  'accounts.limit': 'You can keep up to 5 accounts',
+  'accounts.again': 'Log in to this account again',
 };
 
 export type TextKey = keyof typeof en;
