@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import type { Post } from '@/features/posts/api';
 import { useOpenPostWindow } from '@/features/posts/components/post-windows';
-import { useCopyLink } from '@/features/posts/use-copy-link';
+import { useCopyLink } from '@/shared/lib/use-copy-link';
 import { AboutAccount } from '@/features/profile/components/about-account';
 import { ReportWindow } from '@/features/reports/report-window';
 import { useBetweenFeatures } from '@/shared/lib/between-features';
