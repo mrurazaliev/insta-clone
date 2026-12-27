@@ -94,7 +94,7 @@ test('[027-AC1] [027-AC2] [027-AC7] [027-AC10] a voice is recorded, listened to,
 
   for (const [who, words] of [[page, 'You: Voice message'], [his, 'Voice message']] as const) {
     await who.goto('/messages');
-    await expect(main(who).getByRole('listitem').first()).toContainText(words);
+    await expect(main(who).getByRole('listitem').getByRole('link').first()).toContainText(words);
   }
 });
 

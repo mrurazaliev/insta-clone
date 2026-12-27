@@ -1,6 +1,6 @@
 import { messages, newPerson, sendText } from './chats';
 import { expect, test, webUrl, type Page } from './fixtures';
-import { sleepingServer, wakingText } from './sleeping-server';
+import { sleepingServer, unanswered, wakingText } from './sleeping-server';
 
 const deleting = /\/api\/messages\/[^/]+$/;
 const seconds = 1000;
@@ -71,8 +71,11 @@ for (const wakes of [true, false]) {
     await sendText(page.request, boris.username);
     await page.clock.install();
     await page.route('**/api/chats/news', (route) => route.abort());
+    const requests = unanswered(page);
     await page.goto(`/messages/${boris.username}`);
     await expect(messages(page)).toHaveCount(1);
+    // an answer that comes later would show an awake server
+    await expect.poll(() => requests.size).toBe(0);
     const server = await sleepingServer(page);
     await page.clock.fastForward(16 * 60 * seconds);
     await ask(page);
