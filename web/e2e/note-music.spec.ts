@@ -95,7 +95,19 @@ test('[037-AC16] the music by keyboard, on a phone, in both themes', async ({ pa
   const first = list(page).getByRole('button', { name: /^Amazing Plan/ });
   await tabTo(page, first);
   await page.keyboard.press('Enter');
+  const forFinger = async (window: ReturnType<typeof dialog>) => {
+    for (const each of await window.getByRole('button').all()) {
+      const { width, height } = (await each.boundingBox())!;
+      expect([await each.getAttribute('aria-label'), Math.min(width, height) >= 44]).toEqual([await each.getAttribute('aria-label'), true]);
+    }
+  };
   await expect(dialog(page, 'New note').getByText('Amazing Plan · Kevin MacLeod')).toBeVisible();
+  await expect(list(page)).toHaveCount(0);
+  await forFinger(dialog(page, 'New note'));
+  await button(dialog(page, 'New note'), 'Share').click();
+  await face(page, 'Amazing Plan').click();
+  await expect(button(dialog(page, 'Your note'), 'Play: Amazing Plan')).toBeVisible();
+  await forFinger(dialog(page, 'Your note'));
 });
 
 test('[037-AC13] every melody of the list has its file and stands in the credits', async ({ page }) => {

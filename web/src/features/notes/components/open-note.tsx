@@ -39,7 +39,7 @@ export function OpenNote({ note, onBusy, onNew, onClose }: Props) {
         </div>
         {song && (
           <div className="flex max-w-full items-center gap-1 text-sm">
-            <PlaySong song={song} />
+            <PlaySong song={song} className="size-11 shrink-0 md:size-10" />
             <span className="truncate">{[song.title, song.author].join(' · ')}</span>
           </div>
         )}
