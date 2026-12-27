@@ -18,12 +18,14 @@ type Props = {
   small?: boolean;
   // the title stands in the middle
   centred?: boolean;
+  // the cross stands at the left
+  closeFirst?: boolean;
   children: React.ReactNode;
 };
 
 // A window above the page, open while it is rendered. On a phone it takes the whole screen, if it is not small. The focus stays inside.
 // A click beside it does not close it: too easy to lose what was done.
-export function Dialog({ title, onClose, locked, wide, small, centred, children }: Props) {
+export function Dialog({ title, onClose, locked, wide, small, centred, closeFirst, children }: Props) {
   const t = useT();
   const focus = useReturnFocus();
 
@@ -41,13 +43,13 @@ export function Dialog({ title, onClose, locked, wide, small, centred, children 
             small && 'inset-auto top-1/2 left-1/2 w-[min(24rem,calc(100vw-2rem))] -translate-1/2 rounded-xl md:w-96',
           )}
         >
-          <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b pr-2 pl-4">
-            <Primitive.Title className={cn('truncate font-semibold', centred && 'flex-1 pl-7 text-center')}>{title}</Primitive.Title>
+          <header className={cn('flex h-14 shrink-0 items-center justify-between gap-2 border-b', closeFirst ? 'pr-4 pl-2' : 'pr-2 pl-4')}>
+            <Primitive.Title className={cn('truncate font-semibold', centred && 'flex-1 text-center', centred && (closeFirst ? 'pr-10 max-md:pr-11' : 'pl-7'))}>{title}</Primitive.Title>
             <Primitive.Close
               disabled={locked}
               aria-label={t('action.close')}
               title={t('action.close')}
-              className={buttonVariants({ variant: 'ghost', size: 'icon', className: small && 'size-11' })}
+              className={buttonVariants({ variant: 'ghost', size: 'icon', className: cn(small && 'size-11', closeFirst && 'order-first max-md:size-11') })}
             >
               <X aria-hidden className="size-5" />
             </Primitive.Close>
