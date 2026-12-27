@@ -216,8 +216,8 @@ test('[040-AC22] while login is sent the accounts window stays open', async ({ p
   await expect(page).toHaveURL('/');
 });
 
-test('[040-AC22] More, activity, the problem window and the accounts window fit 360, 375 and 1280', async ({ page }) => {
-  for (const width of [360, 375, 1280]) {
+test('[040-AC22] More, activity, the problem window and the accounts window fit from 360 to 1920', async ({ page }) => {
+  for (const width of [360, 375, 1280, 1920]) {
     await page.setViewportSize({ width, height: 420 });
     await ready(page, '/');
     await more(page).click();
