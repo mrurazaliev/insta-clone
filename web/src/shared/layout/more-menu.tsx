@@ -21,7 +21,7 @@ const pages = [
   { id: 'language', icon: Languages, label: 'language.label' },
 ] as const satisfies { id: Page; icon: LucideIcon; label: string }[];
 
-const row = 'min-h-11 gap-3 rounded-lg p-3 text-base';
+const row = 'min-h-11 gap-3 rounded-lg p-3 text-base focus:bg-muted';
 
 // The item that had the focus is gone with its page, so the new page gives it to one of its own.
 const takeFocus = (element: HTMLElement | null) => element?.focus();

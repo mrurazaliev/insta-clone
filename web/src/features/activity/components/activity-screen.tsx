@@ -24,7 +24,7 @@ export function ActivityScreen() {
             aria-current={tab === name ? 'page' : undefined}
             onClick={() => setTab(name)}
             className={cn(
-              '-mb-px min-h-11 flex-1 border-b-2 border-transparent py-3 text-sm font-semibold text-muted-foreground hover:text-foreground',
+              '-mb-px min-h-11 flex-1 border-b-2 border-transparent py-3 text-sm font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
               tab === name && 'border-foreground text-foreground',
             )}
           >
