@@ -2,7 +2,7 @@
 
 import { Bookmark, ChevronLeft, Heart, Languages, Menu, MessageCircleWarning, Moon, Settings, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AccountsWindow } from '@/features/accounts/components/accounts-window';
 import { ProblemDialog } from '@/features/problems/components/problem-dialog';
 import { useGetAccountQuery } from '@/shared/api/account-api';
@@ -15,6 +15,7 @@ import { WakingMessage } from '@/shared/ui/waking-message';
 import { useMoreMenu } from './use-more-menu';
 
 type Page = 'appearance' | 'language';
+type MenuWindow = 'problem' | 'accounts';
 
 const pages = [
   { id: 'appearance', icon: Moon, label: 'menu.appearance' },
@@ -34,8 +35,10 @@ export function MoreMenu({ className }: { className?: string }) {
   const [page, setPage] = useState<Page | null>(null);
   // the page that was left with «Back»
   const [left, setLeft] = useState<Page | null>(null);
-  const [reporting, setReporting] = useState(false);
-  const [switching, setSwitching] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  // the window opens after the menu has closed, so the focus returns from it to the button
+  const chosen = useRef<MenuWindow>(null);
+  const [opened, setOpened] = useState<MenuWindow | null>(null);
 
   const go = (next: Page | null) => {
     setLeft(page);
@@ -53,6 +56,7 @@ export function MoreMenu({ className }: { className?: string }) {
       }}
     >
       <DropdownMenuTrigger
+        ref={button}
         aria-label={t('menu.more')}
         title={t('menu.more')}
         className={cn(
@@ -63,7 +67,17 @@ export function MoreMenu({ className }: { className?: string }) {
         <Menu aria-hidden className="size-6 shrink-0" />
         <span className="sr-only menu-open:not-sr-only">{t('menu.more')}</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent collisionPadding={8} className="max-h-[min(28rem,calc(100dvh-6rem))] w-66 overflow-x-hidden overflow-y-auto rounded-2xl p-2 [&_[role=menuitemradio]]:min-h-11 [&_[role=menuitemradio]]:rounded-lg [&_[role=menuitemradio]]:p-3 [&_[role=menuitemradio]]:text-base">
+      <DropdownMenuContent
+        collisionPadding={8}
+        onCloseAutoFocus={(event) => {
+          if (!chosen.current) return;
+          event.preventDefault();
+          button.current?.focus();
+          setOpened(chosen.current);
+          chosen.current = null;
+        }}
+        className="max-h-[min(28rem,calc(100dvh-6rem))] w-66 overflow-x-hidden overflow-y-auto rounded-2xl p-2 [&_[role=menuitemradio]]:min-h-11 [&_[role=menuitemradio]]:rounded-lg [&_[role=menuitemradio]]:p-3 [&_[role=menuitemradio]]:text-base"
+      >
         {page ? (
           <>
             <DropdownMenuItem
@@ -126,10 +140,8 @@ export function MoreMenu({ className }: { className?: string }) {
             {data && !isError && (
               <DropdownMenuItem
                 className={row}
-                onSelect={(event) => {
-                  event.preventDefault();
-                  onOpenChange(false);
-                  setReporting(true);
+                onSelect={() => {
+                  chosen.current = 'problem';
                 }}
               >
                 <MessageCircleWarning aria-hidden className="size-6 shrink-0" />
@@ -140,10 +152,8 @@ export function MoreMenu({ className }: { className?: string }) {
             {data && !isError && (
               <DropdownMenuItem
                 className={row}
-                onSelect={(event) => {
-                  event.preventDefault();
-                  onOpenChange(false);
-                  setSwitching(true);
+                onSelect={() => {
+                  chosen.current = 'accounts';
                 }}
               >
                 {t('accounts.switch')}
@@ -167,8 +177,8 @@ export function MoreMenu({ className }: { className?: string }) {
           </p>
         )}
       </DropdownMenuContent>
-      {reporting && <ProblemDialog onClose={() => setReporting(false)} />}
-      {switching && <AccountsWindow onClose={() => setSwitching(false)} />}
+      {opened === 'problem' && <ProblemDialog onClose={() => setOpened(null)} />}
+      {opened === 'accounts' && <AccountsWindow onClose={() => setOpened(null)} />}
     </DropdownMenu>
   );
 }
