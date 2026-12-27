@@ -1,8 +1,10 @@
 'use client';
 
-import { Bookmark, ChevronLeft, Languages, Menu, Moon, type LucideIcon } from 'lucide-react';
+import { Bookmark, ChevronLeft, Heart, Languages, Menu, MessageCircleWarning, Moon, Settings, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { AccountsWindow } from '@/features/accounts/components/accounts-window';
+import { ProblemDialog } from '@/features/problems/components/problem-dialog';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
@@ -13,13 +15,14 @@ import { WakingMessage } from '@/shared/ui/waking-message';
 import { useMoreMenu } from './use-more-menu';
 
 type Page = 'appearance' | 'language';
+type MenuWindow = 'problem' | 'accounts';
 
 const pages = [
   { id: 'appearance', icon: Moon, label: 'menu.appearance' },
   { id: 'language', icon: Languages, label: 'language.label' },
 ] as const satisfies { id: Page; icon: LucideIcon; label: string }[];
 
-const row = 'gap-3 rounded-lg p-3 text-base';
+const row = 'min-h-11 gap-3 rounded-lg p-3 text-base focus:bg-muted';
 
 // The item that had the focus is gone with its page, so the new page gives it to one of its own.
 const takeFocus = (element: HTMLElement | null) => element?.focus();
@@ -32,6 +35,10 @@ export function MoreMenu({ className }: { className?: string }) {
   const [page, setPage] = useState<Page | null>(null);
   // the page that was left with «Back»
   const [left, setLeft] = useState<Page | null>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  // the window opens after the menu has closed, so the focus returns from it to the button
+  const chosen = useRef<MenuWindow>(null);
+  const [opened, setOpened] = useState<MenuWindow | null>(null);
 
   const go = (next: Page | null) => {
     setLeft(page);
@@ -49,6 +56,7 @@ export function MoreMenu({ className }: { className?: string }) {
       }}
     >
       <DropdownMenuTrigger
+        ref={button}
         aria-label={t('menu.more')}
         title={t('menu.more')}
         className={cn(
@@ -59,7 +67,17 @@ export function MoreMenu({ className }: { className?: string }) {
         <Menu aria-hidden className="size-6 shrink-0" />
         <span className="sr-only menu-open:not-sr-only">{t('menu.more')}</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent collisionPadding={8} className="w-66 rounded-2xl p-2 [&_[role=menuitemradio]]:rounded-lg [&_[role=menuitemradio]]:p-3 [&_[role=menuitemradio]]:text-base">
+      <DropdownMenuContent
+        collisionPadding={8}
+        onCloseAutoFocus={(event) => {
+          if (!chosen.current) return;
+          event.preventDefault();
+          button.current?.focus();
+          setOpened(chosen.current);
+          chosen.current = null;
+        }}
+        className="max-h-[min(28rem,calc(100dvh-6rem))] w-66 overflow-x-hidden overflow-y-auto rounded-2xl p-2 [&_[role=menuitemradio]]:min-h-11 [&_[role=menuitemradio]]:rounded-lg [&_[role=menuitemradio]]:p-3 [&_[role=menuitemradio]]:text-base"
+      >
         {page ? (
           <>
             <DropdownMenuItem
@@ -84,12 +102,26 @@ export function MoreMenu({ className }: { className?: string }) {
           <>
             {/* unknown while the session cannot be checked (002-AC73) */}
             {data && !isError && (
-              <DropdownMenuItem asChild className={row}>
-                <Link href={`/${data.username}/saved`} prefetch={false}>
-                  <Bookmark aria-hidden className="size-6 shrink-0" />
-                  {t('saved.tab')}
-                </Link>
-              </DropdownMenuItem>
+              <>
+                <DropdownMenuItem asChild className={row}>
+                  <Link href="/settings" prefetch={false}>
+                    <Settings aria-hidden className="size-6 shrink-0" />
+                    {t('settings.title')}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className={row}>
+                  <Link href="/settings/activity" prefetch={false}>
+                    <Heart aria-hidden className="size-6 shrink-0" />
+                    {t('activity.title')}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className={row}>
+                  <Link href={`/${data.username}/saved`} prefetch={false}>
+                    <Bookmark aria-hidden className="size-6 shrink-0" />
+                    {t('saved.tab')}
+                  </Link>
+                </DropdownMenuItem>
+              </>
             )}
             {pages.map(({ id, icon: Icon, label }) => (
               <DropdownMenuItem
@@ -105,7 +137,28 @@ export function MoreMenu({ className }: { className?: string }) {
                 {t(label)}
               </DropdownMenuItem>
             ))}
+            {data && !isError && (
+              <DropdownMenuItem
+                className={row}
+                onSelect={() => {
+                  chosen.current = 'problem';
+                }}
+              >
+                <MessageCircleWarning aria-hidden className="size-6 shrink-0" />
+                {t('problem.title')}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
+            {data && !isError && (
+              <DropdownMenuItem
+                className={row}
+                onSelect={() => {
+                  chosen.current = 'accounts';
+                }}
+              >
+                {t('accounts.switch')}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               className={row}
               onSelect={(event) => {
@@ -124,6 +177,8 @@ export function MoreMenu({ className }: { className?: string }) {
           </p>
         )}
       </DropdownMenuContent>
+      {opened === 'problem' && <ProblemDialog onClose={() => setOpened(null)} />}
+      {opened === 'accounts' && <AccountsWindow onClose={() => setOpened(null)} />}
     </DropdownMenu>
   );
 }

@@ -47,7 +47,7 @@ export function Dialog({ title, onClose, locked, wide, small, centred, children 
               disabled={locked}
               aria-label={t('action.close')}
               title={t('action.close')}
-              className={buttonVariants({ variant: 'ghost', size: 'icon', className: cn('size-11', !small && 'md:size-10') })}
+              className={buttonVariants({ variant: 'ghost', size: 'icon', className: small ? 'size-11' : 'max-md:size-11' })}
             >
               <X aria-hidden className="size-5" />
             </Primitive.Close>

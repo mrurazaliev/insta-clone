@@ -20,7 +20,9 @@ test('[035-AC1] a big photo, a narrow header in the middle, high buttons and a s
   expect(head.width).toBeLessThan(tabs.width);
   expect(head.x + head.width / 2).toBeCloseTo(tabs.x + tabs.width / 2, 0);
   const edit = await box(header(page).getByRole('link', { name: 'Edit profile' }));
-  expect([edit.height, edit.width]).toEqual([44, expect.closeTo(head.width - 32, 0)]);
+  const archive = await box(header(page).getByRole('link', { name: 'View archive' }));
+  expect([edit.height, archive.height]).toEqual([44, 44]);
+  expect(edit.width + archive.width + 8).toBeCloseTo(head.width - 32, 0);
   const line = main(page).getByRole('link', { name: 'Posts', exact: true }).locator('span');
   expect((await box(line)).width).toBe(64);
 });
