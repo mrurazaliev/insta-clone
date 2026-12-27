@@ -39,7 +39,13 @@ export function ShareRow({ postId, onStory }: { postId: string; onStory: () => v
   return (
     <>
       <div className="relative">
-        <div ref={row} onScroll={(event) => look(event.currentTarget)} className="flex overflow-x-auto px-2 [scrollbar-width:none]">
+        <div
+          ref={row}
+          onScroll={(event) => look(event.currentTarget)}
+          // the browser leaves a button half seen when the Tab key comes to it; a click must not move it away
+          onFocus={({ target }) => target.matches(':focus-visible') && target.scrollIntoView({ block: 'nearest', inline: 'center' })}
+          className="flex overflow-x-auto px-2 [scrollbar-width:none]"
+        >
           <button type="button" onClick={() => void copy()} className={item}>
             <span className={circle}>
               <Link2 aria-hidden className="size-6" />
