@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useCamera } from '@/shared/lib/use-camera';
 import { Button } from './button';
@@ -15,6 +15,12 @@ export function CameraWindow({ onDone, onClose }: { onDone: (file: File) => void
   // the first picture has come
   const [isReady, setIsReady] = useState(false);
   const { step } = state;
+  const button = useRef<HTMLButtonElement>(null);
+
+  // until then it is disabled and cannot have the focus
+  useEffect(() => {
+    if (isReady) button.current?.focus();
+  }, [isReady]);
 
   return (
     <Dialog title={t('camera.photo')} centred onClose={onClose}>
@@ -48,7 +54,7 @@ export function CameraWindow({ onDone, onClose }: { onDone: (file: File) => void
         </div>
         <div className="flex min-h-11 gap-2">
           {step === 'on' && (
-            <Button autoFocus disabled={!isReady} onClick={() => take(video.current!)} className={forFinger}>
+            <Button ref={button} disabled={!isReady} onClick={() => take(video.current!)} className={forFinger}>
               {t('camera.take')}
             </Button>
           )}
