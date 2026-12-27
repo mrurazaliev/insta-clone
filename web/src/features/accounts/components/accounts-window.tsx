@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { Dialog } from '@/shared/ui/dialog';
 import { LoadState } from '@/shared/ui/load-state';
@@ -21,6 +22,8 @@ export function AccountsWindow({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const [again, setAgain] = useState<string>();
+  const [adding, setAdding] = useState(false);
+  const showForm = adding || Boolean(again);
 
   const run = async (work: () => Promise<{ error?: unknown }>, username?: string) => {
     setBusy(true);
@@ -41,18 +44,32 @@ export function AccountsWindow({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title={t('accounts.switch')} locked={busy} onClose={onClose}>
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-2">
-        <LoadState request={list}>
-          {({ accounts }) => (
-            <AccountList
-              accounts={accounts}
-              locked={busy}
-              onSwitch={(username) => void run(() => switchAccount({ username }), username)}
-              onRemove={(username) => void run(() => removeAccount(username))}
-            />
-          )}
-        </LoadState>
-        <ChangeError error={error} failed="error.send" />
-        <AddAccountForm loginName={again} />
+        {showForm ? (
+          <AddAccountForm
+            loginName={again}
+            onBack={() => {
+              setAdding(false);
+              setAgain(undefined);
+            }}
+          />
+        ) : (
+          <>
+            <LoadState request={list}>
+              {({ accounts }) => (
+                <AccountList
+                  accounts={accounts}
+                  locked={busy}
+                  onSwitch={(username) => void run(() => switchAccount({ username }), username)}
+                  onRemove={(username) => void run(() => removeAccount(username))}
+                />
+              )}
+            </LoadState>
+            <ChangeError error={error} failed="error.send" />
+            <Button type="button" variant="ghost" className="mx-2 mb-2" disabled={busy} onClick={() => setAdding(true)}>
+              {t('accounts.add')}
+            </Button>
+          </>
+        )}
       </div>
     </Dialog>
   );

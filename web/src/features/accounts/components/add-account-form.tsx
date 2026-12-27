@@ -17,7 +17,7 @@ import { useAddAccountMutation } from '../api';
 import { tellTabs } from '../tabs';
 
 // Login and password in the same window. A wrong password leaves the open account as it is.
-export function AddAccountForm({ loginName }: { loginName?: string }) {
+export function AddAccountForm({ loginName, onBack }: { loginName?: string; onBack: () => void }) {
   const t = useT();
   const [addAccount, { error, isLoading, isSuccess }] = useAddAccountMutation();
   const sendOnce = useSendOnce();
@@ -62,9 +62,14 @@ export function AddAccountForm({ loginName }: { loginName?: string }) {
       ) : (
         <FormError error={error} />
       )}
-      <Button type="submit" disabled={isLoading || isSuccess}>
-        {t('auth.login')}
-      </Button>
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" disabled={isLoading || isSuccess} onClick={onBack}>
+          {t('menu.back')}
+        </Button>
+        <Button type="submit" disabled={isLoading || isSuccess}>
+          {t('auth.login')}
+        </Button>
+      </div>
     </form>
   );
 }
