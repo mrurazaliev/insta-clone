@@ -68,7 +68,7 @@ export function AccountsWindow({ onClose }: { onClose: () => void }) {
               )}
             </LoadState>
             <ChangeError error={error} failed="error.send" />
-            <Button type="button" variant="ghost" className="mx-2 mb-2" disabled={locked} onClick={() => setAdding(true)}>
+            <Button type="button" variant="ghost" className="mx-2 mb-2 min-h-11" disabled={locked} onClick={() => setAdding(true)}>
               {t('accounts.add')}
             </Button>
           </>

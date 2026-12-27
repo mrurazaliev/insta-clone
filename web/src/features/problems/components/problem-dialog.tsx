@@ -71,7 +71,7 @@ export function ProblemDialog({ onClose }: { onClose: () => void }) {
             {waking && <WakingMessage className="text-sm" />}
           </div>
           <div className="flex justify-end border-t p-3">
-            <Button type="submit" disabled={!maySend}>
+            <Button type="submit" className="min-h-11" disabled={!maySend}>
               {t('problem.send')}
             </Button>
           </div>

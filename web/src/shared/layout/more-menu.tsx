@@ -21,7 +21,7 @@ const pages = [
   { id: 'language', icon: Languages, label: 'language.label' },
 ] as const satisfies { id: Page; icon: LucideIcon; label: string }[];
 
-const row = 'gap-3 rounded-lg p-3 text-base';
+const row = 'min-h-11 gap-3 rounded-lg p-3 text-base';
 
 // The item that had the focus is gone with its page, so the new page gives it to one of its own.
 const takeFocus = (element: HTMLElement | null) => element?.focus();
@@ -63,7 +63,7 @@ export function MoreMenu({ className }: { className?: string }) {
         <Menu aria-hidden className="size-6 shrink-0" />
         <span className="sr-only menu-open:not-sr-only">{t('menu.more')}</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent collisionPadding={8} className="w-66 rounded-2xl p-2 [&_[role=menuitemradio]]:rounded-lg [&_[role=menuitemradio]]:p-3 [&_[role=menuitemradio]]:text-base">
+      <DropdownMenuContent collisionPadding={8} className="max-h-[min(28rem,calc(100dvh-6rem))] w-66 overflow-x-hidden overflow-y-auto rounded-2xl p-2 [&_[role=menuitemradio]]:min-h-11 [&_[role=menuitemradio]]:rounded-lg [&_[role=menuitemradio]]:p-3 [&_[role=menuitemradio]]:text-base">
         {page ? (
           <>
             <DropdownMenuItem

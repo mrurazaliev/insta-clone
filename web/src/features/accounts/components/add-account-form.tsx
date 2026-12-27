@@ -68,10 +68,10 @@ export function AddAccountForm({ loginName, onBack, onSending }: { loginName?: s
         <FormError error={error} />
       )}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" disabled={isLoading || isSuccess} onClick={onBack}>
+        <Button type="button" variant="ghost" className="min-h-11" disabled={isLoading || isSuccess} onClick={onBack}>
           {t('menu.back')}
         </Button>
-        <Button type="submit" disabled={isLoading || isSuccess}>
+        <Button type="submit" className="min-h-11" disabled={isLoading || isSuccess}>
           {t('auth.login')}
         </Button>
       </div>

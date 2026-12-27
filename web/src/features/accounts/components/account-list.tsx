@@ -26,14 +26,14 @@ export function AccountList({ accounts, locked, onSwitch, onRemove }: Props) {
             disabled={locked || current}
             aria-current={current ? 'true' : undefined}
             onClick={() => onSwitch(username)}
-            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-3 text-left hover:bg-muted disabled:opacity-100"
+            className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg p-3 text-left hover:bg-muted disabled:opacity-100"
           >
             <Avatar username={username} link={avatar} className="size-11" />
             <span className="min-w-0 flex-1 truncate font-semibold">{username}</span>
             {current && <Check aria-hidden className="size-5 shrink-0" />}
           </button>
           {!current && (
-            <Button variant="ghost" disabled={locked} onClick={() => onRemove(username)}>
+            <Button variant="ghost" className="min-h-11" disabled={locked} onClick={() => onRemove(username)}>
               {t('accounts.remove')}
             </Button>
           )}
