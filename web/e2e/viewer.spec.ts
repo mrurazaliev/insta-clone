@@ -10,6 +10,7 @@ import {
   expectOpen,
   fakeStories,
   fakeTray,
+  holdLinks,
   inViewer,
   madeUpNames,
   newAuthor,
@@ -264,6 +265,23 @@ test('[010-AC53] «Pause» holds the bar until «Play»', async ({ page }) => {
 
   await inViewer(page, 'Play').click();
   await expectMoving(page);
+});
+
+test('[010-AC53] a Story opened by its link waits until the splash has gone, and is not seen before', async ({ page }) => {
+  const server = await fakeStories(page, { boris: 2 });
+  const release = await holdLinks(page, 'boris-2');
+  await page.goto('/stories/boris');
+  await expectOpen(page, 'boris-1');
+  await page.waitForTimeout(700);
+  await expect(page.locator('.splash')).toBeVisible();
+  expect(await bars(page)).toEqual([0, 0]);
+  expect(server.views).toEqual([]);
+
+  release();
+  await expect(page.locator('.splash')).toHaveCount(0);
+  await expectMoving(page);
+  await expect.poll(() => server.views).toEqual(['boris-1']);
+  await expectOpen(page, 'boris-1');
 });
 
 test('[010-AC53] while another tab is open the bar stands still', async ({ page }) => {

@@ -1,10 +1,11 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useWaking } from '@/shared/lib/use-waking';
-import { useAppSelector } from '@/shared/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/shared/store/hooks';
+import { pageOpened } from '@/shared/store/server-slice';
 import { LogoIcon, Wordmark } from '@/shared/ui/logo';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { guestPaths } from './sections';
@@ -19,13 +20,14 @@ function useAnswered() {
   // nothing on these pages waits for data
   const isGuest = guestPaths.includes(usePathname());
   const isWaiting = useAppSelector(({ server }) => server.waits > 0);
-  const [answered, setAnswered] = useState(false);
+  const answered = useAppSelector(({ server }) => server.opened);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     if (isWaiting || answered) return;
-    const timer = setTimeout(() => setAnswered(true), moment);
+    const timer = setTimeout(() => dispatch(pageOpened()), moment);
     return () => clearTimeout(timer);
-  }, [isWaiting, answered]);
+  }, [isWaiting, answered, dispatch]);
 
   return isGuest || answered;
 }

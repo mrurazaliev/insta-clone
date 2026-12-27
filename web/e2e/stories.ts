@@ -179,6 +179,17 @@ const madeUpStory = (id: string) => ({
   comments: 0,
 });
 
+// The answer about the links of this Story stays on its way until release() is called, and the splash waits for it.
+export async function holdLinks(page: Page, id: string) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(`**/api/stories/${id}/links`, async (route) => {
+    await released;
+    await route.fallback();
+  });
+  return release;
+}
+
 // the Story of `fakeStories` that is seen now, its file has loaded
 export const expectOpen = (page: Page, id: string) => expect(openPhoto(page)).toHaveAttribute('src', `${filesUrl}/files/${id}`);
 

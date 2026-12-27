@@ -1,6 +1,6 @@
 import { expect, filesUrl, test, type Page } from './fixtures';
 import { fakeFeed } from './posts';
-import { bars, chooseFile, expectOpen, fakeStories, fakeTray, inStoryWindow, inViewer, openFromRow, openStoryWindow, own, storyWindow, viewer } from './stories';
+import { bars, chooseFile, expectOpen, fakeStories, fakeTray, holdLinks, inStoryWindow, inViewer, openFromRow, openStoryWindow, own, storyWindow, viewer } from './stories';
 import { clip, lasting } from './videos';
 
 const video = (page: Page) => viewer(page).locator('video:visible');
@@ -102,6 +102,24 @@ test('[010-AC53] the video stands still on pause, while it is held and on anothe
   stopped = await stands();
   await hide(false);
   await goesOn(stopped);
+});
+
+test('[010-AC53] a video opened by its link waits until the splash has gone, and is not seen before', async ({ page }) => {
+  const server = await fakeVideos(page, { boris: 2 }, [30]);
+  const release = await holdLinks(page, 'boris-2');
+  await page.goto('/stories/boris');
+  await expect(video(page)).toBeVisible();
+  await expect.poll(() => video(page).evaluate((element: HTMLVideoElement) => element.readyState)).toBe(4);
+  await page.waitForTimeout(700);
+  await expect(page.locator('.splash')).toBeVisible();
+  // what does not play has no sound either
+  expect(await state(page)).toMatchObject({ currentTime: 0, paused: true });
+  expect(server.views).toEqual([]);
+
+  release();
+  await expect(page.locator('.splash')).toHaveCount(0);
+  await isPlaying(page);
+  await expect.poll(() => server.views).toEqual(['boris-1']);
 });
 
 test('[010-AC53] the video stands still under the comments and goes on after them', async ({ page }) => {
