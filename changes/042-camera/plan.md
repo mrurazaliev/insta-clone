@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "042"
 spec: changes/042-camera/spec.md
 created: 2026-12-27

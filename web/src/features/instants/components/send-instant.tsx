@@ -7,6 +7,7 @@ import { useChange } from '@/shared/api/use-change';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { photoTypes } from '@/shared/lib/photo-file';
 import { Button } from '@/shared/ui/button';
+import { CameraButton } from '@/shared/ui/camera-button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { Dialog } from '@/shared/ui/dialog';
 import { FilesButton } from '@/shared/ui/files-button';
@@ -75,7 +76,9 @@ export function SendInstant({ onBusy, onClose, onSent }: Props) {
           <FilesButton accept={photoTypes} onFiles={choosePhoto} reading={reading} disabled={!isIdle} variant="ghost" className="bg-muted">
             {t('chat.choosePhoto')}
           </FilesButton>
-          <CameraButton onFiles={choosePhoto} disabled={!isIdle} />
+          <CameraButton variant="ghost" className="bg-muted" onFiles={choosePhoto} disabled={!isIdle || reading}>
+            {t('camera.photo')}
+          </CameraButton>
         </div>
         {refused && (
           <p role="alert" className="text-sm wrap-anywhere text-danger">
@@ -106,18 +109,5 @@ export function SendInstant({ onBusy, onClose, onSent }: Props) {
         </Button>
       </WindowFooter>
     </Dialog>
-  );
-}
-
-// The browser of a phone opens its camera for such a field; on a computer it would only be the same choice of files.
-function CameraButton({ onFiles, disabled }: { onFiles: (files: File[]) => void; disabled: boolean }) {
-  const t = useT();
-
-  return (
-    <div className="hidden pointer-coarse:block">
-      <FilesButton accept="image/*" capture onFiles={onFiles} reading={false} disabled={disabled} variant="ghost" className="bg-muted">
-        {t('instant.take')}
-      </FilesButton>
-    </div>
   );
 }
