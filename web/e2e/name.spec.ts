@@ -41,8 +41,10 @@ for (const locale of ['en', 'ru']) {
 
     for (const path of [...sections.map((section) => section.path), '/no-such-page']) {
       await page.goto(path);
-      // the numbers, the tabs and the close friends of the profile and the time of a post are links too
-      await expect(page.getByRole('main').locator('a:not([aria-current], [href$="/reposts"], [href$="/saved"], [href$="/close-friends"])').filter({ hasNotText: /\d/ }).first()).toBeVisible();
+      // the section is ready: the opening screen is gone, something is shown and nothing loads
+      await expect(page.locator('.splash')).toHaveCount(0);
+      await expect(page.getByRole('main').locator('a, button, p').filter({ visible: true }).first()).toBeVisible();
+      await expect(page.getByRole('main').getByRole('status', { name: /^(Loading|Загрузка)$/ })).toHaveCount(0);
       await expectNoOriginalName(page);
     }
 
