@@ -52,12 +52,14 @@ test('[009-AC49] a post and a text about a Story by keyboard', async ({ page, ac
   await sendText(boris.request, account!.username);
   const post = await publish(page.request);
   await page.goto(`/p/${post.id}`);
-  await tabTo(page, page.getByRole('button', { name: 'Send in a chat' }));
+  await tabTo(page, page.getByRole('button', { name: 'Share', exact: true }));
   await page.keyboard.press('Enter');
-  const window = page.getByRole('dialog', { name: 'Send in a chat' });
+  const window = page.getByRole('dialog', { name: 'Share', exact: true });
   await tabTo(page, window.getByRole('button', { name: new RegExp(boris.username) }), window);
   await page.keyboard.press('Enter');
-  await expect(window.getByRole('status')).toHaveText('Sent');
+  await tabTo(page, window.getByRole('button', { name: 'Send', exact: true }), window);
+  await page.keyboard.press('Enter');
+  await expect(window.getByRole('status').filter({ hasText: /^Sent$/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(window).toHaveCount(0);
 

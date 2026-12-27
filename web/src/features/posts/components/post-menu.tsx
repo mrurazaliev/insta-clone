@@ -7,7 +7,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
 import type { Post } from '../api';
-import { useCopyLink } from '../use-copy-link';
+import { useCopyLink } from '@/shared/lib/use-copy-link';
 
 type Choice = 'edit' | 'delete' | 'open';
 type Props = { post: Post; onChoose: (choice: Choice) => void; onClose: () => void };

@@ -59,10 +59,10 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
     await expect(page.getByRole('main').getByRole('textbox').last()).toBeInViewport({ ratio: 1 });
 
     await page.goto(`/p/${post.id}`);
-    await page.getByRole('button', { name: /^(Send in a chat|Отправить в чат)$/ }).click();
-    const window = page.getByRole('dialog', { name: /^(Send in a chat|Отправить в чат)$/ });
+    await page.getByRole('button', { name: /^(Share|Поделиться)$/ }).click();
+    const window = page.getByRole('dialog', { name: /^(Share|Поделиться)$/ });
+    await window.getByRole('button', { name: new RegExp(boris.username) }).click();
     await window.getByRole('textbox').last().fill(longWord);
-    await expect(window.getByRole('button', { name: new RegExp(boris.username) })).toBeVisible();
     await check(page, `window ${locale} ${theme}`);
 
     const anna = await newAuthor(playwright);

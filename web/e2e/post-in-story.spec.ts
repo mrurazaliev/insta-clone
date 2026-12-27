@@ -5,7 +5,7 @@ import { publishReel } from './reels';
 import { bars, inViewer, savedStories, viewer } from './stories';
 import { clip } from './videos';
 
-const sendWindow = (page: Page) => page.getByRole('dialog', { name: 'Send in a chat' });
+const sendWindow = (page: Page) => page.getByRole('dialog', { name: 'Share', exact: true });
 const storyWindow = (page: Page) => page.getByRole('dialog', { name: 'New story' });
 const share = (page: Page) => storyWindow(page).getByRole('button', { name: 'Share', exact: true });
 const card = (page: Page, username: string) => viewer(page).getByRole('link', { name: `Open the post by ${username}` });
@@ -13,7 +13,7 @@ const card = (page: Page, username: string) => viewer(page).getByRole('link', { 
 // from the page of the post to the window of the Story
 async function addToStory(page: Page, post: string) {
   await page.goto(`/p/${post}`);
-  await page.getByRole('main').getByRole('button', { name: 'Send in a chat' }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Share', exact: true }).click();
   await sendWindow(page).getByRole('button', { name: 'Add to your story' }).click();
 }
 
@@ -158,8 +158,8 @@ test('[011-AC10] the Story opens from a chat with the post in it', async ({ page
 
 const widths = [360, 414, 767, 768, 1024, 1280, 1920];
 const words = {
-  en: { send: 'Send in a chat', add: 'Add to your story', window: 'New story', share: 'Share', open: /^Open the post by/, gone: 'Post unavailable' },
-  ru: { send: 'Отправить в чат', add: 'Добавить в Story', window: 'Новая Story', share: 'Поделиться', open: /^Открыть публикацию/, gone: 'Публикация недоступна' },
+  en: { send: 'Share', add: 'Add to your story', window: 'New story', share: 'Share', open: /^Open the post by/, gone: 'Post unavailable' },
+  ru: { send: 'Поделиться', add: 'Добавить в Story', window: 'Новая Story', share: 'Поделиться', open: /^Открыть публикацию/, gone: 'Публикация недоступна' },
 };
 
 for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
@@ -185,7 +185,7 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
     };
 
     await page.goto(`/p/${first.id}`);
-    await page.getByRole('main').getByRole('button', { name: t.send }).click();
+    await page.getByRole('main').getByRole('button', { name: t.send, exact: true }).click();
     // with the keyboard alone
     await page.getByRole('button', { name: t.add }).focus();
     await page.keyboard.press('Enter');

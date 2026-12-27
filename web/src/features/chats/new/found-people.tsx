@@ -22,11 +22,13 @@ type Props = {
   text: string;
   // what to say when nobody is found
   none?: TextKey;
+  // of the list; a column when it is left out
+  className?: string;
   children: (person: Person) => React.ReactNode;
 };
 
 // The people with this text in the username or the name; `children` draws one of them.
-export function FoundPeople({ text, none, children }: Props) {
+export function FoundPeople({ text, none, className, children }: Props) {
   const [asked, setAsked] = useState('');
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function FoundPeople({ text, none, children }: Props) {
   }, [text]);
 
   if (!text) return null;
-  return asked === text ? <Found text={text} none={none}>{children}</Found> : <Spinner className="mx-auto my-4" />;
+  return asked === text ? <Found text={text} none={none} className={className}>{children}</Found> : <Spinner className="mx-auto my-4" />;
 }
 
 // The common search also finds oneself and the middle of a username, and here they are not wanted (009-AC68).
@@ -44,7 +46,7 @@ function suits({ username, name }: Person, text: string) {
   return username.startsWith(part) || name.toLowerCase().includes(part);
 }
 
-function Found({ text, none = 'chat.noResults', children }: Props) {
+function Found({ text, none = 'chat.noResults', className = 'flex flex-col p-0.5', children }: Props) {
   const t = useT();
   const { currentData, error, isError, isFetching, refetch } = useSearchPeopleQuery(text);
   const me = useGetAccountQuery().data?.username;
@@ -64,7 +66,7 @@ function Found({ text, none = 'chat.noResults', children }: Props) {
   }
 
   return (
-    <ul className="flex flex-col p-0.5">
+    <ul className={className}>
       {people.map((person) => (
         <li key={person.username}>{children(person)}</li>
       ))}

@@ -7,7 +7,7 @@ const box = async (place: Locator) => (await place.boundingBox())!;
 const button = (page: Page, name: string) => shownReel(page).getByRole('button', { name, exact: true });
 const author = (page: Page, username = 'anna') => shownReel(page).getByRole('link', { name: username });
 const video = (page: Page) => shownReel(page).locator('video');
-const column = ['Like', 'Comments: 0', 'Repost', 'Send in a chat', 'Save', 'Post options'];
+const column = ['Like', 'Comments: 0', 'Repost', 'Share', 'Save', 'Post options'];
 const long = 'A very long caption about the sea and a dog that does not want to go home. '.repeat(20);
 
 async function open(page: Page, width: number, changes = {}) {

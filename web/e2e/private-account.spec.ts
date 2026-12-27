@@ -175,10 +175,11 @@ test('[008-AC22] a post is not sent there after a message, and nothing offers to
   await sendText(page.request, owner.username);
   const post = await publish(page.request);
   await page.goto(`/p/${post.id}`);
-  await page.getByRole('button', { name: 'Send in a chat' }).click();
-  const sendWindow = page.getByRole('dialog', { name: 'Send in a chat' });
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  const sendWindow = page.getByRole('dialog', { name: 'Share', exact: true });
 
   await sendWindow.getByRole('button', { name: new RegExp(`^${owner.username}`) }).click();
+  await sendWindow.getByRole('button', { name: 'Send', exact: true }).click();
 
   await expect(sendWindow.getByRole('alert')).toHaveText(waitForReply);
   await expect(sendWindow.getByRole('button', { name: 'Try again' })).toHaveCount(0);

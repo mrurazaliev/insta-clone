@@ -1,21 +1,19 @@
 import { messages, newPerson, sendText, textsOf } from './chats';
 import { expect, test, webUrl, type Page } from './fixtures';
 import { publish } from './posts';
+import { noteIn, openShare as openWindow, personIn as person, searchIn as search, sendIn, sent, shareWindow as window } from './share';
 import { sleepingServer, wakingText } from './sleeping-server';
 
 const sending = '**/api/chats/with/*/messages';
 const loadError = "Couldn't load. Check your connection and try again.";
 const seconds = 1000;
 
-const window = (page: Page) => page.getByRole('dialog', { name: 'Send in a chat' });
-const person = (page: Page, username: string) => window(page).getByRole('button', { name: new RegExp(`^${username}`) });
-const search = (page: Page) => window(page).getByRole('textbox', { name: 'To:' });
 const inChat = (page: Page, id: string) => messages(page).last().locator(`a[href="/p/${id}"]`);
 
-async function openWindow(page: Page, postId: string) {
-  await page.goto(`/p/${postId}`);
-  await page.getByRole('button', { name: 'Send in a chat' }).click();
-  await expect(window(page)).toBeVisible();
+// chooses one person and sends
+async function sendTo(page: Page, username: string) {
+  await person(page, username).click();
+  await sendIn(page).click();
 }
 
 test('[009-AC52] [009-AC53] a post goes to a chat and to a found person, and opens from there', async ({ page, account, browser }) => {
@@ -24,17 +22,19 @@ test('[009-AC52] [009-AC53] a post goes to a chat and to a found person, and ope
   const post = await publish(page.request, { caption: 'a quiet evening by the sea' });
 
   await openWindow(page, post.id);
-  const note = window(page).getByRole('textbox', { name: 'Message…' });
+  const note = noteIn(page);
+  await person(page, boris.username).click();
   await note.fill('a'.repeat(2201));
   await expect(window(page).getByText('No more than 2,200 characters')).toBeVisible();
-  await expect(person(page, boris.username)).toBeDisabled();
+  await expect(sendIn(page)).toBeDisabled();
   await note.fill('look at this');
-  await person(page, boris.username).click();
-  await expect(window(page).getByRole('status')).toHaveText('Sent');
-  await expect(note).toHaveValue('');
+  await sendIn(page).click();
+  await expect(sent(page)).toBeVisible();
   await search(page).fill(vera.username.slice(0, 8));
   await person(page, vera.username).click();
-  await expect(window(page).getByRole('status')).toHaveText('Sent');
+  await expect(note).toHaveValue('');
+  await sendIn(page).click();
+  await expect(sent(page)).toBeVisible();
   await window(page).getByRole('button', { name: 'Close' }).click();
   await expect(window(page)).toHaveCount(0);
 
@@ -55,8 +55,8 @@ test('[009-AC54] a deleted post: «Post unavailable», nothing of it', async ({ 
   const post = await publish(page.request, { caption: 'a secret' });
   await openWindow(page, post.id);
   await search(page).fill(boris.username);
-  await person(page, boris.username).click();
-  await expect(window(page).getByRole('status')).toHaveText('Sent');
+  await sendTo(page, boris.username);
+  await expect(sent(page)).toBeVisible();
   expect((await page.request.delete(`${webUrl}/api/posts/${post.id}`)).ok()).toBe(true);
 
   const his = await boris.context.newPage();
@@ -77,15 +77,15 @@ test('[009-AC55] an error: the window stays, «Try again» makes no second messa
     await route.fetch();
     await route.fulfill({ status: 500, json: { code: 'internal', message: 'No' } });
   });
-  await person(page, boris.username).click();
+  await sendTo(page, boris.username);
   await expect(window(page).getByRole('alert')).toContainText("Couldn't send. Check your connection and try again.");
   await page.unroute(sending);
   await window(page).getByRole('button', { name: 'Try again' }).click();
-  await expect(window(page).getByRole('status')).toHaveText('Sent');
+  await expect(sent(page)).toBeVisible();
   expect(await textsOf(boris.request, account!.username)).toHaveLength(2);
 
   expect((await page.request.delete(`${webUrl}/api/posts/${post.id}`)).ok()).toBe(true);
-  await person(page, boris.username).click();
+  await sendTo(page, boris.username);
   await expect(window(page).getByRole('alert')).toHaveText('Post unavailable');
   await expect(window(page).getByRole('button', { name: 'Try again' })).toHaveCount(0);
 });
@@ -93,8 +93,8 @@ test('[009-AC55] an error: the window stays, «Try again» makes no second messa
 test('[009-AC64] no chats: only the field; nobody found; the list and the search fail', async ({ page }) => {
   const post = await publish(page.request);
   await openWindow(page, post.id);
-  // «Close» and «Add to your story», nobody to send it to
-  await expect(window(page).getByRole('button')).toHaveCount(2);
+  // «Close», «Copy link» and «Add to your story», nobody to send it to
+  await expect(window(page).getByRole('button')).toHaveCount(3);
   await search(page).fill('nobody.has.this');
   await expect(window(page).getByText('No such username')).toBeVisible();
 
@@ -116,10 +116,10 @@ test('[009-AC64] the list in the window waits for a sleeping server', async ({ p
   await page.clock.install();
   await page.route('**/api/chats/news', (route) => route.abort());
   await page.goto(`/p/${post.id}`);
-  await expect(page.getByRole('button', { name: 'Send in a chat' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible();
   await page.waitForLoadState('networkidle');
   const server = await sleepingServer(page);
-  await page.getByRole('button', { name: 'Send in a chat' }).click();
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
   await expect.poll(() => server.count('GET /api/chats')).toBe(1);
   await expect(window(page).getByRole('status', { name: 'Loading' })).toBeVisible();
 
