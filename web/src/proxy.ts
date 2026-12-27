@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { guestPaths, sections } from '@/shared/layout/sections';
+import { guestPaths, openPaths, sections } from '@/shared/layout/sections';
 import { checkSession } from '@/shared/lib/check-session';
 import { contentPolicy } from '@/shared/lib/content-policy';
 import { usernameSchema } from '@/shared/lib/username';
@@ -13,7 +13,7 @@ const siteFiles = ['/favicon.ico', '/robots.txt', '/sitemap.xml'];
 // /anna, /anna/followers and /anna/following, whether there is such a person or not
 function isPerson(pathname: string) {
   const [, username, list, ...more] = pathname.split('/');
-  if (guestPaths.includes(pathname) || siteFiles.includes(pathname) || more.length > 0) return false;
+  if ([...guestPaths, ...openPaths, ...siteFiles].includes(pathname) || more.length > 0) return false;
   return usernameSchema.safeParse(username).success && [undefined, 'followers', 'following'].includes(list);
 }
 

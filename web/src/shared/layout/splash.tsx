@@ -8,7 +8,7 @@ import { useAppDispatch, useAppSelector } from '@/shared/store/hooks';
 import { pageOpened } from '@/shared/store/server-slice';
 import { LogoIcon, Wordmark } from '@/shared/ui/logo';
 import { WakingMessage } from '@/shared/ui/waking-message';
-import { guestPaths } from './sections';
+import { guestPaths, openPaths } from './sections';
 
 const never = () => () => {};
 
@@ -18,7 +18,7 @@ const moment = 50;
 // True from the time when every first request of the page has its answer, data or an error (CR-023).
 function useAnswered() {
   // nothing on these pages waits for data
-  const isGuest = guestPaths.includes(usePathname());
+  const isForm = [...guestPaths, ...openPaths].includes(usePathname());
   const isWaiting = useAppSelector(({ server }) => server.waits > 0);
   const answered = useAppSelector(({ server }) => server.opened);
   const dispatch = useAppDispatch();
@@ -29,7 +29,7 @@ function useAnswered() {
     return () => clearTimeout(timer);
   }, [isWaiting, answered, dispatch]);
 
-  return isGuest || answered;
+  return isForm || answered;
 }
 
 // The opening screen. It is in the page that the server sends and goes when the page is ready.

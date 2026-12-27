@@ -105,6 +105,26 @@ it('[043-AC4] ten requests an hour from one address', async () => {
   expect((await askLetter(app, stranger())).status).toBe(204);
 });
 
+it('[043-AC4] through Vercel the address of the person is counted, through Render a made-up one is not', async () => {
+  vi.stubEnv('TRUST_PROXY', '6');
+  const published = createApp();
+  fakeMail();
+  const statusFrom = async (addresses: string) => (await askLetter(published, stranger(), addresses)).status;
+  // what the published server really gets: 4 addresses through Vercel, 6 through the site on Render (render.yaml)
+  const vercel = (person: string) => `${person}, 10.1.1.1, 10.1.1.2, 10.1.1.3`;
+  const render = (person: string) => `${person}, 10.2.2.1, 10.2.2.2, 10.2.2.3, 10.2.2.4, 10.2.2.5`;
+
+  for (const through of [vercel, render]) {
+    const person = uniqueAddress();
+    for (let i = 0; i < 10; i++) expect(await statusFrom(through(person))).toBe(204);
+    expect(await statusFrom(through(person))).toBe(429);
+    expect(await statusFrom(through(uniqueAddress()))).toBe(204);
+  }
+  const forger = uniqueAddress();
+  for (let i = 0; i < 10; i++) await statusFrom(`${uniqueAddress()}, ${render(forger)}`);
+  expect(await statusFrom(`${uniqueAddress()}, ${render(forger)}`)).toBe(429);
+});
+
 for (const name of ['BREVO_API_KEY', 'MAIL_FROM', 'SITE_URL']) {
   it(`[043-AC5] without ${name} the server works and says that letters are off`, async () => {
     vi.stubEnv(name, ' ');
