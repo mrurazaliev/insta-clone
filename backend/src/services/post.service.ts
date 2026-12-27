@@ -284,7 +284,6 @@ export async function toGridPost({ id, author, photos, _count, reelFiles: [cover
   };
 }
 
-// One part of a grid, of the posts that suit `where`.
 export async function readGridPart(viewerId: string, where: Prisma.PostWhereInput, after: Place) {
   const found = await prisma.post.findMany({
     where: { AND: [available(viewerId), olderThan(after), where] },

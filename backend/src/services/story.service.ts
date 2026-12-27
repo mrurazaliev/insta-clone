@@ -192,7 +192,6 @@ export async function readTray(viewerId: string, after: PlaceInTray) {
   };
 }
 
-// Whether `readStories` has something to give to this person.
 export async function hasStories(viewerId: string, authorId: string) {
   const toWatch = authorId === viewerId ? { authorId } : { AND: [{ authorId }, unseen(viewerId)] };
   return (await prisma.story.findFirst({ where: { AND: [available(viewerId), toWatch] }, select: { id: true } })) !== null;

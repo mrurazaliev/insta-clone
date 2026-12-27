@@ -10,7 +10,6 @@ export const postStory: RequestHandler = async (req, res) => {
   res.status(isNew ? 201 : 200).json(story);
 };
 
-// what the window of a new Story shows of a post
 export const getStoryCard: RequestHandler<{ id: string }> = async (req, res) => {
   res.json(await readCardToShare(req.account!.id, req.params.id));
 };
