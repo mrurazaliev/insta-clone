@@ -32,11 +32,11 @@ created: 2026-12-27
 
 ## Задачи
 
-- [ ] T1 — Сервер: письмо со ссылкой · AC: 043-AC2, 043-AC3, 043-AC4, 043-AC5, 043-AC6, 043-AC7, 043-AC8, 043-AC14 · файлы: `backend/prisma`, `lib/mail.ts`, `services/passwordReset.service.ts`, `auth.routes.ts`, контроллер, `auth.schema.ts`, `limits.ts`, `errors.ts`, `backend/test/resetLetter.test.ts`
-- [ ] T2 — Сервер: новый пароль по ссылке · AC: 043-AC8, 043-AC9, 043-AC10, 043-AC11, 043-AC12, 043-AC13 · файлы: те же, `backend/test/newPassword.test.ts`
-- [ ] T3 — Сайт: «Забыли пароль?», `/reset`, `/reset/new`, сообщение на входе · AC: 043-AC1, 043-AC3, 043-AC4, 043-AC5, 043-AC9, 043-AC11, 043-AC12 · файлы: `web/src/app/(auth)/reset`, `web/src/features/auth`, `web/src/proxy.ts`, `sections.ts`, тексты, `web/e2e/reset.spec.ts`, `backend/test/e2eServer.ts`
-- [ ] T4 — Вид, языки, темы, клавиатура, просыпающийся сервер · AC: 043-AC15
-- [ ] T5 — `render.yaml` (`SITE_URL` значением, `BREVO_API_KEY` и `MAIL_FROM` с `sync: false`), README, ADR, `specs/accounts.md`, `specs/hosting.md`, `evidence.md`
+- [x] T1 — Сервер: письмо со ссылкой · AC: 043-AC2, 043-AC3, 043-AC4, 043-AC5, 043-AC6, 043-AC7, 043-AC8, 043-AC14 · файлы: `backend/prisma`, `lib/mail.ts`, `services/passwordReset.service.ts`, `auth.routes.ts`, контроллер, `auth.schema.ts`, `limits.ts`, `errors.ts`, `backend/test/resetLetter.test.ts`
+- [x] T2 — Сервер: новый пароль по ссылке · AC: 043-AC8, 043-AC9, 043-AC10, 043-AC11, 043-AC12, 043-AC13 · файлы: те же, `backend/test/newPassword.test.ts`
+- [x] T3 — Сайт: «Забыли пароль?», `/reset`, `/reset/new`, сообщение на входе · AC: 043-AC1, 043-AC3, 043-AC4, 043-AC5, 043-AC9, 043-AC11, 043-AC12 · файлы: `web/src/app/(auth)/reset`, `web/src/features/auth`, `web/src/proxy.ts`, `sections.ts`, тексты, `web/e2e/reset.spec.ts`, `backend/test/e2eServer.ts`
+- [x] T4 — Вид, языки, темы, клавиатура, просыпающийся сервер · AC: 043-AC15
+- [x] T5 — `render.yaml` (`SITE_URL` значением, `BREVO_API_KEY` и `MAIL_FROM` с `sync: false`), README, ADR, `specs/accounts.md`, `specs/hosting.md`, `evidence.md`
 
 ## Чем докажем
 
@@ -67,3 +67,4 @@ created: 2026-12-27
 - 2026-12-27 — `SITE_URL`: https://insta-clone-dun-nu.vercel.app. Тимлид спросил автора в своём чате, какой сайт открывать по ссылке; ответ: «Vercel».
 - 2026-12-27 — отличия от плана: за пределом просьб ответ `too_many_attempts` с минутами вместо `too_many_requests`; после смены пароля открывается вход, закрытый неверными паролями с того же адреса; одновременный вход со старым паролем закрыт проверкой хеша в `openSession`.
 - 2026-12-27 — проверено на Render (только чтение): оба сервиса ведёт blueprint `insta-clone` из `main`, `SITE_URL` придёт сам. `BREVO_API_KEY` и `MAIL_FROM` автор вставляет вручную.
+- 2026-12-28 — T1–T5 сделаны, не слиты. Проверки и что осталось: `evidence.md`.
