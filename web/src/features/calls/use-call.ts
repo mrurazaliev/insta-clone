@@ -165,7 +165,13 @@ export function useCall() {
   };
 
   const notice = ({ id, peer, video }: IncomingCall) => {
-    if (!current.current && id !== lastOver.current) void watch(open({ id }, { stage: 'incoming', peer, video }));
+    const session = current.current;
+    if (id === session?.id || id === lastOver.current) return;
+    // my own call is on its way to the server, which decides between the two
+    if (session && !session.id) return;
+    // the server rings only for those who are free: the call of this tab is over, it has not heard of it yet
+    if (session) end(session);
+    void watch(open({ id }, { stage: 'incoming', peer, video }));
   };
 
   const start = async (peer: CallPeer, video: boolean) => {

@@ -133,6 +133,20 @@ test('[028-AC2] [028-AC9] a video call: both see each other; the microphone and 
   await hears(his);
 });
 
+test('[028-AC1] a second call right after the first rings within 5 seconds too', async ({ page, account, browser }) => {
+  const { his } = await twoPeople(page, account!.username, browser);
+  await talk(page, his);
+  // his tab has not heard yet that the first call is over: it asks about it only every 3 seconds
+  await his.route('**/api/calls/*', (route) => (route.request().method() === 'GET' ? undefined : route.fallback()));
+  await button(callWindow(page), 'Hang up').click();
+  await button(page.getByRole('main'), 'Call').click();
+  await expect(incoming(his)).toBeVisible(soon);
+  await expect(callWindow(his)).toHaveCount(0);
+  await his.unroute('**/api/calls/*');
+  await button(incoming(his), 'Answer').click();
+  for (const one of [page, his]) await expect(timer(one)).toBeVisible({ timeout: 10_000 });
+});
+
 test('[028-AC3] a closed tab ends the call for the other', async ({ page, account, browser }) => {
   const { his } = await twoPeople(page, account!.username, browser);
   await talk(page, his);

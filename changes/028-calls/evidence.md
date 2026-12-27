@@ -37,3 +37,5 @@ change: "028"
 - [ ] Firefox, Safari; review by the reviewers of `aw`
 
 What was found by repeating: the first start of the microphone takes up to 2.5 seconds in Edge that has just started, and the search of addresses together with the news could need more than the 5 seconds of 028-AC1. The search takes at most 1 second now. A call rings after about 4.5 seconds at worst, so on a very busy computer the limit of 5 can still be missed.
+
+27 December 2026: in the whole run of the lead a second call right after the first was not seen in 8 seconds. The tab of the other person heard only after up to 3 seconds that the first call was over, and looked at the news only then, after up to 3 more. Now a new call in the news ends the old one at once. The test `[028-AC1]` for it failed 5 of 5 before; after it all 18 tests of the calls passed, and the one that had failed 10 of 10.
