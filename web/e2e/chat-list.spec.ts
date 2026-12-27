@@ -4,7 +4,8 @@ import { expect, test, type Page } from './fixtures';
 const soon = { timeout: 5000 };
 
 const content = (page: Page) => page.getByRole('main');
-const rows = (page: Page) => content(page).getByRole('listitem');
+// the notes stand above them (037)
+const rows = (page: Page) => content(page).getByRole('listitem').filter({ has: page.getByRole('link') });
 
 type Last = { own: boolean; kind: string; text: string | null };
 const chatWith = (username: string, last: Partial<Last> = {}, unread = false) => ({

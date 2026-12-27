@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { EmojiPicker } from '@/features/posts/components/emoji-picker';
 import { useGetProfileQuery } from '@/features/profile/api';
 import { useGetAccountQuery } from '@/shared/api/account-api';
@@ -39,6 +39,12 @@ export function NewNote({ onBusy, onClose }: { onBusy: (busy: boolean) => void; 
   const isIdle = state === 'idle';
   const maySend = isIdle && !!text && !tooLong;
 
+  // after the window has remembered what to give the focus back to
+  useEffect(() => {
+    const timer = setTimeout(() => field.current?.focus());
+    return () => clearTimeout(timer);
+  }, []);
+
   // in the place where the person has stopped writing
   const insert = (emoji: string) => {
     const element = field.current!;
@@ -73,7 +79,6 @@ export function NewNote({ onBusy, onClose }: { onBusy: (busy: boolean) => void; 
           <Cloud className="z-10 -mb-5 w-56 px-4 py-3 focus-within:ring-2 focus-within:ring-ring">
             <textarea
               ref={field}
-              autoFocus
               rows={1}
               aria-label={t('note.field')}
               placeholder={t('note.field')}

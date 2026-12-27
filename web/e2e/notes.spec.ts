@@ -162,7 +162,6 @@ test('[037-AC15] a sleeping server: the wait is said, then the note is published
   await page.clock.fastForward(6000);
   await expect(dialog(page).getByText(wakingText)).toBeVisible();
   await server.wake();
-  await page.clock.fastForward(15_000);
   await expect(face(page, 'At home')).toBeVisible();
   expect(server.count('PUT /api/notes')).toBe(1);
 });
@@ -174,6 +173,7 @@ test('[037-AC16] everything by keyboard', async ({ page, account, browser }) => 
   await expect(row(page).getByRole('button')).toHaveCount(2);
   await tabTo(page, face(page, 'Your note'));
   await page.keyboard.press('Enter');
+  await expect(field(page)).toBeFocused();
   await page.keyboard.type('At home');
   await tabTo(page, dialog(page).getByRole('radio', { name: 'Mutual follows' }));
   await page.keyboard.press('ArrowDown');

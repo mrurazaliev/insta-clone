@@ -26,7 +26,7 @@ export function Cloud({ className, children }: { className?: string; children: R
     <span
       className={cn(
         'relative flex w-max max-w-full flex-col rounded-2xl border bg-popover px-2.5 py-1.5 text-left text-xs text-popover-foreground shadow-md',
-        'before:absolute before:-bottom-1.5 before:left-3 before:size-2.5 before:rounded-full before:border-b before:bg-popover',
+        'before:absolute before:-bottom-1.5 before:left-3 before:size-2.5 before:rounded-full before:border-b before:border-border before:bg-popover',
         'after:absolute after:-bottom-3 after:left-5 after:size-1.5 after:rounded-full after:bg-popover after:shadow',
         className,
       )}
