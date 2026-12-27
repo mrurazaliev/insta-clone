@@ -3,6 +3,7 @@
 import { Check } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useFurthestSeen } from '@/shared/lib/use-furthest-seen';
+import { useT } from '@/shared/lib/i18n/use-t';
 import { useWaking } from '@/shared/lib/use-waking';
 import { cn } from '@/shared/lib/utils';
 import { Avatar } from '@/shared/ui/avatar';
@@ -16,6 +17,7 @@ export const peopleGrid = 'grid grid-cols-4 gap-y-2';
 
 // The people one has chats with, the latest first.
 export function RecentPeople({ children }: { children: (person: Peer) => React.ReactNode }) {
+  const t = useT();
   const list = useGetChatsInfiniteQuery('chats');
   const { data, error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage } = list;
   // a chat can move up while the next part is on its way, and then it comes twice
@@ -32,6 +34,7 @@ export function RecentPeople({ children }: { children: (person: Peer) => React.R
     <LoadState request={{ ...list, isError: isError && !data }}>
       {() => (
         <>
+          {people.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">{t('chat.noneYet')}</p>}
           <ul ref={cells} className={peopleGrid}>
             {people.map((person) => (
               <li key={person.username}>{children(person)}</li>

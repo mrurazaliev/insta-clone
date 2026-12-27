@@ -31,7 +31,10 @@ export function ShareRow({ postId, onStory }: { postId: string; onStory: () => v
 
   const look = ({ scrollLeft, scrollWidth, clientWidth }: HTMLElement) =>
     setHidden({ left: scrollLeft > 1, right: scrollLeft + clientWidth < scrollWidth - 1 });
-  const move = (side: 1 | -1) => row.current?.scrollBy({ left: side * 240, behavior: 'smooth' });
+  const move = (side: 1 | -1) => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    row.current?.scrollBy({ left: side * 240, behavior: calm ? 'auto' : 'smooth' });
+  };
 
   return (
     <>

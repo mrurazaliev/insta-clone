@@ -1,7 +1,7 @@
 'use client';
 
 import { Search } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useImperativeHandle, useRef, useState } from 'react';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
 import { BetweenFeaturesProvider, useBetweenFeatures } from '@/shared/lib/between-features';
@@ -31,9 +31,11 @@ export function SendPostProvider({ children }: { children: React.ReactNode }) {
   const others = useBetweenFeatures();
   const { addToStory } = others;
   const [postId, setPostId] = useState<string | null>(null);
+  const handle = useRef<{ tryClose: () => boolean }>(null);
   const { enter, leave } = useBackGuard(() => {
-    setPostId(null);
-    return true;
+    const mayClose = handle.current?.tryClose() ?? true;
+    if (mayClose) setPostId(null);
+    return mayClose;
   });
 
   const sendPost = (id: string) => {
@@ -54,13 +56,15 @@ export function SendPostProvider({ children }: { children: React.ReactNode }) {
   return (
     <BetweenFeaturesProvider value={{ ...others, sendPost, StoryMessageForm }}>
       {children}
-      {postId && <ShareWindow postId={postId} onStory={openStory} onClose={close} />}
+      {postId && <ShareWindow ref={handle} postId={postId} onStory={openStory} onClose={close} />}
     </BetweenFeaturesProvider>
   );
 }
 
+type Props = { ref: React.Ref<{ tryClose: () => boolean }>; postId: string; onStory: () => void; onClose: () => void };
+
 // People to send the post to, and below them the link and other applications. Once somebody is chosen, the text and «Send» stand there.
-function ShareWindow({ postId, onStory, onClose }: { postId: string; onStory: () => void; onClose: () => void }) {
+function ShareWindow({ ref, postId, onStory, onClose }: Props) {
   const t = useT();
   const [typed, setTyped] = useState('');
   const search = cleanSearch(typed);
@@ -75,6 +79,9 @@ function ShareWindow({ postId, onStory, onClose }: { postId: string; onStory: ()
   const isIdle = state === 'idle';
   const isFull = picked.length === mostPeople;
   const { code } = errorData(result?.error);
+
+  // a closed window would not say who did not get the post
+  useImperativeHandle(ref, () => ({ tryClose: () => state !== 'sending' }));
 
   const toggle = (username: string) => {
     setResult(undefined);
@@ -160,7 +167,7 @@ function ShareWindow({ postId, onStory, onClose }: { postId: string; onStory: ()
         ) : (
           <ChangeError error={result?.error} failed="error.send">
             {/* only an answer of that person helps */}
-            {code !== 'reply_awaited' && <Button onClick={() => void send()}>{t('action.retry')}</Button>}
+            {code !== 'reply_awaited' && <Button disabled={tooLong} onClick={() => void send()}>{t('action.retry')}</Button>}
           </ChangeError>
         )}
         {picked.length > 0 ? (
