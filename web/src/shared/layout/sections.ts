@@ -9,6 +9,8 @@ type Section = { id: SectionId; href: string; label: TextKey; icon?: ComponentTy
 
 // The pages for those who are not logged in.
 export const guestPaths = ['/login', '/register'];
+// The pages for everybody, logged in or not (043).
+export const openPaths = ['/reset', '/reset/new'];
 
 // Both menus read this list, so they cannot differ.
 export const sections: Section[] = [

@@ -9,6 +9,8 @@ const texts: Record<string, TextKey | undefined> = {
   wrong_credentials: 'error.wrongCredentials',
   too_many_attempts: 'error.tooManyAttempts',
   too_many_requests: 'error.tooManyRequests',
+  mail_off: 'error.mailOff',
+  link_expired: 'error.linkExpired',
   connection_lost: 'error.connectionLost',
 };
 

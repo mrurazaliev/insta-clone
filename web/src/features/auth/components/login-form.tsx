@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import type { TextKey } from '@/shared/lib/i18n';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -17,7 +18,7 @@ import { useWakeServer } from '../use-wake-server';
 import { FormError } from './form-error';
 import { OtherScreen } from './other-screen';
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, passwordChanged }: { next?: string; passwordChanged?: boolean }) {
   const t = useT();
   const [login, { error, isLoading, isSuccess }] = useLoginMutation();
   const waking = useWakeServer(isLoading || isSuccess);
@@ -46,6 +47,11 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <>
+      {passwordChanged && (
+        <p role="status" className="text-center text-sm">
+          {t('auth.passwordChanged')}
+        </p>
+      )}
       {/* "post": sent before the scripts load, it must not put the password into the address */}
       <form method="post" noValidate onSubmit={(event) => handleSubmit(send)(event)} className="flex flex-col gap-4">
         <TextField label={t('auth.loginField')} autoComplete="username" autoCapitalize="none" {...field('login')} />
@@ -56,6 +62,9 @@ export function LoginForm({ next }: { next?: string }) {
           {t('auth.login')}
         </Button>
       </form>
+      <Link href="/reset" className="flex min-h-11 items-center justify-center text-sm font-semibold text-link">
+        {t('auth.forgot')}
+      </Link>
       <OtherScreen question={t('auth.noAccount')} action={t('auth.signUp')} path="/register" next={next} />
     </>
   );

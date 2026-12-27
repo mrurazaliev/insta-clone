@@ -21,6 +21,7 @@ services:
         value: production
       # How many addresses before the server are written by proxies we believe (ADR-0009). Measured on 2026-12-24:
       # Render adds 3 on the way to the site and 3 more on the way to the server. A made-up address stays to their left.
+      # Through Vercel 4 come, measured on 2026-12-27: Vercel throws made-up ones away, so the first is the visitor's.
       - key: TRUST_PROXY
         value: "6"
       - key: SITE_KEY
@@ -37,6 +38,13 @@ services:
       - key: AWS_ACCESS_KEY_ID
         sync: false
       - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      # letters with a link to a new password (ADR-0020); without the two that are typed in they are off, the rest works
+      - key: SITE_URL
+        value: https://insta-clone-dun-nu.vercel.app
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
         sync: false
 
   - type: web

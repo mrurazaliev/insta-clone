@@ -18,6 +18,7 @@ const errors = {
   attachment_gone: [409, 'It is no longer available'],
   files_missing: [409, 'Some files are not waiting for a story'],
   no_recipients: [409, 'Nobody to send it to'],
+  link_expired: [410, 'The link does not work any more'],
   too_large: [413, 'Request body is too large'],
   photo_rejected: [422, 'Photo rejected'],
   video_rejected: [422, 'Video rejected'],
@@ -26,6 +27,7 @@ const errors = {
   too_many_accounts: [429, 'You can keep up to 5 accounts'],
   too_many_requests: [429, 'Too many requests'],
   server_error: [500, 'Internal server error'],
+  mail_off: [503, 'Letters are not sent now'],
   service_unavailable: [503, 'Service unavailable'],
 } as const;
 

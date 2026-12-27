@@ -2,7 +2,7 @@ import { publicFields } from '../lib/publicFields.js';
 import { sha256 } from '../lib/sha256.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
-import { createSession, deleteSession, extendSession, type AccountInfo } from './session.service.js';
+import { deleteSession, extendSession, openSession, type CheckedAccount } from './session.service.js';
 
 const maxBrowserAccounts = 5;
 
@@ -27,11 +27,11 @@ export async function readBrowserSessions(current: string, others: string[]) {
   return sessions;
 }
 
-export async function addBrowserAccount(account: AccountInfo, current: string, others: string[]) {
+export async function addBrowserAccount(account: CheckedAccount, current: string, others: string[]) {
   const sessions = await readBrowserSessions(current, others);
   const existing = sessions.find((session) => session.account.id === account.id);
   if (!existing && sessions.length >= maxBrowserAccounts) throw new ApiError('too_many_accounts');
-  const token = existing?.token ?? await createSession(account.id);
+  const token = existing?.token ?? await openSession(account);
   if (existing) await extendSession(token);
   return { token, others: sessions.filter((session) => session.account.id !== account.id).map((session) => session.token) };
 }

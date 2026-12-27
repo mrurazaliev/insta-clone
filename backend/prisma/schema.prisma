@@ -77,6 +77,7 @@ model Account {
   isPrivate        Boolean         @default(false)
   requestsSent     FollowRequest[] @relation("asking")
   requestsReceived FollowRequest[] @relation("asked")
+  passwordReset    PasswordReset?
 }
 
 model Session {
@@ -86,6 +87,14 @@ model Session {
   expiresAt DateTime
 
   @@index([accountId])
+}
+
+// The link to a new password that was sent last; only its hash (043).
+model PasswordReset {
+  accountId String   @id
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
 }
 
 // one person follows another; new ones have larger ids

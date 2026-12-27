@@ -23,5 +23,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, required),
 });
 
+export const resetSchema = registerSchema.pick({ email: true });
+export const newPasswordSchema = registerSchema.pick({ password: true });
+
+export type ResetValues = z.infer<typeof resetSchema>;
+export type NewPasswordValues = z.infer<typeof newPasswordSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
