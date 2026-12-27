@@ -116,7 +116,7 @@ export function MessageForm({ chat, leaveRef, takesFocus, onSent }: Props) {
             aria-invalid={tooLong}
             aria-describedby={`${id}-error`}
             // up to five lines
-            className="field-sizing-content max-h-34 min-w-0 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground read-only:opacity-60"
+            className="field-sizing-content max-h-34 min-w-0 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:truncate placeholder:text-muted-foreground read-only:opacity-60"
           />
           <FilesButton
             accept={photoTypes}

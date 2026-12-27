@@ -23,9 +23,9 @@ None: neither the server nor the database changes, and there is no new package.
 See the tasks.
 
 ## Tasks
-- [ ] T1 — The shared button and the window of the web camera · AC: 042-AC3, 042-AC4, 042-AC5, 042-AC6, 042-AC7 · files: web/src/shared/ui/camera-button.tsx, web/src/shared/ui/camera-window.tsx, web/src/shared/lib/use-camera.ts, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts
-- [ ] T2 — In the field of a chat and in the window of an Instant · AC: 042-AC1, 042-AC2 · files: web/src/features/chats/chat/message-form.tsx, web/src/features/instants/components/send-instant.tsx, web/e2e/camera.spec.ts
-- [ ] T3 — The whole: widths, themes, languages, the keyboard, evidence · AC: 042-AC8 · files: web/e2e/camera.spec.ts, changes/042-camera/evidence.md
+- [x] T1 — The shared button and the window of the web camera · AC: 042-AC3, 042-AC4, 042-AC5, 042-AC6, 042-AC7 · files: web/src/shared/ui/camera-button.tsx, web/src/shared/ui/camera-window.tsx, web/src/shared/lib/use-camera.ts, web/src/shared/lib/i18n/en.ts, web/src/shared/lib/i18n/ru.ts
+- [x] T2 — In the field of a chat and in the window of an Instant · AC: 042-AC1, 042-AC2 · files: web/src/features/chats/chat/message-form.tsx, web/src/features/instants/components/send-instant.tsx, web/e2e/camera.spec.ts
+- [x] T3 — The whole: widths, themes, languages, the keyboard, evidence · AC: 042-AC8 · files: web/e2e/camera.spec.ts, changes/042-camera/evidence.md
 
 ## Coverage matrix
 "Browser" is Playwright with the false camera of Chromium.
@@ -47,3 +47,5 @@ See the tasks.
 
 ## Log
 - 2026-12-27 — created.
+- 2026-12-27 — approved by the user in the chat, «Утверждаю 042».
+- 2026-12-27 — T1–T3. One file more than planned: `use-back-guard.ts`. Two windows one above another both closed at one «Back»; now it closes only the last one, for every window of the site. The hint of the field of a chat stays in one line, there are four buttons beside it. The tests were written together with the code.

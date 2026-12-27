@@ -228,6 +228,10 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
       }
     };
     await expect(button(page, words[0])).toBeVisible();
+    // the hint of the empty field stays in one line beside all the buttons
+    await page.setViewportSize({ width: 360, height: 800 });
+    const line = page.getByRole('main').getByRole('textbox', { name: /^(Message|Напишите сообщение)…$/ });
+    expect((await line.boundingBox())!.height).toBeLessThan(45);
     await check('chat');
     await button(page, words[0]).click();
     const take = window.getByRole('button', { name: words[1], exact: true });
