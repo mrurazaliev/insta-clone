@@ -17,6 +17,7 @@ import { Confirm } from '@/shared/ui/confirm';
 import { Dialog } from '@/shared/ui/dialog';
 import { FilesButton } from '@/shared/ui/files-button';
 import { Switch } from '@/shared/ui/switch';
+import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { WindowFooter } from '@/shared/ui/window-footer';
 import { notPrepared, usePublishReel } from './use-publish-reel';
@@ -205,10 +206,11 @@ export function ReelWindow({ ref, onClose, onPublished }: Props) {
               {t('action.cancel')}
             </Button>
           )}
-          {/* a screen reader does not read every percent aloud */}
-          <p role="status" aria-live={percent === undefined ? 'polite' : 'off'} className="ml-auto py-2 text-sm">
-            {percent === undefined ? t('newStory.sending') : t('newStory.preparing', { n: percent })}
-          </p>
+          <Spinner
+            quiet={percent !== undefined}
+            label={percent === undefined ? t('newStory.sending') : t('newStory.preparing', { n: percent })}
+            className="my-1.5 ml-auto size-6"
+          />
         </WindowFooter>
       )}
       {chosen && !locked && (

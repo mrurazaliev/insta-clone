@@ -1,5 +1,6 @@
 import { expect, prefer, test, type Page, type Route } from './fixtures';
-import { sleepingServer, wakingText } from './sleeping-server';
+import { serverError } from './panels';
+import { openAsking, sleepingServer, wakingText } from './sleeping-server';
 import { fakeReels } from './reels';
 
 const white = 'rgb(255, 255, 255)';
@@ -91,19 +92,67 @@ test.describe('for a guest', () => {
     await release();
     await expect(splash(page)).toHaveCount(0, { timeout: 3_000 });
   });
+
+  test('[021-AC2] the login page waits for no data', async ({ page }) => {
+    await sleepingServer(page);
+    await page.goto('/login');
+    await expect(splash(page)).toHaveCount(0, { timeout: 3_000 });
+  });
 });
 
-test('[021-AC3] it does not wait for a sleeping server', async ({ page }) => {
-  await page.clock.install();
-  await sleepingServer(page);
-  await page.goto('/reels');
+test('[021-AC2] it stays until every part of Home has its answer, then the page is ready', async ({ page }) => {
+  const held: Route[] = [];
+  for (const part of ['tray', 'feed', 'recommendations']) await page.route(`**/api/${part}*`, (route) => void held.push(route));
+  await page.goto('/');
+  await expect.poll(() => held.length).toBe(3);
 
+  for (const route of held) {
+    await page.waitForTimeout(300);
+    await expectCovered(page);
+    await route.continue();
+  }
   await expect(splash(page)).toHaveCount(0);
-  await expect(page.getByRole('main').getByRole('status', { name: 'Loading' })).toBeVisible();
-  await page.clock.fastForward(5_000);
-  await expect(page.getByRole('main').getByText(wakingText)).toBeVisible();
-  await page.getByRole('navigation').getByRole('link', { name: 'Search' }).click();
-  await expect(page).toHaveURL('/search');
+  expect(await page.getByRole('main').getByRole('status', { name: 'Loading' }).count()).toBe(0);
+});
+
+test('[021-AC3] [021-AC5] [021-AC8] it waits for a sleeping server and says so once', async ({ page }, info) => {
+  const server = await sleepingServer(page);
+  await page.goto('/');
+  await expect(splash(page)).toBeVisible();
+  await expect(page.getByText(wakingText)).toHaveCount(0);
+
+  // the 5 seconds of a page without scripts do not count here
+  await expect(page.getByRole('status').filter({ hasText: wakingText })).toHaveCount(1, { timeout: 8_000 });
+  await page.waitForTimeout(1_000);
+  await expectCovered(page);
+  await expect(page.getByRole('status')).toHaveCount(2);
+  const icon = (await splash(page).locator('svg').boundingBox())!;
+  const text = (await page.getByText(wakingText).filter({ visible: true }).boundingBox())!;
+  expect(text.y).toBeGreaterThan(icon.y + icon.height);
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.screenshot({ path: info.outputPath(`waking-${width}.png`) });
+  }
+
+  await server.wake();
+  await expect(splash(page)).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.getByText(wakingText)).toHaveCount(0);
+});
+
+test('[021-AC10] after an error the page opens and the section says it', async ({ page }) => {
+  await page.route('**/api/**', serverError);
+  await page.goto('/search');
+  await expect(splash(page)).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('button', { name: 'Try again' })).toBeVisible();
+});
+
+test('[021-AC10] without internet the page opens too', async ({ page, context }) => {
+  await sleepingServer(page);
+  await openAsking(page, '/search');
+  await expect(splash(page)).toBeVisible();
+  await context.setOffline(true);
+  await expect(splash(page)).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
 test('[021-AC1] [021-AC4] it does not come back while sections change', async ({ page }) => {

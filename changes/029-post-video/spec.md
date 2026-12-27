@@ -34,7 +34,7 @@ created: 2026-12-26
 |---|---|---|
 | Первый шаг | Перетащите сюда фото и видео | Drag photos and videos here |
 | Больше 5 видео | В публикации может быть не больше 5 видео. Остальные не добавлены. | A post can have up to 5 videos. The rest were not added. |
-| Подготовка | Готовим видео {n} из {total}: {percent}% | Preparing video {n} of {total}: {percent}% |
+| Подготовка (с CR-023 только для программы чтения с экрана, на экране круг) | Готовим видео {n} из {total}: {percent}% | Preparing video {n} of {total}: {percent}% |
 
 Причины, по которым видео не подошло, те же, что в Stories и Reels.
 

@@ -10,6 +10,7 @@ import { isTooLong, maxAlt } from '@/shared/lib/text-rules';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { Switch } from '@/shared/ui/switch';
+import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { WindowFooter } from '@/shared/ui/window-footer';
 import { AltTexts, showLongAlt } from '../components/alt-texts';
@@ -137,10 +138,11 @@ export function WriteCaption({ draft, dispatch, publishing, reading }: Props) {
               {t('action.cancel')}
             </Button>
           )}
-          {/* a screen reader does not read every percent aloud */}
-          <p role="status" aria-live={preparing ? 'off' : 'polite'} className="ml-auto py-2 text-sm">
-            {preparing ? t('create.preparing', preparing) : t('create.sending', { n: sentCount, total: draft.photos.length })}
-          </p>
+          <Spinner
+            quiet={!!preparing}
+            label={preparing ? t('create.preparing', preparing) : t('create.sending', { n: sentCount, total: draft.photos.length })}
+            className="my-1.5 ml-auto size-6"
+          />
         </WindowFooter>
       )}
       {!isSending && !isUnknown && (

@@ -1,7 +1,7 @@
 import { expect, prefer, test, type Page } from './fixtures';
 import { fakeExplore } from './discovery';
 import { fakeReels, reelWindow } from './reels';
-import { openAsking } from './sleeping-server';
+import { goInside, openAsking, openSite } from './sleeping-server';
 
 // spec 001, "Sections and texts"; Home shows posts since 005 (feed.spec.ts), Reels opens a window since 012, and the chats have tests of their own (034)
 const empty = [
@@ -21,14 +21,17 @@ const ok = { status: 200, json: { username: 'anna', locale: 'en', theme: 'device
 const unavailable = { status: 503, json: { code: 'service_unavailable', message: 'Service unavailable' } };
 
 test('[001-AC17] while the answer is awaited, a placeholder is shown, not the empty text', async ({ page }) => {
+  // the opening screen stands over the first page
+  await openSite(page);
+  await fakeReels(page);
   let answer = () => {};
   const held = new Promise<void>((resolve) => (answer = resolve));
-  await page.route(account, async (route) => {
+  await page.route('**/api/reels*', async (route) => {
     await held;
-    await route.fulfill(ok);
+    await route.fallback();
   });
 
-  await page.goto(empty[2].path);
+  await goInside(page, empty[1].path);
 
   await expect(spinner(page)).toBeVisible();
   // a turning circle of short strokes, which stands still for those who asked for less motion
@@ -37,10 +40,10 @@ test('[001-AC17] while the answer is awaited, a placeholder is shown, not the em
   await expect(circle).toHaveCSS('animation-name', 'spin');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(circle).toHaveCSS('animation-name', 'none');
-  await expect(content(page).getByText(empty[2].en[0])).toBeHidden();
+  await expect(content(page).getByText(empty[1].en[0])).toBeHidden();
 
   answer();
-  await expect(content(page).getByText(empty[2].en[0])).toBeVisible();
+  await expect(content(page).getByText(empty[1].en[0])).toBeVisible();
   await expect(spinner(page)).toBeHidden();
 });
 

@@ -1,24 +1,59 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
+import { useWaking } from '@/shared/lib/use-waking';
+import { useAppSelector } from '@/shared/store/hooks';
 import { LogoIcon, Wordmark } from '@/shared/ui/logo';
+import { WakingMessage } from '@/shared/ui/waking-message';
+import { guestPaths } from './sections';
 
 const never = () => () => {};
 
-// The opening screen. It is in the page that the server sends and goes when the scripts of the site have started.
-// If they never do, it goes by itself after 5 seconds (globals.css).
+// an answer can lead to the next request of the page, which is sent a moment later
+const moment = 50;
+
+// True from the time when every first request of the page has its answer, data or an error (CR-023).
+function useAnswered() {
+  // nothing on these pages waits for data
+  const isGuest = guestPaths.includes(usePathname());
+  const isWaiting = useAppSelector(({ server }) => server.waits > 0);
+  const [answered, setAnswered] = useState(false);
+
+  useEffect(() => {
+    if (isWaiting || answered) return;
+    const timer = setTimeout(() => setAnswered(true), moment);
+    return () => clearTimeout(timer);
+  }, [isWaiting, answered]);
+
+  return isGuest || answered;
+}
+
+// The opening screen. It is in the page that the server sends and goes when the page is ready.
+// If the scripts of the site never start, it goes by itself after 5 seconds (globals.css).
 export function Splash() {
   const t = useT();
   const started = useSyncExternalStore(never, () => true, () => false);
-  if (started) return null;
+  const answered = useAnswered();
+  const waking = useWaking(!answered);
+  if (started && answered) return null;
 
   return (
-    <div role="status" aria-label={t('loading')} className="splash fixed inset-0 z-60 flex items-center justify-center bg-background">
-      <div aria-hidden className="contents">
-        <LogoIcon className="size-20" />
-        <Wordmark className="absolute inset-x-0 bottom-8 text-center" />
+    <>
+      <div
+        role="status"
+        aria-label={t('loading')}
+        data-started={started || undefined}
+        className="splash fixed inset-0 z-60 flex items-center justify-center bg-background"
+      >
+        <div aria-hidden className="contents">
+          <LogoIcon className="size-20" />
+          <Wordmark className="absolute inset-x-0 bottom-8 text-center" />
+        </div>
       </div>
-    </div>
+      {/* beside the screen, not in it: a screen reader hears each of the two once */}
+      {waking && <WakingMessage className="fixed inset-x-4 top-1/2 z-60 mt-16 text-sm" />}
+    </>
   );
 }
