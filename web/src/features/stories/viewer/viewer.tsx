@@ -9,7 +9,7 @@ import { useBetweenFeatures } from '@/shared/lib/between-features';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { timeAgo } from '@/shared/lib/time-ago';
 import { cn } from '@/shared/lib/utils';
-import { useAppDispatch } from '@/shared/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/shared/store/hooks';
 import { Avatar } from '@/shared/ui/avatar';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { LoadState } from '@/shared/ui/load-state';
@@ -61,6 +61,8 @@ export function Viewer({ ref, author, fromRow = false, message, isPage = false, 
   const [ready, setReady] = useState<Ready>();
   const [muted, toggleMuted] = useMuted();
   const tabHidden = useTabHidden();
+  // opened by a link, it can be ready before the splash has gone
+  const isCovered = useAppSelector(({ server }) => !server.opened);
   const { likeOf, toggleLike } = useLikes();
   const [opened, setOpened] = useState<{ panel: 'viewers' | 'comments' | 'message'; id: string }>();
   const openPanel = useRef<PanelHandle>(null);
@@ -78,7 +80,7 @@ export function Viewer({ ref, author, fromRow = false, message, isPage = false, 
   const closePanel = () => setOpened(undefined);
   // the reasons to stand still (plan 010, D7)
   const isLoaded = item !== undefined && item.story.id === ready?.id;
-  const isShown = isLoaded && !tabHidden;
+  const isShown = isLoaded && !tabHidden && !isCovered;
   const running = isShown && !held && !paused && !panel && !busy;
 
   const isOver = step.kind === 'end';
