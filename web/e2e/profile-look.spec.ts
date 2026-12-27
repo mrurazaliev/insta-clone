@@ -61,7 +61,7 @@ test('[026-AC2] every number stands in one line with its word in the right form,
   await expect(link(page, '12 подписок')).toHaveAttribute('href', '/anna/following');
 });
 
-test('[026-AC3] two wide buttons of one width under the header, one in my own profile', async ({ page, account }) => {
+test('[026-AC3] two wide buttons of one width under the header, in my own profile too', async ({ page, account }) => {
   await fakeProfile(page);
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -74,7 +74,10 @@ test('[026-AC3] two wide buttons of one width under the header, one in my own pr
     expect(follow.width + message.width).toBeGreaterThan(inner - 16);
 
     await page.goto(`/${account!.username}`);
-    expect((await box(editProfile(page))).width).toBeCloseTo(inner, 0);
+    // the archive beside it since 040
+    const [edit, archive] = [await box(editProfile(page)), await box(link(page, 'View archive'))];
+    expect([edit.y, edit.width, edit.height]).toEqual([archive.y, expect.closeTo(archive.width, 0), archive.height]);
+    expect(edit.width + archive.width).toBeGreaterThan(inner - 16);
     await expect(link(page, 'Message')).toHaveCount(0);
   }
 });
