@@ -214,6 +214,7 @@ const ready = async (page: Page, path: string) => {
   const account = page.waitForResponse('**/api/account');
   await page.goto(path);
   await account;
+  await expect(page.locator('.splash')).toHaveCount(0);
 };
 
 test('[040-AC22] the accounts window starts with the list, Add account opens the fields, Back returns', async ({ page }) => {

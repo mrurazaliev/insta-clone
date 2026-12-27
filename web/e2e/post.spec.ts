@@ -117,6 +117,8 @@ test.describe('with a finger', () => {
     const { id } = await publish(page.request, { photos: three });
     await page.goto(`/p/${id}`);
     await expectOpen(page, 1, 3);
+    // a finger that comes earlier touches the splash and not the photo
+    await expect(page.locator('.splash')).toHaveCount(0);
 
     await swipe(page, -150);
     await expectOpen(page, 2, 3);
