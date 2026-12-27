@@ -18,6 +18,8 @@ export const serverError = (route: Route) => route.fulfill({ status: 500, json: 
 export async function openStill(page: Page, author: string) {
   await page.goto(`/stories/${author}`);
   await expect(openPhoto(page)).toBeVisible();
+  // the splash may still cover the viewer, and a press goes through it
+  await expect(page.locator('.splash')).toBeHidden();
   await inViewer(page, 'Pause').click();
 }
 
