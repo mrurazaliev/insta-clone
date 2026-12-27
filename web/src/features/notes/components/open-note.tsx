@@ -13,6 +13,7 @@ import { Dialog } from '@/shared/ui/dialog';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { useDeleteNoteMutation, type Note } from '../api';
 import { NoteBubble } from './note-bubble';
+import { PlaySong } from './song-player';
 
 type Props = { note: Note; onBusy: (busy: boolean) => void; onNew: () => void; onClose: () => void };
 
@@ -21,7 +22,7 @@ export function OpenNote({ note, onBusy, onNew, onClose }: Props) {
   const t = useT();
   const [locale] = useLocale();
   const [now] = useState(() => new Date());
-  const { username, name, avatar, audience, createdAt } = note;
+  const { username, name, avatar, audience, song, createdAt } = note;
   // `run` of the form below locks the window too
   const [isLocked, setIsLocked] = useState(false);
   const lock = (busy: boolean) => {
@@ -36,6 +37,12 @@ export function OpenNote({ note, onBusy, onNew, onClose }: Props) {
           <NoteBubble note={note} className="z-10 -mb-3 max-w-64 px-4 py-3 text-base *:line-clamp-none" />
           <Avatar username={username} link={avatar} className="size-32" />
         </div>
+        {song && (
+          <div className="flex max-w-full items-center gap-1 text-sm">
+            <PlaySong song={song} />
+            <span className="truncate">{[song.title, song.author].join(' · ')}</span>
+          </div>
+        )}
         <p className="text-sm text-muted-foreground">
           <time dateTime={createdAt}>{[timeAgo(new Date(createdAt), now, locale), audience && t(`note.${audience}`)].filter(Boolean).join(' · ')}</time>
         </p>

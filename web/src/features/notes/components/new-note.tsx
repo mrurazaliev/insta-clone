@@ -1,3 +1,4 @@
+import { Music, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { EmojiPicker } from '@/features/posts/components/emoji-picker';
 import { useGetProfileQuery } from '@/features/profile/api';
@@ -11,8 +12,10 @@ import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { Dialog } from '@/shared/ui/dialog';
 import { WakingMessage } from '@/shared/ui/waking-message';
-import { longestNote, useSaveNoteMutation, type Audience } from '../api';
+import { longestNote, useSaveNoteMutation, type Audience, type Song } from '../api';
 import { Cloud } from './note-bubble';
+import { SongPicker } from './song-picker';
+import { PlaySong } from './song-player';
 
 const audiences = [
   { audience: 'mutual', label: 'note.mutual' },
@@ -29,6 +32,7 @@ export function NewNote({ onBusy, onClose }: { onBusy: (busy: boolean) => void; 
   const { run, state, waking } = useChange();
   const field = useRef<HTMLTextAreaElement>(null);
   const [typed, setTyped] = useState('');
+  const [song, setSong] = useState<Song>();
   const [audience, setAudience] = useState<Audience>('mutual');
   const [error, setError] = useState<unknown>();
   // by what is sent: after a lost answer the same note again is not a second one
@@ -37,7 +41,7 @@ export function NewNote({ onBusy, onClose }: { onBusy: (busy: boolean) => void; 
   const text = cleanText(typed);
   const tooLong = isTooLong(typed, longestNote);
   const isIdle = state === 'idle';
-  const maySend = isIdle && !!text && !tooLong;
+  const maySend = isIdle && (!!text || !!song) && !tooLong;
 
   // after the window has remembered what to give the focus back to
   useEffect(() => {
@@ -55,11 +59,11 @@ export function NewNote({ onBusy, onClose }: { onBusy: (busy: boolean) => void; 
   const send = async () => {
     if (!maySend) return;
     setError(undefined);
-    const key = `${audience} ${text}`;
+    const key = `${audience} ${song?.id} ${text}`;
     const requestId = requestIds.current.get(key) ?? crypto.randomUUID();
     requestIds.current.set(key, requestId);
     onBusy(true);
-    const result = await run(() => saveNote({ requestId, text, audience }));
+    const result = await run(() => saveNote({ requestId, text: text || undefined, song: song?.id, audience }));
     onBusy(false);
     if (!result) return;
     if (result.error) setError(result.error);
@@ -96,7 +100,20 @@ export function NewNote({ onBusy, onClose }: { onBusy: (busy: boolean) => void; 
         <p id={`${id}-error`} className="min-h-5 text-sm text-danger">
           {tooLong && t('note.long')}
         </p>
-        <EmojiPicker label={t('chat.emoji')} disabled={!isIdle} onPick={insert} onClosed={() => field.current?.focus()} />
+        <div className="flex gap-2">
+          <EmojiPicker label={t('chat.emoji')} disabled={!isIdle} onPick={insert} onClosed={() => field.current?.focus()} />
+          <SongPicker disabled={!isIdle} onPick={setSong} />
+        </div>
+        {song && (
+          <div className="flex max-w-full items-center gap-1 text-sm">
+            <PlaySong key={song.id} song={song} />
+            <Music aria-hidden className="size-4 shrink-0" />
+            <span className="truncate">{[song.title, song.author].join(' · ')}</span>
+            <Button variant="ghost" size="icon" disabled={!isIdle} aria-label={t('note.removeSong')} title={t('note.removeSong')} onClick={() => setSong(undefined)}>
+              <X aria-hidden className="size-4" />
+            </Button>
+          </div>
+        )}
         <fieldset disabled={!isIdle} className="flex flex-wrap justify-center gap-x-6">
           <legend className="sr-only">{t('note.audience')}</legend>
           {audiences.map(({ audience: one, label }) => (
