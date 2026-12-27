@@ -54,7 +54,8 @@ describe('sharing', () => {
     const first = await share(boris, post.id, requestId);
     const again = await share(boris, post.id, requestId);
 
-    expect([first.status, again.status, again.body]).toEqual([201, 200, first.body]);
+    // the link to the picture is signed anew every second
+    expect([first.status, again.status, again.body]).toEqual([201, 200, { ...first.body, picture: expect.any(String) }]);
     expect(first.body).toMatchObject({ kind: 'post', mentions: [], liked: false, comments: 0, views: 0 });
     expect(await storiesOf(boris.id)).toBe(1);
   });

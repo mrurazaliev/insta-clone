@@ -1,5 +1,6 @@
 import { createAccount, expect, filesUrl, prefer, test, visitorAddress, type Page } from './fixtures';
 import { captionOf, fakeFeed, madeUpPost, madeUpPosts, publish } from './posts';
+import { goInside, openSite } from './sleeping-server';
 
 const loadError = "Couldn't load. Check your connection and try again.";
 const end = "You're all caught up";
@@ -139,7 +140,9 @@ test('[005-AC43] Home loads, fails and is asked for again like the other section
     await held;
     await route.fallback();
   });
-  await page.goto('/');
+  // the opening screen stands over the first page
+  await openSite(page);
+  await goInside(page, '/');
   await expect(content(page).getByRole('status', { name: 'Loading' })).toBeVisible();
 
   answer();

@@ -144,7 +144,8 @@ test('[008-AC21] the new screens fit from 360 to 1920 px in both themes and lang
       for (const width of [360, 768, 1280, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} ${width}`).toBe(true);
-        for (const one of await content(page).getByRole('button').all()) {
+        // the filters of the notifications scroll sideways on purpose (034-AC1)
+        for (const one of await content(page).locator('button:visible:not([role="group"] button)').all()) {
           const box = (await one.boundingBox())!;
           expect(box.x + box.width, `${path} ${width}`).toBeLessThanOrEqual(width);
         }
