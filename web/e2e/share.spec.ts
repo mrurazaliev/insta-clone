@@ -119,6 +119,34 @@ test('[039-AC3] only those who did not get it stay chosen, and nobody gets it tw
   for (const { request } of [boris, vera]) expect(await textsOf(request, account!.username)).toEqual(['Hello', 'look']);
 });
 
+test('[039-AC3] «Back» does not close the window while the post is on its way', async ({ page, account, browser }) => {
+  const boris = await newPerson(browser);
+  await sendText(boris.request, account!.username);
+  await openShare(page, (await publish(page.request)).id);
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  const asked = page.waitForRequest(sending);
+  await page.route(sending, async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await personIn(page, boris.username).click();
+  await sendIn(page).click();
+  await asked;
+
+  const address = page.url();
+  await page.evaluate(() => window.history.back());
+  // the step back is reported a moment later
+  await page.waitForTimeout(300);
+  await expect(shareWindow(page)).toBeVisible();
+  answer();
+  await expect(sent(page)).toBeVisible();
+  expect(await textsOf(boris.request, account!.username)).toHaveLength(2);
+  await page.goBack();
+  await expect(shareWindow(page)).toHaveCount(0);
+  expect(page.url()).toBe(address);
+});
+
 test('[039-AC4] a post that is gone: «Post unavailable», nothing is sent', async ({ page, account, browser }) => {
   const boris = await newPerson(browser);
   await sendText(boris.request, account!.username);
@@ -138,6 +166,7 @@ test('[039-AC5] no chats, nobody found, an error of the list: it is said in the 
   await openShare(page, post.id);
   const copyButton = shareWindow(page).getByRole('button', { name: 'Copy link', exact: true });
   await expect(copyButton).toBeEnabled();
+  await expect(shareWindow(page).getByText('Chats will appear here when you send or receive a message')).toBeVisible();
   await searchIn(page).fill('nobody.has.this');
   await expect(shareWindow(page).getByText('No such username')).toBeVisible();
   await expect(copyButton).toBeEnabled();
