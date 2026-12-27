@@ -7,16 +7,14 @@ import { NewNote } from './new-note';
 import { OpenNote } from './open-note';
 
 type Props = {
-  // nothing: I have no note yet, and a press writes one
-  note: Note | null;
-  children: (open: () => void) => React.ReactNode;
+  // `open` shows this note, or without one writes mine
+  children: (open: (note: Note | null) => void) => React.ReactNode;
 };
 
-// What is pressed to see a note, and the windows it opens: the note itself, and a new one.
-export function NoteWindows({ note, children }: Props) {
-  const [shown, setShown] = useState<'new' | 'open' | null>(null);
-  // the window keeps the note it was opened with: the row may read itself again meanwhile
-  const [opened, setOpened] = useState<Note | null>(null);
+// The windows of notes. They stand above what opens them: a note can go away while somebody answers it,
+// and the window with the typed words must stay (037-AC15).
+export function NoteWindows({ children }: Props) {
+  const [shown, setShown] = useState<{ note: Note | null } | null>(null);
   // while something is being sent the window stays
   const [isBusy, setIsBusy] = useState(false);
   const { enter, leave } = useBackGuard(() => {
@@ -24,10 +22,9 @@ export function NoteWindows({ note, children }: Props) {
     return !isBusy;
   });
 
-  const open = () => {
+  const open = (note: Note | null) => {
     enter();
-    setOpened(note);
-    setShown(note ? 'open' : 'new');
+    setShown({ note });
   };
   const close = () => {
     setIsBusy(false);
@@ -38,8 +35,12 @@ export function NoteWindows({ note, children }: Props) {
   return (
     <>
       {children(open)}
-      {shown === 'new' && <NewNote onBusy={setIsBusy} onClose={close} />}
-      {shown === 'open' && opened && <OpenNote note={opened} onBusy={setIsBusy} onNew={() => setShown('new')} onClose={close} />}
+      {shown &&
+        (shown.note ? (
+          <OpenNote note={shown.note} onBusy={setIsBusy} onNew={() => setShown({ note: null })} onClose={close} />
+        ) : (
+          <NewNote onBusy={setIsBusy} onClose={close} />
+        ))}
     </>
   );
 }
