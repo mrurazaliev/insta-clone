@@ -74,7 +74,7 @@ test('[012-AC28] everything of a Reel is reached and pressed with the keyboard',
     order.push(await focused());
   }
   // nothing of the Reel below, which is not on the screen
-  expect(order).toEqual(['Pause', expect.stringContaining('anna'), 'Post options', 'Like', 'Comments: 0', 'Repost', 'Send in a chat', 'Save', 'Unmute', 'Next reel']);
+  expect(order).toEqual(['Pause', 'Unmute', expect.stringContaining('anna'), 'Like', 'Comments: 0', 'Repost', 'Send in a chat', 'Save', 'Post options', 'Next reel']);
 
   await page.keyboard.press('Enter');
   await expect(shownReel(page).getByText('reel 2')).toBeInViewport({ ratio: 1 });

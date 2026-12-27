@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './fixtures';
 import { fakeFeed, madeUpPosts } from './posts';
-import { openAsking, sleepingServer, unanswered, wakingText } from './sleeping-server';
+import { openAsking, openAsleep, sleepingServer, unanswered, wakingText } from './sleeping-server';
 
 const loadError = "Couldn't load. Check your connection and try again.";
 const seconds = 1000;
@@ -13,8 +13,7 @@ test.beforeEach(({ page }) => page.clock.install());
 
 test('[005-AC43] Home waits for a sleeping server', async ({ page }) => {
   await fakeFeed(page, madeUpPosts(3));
-  const server = await sleepingServer(page);
-  await openAsking(page, '/');
+  const server = await openAsleep(page, '/');
   await expect.poll(() => server.count('GET /api/feed')).toBe(1);
   await expect(content(page).getByRole('status', { name: 'Loading' })).toBeVisible();
 
@@ -34,6 +33,7 @@ async function askForNextPart(page: Page) {
   await expect(posts(page)).toHaveCount(10);
   // Home asks for more than the feed: an answer that comes later would show an awake server
   await expect.poll(() => requests.size).toBe(0);
+  await expect(page.locator('.splash')).toHaveCount(0);
   const server = await sleepingServer(page);
   await posts(page).last().scrollIntoViewIfNeeded();
   await expect.poll(() => server.count('GET /api/feed')).toBe(1);

@@ -1,4 +1,4 @@
-import type { Page, Request, Route } from '@playwright/test';
+import { expect, type Page, type Request, type Route } from '@playwright/test';
 
 export const wakingText = 'The server is waking up. This usually takes about a minute.';
 
@@ -16,6 +16,33 @@ export async function openAsking(page: Page, address: string) {
   const asked = page.waitForRequest('**/api/account', { timeout: 15_000 });
   await page.goto(address);
   await asked;
+}
+
+// Opens the site and waits until the opening screen has gone: it stands over the first page while that has no answers (CR-023).
+export async function openSite(page: Page, address = '/profile') {
+  const requests = unanswered(page);
+  await openAsking(page, address);
+  await expect(page.locator('.splash')).toHaveCount(0);
+  // a late answer would show an awake server
+  await expect.poll(() => requests.size).toBe(0);
+}
+
+// Goes to another section without a reload, as a link does. «Notifications» would open as a panel over the page.
+export async function goInside(page: Page, address: string) {
+  const asked = page.waitForRequest((request) => /\/api\/(?!chats\/news)/.test(request.url()));
+  await page.evaluate((to) => (window as unknown as { next: { router: { push: (to: string) => void } } }).next.router.push(to), address);
+  await asked;
+}
+
+// A section that is opened in an open site while the server sleeps.
+export async function openAsleep(page: Page, address: string, { sleep, from }: { sleep?: Sleep; from?: string } = {}) {
+  const server = await sleepingServer(page, sleep);
+  await server.wake();
+  await openSite(page, from);
+  server.fallAsleep();
+  server.requests.length = 0;
+  await goInside(page, address);
+  return server;
 }
 
 // The requests that have no answer yet, from now on. An answer that comes while the page waits shows an awake server.

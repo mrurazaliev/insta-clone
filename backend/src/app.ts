@@ -32,6 +32,7 @@ import storyFileRouter from './routes/storyFile.routes.js';
 import trayRouter from './routes/tray.routes.js';
 import usernameRouter from './routes/username.routes.js';
 import recommendationRouter from './routes/recommendation.routes.js';
+import { reportRouter } from './routes/report.routes.js';
 import savedRouter from './routes/saved.routes.js';
 import closeFriendRouter from './routes/closeFriend.routes.js';
 import notificationRouter from './routes/notification.routes.js';
@@ -79,6 +80,7 @@ export function createApp() {
   app.use('/api/feed', feedRouter);
   app.use('/api/posts', postRouter);
   app.use('/api/posts', reactionRouter(limits));
+  app.use('/api/posts', reportRouter(limits));
   app.use('/api/explore', exploreRouter);
   app.use('/api/search', searchRouter);
   app.use('/api/reels', reelRouter);

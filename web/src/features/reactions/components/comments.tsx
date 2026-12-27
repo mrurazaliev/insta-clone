@@ -29,12 +29,14 @@ type Props = {
   caption?: React.ReactNode;
   // the row of buttons: above the comments on a phone, between them and the field on a wider screen
   actions?: React.ReactNode;
+  // in a panel only the list scrolls at every width, and the field is round
+  inPanel?: boolean;
   className?: string;
 };
 
 // The comments from new to old and the field for a new one. With a height of its own only the list scrolls;
 // on a phone the page scrolls and the field lies over the bottom of the screen.
-export function Comments({ post: { id: postId, comments: known }, field, caption, actions, className }: Props) {
+export function Comments({ post: { id: postId, comments: known }, field, caption, actions, inPanel, className }: Props) {
   const t = useT();
   const dispatch = useAppDispatch();
   const request = useGetPostCommentsInfiniteQuery(postId);
@@ -89,7 +91,7 @@ export function Comments({ post: { id: postId, comments: known }, field, caption
         {t('comment.count', { n: count ?? known })}
       </h2>
       {actions && <div className="shrink-0 md:order-1 md:border-t">{actions}</div>}
-      <div className="pb-16 md:min-h-0 md:flex-1 md:overflow-y-auto md:pb-0">
+      <div className={cn('pb-16 md:min-h-0 md:flex-1 md:overflow-y-auto md:pb-0', inPanel && 'min-h-0 flex-1 overflow-y-auto overscroll-contain pb-0')}>
         {caption && <div className="px-3 pt-1 pb-3 text-sm md:pt-3">{caption}</div>}
         {!data && isGone(error) ? (
           <p className="px-3 py-10 text-center text-sm">{t('post.unavailable')}</p>
@@ -119,6 +121,7 @@ export function Comments({ post: { id: postId, comments: known }, field, caption
       <CommentForm
         postId={postId}
         field={field}
+        inPanel={inPanel}
         answered={answered}
         onCancelAnswer={() => setAnswered(undefined)}
         onSent={(comment) => {

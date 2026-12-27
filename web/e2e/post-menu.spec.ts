@@ -15,7 +15,9 @@ test('[018-AC1] «…» stands on a post of another person and on a Reel', async
   await fakeReels(page, [madeUpReel(1)]);
   await page.goto('/reels');
   await shownReel(page).getByRole('button', { name: 'Post options' }).click();
-  await expect(postMenu(page).getByRole('button')).toHaveText(['Go to post', 'Copy link', 'Cancel']);
+  // a Reel has a menu of its own at the button (038)
+  await expect(page.getByRole('menu').getByRole('menuitem', { name: 'Go to post' })).toBeVisible();
+  await expect(page.getByRole('menu').getByRole('menuitem', { name: 'Copy link' })).toBeVisible();
 });
 
 test('[018-AC2] «Go to post» opens it, «Back» leads to the feed', async ({ page, account }) => {

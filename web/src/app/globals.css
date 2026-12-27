@@ -92,14 +92,18 @@
   }
 }
 
-/* The opening screen goes after 5 seconds, if the scripts have not taken it away before. */
-.splash {
+/* The opening screen goes after 5 seconds, if the scripts have not started before. */
+.splash:not([data-started]) {
   animation: splash-over 5s step-end forwards;
 }
 
 /* what loads behind it is not said twice */
-body:has(.splash) main [role='status'] {
+body:has(.splash:not([data-started])) main [role='status'] {
   animation: splash-behind 5s step-end;
+}
+
+body:has(.splash[data-started]) main [role='status'] {
+  visibility: hidden;
 }
 
 @keyframes splash-over {

@@ -166,7 +166,8 @@ test('[029-AC14] a video first: its cover with the sign of a video in the profil
     const cell = (id: string) => page.getByRole('main').locator(`a[href="/p/${id}"]`);
     await expect(cell(first.id)).toHaveAccessibleName(`Video by ${other.username}`);
     await expect(cell(first.id).locator('svg')).toHaveCount(1);
-    await expect(cell(first.id).locator('svg.lucide-clapperboard')).toHaveCount(1);
+    // the tall grids of the search have the white sign of 033
+    await expect(cell(first.id).locator(path === '/search' ? '[data-video]' : 'svg.lucide-clapperboard')).toHaveCount(1);
     await expect(cell(second.id).locator('svg')).toHaveCount(1);
     await expect(cell(second.id).locator('svg.lucide-images')).toHaveCount(1);
   }

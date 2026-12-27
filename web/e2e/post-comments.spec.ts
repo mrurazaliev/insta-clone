@@ -3,7 +3,7 @@ import { expect, test, webUrl, type Page } from './fixtures';
 import { connectionLost, deleteQuestion, inQuestion, loadError, sendFailed, serverError, tooMany } from './panels';
 import { publish } from './posts';
 import { addComment, alert, askToDelete, comments, commentsButton, fakeComments, field, none, otherPerson, savedComments, section, send } from './reactions';
-import { sleepingServer, unanswered, wakingText } from './sleeping-server';
+import { goInside, openSite, sleepingServer, unanswered, wakingText } from './sleeping-server';
 
 const listAddress = '**/api/posts/*/comments*';
 const seconds = 1000;
@@ -33,8 +33,10 @@ test.describe('the list', () => {
     const { id } = await publish(page.request, { caption: 'the caption' });
     const held: Route[] = [];
     const hold = (route: Route) => void held.push(route);
+    // the opening screen stands over the first page
+    await openSite(page);
     await page.route(listAddress, hold);
-    await page.goto(`/p/${id}`);
+    await goInside(page, `/p/${id}`);
     await expect(section(page).getByRole('status', { name: 'Loading' })).toBeVisible();
     await expect(page.getByText('the caption')).toBeVisible();
     await expect(none(page)).toHaveCount(0);
@@ -54,11 +56,11 @@ test.describe('the list', () => {
     await page.route('**/api/chats/news', (route) => route.abort());
     const { id } = await publish(page.request);
     await page.clock.install();
-    await page.goto('/reels');
+    await openSite(page);
     const held: Route[] = [];
     await page.route(listAddress, (route) => void held.push(route));
     const requests = unanswered(page);
-    await page.goto(`/p/${id}`);
+    await goInside(page, `/p/${id}`);
     await expect.poll(() => held.length).toBe(1);
     // the post is here, and nothing but its comments is on the way
     await expect.poll(() => requests.size).toBe(1);

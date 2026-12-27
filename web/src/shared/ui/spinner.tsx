@@ -5,12 +5,26 @@ import { cn } from '@/shared/lib/utils';
 
 const strokes = 12;
 
+type Props = {
+  className?: string;
+  // what a screen reader says in place of «Loading»
+  label?: string;
+  // a label that changes many times a second is not read aloud each time
+  quiet?: boolean;
+};
+
 // Something is loading: short strokes in a circle, which fade one after another.
-export function Spinner({ className }: { className?: string }) {
+export function Spinner({ className, label, quiet }: Props) {
   const t = useT();
 
   return (
-    <span role="status" aria-label={t('loading')} className={cn('block size-8 shrink-0 text-muted-foreground', className)}>
+    <span
+      role="status"
+      aria-label={label ? undefined : t('loading')}
+      aria-live={quiet ? 'off' : undefined}
+      className={cn('relative block size-8 shrink-0 text-muted-foreground', className)}
+    >
+      {label && <span className="sr-only">{label}</span>}
       {/* it turns by one stroke at a time, so the strokes seem to stand and fade */}
       <svg
         aria-hidden

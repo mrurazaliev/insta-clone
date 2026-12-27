@@ -48,7 +48,8 @@ test('[004-AC12] a placeholder while waiting, then an error, then «Try again» 
     await route.fulfill({ status: 503, json: { code: 'service_unavailable', message: 'Service unavailable' } });
   });
   await page.goto('/profile');
-  await expect(content(page).getByRole('status', { name: 'Loading' })).toBeVisible();
+  // the opening screen stands over the first page until the answer comes (CR-023)
+  await expect(page.locator('.splash')).toBeVisible();
 
   answer();
   await expect(content(page).getByText("Couldn't load. Check your connection and try again.")).toBeVisible();

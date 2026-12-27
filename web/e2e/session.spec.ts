@@ -70,7 +70,8 @@ test('[002-AC73] without the check the last language and theme of the browser ar
     { name: 'locale', value: 'ru', url: webUrl },
     { name: 'theme', value: 'dark', url: webUrl },
   ]);
-  await page.route('**/api/account', (route) => route.abort());
+  // an error at once: without an answer the opening screen would stay for 90 seconds (CR-023)
+  await page.route('**/api/**', (route) => route.fulfill({ status: 503, json: { code: 'service_unavailable' } }));
 
   await page.goto(`${cutOff}/profile`);
 
