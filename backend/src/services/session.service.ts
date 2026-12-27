@@ -31,5 +31,10 @@ export async function extendSession(token: string) {
 }
 
 export async function deleteSession(token: string) {
-  await prisma.session.deleteMany({ where: { tokenHash: sha256(token) } });
+  await deleteSessions([token]);
+}
+
+export async function deleteSessions(tokens: string[]) {
+  if (!tokens.length) return;
+  await prisma.session.deleteMany({ where: { tokenHash: { in: [...new Set(tokens.map(sha256))] } } });
 }

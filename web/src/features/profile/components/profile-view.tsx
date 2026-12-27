@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { HighlightsRow } from '@/features/highlights/components/highlights-row';
 import { ProfileTabs, type ProfileTab } from '@/features/reposts/components/profile-tabs';
 import { RepostGrid } from '@/features/reposts/components/repost-grid';
 import { SavedGrid } from '@/features/saved/components/saved-grid';
@@ -20,9 +21,14 @@ export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTa
     <div className="mx-auto max-w-[935px]">
       <ProfileHeader profile={profile}>
         {profile.mine ? (
-          <Link href="/settings/profile" className={buttonVariants({ variant: 'ghost', className: 'bg-muted' })}>
-            {t('profile.edit')}
-          </Link>
+          <>
+            <Link href="/settings/profile" className={buttonVariants({ variant: 'ghost', className: 'bg-muted' })}>
+              {t('profile.edit')}
+            </Link>
+            <Link href="/archive" className={buttonVariants({ variant: 'ghost', className: 'bg-muted' })}>
+              {t('profile.archive')}
+            </Link>
+          </>
         ) : (
           <>
             <FollowButton profile={profile} className="items-stretch" />
@@ -36,6 +42,7 @@ export function ProfileView({ profile, tab }: { profile: Profile; tab: ProfileTa
         <ClosedProfile />
       ) : (
         <>
+          <HighlightsRow author={profile.username} />
           <ProfileTabs username={profile.username} mine={profile.mine} open={shown} />
           {shown === 'posts' && <PostGrid profile={profile} />}
           {shown === 'reposts' && <RepostGrid username={profile.username} />}

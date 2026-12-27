@@ -48,7 +48,7 @@ export function StoryPick({
     <fieldset>
       <legend className="mb-2 text-sm text-muted-foreground">{t('highlights.pick')}</legend>
       <ul className="grid max-h-72 grid-cols-3 gap-1 overflow-y-auto">
-        {stories.map((story) => {
+        {stories.map((story, index) => {
           const on = picked.includes(story.id);
           return (
             <li key={story.id}>
@@ -58,6 +58,7 @@ export function StoryPick({
                   name={multiple ? undefined : 'story'}
                   checked={on}
                   onChange={() => onToggle(story.id)}
+                  aria-label={t('highlights.story', { n: index + 1 })}
                   className="sr-only"
                 />
                 {story.picture && (
