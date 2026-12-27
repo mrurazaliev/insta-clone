@@ -17,6 +17,8 @@ import { ReelComments } from './reel-comments';
 import { ReelItem } from './reel-item';
 import { useCommentsStep } from './use-comments-step';
 
+const scrollKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'];
+
 // The section «Reels»: one on the screen, the others above and below it, from new to old.
 export function ReelsScreen() {
   const t = useT();
@@ -54,9 +56,14 @@ export function ReelsScreen() {
   };
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!list.current || !isForPage(event)) return;
+    // An unfinished comment belongs to the Reel that is open. The browser scrolls with the keys also what is `hidden`.
+    if (discussed) {
+      if (scrollKeys.includes(event.key)) event.preventDefault();
+      return;
+    }
     const step = ({ ArrowDown: 1, ArrowUp: -1 } as const)[event.key];
-    // an unfinished comment belongs to the Reel that is open
-    if (!step || discussed || !list.current || !isForPage(event)) return;
+    if (!step) return;
     event.preventDefault();
     go(step);
   });
@@ -124,7 +131,7 @@ function Arrow({ label, icon: Icon, disabled, onClick }: ArrowProps) {
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-10 items-center justify-center rounded-full bg-black/60 text-white outline-none hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-ring disabled:invisible"
+      className="flex size-10 items-center justify-center rounded-full bg-white/15 text-white outline-none hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-ring disabled:invisible"
     >
       <Icon aria-hidden className="size-6" />
     </button>

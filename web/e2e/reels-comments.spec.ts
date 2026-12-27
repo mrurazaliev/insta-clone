@@ -106,7 +106,12 @@ for (const width of [375, 1280]) {
       await page.mouse.move(400, 300);
       await page.mouse.wheel(0, 600);
       await shownReel(page).getByRole('button', { name: 'Pause' }).click();
-      await page.keyboard.press('ArrowDown');
+      for (const key of ['ArrowDown', 'PageDown', 'End']) {
+        await page.keyboard.press(key);
+        // as long as a smooth scroll takes
+        await page.waitForTimeout(700);
+        await expect(opener(page), key).toBeInViewport({ ratio: 1 });
+      }
       await expect(shownReel(page).getByRole('button', { name: 'Play' })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Next reel' })).toBeHidden();
     }

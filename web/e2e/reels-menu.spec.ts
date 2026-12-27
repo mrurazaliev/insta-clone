@@ -17,7 +17,9 @@ for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 700 });
     await open(page);
     await expect(page.getByRole('menuitem')).toHaveText(['Report', 'Go to post', 'Share…', 'Copy link', 'About this account']);
-    const [place, button] = [(await menu(page).boundingBox())!, (await dots(page).boundingBox())!];
+    // the page below the menu is hidden from a screen reader
+    const below = page.locator('article:not([inert])').getByRole('button', { name: 'Post options', includeHidden: true });
+    const [place, button] = [(await menu(page).boundingBox())!, (await below.boundingBox())!];
     expect(place.x).toBeGreaterThanOrEqual(0);
     expect(place.x + place.width).toBeLessThanOrEqual(width);
     expect(Math.min(Math.abs(place.y + place.height - button.y), Math.abs(place.y - button.y - button.height))).toBeLessThan(12);
@@ -46,6 +48,7 @@ test('[038-AC8] a link is copied, «Share…» opens the choice of a chat, «Go 
   await page.keyboard.press('Enter');
   await expect(row(page, 'Report')).toBeFocused();
   await page.keyboard.press('ArrowDown');
+  await expect(row(page, 'Go to post')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/p/post-1');
 });
