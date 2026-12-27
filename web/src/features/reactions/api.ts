@@ -16,7 +16,6 @@ export type Comment = {
   mayDelete: boolean;
   // the comment that this one answers
   parentId: string | null;
-  // how many there are
   answers: number;
 };
 

@@ -5,7 +5,6 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 
-// The heart at the right of a comment.
 export function CommentLike({ liked, onPress }: { liked: boolean; onPress: () => void }) {
   const t = useT();
   const label = t(liked ? 'comment.unlike' : 'comment.like');

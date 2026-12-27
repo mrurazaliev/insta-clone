@@ -16,12 +16,10 @@ type Props = {
   username: string;
   // with it the chat stands in a window: only what closes the window asks about an unsent text
   leaveRef?: React.Ref<LeaveHandle>;
-  // above the messages
   header?: (chat: ChatData) => React.ReactNode;
   onDeclined: () => void;
 };
 
-// A chat with one person. It fills the column it stands in.
 export function Chat({ username, leaveRef, header, onDeclined }: Props) {
   const t = useT();
   const { request, older, loadOlder, catchUp, add, change } = useChat(username);

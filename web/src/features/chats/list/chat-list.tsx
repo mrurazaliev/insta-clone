@@ -18,7 +18,6 @@ type Props = {
   onOpen?: (username: string) => void;
   // whose chat stands beside the list
   opened?: string | null;
-  // what to show when there are no chats
   empty: React.ReactNode;
 };
 

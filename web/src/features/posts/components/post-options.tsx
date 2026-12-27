@@ -7,7 +7,6 @@ import type { Post } from '../api';
 import { useClosePost } from './post-window';
 import { useOpenPostWindow } from './post-windows';
 
-// «…» on every post. Its menu is a window (post-menu.tsx).
 export function PostOptions({ post }: { post: Post }) {
   const t = useT();
   const openWindow = useOpenPostWindow();

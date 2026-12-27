@@ -6,7 +6,6 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { Button } from '@/shared/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 
-// ten in a row
 const usual = [
   '😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇',
   '🙂 😉 😍 🥰 😘 😋 😜 🤪 😎 🤩',

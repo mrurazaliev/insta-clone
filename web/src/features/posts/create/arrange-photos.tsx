@@ -92,7 +92,6 @@ export function ArrangePhotos({ draft, dispatch, onFiles, reading }: Props) {
 
 type ActionProps = { icon: LucideIcon; name: TextKey; disabled?: boolean; onClick: () => void };
 
-// An icon that does something with the selected photo.
 function PhotoAction({ icon: Icon, name, disabled = false, onClick }: ActionProps) {
   const t = useT();
 

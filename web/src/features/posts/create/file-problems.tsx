@@ -1,7 +1,6 @@
 import { useT } from '@/shared/lib/i18n/use-t';
 import type { Draft, Problem } from './draft';
 
-// Why some of the chosen files were not added.
 export function FileProblems({ problems, tooMany, tooManyVideos }: { problems: Problem[] } & Partial<Draft>) {
   const t = useT();
   if (problems.length === 0 && !tooMany && !tooManyVideos) return null;

@@ -26,7 +26,6 @@ type Props = {
   username?: string;
   // tall tiles close together, as in Explore
   tall?: boolean;
-  // what stands there without posts
   empty: React.ReactNode;
 };
 

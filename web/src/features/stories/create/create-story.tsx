@@ -8,7 +8,6 @@ import { StoryWindow, type StoryWindowHandle } from './story-window';
 
 const OpenWindow = createContext(() => {});
 
-// Opens the window of a new Story.
 export const useOpenStoryWindow = () => useContext(OpenWindow);
 
 // The window of a new Story. It stands above the pages: a row that is asked for again must not close it.

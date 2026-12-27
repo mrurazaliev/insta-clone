@@ -11,7 +11,6 @@ import { ReelWindow, type ReelWindowHandle } from './reel-window';
 
 const OpenWindow = createContext(() => {});
 
-// Opens the window of a new Reel.
 export const useOpenReelWindow = () => useContext(OpenWindow);
 
 // The window of a new Reel, one for the whole site: the page of Reels and the window of a new post open it.

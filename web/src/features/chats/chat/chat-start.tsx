@@ -4,7 +4,6 @@ import { Avatar } from '@/shared/ui/avatar';
 import { buttonVariants } from '@/shared/ui/button';
 import type { Peer } from '../api';
 
-// What stands above the first message.
 export function ChatStart({ person: { username, name, avatar } }: { person: Peer }) {
   const t = useT();
 

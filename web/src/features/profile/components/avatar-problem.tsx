@@ -12,7 +12,6 @@ const texts: Record<string, TextKey | undefined> = {
   too_many_requests: 'error.tooManyRequests',
 };
 
-// Why the new avatar is not saved, or that the server is still waking up.
 export function AvatarProblem({ avatar: { waking, refused, unsent, retry } }: { avatar: AvatarChange }) {
   const t = useT();
 
