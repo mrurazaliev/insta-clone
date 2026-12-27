@@ -42,12 +42,12 @@ The files of af7913b and of the merge 566de59 are the same.
 - [x] browser tests on af7913b: `accounts` three times, 36 of 36; `highlights`, `more-menu`, `activity`, `problems`, `session`, 41 of 41
 - [x] browser tests on 566de59 with the two checks below: `accounts`, `highlights`, `menu-look`, `login`, `register`, `auth-screens`, `settings`, `profile-like-sample`, `private-account`, `reels-menu`, `reel-report`, 91 of 91
 - [x] added while this file was written, for the tests did not prove the whole of the criterion: 1920 px in `[040-AC22]`, a closed account in `[040-AC4]`
+- [x] after a switch a post is published from the new account in both open tabs, as the plan promised (`[040-AC15] [040-AC17]`): `accounts` three times on 5ce5ec5 with this test, 39 of 39
 
 ## Not done
 - pictures of the screens
 - `backend/test/files.test.ts`, which writes to the real storage
 - the whole browser run on the shared branch
-- «a post is published from the new account» after a switch, which the plan promised to show in the browser: `[040-AC17]` checks that the other tab goes Home
 
 ## Unsure about
 - the windows and `/settings/activity` were measured with an empty list of activity and one account

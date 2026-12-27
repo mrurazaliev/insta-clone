@@ -1,4 +1,6 @@
+import { caption, choose, createButton, createWindow, inWindow, picture, toCaption } from './create-window';
 import { expect, password, prefer, test, webUrl, type Locator, type Page } from './fixtures';
+import { png } from './pictures';
 import { otherPerson } from './reactions';
 
 const more = (page: Page) => page.getByRole('button', { name: /^(More|Ещё)$/ });
@@ -109,6 +111,39 @@ test('[040-AC17] another open tab goes to Home of the new account', async ({ pag
   await expect(page).toHaveURL('/');
   await expect(tab).toHaveURL('/');
   await tab.close();
+});
+
+test('[040-AC15] [040-AC17] after a switch both tabs publish from the new account', async ({ page, context, account, playwright }) => {
+  const other = await otherPerson(playwright);
+  await page.goto('/');
+  await addAccount(page, other.username);
+  const tab = await context.newPage();
+  await tab.goto('/search');
+  await openSwitch(page);
+  await untilNewPage(page, () => windowOf(page).getByRole('button', { name: account!.username }).click());
+  await expect(tab).toHaveURL('/');
+
+  // no reload here: each tab publishes as the switch has left it
+  for (const [n, open] of [page, tab].entries()) {
+    await open.bringToFront();
+    await createButton(open).click();
+    await choose(open, [picture('a.png', png(100, 100))]);
+    await toCaption(open);
+    await caption(open).fill(`after the switch ${n}`);
+    const answer = open.waitForResponse((response) => response.url().endsWith('/api/posts') && response.request().method() === 'POST');
+    await inWindow(open, 'Share').click();
+    expect((await answer).status()).toBe(201);
+    await expect(createWindow(open)).toHaveCount(0);
+  }
+
+  const postsOf = async (username: string) => {
+    await page.goto(`/${username}`);
+    return page.getByRole('main').locator('a[href^="/p/"]');
+  };
+  await expect(await postsOf(account!.username)).toHaveCount(2);
+  await expect(page.getByRole('main').getByText(account!.username, { exact: true })).toBeVisible();
+  await postsOf(other.username);
+  await expect(page.getByRole('main').getByText('No posts yet', { exact: true })).toBeVisible();
 });
 
 test('[040-AC18] Remove ends that session and takes the account out of the list', async ({ page, playwright }) => {
