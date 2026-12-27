@@ -9,7 +9,6 @@ import { useTheme } from '@/shared/lib/use-theme';
 import { useWaking } from '@/shared/lib/use-waking';
 import { useSavedChoice } from './use-saved-choice';
 
-// What the "More" menu can do. Its look is in more-menu.tsx.
 export function useMoreMenu() {
   const [locale, setLocale] = useLocale();
   const [theme, setTheme] = useTheme();

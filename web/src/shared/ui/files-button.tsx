@@ -11,11 +11,9 @@ type Props = ButtonProps & {
   // a phone opens its camera instead
   capture?: boolean;
   onFiles: (files: File[]) => void;
-  // the chosen files are being read
   reading: boolean;
 };
 
-// A button that opens the choice of files of the device.
 export function FilesButton({ accept, multiple, capture, onFiles, reading, children, ...props }: Props) {
   const input = useRef<HTMLInputElement>(null);
 

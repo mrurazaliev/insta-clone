@@ -2,7 +2,6 @@ import { useId } from 'react';
 
 type Props = React.ComponentProps<'input'> & { label: string; hint: string };
 
-// A setting that is on or off, with a line about what it does.
 export function Switch({ label, hint, ...props }: Props) {
   const hintId = useId();
 

@@ -4,7 +4,6 @@ import { Tray } from '@/features/stories/tray/tray';
 
 export default function HomePage() {
   return (
-    // the row and the feed are one column, the recommendations stand beside both
     <div className="xl:grid xl:grid-cols-[var(--container-feed)_auto] xl:grid-rows-[auto_1fr] xl:justify-center">
       <Tray />
       {/* before the feed, which has no end: with the keyboard nobody would get past it */}

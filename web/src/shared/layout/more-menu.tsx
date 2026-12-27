@@ -27,7 +27,6 @@ const row = 'min-h-11 gap-3 rounded-lg p-3 text-base focus:bg-muted';
 // The item that had the focus is gone with its page, so the new page gives it to one of its own.
 const takeFocus = (element: HTMLElement | null) => element?.focus();
 
-// The list «More»: its rows, or in the same window the choice of the theme or the language.
 export function MoreMenu({ className }: { className?: string }) {
   const t = useT();
   const { data, isError } = useGetAccountQuery();

@@ -9,7 +9,6 @@ import { WakingMessage } from './waking-message';
 type Request<T> = { data?: T; error?: unknown; isError: boolean; isFetching: boolean; refetch: () => unknown };
 type Props<T> = { request: Request<T>; children: (data: T) => React.ReactNode };
 
-// A spinner, the message about a waking server or an error, until there is something to show.
 export function LoadState<T>({ request, children }: Props<T>) {
   const { data, error, isError, isFetching, refetch } = request;
   const online = useOnline();
