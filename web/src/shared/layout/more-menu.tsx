@@ -3,6 +3,7 @@
 import { Bookmark, ChevronLeft, Heart, Languages, Menu, MessageCircleWarning, Moon, Settings, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { AccountsWindow } from '@/features/accounts/components/accounts-window';
 import { ProblemDialog } from '@/features/problems/components/problem-dialog';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -34,6 +35,7 @@ export function MoreMenu({ className }: { className?: string }) {
   // the page that was left with «Back»
   const [left, setLeft] = useState<Page | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [switching, setSwitching] = useState(false);
 
   const go = (next: Page | null) => {
     setLeft(page);
@@ -135,6 +137,18 @@ export function MoreMenu({ className }: { className?: string }) {
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
+            {data && !isError && (
+              <DropdownMenuItem
+                className={row}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  onOpenChange(false);
+                  setSwitching(true);
+                }}
+              >
+                {t('accounts.switch')}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               className={row}
               onSelect={(event) => {
@@ -154,6 +168,7 @@ export function MoreMenu({ className }: { className?: string }) {
         )}
       </DropdownMenuContent>
       {reporting && <ProblemDialog onClose={() => setReporting(false)} />}
+      {switching && <AccountsWindow onClose={() => setSwitching(false)} />}
     </DropdownMenu>
   );
 }

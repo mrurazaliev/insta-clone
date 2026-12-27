@@ -53,16 +53,15 @@ test('[002-AC37] in an open menu «More» has its label', async ({ page }) => {
 });
 
 // since 033 the name is not there, and the language and the theme have pages of their own
-test('[040-AC1] «More» has the rows of the rules, without switching accounts yet', async ({ page }) => {
+test('[040-AC1] «More» has the rows of the rules, in that order', async ({ page }) => {
   for (const [language, button, rows] of [
-    ['en', 'More', ['Settings', 'Your activity', 'Saved', 'Switch appearance', 'Language', 'Report a problem', 'Log out']],
-    ['ru', 'Ещё', ['Настройки', 'Ваши действия', 'Сохранённое', 'Переключить режим', 'Язык', 'Сообщить о проблеме', 'Выйти']],
+    ['en', 'More', ['Settings', 'Your activity', 'Saved', 'Switch appearance', 'Language', 'Report a problem', 'Switch accounts', 'Log out']],
+    ['ru', 'Ещё', ['Настройки', 'Ваши действия', 'Сохранённое', 'Переключить режим', 'Язык', 'Сообщить о проблеме', 'Переключение между аккаунтами', 'Выйти']],
   ] as const) {
     await prefer(page.request, { locale: language });
     await page.goto('/');
     await more(page, button).click();
     await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText([...rows]);
-    await expect(page.getByRole('menuitem', { name: /Switch accounts|Переключение между аккаунтами/ })).toHaveCount(0);
     await page.keyboard.press('Escape');
   }
 });
