@@ -15,9 +15,9 @@ created: 2026-12-27
 
 ## Задачи
 
-- [ ] T1 — Заставка до готовой страницы · AC: 021-AC2, 021-AC3, 021-AC5, 021-AC8, 021-AC10 · файлы: `web/src/shared/layout/splash.tsx`, `web/src/app/globals.css`, `web/e2e/splash.spec.ts`
-- [ ] T2 — Старые тесты, которые открывают страницу при спящем сервере и сразу нажимают меню или ждут круг раздела: сначала сайт открыт, потом сервер засыпает. Ожидания не ослабляются · файлы: `web/e2e/waking-*.spec.ts` и другие, что упадут; полный список в журнале плана
-- [ ] T3 — Круг вместо «Публикуем…» и «Готовим видео…» · AC: 010-AC106 · файлы: `web/src/shared/ui/spinner.tsx`, `features/posts/create/write-caption.tsx`, `features/stories/create/story-window.tsx`, `features/stories/create/share-post.tsx`, `features/reels/create/reel-window.tsx` и 10 тестов, которые ищут эти слова
+- [x] T1 — Заставка до готовой страницы · AC: 021-AC2, 021-AC3, 021-AC5, 021-AC8, 021-AC10 · файлы: `web/src/shared/layout/splash.tsx`, `web/src/app/globals.css`, `web/e2e/splash.spec.ts`
+- [x] T2 — Старые тесты, которые открывают страницу при спящем сервере и сразу нажимают меню или ждут круг раздела: сначала сайт открыт, потом сервер засыпает. Ожидания не ослабляются · файлы: `web/e2e/waking-*.spec.ts` и другие, что упадут; полный список в журнале плана
+- [x] T3 — Круг вместо «Публикуем…» и «Готовим видео…» · AC: 010-AC106 · файлы: `web/src/shared/ui/spinner.tsx`, `features/posts/create/write-caption.tsx`, `features/stories/create/story-window.tsx`, `features/stories/create/share-post.tsx`, `features/reels/create/reel-window.tsx` и 10 тестов, которые ищут эти слова
 
 T1 и T2 идут вместе, T3 от них не зависит.
 
@@ -42,3 +42,8 @@ T1 и T2 идут вместе, T3 от них не зависит.
 ## Log
 
 - 2026-12-27 — утверждён автором в чате: «Утверждаю план».
+- 2026-12-27 — T1: сверх плана изменены `web/src/shared/layout/sections.ts` и `web/src/proxy.ts` (общий список страниц для гостя). На входе и регистрации заставка не ждёт запросов.
+- 2026-12-27 — T2: сначала открывают сайт или ждут за заставкой `feed`, `post`, `post-comments`, `profile`, `section`, `session`, `waking-chats`, `waking-feed`, `waking-section`; общие шаги в `e2e/sleeping-server.ts`.
+- 2026-12-27 — T3: тесты в новом `e2e/publish-circle.spec.ts`. Исправлен и остаток 033: знак видео в сетке поиска (`post-video-view`).
+- 2026-12-27 — по словам автора «Да, влить» общая ветка влита в эту (`7aaa004`), только на компьютере.
+- 2026-12-27 — снимки сделаны только в светлой теме.
