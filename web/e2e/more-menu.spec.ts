@@ -53,6 +53,35 @@ test('[002-AC37] in an open menu «More» has its label', async ({ page }) => {
 });
 
 // since 033 the name is not there, and the language and the theme have pages of their own
+test('[040-AC1] «More» has the rows of the rules, in that order', async ({ page }) => {
+  for (const [language, button, rows] of [
+    ['en', 'More', ['Settings', 'Your activity', 'Saved', 'Switch appearance', 'Language', 'Report a problem', 'Switch accounts', 'Log out']],
+    ['ru', 'Ещё', ['Настройки', 'Ваши действия', 'Сохранённое', 'Переключить режим', 'Язык', 'Сообщить о проблеме', 'Переключение между аккаунтами', 'Выйти']],
+  ] as const) {
+    await prefer(page.request, { locale: language });
+    await page.goto('/');
+    await more(page, button).click();
+    await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText([...rows]);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('[040-AC2] «Settings» opens the settings and closes «More»', async ({ page }) => {
+  await page.goto('/');
+  await more(page).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await expect(page).toHaveURL('/settings');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
+test('[040-AC2] «Your activity» opens that page and closes «More»', async ({ page }) => {
+  await page.goto('/');
+  await more(page).click();
+  await page.getByRole('menuitem', { name: 'Your activity' }).click();
+  await expect(page).toHaveURL('/settings/activity');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
 test('[002-AC38] [033-AC7] the menu shows the language, the theme and «Log out»', async ({ page }) => {
   for (const [language, button, logout, pages, back] of [
     ['en', 'More', 'Log out', { Language: ['English', 'Русский'], 'Switch appearance': ['Light', 'Dark', 'Device'] }, 'Back'],
