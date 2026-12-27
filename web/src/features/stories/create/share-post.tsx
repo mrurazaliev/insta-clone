@@ -7,11 +7,13 @@ import { BetweenFeaturesProvider, useBetweenFeatures } from '@/shared/lib/betwee
 import type { TextKey } from '@/shared/lib/i18n';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { useBackGuard } from '@/shared/lib/use-back-guard';
+import { cn } from '@/shared/lib/utils';
 import { useAppDispatch } from '@/shared/store/hooks';
 import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { Dialog } from '@/shared/ui/dialog';
 import { LoadState } from '@/shared/ui/load-state';
+import { Spinner } from '@/shared/ui/spinner';
 import { WakingMessage } from '@/shared/ui/waking-message';
 import { WindowFooter } from '@/shared/ui/window-footer';
 import { showOwnRing, useCreateStoryMutation, useGetPostCardQuery, type Story } from '../api';
@@ -60,6 +62,8 @@ function SharePostWindow({ postId, onClose }: { postId: string; onClose: () => v
   // one for the whole window, so a repeated sending never makes a second Story (ADR-0013)
   const [requestId] = useState(() => crypto.randomUUID());
   const [error, setError] = useState<unknown>();
+  // stays during the next try, so the button keeps its width
+  const [hasFailed, setHasFailed] = useState(false);
   const isSending = state !== 'idle';
   const refusal = refusals[errorData(error ?? card.error).code ?? ''];
 
@@ -70,7 +74,10 @@ function SharePostWindow({ postId, onClose }: { postId: string; onClose: () => v
     if (result.data) dispatch(showOwnRing());
     // `not_found`: a lost request had published it, and it is deleted since
     if (result.data || errorData(result.error).code === 'not_found') onClose();
-    else setError(result.error);
+    else {
+      setError(result.error);
+      setHasFailed(true);
+    }
   };
 
   return (
@@ -101,8 +108,9 @@ function SharePostWindow({ postId, onClose }: { postId: string; onClose: () => v
             </LoadState>
           </div>
           <WindowFooter>
-            <Button type="submit" className="ml-auto" disabled={!card.data || isSending}>
-              {t(isSending ? 'newStory.sending' : error ? 'action.retry' : 'newStory.share')}
+            <Button type="submit" className="relative ml-auto" disabled={!card.data || isSending}>
+              <span className={cn(isSending && 'invisible')}>{t(hasFailed ? 'action.retry' : 'newStory.share')}</span>
+              {isSending && <Spinner label={t('newStory.sending')} className="absolute size-5 text-inherit" />}
             </Button>
           </WindowFooter>
         </form>

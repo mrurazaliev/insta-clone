@@ -7,6 +7,9 @@ export type SectionId = 'home' | 'search' | 'reels' | 'messages' | 'notification
 // the icon of the profile is the photo of the person
 type Section = { id: SectionId; href: string; label: TextKey; icon?: ComponentType<MenuIconProps> };
 
+// The pages for those who are not logged in.
+export const guestPaths = ['/login', '/register'];
+
 // Both menus read this list, so they cannot differ.
 export const sections: Section[] = [
   { id: 'home', href: '/', label: 'nav.home', icon: HomeIcon },
