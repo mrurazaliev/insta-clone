@@ -1,10 +1,14 @@
 import type { Request } from 'express';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { AttemptLimit } from '../lib/attemptLimit.js';
+import { sha256 } from '../lib/sha256.js';
 import { sendError } from './errors.js';
 
 // One address, or one IPv6 network: its owner could take a new address for every try.
 export const addressOf = (req: Request) => ipKeyGenerator(req.ip ?? '');
+
+// The key of `wrongByLogin`: a hash, so that very long logins do not fill the memory.
+export const loginKey = (address: string, login: string) => `${address} ${sha256(login)}`;
 
 function requestsPerMinute(limit: number, keyGenerator: (req: Request) => string, windowMs = 60_000) {
   return rateLimit({
@@ -43,6 +47,10 @@ export function createLimits() {
     wrongByLogin: new AttemptLimit(5, quarterHour, quarterHour),
     wrongByAddress: new AttemptLimit(20, quarterHour, quarterHour),
     accountsByAddress: new AttemptLimit(20, 60 * 60_000),
+    // letters with a link to a new password, and links that do not work (043)
+    resetsByEmail: new AttemptLimit(3, 60 * 60_000),
+    resetsByAddress: new AttemptLimit(10, 60 * 60_000),
+    wrongResets: new AttemptLimit(20, quarterHour, quarterHour),
   };
 }
 

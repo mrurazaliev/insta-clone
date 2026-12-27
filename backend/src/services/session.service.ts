@@ -1,21 +1,39 @@
 import { randomBytes } from 'node:crypto';
 import type { Locale, Theme } from '../generated/prisma/client.js';
+import { lockAccount } from '../lib/lockAccount.js';
 import { publicFields } from '../lib/publicFields.js';
 import { sha256 } from '../lib/sha256.js';
+import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
 
 // 30 days without visits, in milliseconds
 export const sessionLifetime = 30 * 24 * 60 * 60 * 1000;
 
 export type AccountInfo = { id: string; username: string; locale: Locale; theme: Theme };
+export type CheckedAccount = AccountInfo & { passwordHash: string };
 
 const endFromNow = () => new Date(Date.now() + sessionLifetime);
 
 // The database keeps only the hash of a token, so a stolen copy of it lets nobody in (ADR-0005).
-export async function createSession(accountId: string) {
+function newSession(accountId: string) {
   const token = randomBytes(32).toString('base64url');
-  await prisma.session.create({ data: { tokenHash: sha256(token), accountId, expiresAt: endFromNow() } });
+  return { token, data: { tokenHash: sha256(token), accountId, expiresAt: endFromNow() } };
+}
+
+export async function createSession(accountId: string) {
+  const { token, data } = newSession(accountId);
+  await prisma.session.create({ data });
   return token;
+}
+
+// After a right password. If it was changed a moment ago, the old one must not open a session any more (043-AC10).
+export function openSession({ id, passwordHash }: CheckedAccount) {
+  return lockAccount(id, async (tx) => {
+    if ((await tx.account.count({ where: { id, passwordHash } })) === 0) throw new ApiError('wrong_credentials');
+    const { token, data } = newSession(id);
+    await tx.session.create({ data });
+    return token;
+  });
 }
 
 export async function findSessionAccount(token: string): Promise<AccountInfo | null> {

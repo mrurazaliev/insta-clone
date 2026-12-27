@@ -1,9 +1,8 @@
 import { Prisma } from '../generated/prisma/client.js';
 import { hashPassword, unknownHash, verifyPassword } from '../lib/passwords.js';
 import { publicFields } from '../lib/publicFields.js';
-import { sha256 } from '../lib/sha256.js';
 import { ApiError } from '../middlewares/errors.js';
-import type { Limits } from '../middlewares/limits.js';
+import { loginKey, type Limits } from '../middlewares/limits.js';
 import { prisma } from '../prisma.js';
 import type { LoginInput, RegisterInput } from '../validation/auth.schema.js';
 import { reservedUsernames } from '../validation/reservedUsernames.js';
@@ -37,8 +36,7 @@ async function saveAccount({ password, ...data }: RegisterInput) {
 }
 
 export async function checkPassword(input: LoginInput, address: string, { wrongByLogin, wrongByAddress }: Limits) {
-  // a hash, so that very long logins do not fill the memory
-  const key = `${address} ${sha256(input.login)}`;
+  const key = loginKey(address, input.login);
   const wait = Math.max(wrongByLogin.wait(key), wrongByAddress.wait(address));
   if (wait > 0) throw new ApiError('too_many_attempts', { minutes: Math.ceil(wait / 60_000) });
 

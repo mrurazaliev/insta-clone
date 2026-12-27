@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "043"
 spec: changes/043-password-reset/spec.md
 created: 2026-12-27
@@ -63,3 +63,4 @@ created: 2026-12-27
 ## Log
 
 - 2026-12-27 — черновик Агента 2.
+- 2026-12-27 — утверждён автором в чате: «Утверждаю 043».

@@ -26,5 +26,10 @@ export const loginSchema = z.object({
 
 export const switchAccountSchema = z.object({ username });
 
+export const resetSchema = z.object({ email });
+// a secret that no link has is simply a wrong one
+export const newPasswordSchema = z.object({ token: z.string().max(100), password });
+
+export type NewPasswordInput = z.infer<typeof newPasswordSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
