@@ -32,6 +32,7 @@ The pictures are in `evidence/`: 360, 375, 768, 1024, 1440 and 1920 px.
 - Browser, 84805dd: 148 of 153. Three failures of `[038-AC8]` were mistakes of the tests. `[038-AC7]` found a real one: with the comments open the keys still scrolled the Reels. `[029-AC14]` is not of 038: it did not find the icon of a video in a grid. It came from 033: 036 repaired the test for the grid of the search, and it is green now.
 - Browser, bc01bdd without the fix of the keys: the menu and the comments, 19 of 19; `[038-AC7]` by chance, so the test became stricter.
 - Browser, d3d1afc (with 036), 151 of 153: every `reel*` file, the likes, the comments, the menu, editing, deleting and the videos of posts. `[038-AC7]` with the fix is green. The two are mistakes of the tests: a press that did not get through (the splash of 036, a button still on its way) made Playwright scroll the list. The tests wait now.
+- Browser, 149bb6e: the five changed test files, 23 of 23. The code of the site is the same as in the run before.
 
 ## To know
 
