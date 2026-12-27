@@ -37,12 +37,12 @@ created: 2026-12-27
 
 ## Задачи
 
-- [ ] T1 — «Настройки» в «Ещё»; «Посмотреть архив» и ряд Highlights в профиле · AC: 040-AC2, 040-AC3, 040-AC4, 040-AC5, 040-AC6 · файлы: `web/src/shared/layout/more-menu.tsx`, `web/src/features/profile/components/profile-view.tsx`, `web/src/features/highlights/components/highlights-row.tsx`, тексты, `web/e2e/more-menu.spec.ts`, `web/e2e/highlights.spec.ts`
-- [ ] T2 — Сервер: лайки, комментарии, сообщения о проблеме · AC: 040-AC7, 040-AC8, 040-AC9, 040-AC10, 040-AC11, 040-AC12 · файлы: `backend/prisma`, `activity` и `problem` (routes, controller, service, schema), `backend/src/app.ts`, тесты
-- [ ] T3 — Сайт: страница «Ваши действия» и окно «Сообщить о проблеме» · AC: 040-AC1, 040-AC2, 040-AC7, 040-AC10, 040-AC11 · файлы: `web/src/features/activity`, `web/src/features/problems`, `web/src/app/(main)/settings/activity/page.tsx`, `more-menu.tsx`, тексты, тесты
-- [ ] T4 — Сервер: несколько аккаунтов · AC: 040-AC13, 040-AC14, 040-AC15, 040-AC16, 040-AC18, 040-AC19, 040-AC20, 040-AC21 · файлы: `auth.routes.ts`, `auth.controller.ts`, `session.service.ts`, `sessionCookie.ts`, `errors.ts`, ADR, `backend/test`
-- [ ] T5 — Сайт: окно переключения, «Добавить аккаунт», «Убрать», другие вкладки · AC: 040-AC1, 040-AC13–040-AC20 · файлы: `web/src/features/accounts`, `more-menu.tsx`, тексты, `web/e2e/accounts.spec.ts`
-- [ ] T6 — Вид на 360, 375 и 1280 px, две темы, два языка, клавиатура · AC: 040-AC22
+- [x] T1 — «Настройки» в «Ещё»; «Посмотреть архив» и ряд Highlights в профиле · AC: 040-AC2, 040-AC3, 040-AC4, 040-AC5, 040-AC6 · файлы: `web/src/shared/layout/more-menu.tsx`, `web/src/features/profile/components/profile-view.tsx`, `web/src/features/highlights/components/highlights-row.tsx`, тексты, `web/e2e/more-menu.spec.ts`, `web/e2e/highlights.spec.ts`
+- [x] T2 — Сервер: лайки, комментарии, сообщения о проблеме · AC: 040-AC7, 040-AC8, 040-AC9, 040-AC10, 040-AC11, 040-AC12 · файлы: `backend/prisma`, `activity` и `problem` (routes, controller, service, schema), `backend/src/app.ts`, тесты
+- [x] T3 — Сайт: страница «Ваши действия» и окно «Сообщить о проблеме» · AC: 040-AC1, 040-AC2, 040-AC7, 040-AC10, 040-AC11 · файлы: `web/src/features/activity`, `web/src/features/problems`, `web/src/app/(main)/settings/activity/page.tsx`, `more-menu.tsx`, тексты, тесты
+- [x] T4 — Сервер: несколько аккаунтов · AC: 040-AC13, 040-AC14, 040-AC15, 040-AC16, 040-AC18, 040-AC19, 040-AC20, 040-AC21 · файлы: `auth.routes.ts`, `auth.controller.ts`, `session.service.ts`, `sessionCookie.ts`, `errors.ts`, ADR, `backend/test`
+- [x] T5 — Сайт: окно переключения, «Добавить аккаунт», «Убрать», другие вкладки · AC: 040-AC1, 040-AC13–040-AC20 · файлы: `web/src/features/accounts`, `more-menu.tsx`, тексты, `web/e2e/accounts.spec.ts`
+- [x] T6 — Вид на 360, 375 и 1280 px, две темы, два языка, клавиатура · AC: 040-AC22
 
 ## Чем докажем
 
@@ -58,3 +58,4 @@ created: 2026-12-27
 ## Log
 
 - 2026-12-27 — утверждён автором в чате: «Утверждаю 040».
+- 2026-12-27 — T1–T6 сделаны и слиты в общую ветку (566de59). Проверка и что осталось: `evidence.md`.

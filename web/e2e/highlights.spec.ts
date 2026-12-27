@@ -1,5 +1,6 @@
 import { chooseInMore, expect, password, signUp, test, webUrl, type Locator, type Page } from './fixtures';
 import { serverError } from './panels';
+import { another, makePrivate } from './private';
 import { main } from './reactions';
 import { publishStory } from './stories';
 
@@ -115,6 +116,20 @@ test('[040-AC4] [040-AC6] a foreign profile shows Highlights when there are any,
   await expect(main(page).getByRole('region', { name: 'Highlights' })).toBeVisible();
   await expect(main(page).getByRole('link', { name: 'Trip' })).toBeVisible();
   await expect(main(page).getByRole('button', { name: 'Add', exact: true })).toHaveCount(0);
+});
+
+test('[040-AC4] a closed account shows no Highlights to a stranger, and shows them to its owner', async ({ page, account, browser }) => {
+  await makeFolder(page, 'Trip');
+  await makePrivate(page);
+  await page.goto('/profile');
+  await expect(main(page).getByRole('link', { name: 'Trip' })).toBeVisible();
+
+  const stranger = await another(browser);
+  await stranger.page.goto(`/${account!.username}`);
+  await expect(main(stranger.page).getByText('This account is private')).toBeVisible();
+  await expect(main(stranger.page).getByRole('region', { name: 'Highlights' })).toHaveCount(0);
+  await expect(main(stranger.page).getByText('Trip')).toHaveCount(0);
+  await stranger.page.context().close();
 });
 
 test('[016-AC11] [016-AC12] [016-AC13] [016-AC15] stories can be added, taken out, and the folder deleted', async ({ page }) => {
