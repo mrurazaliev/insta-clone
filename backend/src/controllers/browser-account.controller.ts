@@ -3,9 +3,9 @@ import { sendAccount } from '../lib/sendAccount.js';
 import { readOtherSessionTokens, setOtherSessionCookie, setSessionCookie } from '../lib/sessionCookie.js';
 import { addressOf, type Limits } from '../middlewares/limits.js';
 import { checkPassword } from '../services/auth.service.js';
-import { addBrowserAccount, readBrowserSessions, switchBrowserAccount } from '../services/browser-session.service.js';
+import { addBrowserAccount, readBrowserSessions, removeBrowserAccount, switchBrowserAccount } from '../services/browser-session.service.js';
 import { avatarLink } from '../services/file.service.js';
-import { loginSchema, switchAccountSchema } from '../validation/auth.schema.js';
+import { loginSchema, switchAccountSchema, username } from '../validation/auth.schema.js';
 import { parse } from '../validation/parse.js';
 
 export const getBrowserAccounts: RequestHandler = async (req, res) => {
@@ -33,4 +33,11 @@ export const switchAccount: RequestHandler = async (req, res) => {
   setSessionCookie(res, token);
   setOtherSessionCookie(res, others);
   sendAccount(res, account);
+};
+
+export const deleteBrowserAccount: RequestHandler = async (req, res) => {
+  const target = parse(username, req.params.username);
+  const others = await removeBrowserAccount(target, req.sessionToken!, readOtherSessionTokens(req));
+  setOtherSessionCookie(res, others);
+  res.status(204).end();
 };

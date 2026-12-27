@@ -2,7 +2,7 @@ import { publicFields } from '../lib/publicFields.js';
 import { sha256 } from '../lib/sha256.js';
 import { ApiError } from '../middlewares/errors.js';
 import { prisma } from '../prisma.js';
-import { createSession, extendSession, type AccountInfo } from './session.service.js';
+import { createSession, deleteSession, extendSession, type AccountInfo } from './session.service.js';
 
 const maxBrowserAccounts = 5;
 
@@ -45,4 +45,12 @@ export async function switchBrowserAccount(username: string, current: string, ot
     ...chosen,
     others: sessions.filter((session) => session.token !== chosen.token).map((session) => session.token),
   };
+}
+
+export async function removeBrowserAccount(username: string, current: string, others: string[]) {
+  const sessions = await readBrowserSessions(current, others);
+  const chosen = sessions.slice(1).find((session) => session.account.username === username);
+  if (!chosen) throw new ApiError('not_found');
+  await deleteSession(chosen.token);
+  return sessions.slice(1).filter((session) => session.token !== chosen.token).map((session) => session.token);
 }

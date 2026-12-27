@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { login, logout, register } from '../controllers/auth.controller.js';
-import { getBrowserAccounts, postBrowserAccount, switchAccount } from '../controllers/browser-account.controller.js';
+import { deleteBrowserAccount, getBrowserAccounts, postBrowserAccount, switchAccount } from '../controllers/browser-account.controller.js';
 import type { Limits } from '../middlewares/limits.js';
 
 // for guests
@@ -18,5 +18,6 @@ export function closedAuthRouter(limits: Limits) {
   router.get('/accounts', getBrowserAccounts); // GET /api/auth/accounts
   router.post('/accounts', postBrowserAccount(limits)); // POST /api/auth/accounts
   router.post('/switch', switchAccount); // POST /api/auth/switch
+  router.delete('/accounts/:username', deleteBrowserAccount); // DELETE /api/auth/accounts/:username
   return router;
 }
