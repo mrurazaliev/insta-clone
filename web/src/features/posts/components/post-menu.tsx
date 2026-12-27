@@ -7,6 +7,7 @@ import { useT } from '@/shared/lib/i18n/use-t';
 import { cn } from '@/shared/lib/utils';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
 import type { Post } from '../api';
+import { useCopyLink } from '../use-copy-link';
 
 type Choice = 'edit' | 'delete' | 'open';
 type Props = { post: Post; onChoose: (choice: Choice) => void; onClose: () => void };
@@ -16,24 +17,14 @@ type Props = { post: Post; onChoose: (choice: Choice) => void; onClose: () => vo
 export function PostMenu({ post, onChoose, onClose }: Props) {
   const t = useT();
   const focus = useReturnFocus();
-  const address = `/p/${post.id}`;
-  const isOpenAlready = usePathname() === address;
+  const isOpenAlready = usePathname() === `/p/${post.id}`;
   const chosen = useRef<Choice>(undefined);
   const [isOpen, setIsOpen] = useState(true);
-  const [copied, setCopied] = useState<boolean>();
+  const { copied, copy } = useCopyLink(post.id);
 
   const choose = (choice: Choice) => {
     chosen.current = choice;
     setIsOpen(false);
-  };
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.origin + address);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
   };
 
   return (
