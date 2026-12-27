@@ -7,6 +7,7 @@ import type { NewMessage } from '../validation/chat.schema.js';
 import { isId } from '../validation/parse.js';
 import { findPeer, openChat, pairOf, toPerson } from './chat.service.js';
 import { deleteFile, fileLink } from './file.service.js';
+import { wordsOfNote } from './note.service.js';
 import { checkStoryForMessage, toStoryInChat } from './storyMessage.service.js';
 import { available, readPostInChat } from './post.service.js';
 
@@ -27,13 +28,14 @@ const messageFields = {
   voice: { select: { fileKey: true, seconds: true, bars: true } },
   postId: true,
   storyId: true,
+  note: true,
   reactions: { select: { emoji: true, account: { select: { username: true } } }, orderBy: { accountId: 'asc' } },
 } satisfies Prisma.MessageSelect;
 
 type SavedMessage = Prisma.MessageGetPayload<{ select: typeof messageFields }>;
 
 // The one shape of a message in an answer. By `requestId` the author finds a message whose answer was lost (009-AC18).
-async function toMessage({ authorId, author, requestId, photo, voice, postId, storyId, reactions, ...message }: SavedMessage, viewerId: string) {
+async function toMessage({ authorId, author, requestId, photo, voice, postId, storyId, note, reactions, ...message }: SavedMessage, viewerId: string) {
   return {
     ...message,
     author: author.username,
@@ -42,6 +44,7 @@ async function toMessage({ authorId, author, requestId, photo, voice, postId, st
     // `null` stands for a post or a Story that is no longer available
     ...(message.kind === 'post' && { post: await readPostInChat(viewerId, postId) }),
     ...((message.kind === 'story' || message.kind === 'mention') && { story: await toStoryInChat(viewerId, storyId) }),
+    ...(message.kind === 'note' && { note }),
     ...(voice && { voice: { link: await fileLink(voice.fileKey), seconds: voice.seconds, bars: voice.bars } }),
     ...(photo && { photo: { link: await fileLink(photo.fileKey), width: photo.width, height: photo.height } }),
   };
@@ -168,7 +171,7 @@ export async function removeMessage(accountId: string, id: string) {
     const version = await nextNumber(tx, chatId);
     const { count } = await tx.message.updateMany({
       where: { id, deletedAt: null },
-      data: { text: null, postId: null, storyId: null, deletedAt: new Date(), version },
+      data: { text: null, postId: null, storyId: null, note: null, deletedAt: new Date(), version },
     });
     // it was deleted before, in another tab
     if (count === 0) return null;
@@ -192,13 +195,14 @@ export async function removeMessage(accountId: string, id: string) {
   if (file) await deleteFile(file.fileKey).catch(() => {});
 }
 
-async function toRow(tx: Prisma.TransactionClient, authorId: string, peerId: string, { text, photo, post, story, voice }: Omit<NewMessage, 'requestId'>) {
+async function toRow(tx: Prisma.TransactionClient, authorId: string, peerId: string, { text, photo, post, story, note, voice }: Omit<NewMessage, 'requestId'>) {
   if (voice) return { kind: 'voice' } as const;
   if (photo) return { kind: 'photo', text } as const;
   if (story) {
     await checkStoryForMessage(tx, story, authorId, peerId);
     return { kind: 'story', storyId: story, text } as const;
   }
+  if (note) return { kind: 'note', note: await wordsOfNote(tx, note, authorId, peerId), text } as const;
   if (!post) return { kind: 'text', text } as const;
   if (!(await tx.post.findFirst({ where: { AND: [available(authorId), { id: post }] }, select: { id: true } }))) throw new ApiError('attachment_gone');
   return { kind: 'post', postId: post, text } as const;

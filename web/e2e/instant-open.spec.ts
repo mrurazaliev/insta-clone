@@ -97,7 +97,7 @@ test('[015-AC11] when the answer or the photo was lost, «Try again» shows it',
 test('[015-AC9] a new Instant is there when the tab is shown again', async ({ page, account, playwright }) => {
   const anna = await friend(page, playwright, account!.username);
   await page.goto('/messages');
-  await expect(page.getByRole('main').getByText(/Find people|No messages/i).first()).toBeVisible();
+  await expect(page.getByRole('main').getByText('Chats will appear here when you send or receive a message')).toBeVisible();
   await sendInstant(anna.request);
   const look = (state: string) =>
     page.evaluate((state) => {

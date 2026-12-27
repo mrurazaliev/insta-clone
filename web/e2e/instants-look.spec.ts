@@ -35,7 +35,7 @@ for (const [language, t] of Object.entries({ en, ru })) {
       await look(page, `close friends ${theme}`);
 
       await page.goto('/messages');
-      const circle = page.getByRole('main').getByRole('list', { name: t['instant.list'] }).getByRole('button');
+      const circle = page.getByRole('main').getByRole('button', { name: t['instant.waiting'].split(' {')[0] });
       await expect(circle).toBeVisible();
       await look(page, `messages ${theme}`);
 

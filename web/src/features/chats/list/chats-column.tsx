@@ -3,8 +3,8 @@
 import { ArrowLeft, Search, SquarePen } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { NewInstant } from '@/features/instants/components/new-instant';
-import { WaitingInstants } from '@/features/instants/components/waiting-instants';
+import { NotesRow } from '@/features/notes/components/notes-row';
+import { InstantsCorner } from '@/features/instants/components/instants-corner';
 import { useGetAccountQuery } from '@/shared/api/account-api';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { Button } from '@/shared/ui/button';
@@ -54,7 +54,6 @@ export function ChatsColumn({ opened, onNew, inRequests, onRequests }: Props) {
       <div className="flex shrink-0 flex-col gap-3 px-4 pt-4">
         <div className="flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-xl font-bold">{me}</p>
-          <NewInstant />
           <Button
             variant="ghost"
             size="icon"
@@ -81,35 +80,36 @@ export function ChatsColumn({ opened, onNew, inRequests, onRequests }: Props) {
             className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
         </label>
+        <NotesRow />
         <div className="flex items-center justify-between gap-2">
           <h1 className="font-semibold">{t('nav.messages')}</h1>
           <RequestsLink onOpen={() => onRequests(true)} autoFocus={inRequests === false} />
         </div>
       </div>
       <div className={scrolls}>
-        {text ? (
-          <div className="px-2">
-            <FoundPeople text={text}>
-              {(person) => (
-                <Link href={`/messages/${person.username}`} prefetch={false} className={personRow}>
-                  <PersonLine person={person} />
-                </Link>
-              )}
-            </FoundPeople>
-          </div>
-        ) : (
-          <>
-            <WaitingInstants />
+        <div className="flex-1">
+          {text ? (
+            <div className="px-2">
+              <FoundPeople text={text}>
+                {(person) => (
+                  <Link href={`/messages/${person.username}`} prefetch={false} className={personRow}>
+                    <PersonLine person={person} />
+                  </Link>
+                )}
+              </FoundPeople>
+            </div>
+          ) : (
             <ChatList opened={opened} empty={<NoChats onNew={onNew} />} />
-          </>
-        )}
+          )}
+        </div>
+        <InstantsCorner />
       </div>
     </>
   );
 }
 
 // `relative` keeps the hidden texts of the rows inside, otherwise the page itself gets longer
-const scrolls = 'relative py-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto';
+const scrolls = 'relative flex flex-1 flex-col pt-2 lg:min-h-0 lg:overflow-y-auto';
 
 // On a wide screen the button stands at the right (chats-screen.tsx).
 function NoChats({ onNew }: { onNew: () => void }) {

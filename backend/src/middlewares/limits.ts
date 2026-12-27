@@ -6,9 +6,9 @@ import { sendError } from './errors.js';
 // One address, or one IPv6 network: its owner could take a new address for every try.
 export const addressOf = (req: Request) => ipKeyGenerator(req.ip ?? '');
 
-function requestsPerMinute(limit: number, keyGenerator: (req: Request) => string) {
+function requestsPerMinute(limit: number, keyGenerator: (req: Request) => string, windowMs = 60_000) {
   return rateLimit({
-    windowMs: 60_000,
+    windowMs,
     limit,
     keyGenerator,
     standardHeaders: false,
@@ -37,6 +37,8 @@ export function createLimits() {
     reactionsPerAccount: requestsPerMinute(60, (req) => req.account!.id),
     callsPerAddress: requestsPerMinute(30, addressOf),
     callsPerAccount: requestsPerMinute(10, (req) => req.account!.id),
+    // an hour, not a minute
+    notesPerAccount: requestsPerMinute(20, (req) => req.account!.id, 60 * 60_000),
     // wrong passwords: 5 for one login, 20 for all of them, then closed for 15 minutes
     wrongByLogin: new AttemptLimit(5, quarterHour, quarterHour),
     wrongByAddress: new AttemptLimit(20, quarterHour, quarterHour),

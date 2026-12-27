@@ -20,6 +20,7 @@ import feedRouter from './routes/feed.routes.js';
 import followRouter from './routes/follow.routes.js';
 import healthRouter from './routes/health.routes.js';
 import { messageRouter } from './routes/message.routes.js';
+import { noteRouter, songRouter } from './routes/note.routes.js';
 import profileRouter from './routes/profile.routes.js';
 import photoRouter from './routes/photo.routes.js';
 import postRouter from './routes/post.routes.js';
@@ -95,6 +96,8 @@ export function createApp() {
   app.use('/api/calls', callRouter(limits));
   app.use('/api/close-friends', closeFriendRouter);
   app.use('/api/instants', instantRouter);
+  app.use('/api/notes', noteRouter(limits));
+  app.use('/api/songs', songRouter);
   app.use('/api/notifications', notificationRouter);
   app.use('/api/archive', archiveRouter);
   app.use('/api/highlights', highlightRouter);

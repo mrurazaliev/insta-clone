@@ -5,7 +5,7 @@ import type { IncomingCall } from '@/shared/lib/between-features';
 // `requests` is how many strangers wait for an answer (031), `notifications` is how many notifications are new, `call` rings for this person now
 export type News = { unread: number; mark: number; requests: number; notifications: number; call: IncomingCall | null };
 
-export type MessageKind = 'text' | 'photo' | 'post' | 'story' | 'mention' | 'voice' | 'missed_call' | 'missed_video_call';
+export type MessageKind = 'text' | 'photo' | 'post' | 'story' | 'mention' | 'voice' | 'missed_call' | 'missed_video_call' | 'note';
 
 // the other person of a chat; the link works for 15 minutes
 export type Peer = { username: string; name: string; avatar: string | null };
@@ -45,6 +45,8 @@ export type Message = {
   post?: PostInChat | null;
   // only whose it is; `null` when this person may not open it
   story?: { author: string } | null;
+  // the words of the note it answers (037)
+  note?: string | null;
   // at most one of each person
   reactions: Reaction[];
   createdAt: string;
@@ -63,7 +65,7 @@ export type Chat = Peer & { version: number; seenTo: number; request: Request; m
 export type Changes = { version: number; seenTo: number; request: Request; messages: Message[]; gone: string[]; more: boolean };
 
 // `photo` and `voice` are ids of sent files; the same `requestId` never makes a second message
-type NewMessage = { requestId: string } & ({ text: string } | { photo: string; text?: string } | { post: string; text?: string } | { story: string; text: string } | { voice: string; bars: number[] });
+type NewMessage = { requestId: string } & ({ text: string } | { photo: string; text?: string } | { post: string; text?: string } | { story: string; text: string } | { note: string; text: string } | { voice: string; bars: number[] });
 
 const chatWith = (username: string) => `chats/with/${username}`;
 

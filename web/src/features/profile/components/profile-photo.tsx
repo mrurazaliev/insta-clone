@@ -2,6 +2,7 @@
 
 import { Camera } from 'lucide-react';
 import { useRef } from 'react';
+import { ProfileNote } from '@/features/notes/components/profile-note';
 import { Ring } from '@/features/stories/ring';
 import { useOpenStories } from '@/features/stories/viewer/viewer-provider';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -14,8 +15,18 @@ import { AvatarProblem } from './avatar-problem';
 const size = 'size-20 border-2 border-background md:size-[150px]';
 const round = 'shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
-// The big photo of a profile. With a ring it opens the Stories; my own without Stories is changed by a press.
+// The big photo of a profile, with the note above it (037).
 export function ProfilePhoto({ profile }: { profile: Profile }) {
+  return (
+    <div className="relative shrink-0">
+      <Photo profile={profile} />
+      <ProfileNote username={profile.username} mine={profile.mine} />
+    </div>
+  );
+}
+
+// With a ring it opens the Stories; my own without Stories is changed by a press.
+function Photo({ profile }: { profile: Profile }) {
   const { username, avatar, hasStories, mine } = profile;
   const t = useT();
   const openStories = useOpenStories(username);

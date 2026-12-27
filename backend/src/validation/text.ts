@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const textUpTo = (longest: number) =>
+export const textUpTo = (longest: number) =>
   z
     .string()
     .transform((typed) => typed.replaceAll('\r\n', '\n').trim())

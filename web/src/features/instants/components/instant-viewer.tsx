@@ -13,14 +13,16 @@ import { LoadState } from '@/shared/ui/load-state';
 import { useReturnFocus } from '@/shared/ui/use-return-focus';
 import { forgetInstant, useOpenInstantMutation, type Waiting } from '../api';
 
-// The Instants of one author on the whole screen, from the oldest. Showing one is what opens it.
-export function InstantViewer({ username, avatar, instants, onClose }: Waiting & { onClose: () => void }) {
+// The Instants on the whole screen, author after author, from the oldest. Showing one is what opens it.
+export function InstantViewer({ authors, onClose }: { authors: Waiting[]; onClose: () => void }) {
   const t = useT();
   const [locale] = useLocale();
   const focus = useReturnFocus();
   const [index, setIndex] = useState(0);
   const [shownAt, setShownAt] = useState<{ createdAt: string; now: Date }>();
-  const isLast = index === instants.length - 1;
+  const all = authors.flatMap(({ username, avatar, instants }) => instants.map((id) => ({ id, username, avatar })));
+  const { id, username, avatar } = all[index]!;
+  const isLast = index === all.length - 1;
 
   const next = () => {
     setShownAt(undefined);
@@ -36,7 +38,7 @@ export function InstantViewer({ username, avatar, instants, onClose }: Waiting &
           className="on-video fixed inset-0 z-50 flex flex-col bg-black text-white outline-none"
         >
           <header className="flex h-14 shrink-0 items-center gap-2 px-3">
-            <Avatar username={username} link={avatar} className="size-8" />
+            <Avatar key={username} username={username} link={avatar} className="size-8" />
             <Primitive.Title aria-label={t('instant.photo', { username })} className="min-w-0 truncate text-sm font-semibold">
               {username}
             </Primitive.Title>
@@ -55,8 +57,8 @@ export function InstantViewer({ username, avatar, instants, onClose }: Waiting &
           </header>
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
             <OpenedInstant
-              key={instants[index]}
-              id={instants[index]!}
+              key={id}
+              id={id}
               username={username}
               onShown={(createdAt) => setShownAt({ createdAt, now: new Date() })}
             />
