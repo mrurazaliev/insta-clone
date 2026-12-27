@@ -1,5 +1,5 @@
 import { expect, prefer, test, webUrl, type Page } from './fixtures';
-import { fakeReels, madeUpReel, publishReel, shownReel } from './reels';
+import { fakeReels, madeUpReel, openReels, publishReel, shownReel } from './reels';
 
 const dots = (page: Page) => shownReel(page).getByRole('button', { name: 'Post options' });
 const menu = (page: Page) => page.getByRole('menu');
@@ -7,7 +7,7 @@ const row = (page: Page, name: string) => page.getByRole('menuitem', { name, exa
 
 async function open(page: Page, changes = {}) {
   await fakeReels(page, [madeUpReel(1, changes), madeUpReel(2)]);
-  await page.goto('/reels');
+  await openReels(page);
   await expect(shownReel(page).getByText('reel 1')).toBeVisible();
   await dots(page).click();
 }
@@ -57,7 +57,7 @@ test('[038-AC8] my own Reel is edited and deleted from the menu', async ({ page 
   const { id } = await publishReel(page.request, 'mine');
   const real = await (await page.request.get(`${webUrl}/api/posts/${id}`)).json();
   await fakeReels(page, [real, madeUpReel(2)]);
-  await page.goto('/reels');
+  await openReels(page);
   await dots(page).click();
   await expect(page.getByRole('menuitem')).toHaveText(['Delete', 'Edit', 'Go to post', 'Share…', 'Copy link', 'About this account']);
 
@@ -83,7 +83,7 @@ for (const [locale, theme, names] of [
     await fakeReels(page, [madeUpReel(1), madeUpReel(2)]);
     for (const width of [360, 767, 768, 1024, 1920]) {
       await page.setViewportSize({ width, height: 700 });
-      await page.goto('/reels');
+      await openReels(page);
       const reel = shownReel(page);
       await expect(reel.getByRole('button', { name: names.options })).toBeVisible();
       if (width < 768) for (const button of await reel.getByRole('button').all()) expect((await button.boundingBox())!.height, `${width}: ${await button.getAttribute('aria-label')}`).toBeGreaterThanOrEqual(44);

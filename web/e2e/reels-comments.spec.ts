@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test, type Page } from './fixtures';
-import { fakeReels, isPlaying, madeUpReel, shownReel } from './reels';
+import { fakeReels, isPlaying, madeUpReel, openReels, shownReel } from './reels';
 
 const box = async (place: Locator) => (await place.boundingBox())!;
 const video = (page: Page) => shownReel(page).locator('video');
@@ -21,7 +21,7 @@ async function open(page: Page, width: number, height = 800) {
     sent.push(text);
     return route.fulfill({ status: 201, json: { ...comment(99), text, mayDelete: true } });
   });
-  await page.goto('/reels');
+  await openReels(page);
   await expect.poll(() => isPlaying(video(page))).toBe(true);
   await opener(page).click();
   await expect(comments(page).getByText('words 1', { exact: true })).toBeVisible();

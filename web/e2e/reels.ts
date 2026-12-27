@@ -110,6 +110,12 @@ export async function fakeReels(page: Page, reels: Post[] = []) {
   return server;
 }
 
+// Opens the section and waits until the splash is gone: a press that does not get through makes Playwright scroll the list.
+export async function openReels(page: Page) {
+  await page.goto('/reels');
+  await expect(page.locator('.splash')).toBeHidden();
+}
+
 // The section «Reels»: all that are loaded, and the one that is on the screen.
 export const reelItems = (page: Page) => page.getByRole('main').locator('article');
 export const shownReel = (page: Page) => page.getByRole('main').locator('article:not([inert])');
