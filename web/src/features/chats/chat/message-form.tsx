@@ -1,6 +1,6 @@
 'use client';
 
-import { Image as ImageIcon, Mic, Send } from 'lucide-react';
+import { Camera, Image as ImageIcon, Mic, Send } from 'lucide-react';
 import { useId, useImperativeHandle, useRef } from 'react';
 import { useT } from '@/shared/lib/i18n/use-t';
 import { photoTypes } from '@/shared/lib/photo-file';
@@ -8,6 +8,7 @@ import { isTooLong } from '@/shared/lib/text-rules';
 import { sendOnEnter } from '@/shared/lib/send-on-enter';
 import { useLeaveQuestion } from '@/shared/lib/use-leave-question';
 import { Button } from '@/shared/ui/button';
+import { CameraButton } from '@/shared/ui/camera-button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { Confirm } from '@/shared/ui/confirm';
 import { EmojiPicker } from '@/features/posts/components/emoji-picker';
@@ -115,7 +116,7 @@ export function MessageForm({ chat, leaveRef, takesFocus, onSent }: Props) {
             aria-invalid={tooLong}
             aria-describedby={`${id}-error`}
             // up to five lines
-            className="field-sizing-content max-h-34 min-w-0 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground read-only:opacity-60"
+            className="field-sizing-content max-h-34 min-w-0 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:truncate placeholder:text-muted-foreground read-only:opacity-60"
           />
           <FilesButton
             accept={photoTypes}
@@ -130,6 +131,17 @@ export function MessageForm({ chat, leaveRef, takesFocus, onSent }: Props) {
           >
             <ImageIcon aria-hidden className="size-5" />
           </FilesButton>
+          {!text && !photo && (
+            <CameraButton
+              variant="ghost"
+              size="icon"
+              className="shrink-0 rounded-full"
+              onFiles={([file]) => file && void choose(file)}
+              disabled={!isIdle || reading}
+            >
+              <Camera aria-hidden className="size-5" />
+            </CameraButton>
+          )}
           {!text && !photo && (
             <Button
               variant="ghost"

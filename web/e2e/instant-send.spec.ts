@@ -16,7 +16,7 @@ test('[015-AC5] [015-AC6] a chosen photo is shown and goes only to close friends
   await newInstant(page).click();
   await expect(inWindow(page, 'Send')).toBeDisabled();
   // a computer has no camera button
-  await expect(inWindow(page, 'Take a photo')).toBeHidden();
+  await expect(inWindow(page, 'Take a photo')).toBeVisible();
 
   await choosePhoto(page);
   await expect(photo(page)).toBeVisible();

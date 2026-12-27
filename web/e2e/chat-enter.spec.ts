@@ -57,7 +57,7 @@ test('[009-AC23] Enter sends a chosen photo with the text', async ({ page, brows
   const boris = await newPerson(browser);
   await open(page, boris.username);
   await field(page).fill('from the sea');
-  await content(page).locator('input[type="file"]').setInputFiles({ name: 'sea.png', mimeType: 'image/png', buffer: png(60, 40) });
+  await content(page).locator('input[type="file"]').first().setInputFiles({ name: 'sea.png', mimeType: 'image/png', buffer: png(60, 40) });
   await expect(content(page).getByRole('img', { name: 'Photo', exact: true })).toBeVisible();
   await expect(field(page)).toBeFocused();
 

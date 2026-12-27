@@ -18,7 +18,7 @@ const open = async (page: Page, username: string) => {
 };
 
 const choose = (page: Page, name = 'sea.png', buffer = png(60, 40)) =>
-  content(page).locator('input[type="file"]').setInputFiles({ name, mimeType: 'image/png', buffer });
+  content(page).locator('input[type="file"]').first().setInputFiles({ name, mimeType: 'image/png', buffer });
 
 const kindsOf = async (request: APIRequestContext, name: string) => {
   const res = await request.get(`${webUrl}/api/chats/with/${name}`);
