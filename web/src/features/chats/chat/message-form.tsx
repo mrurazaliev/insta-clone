@@ -31,7 +31,6 @@ type Props = {
   onSent: (message: Message) => void;
 };
 
-// The field for a new message, under the chat.
 export function MessageForm({ chat, leaveRef, takesFocus, onSent }: Props) {
   const t = useT();
   const id = useId();

@@ -10,7 +10,6 @@ const usual = ['❤️', '😂', '😮', '😢', '😡', '👍'];
 
 type Props = { mine?: string; disabled: boolean; onPick: (emoji: string) => void };
 
-// The button beside a message: the six emoji to choose from.
 export function ReactionPicker({ mine, disabled, onPick }: Props) {
   const t = useT();
   const [isOpen, setIsOpen] = useState(false);

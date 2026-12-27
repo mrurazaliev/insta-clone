@@ -10,7 +10,6 @@ import { WakingMessage } from '@/shared/ui/waking-message';
 // high enough for a finger
 const row = 'min-h-11 md:min-h-0';
 
-// The gear beside my username.
 export function ProfileOptions() {
   const t = useT();
   const { open, onOpenChange, problem, waking, leave } = useMoreMenu();

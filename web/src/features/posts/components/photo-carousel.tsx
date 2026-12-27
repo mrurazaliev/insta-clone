@@ -23,7 +23,6 @@ type PostProps = {
   silent?: boolean;
 };
 
-// The photos and videos of a post.
 export function PhotoCarousel({ post, near, fit, silent = false }: PostProps) {
   return (
     <Carousel shape={post.shape} total={post.photos.length} username={post.author} fit={fit} isVideo={(index) => Boolean(post.videos[index])}>
@@ -54,7 +53,6 @@ export function Carousel({ shape, total, username, fit, isVideo, children }: Pro
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(0);
   const [furthest, setFurthest] = useState(0);
-  // where the finger came down and how far it has moved
   const [finger, setFinger] = useState<{ start: number; moved: number }>();
 
   const last = total - 1;

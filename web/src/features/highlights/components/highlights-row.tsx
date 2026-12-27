@@ -10,7 +10,6 @@ import { Spinner } from '@/shared/ui/spinner';
 import { useGetHighlightsInfiniteQuery, type HighlightRowItem } from '../api';
 import { NewHighlight } from './new-highlight';
 
-// Circles with a cover and a name.
 export function HighlightsRow({ author }: { author: string }) {
   const t = useT();
   const list = useGetHighlightsInfiniteQuery(author);

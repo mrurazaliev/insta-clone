@@ -8,7 +8,6 @@ import { useGetProfileQuery } from '@/features/profile/api';
 import { FollowButton } from '@/features/profile/components/follow-button';
 import { Avatar } from '@/shared/ui/avatar';
 
-// Whose Reel it is and what is written about it.
 export function ReelAuthor({ post, mayFollow }: { post: Post; mayFollow: boolean }) {
   return (
     <div className="flex flex-col gap-2 text-sm">

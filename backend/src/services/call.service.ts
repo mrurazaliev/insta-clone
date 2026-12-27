@@ -104,7 +104,6 @@ export async function leaveCall(accountId: string, id: string) {
   else await endCall(call, 'over');
 }
 
-// The call that rings for this person now, for the news.
 export async function readRinging(accountId: string) {
   const call = ringing(accountId);
   return call ? { id: call.id, video: call.video, peer: await findPerson(call.caller.id) } : null;

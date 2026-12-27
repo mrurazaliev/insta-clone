@@ -76,7 +76,6 @@ export function changePixels({ data, width, height }: Pick<ImageData, 'data' | '
   }
 }
 
-// Gives the look to what is drawn on the canvas.
 export function applyLook(context: CanvasRenderingContext2D, look: Look) {
   if (isPlain(look)) return;
   const { width, height } = context.canvas;

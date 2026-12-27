@@ -151,7 +151,6 @@ export function Comments({ post: { id: postId, comments: known }, field, caption
   );
 }
 
-// What stands under the last comment: the next part on its way, or its error.
 function ListEnd({ request }: { request: ReturnType<typeof useGetPostCommentsInfiniteQuery> }) {
   const t = useT();
   const { error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, fetchNextPage, refetch } = request;

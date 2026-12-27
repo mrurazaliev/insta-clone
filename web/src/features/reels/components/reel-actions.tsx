@@ -14,7 +14,6 @@ import { Button } from '@/shared/ui/button';
 import { ChangeError } from '@/shared/ui/change-error';
 import { ReelMenu } from './reel-menu';
 
-// The column of buttons at the right of a Reel, with the numbers under them.
 export function ReelActions({ post, onComments }: { post: Post; onComments: () => void }) {
   const t = useT();
   const { sendPost } = useBetweenFeatures();

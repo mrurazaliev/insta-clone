@@ -21,7 +21,6 @@ type Props = Playable & {
   circled?: boolean;
 };
 
-// The cover, the video above it and a press that stops and starts it. It fills the frame it stands in.
 export function ReelPlayer({ cover, load, onScreen, paused, onPause, muted, fill = false, circled = false, ...playable }: Props) {
   const t = useT();
   const tabHidden = useTabHidden();

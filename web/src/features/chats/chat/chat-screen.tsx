@@ -9,7 +9,6 @@ import { CallButtons } from './call-buttons';
 import { Chat } from './chat';
 import { ChatPerson } from './chat-person';
 
-// The page of a chat with one person.
 export function ChatScreen({ username }: { username: string }) {
   const t = useT();
   const router = useRouter();

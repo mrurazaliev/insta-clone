@@ -16,7 +16,6 @@ type Props = {
   changeChat: ChangeChat;
   // the message was deleted before the reaction came
   onGone: (id: string) => void;
-  // another button beside the message
   action?: React.ReactNode;
   // what is reacted to
   children: React.ReactNode;

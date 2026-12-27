@@ -17,11 +17,9 @@ type Props = {
   failed: TextKey;
   // what to say when the thing itself no longer exists
   gone?: TextKey;
-  // a button under the text
   children?: React.ReactNode;
 };
 
-// Why something was not published, changed or deleted.
 export function ChangeError({ error, failed, gone = failed, children }: Props) {
   const t = useT();
   if (!error) return null;

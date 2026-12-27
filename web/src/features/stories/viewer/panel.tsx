@@ -21,7 +21,6 @@ export type PanelHandle = { tryClose: () => boolean };
 
 type PanelProps = { title: string; onClose: () => void; children: React.ReactNode };
 
-// A sheet that comes from below over the viewer, with something about the open Story.
 export function Panel({ title, onClose, children }: PanelProps) {
   const t = useT();
   const focus = useReturnFocus();
@@ -67,7 +66,6 @@ type ListProps<T> = {
   request: Request;
   // of all parts; the same array until they change
   items: T[];
-  // what to say when there is nobody and nothing
   empty: string;
   children: (item: T) => React.ReactNode;
 };
@@ -106,7 +104,6 @@ export function PanelList<T>({ request, items, empty, children }: ListProps<T>) 
   );
 }
 
-// What stands under the last item: the next part on its way, or its error.
 function ListEnd({ request }: { request: Request }) {
   const t = useT();
   const { error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, fetchNextPage, refetch } = request;

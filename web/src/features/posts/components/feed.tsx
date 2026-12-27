@@ -54,7 +54,6 @@ export function Feed() {
   );
 }
 
-// What stands under the last post: the next part on its way, its error, or the end.
 function FeedEnd({ feed }: { feed: ReturnType<typeof useGetFeedInfiniteQuery> }) {
   const t = useT();
   const { error, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = feed;

@@ -9,7 +9,6 @@ import { AvatarProblem } from './avatar-problem';
 
 type Props = { profile: Profile; avatar: AvatarChange; disabled: boolean };
 
-// The card with the avatar in the form of the profile.
 export function AvatarField({ profile: { username, avatar: link }, avatar, disabled }: Props) {
   const t = useT();
 

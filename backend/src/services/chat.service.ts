@@ -21,7 +21,6 @@ export function pairOf(oneId: string, otherId: string) {
 
 const personFields = { username: true, name: true, avatarKey: true } satisfies Prisma.AccountSelect;
 
-// How the other person is shown in a chat and in the list.
 export const toPerson = async ({ username, name, avatarKey }: Prisma.AccountGetPayload<{ select: typeof personFields }>) => ({
   username,
   name,

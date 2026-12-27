@@ -219,7 +219,6 @@ export function StoryWindow({ ref, onClose, onPublished }: Props) {
   );
 }
 
-// Why the chosen file was not taken.
 function FileProblem({ problem: { file, reason } }: { problem: Problem }) {
   const t = useT();
 

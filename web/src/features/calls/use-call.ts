@@ -11,7 +11,6 @@ const second = 1000;
 const connectsIn = 20 * second;
 const returnsIn = 15 * second;
 
-// what is on the screen
 export type CallView = {
   stage: 'incoming' | 'calling' | 'connecting' | 'talking' | 'ended';
   peer: CallPeer;
@@ -27,7 +26,6 @@ export type CallView = {
   isCameraOff?: boolean;
 };
 
-// one call from its beginning to its end
 type Session = {
   id?: string;
   isOver?: boolean;

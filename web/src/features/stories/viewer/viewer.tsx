@@ -50,7 +50,6 @@ type Props = {
   onVisit: (href: string) => void;
 };
 
-// The screen where Stories are watched, open while it is rendered.
 export function Viewer({ ref, author, fromRow = false, message, isPage = false, onClose, onVisit }: Props) {
   const t = useT();
   const focus = useReturnFocus();
@@ -295,7 +294,6 @@ export function Viewer({ ref, author, fromRow = false, message, isPage = false, 
   );
 }
 
-// Which Story is open, and the requests for what comes after it.
 function useViewing(author: string, fromRow: boolean, message?: string) {
   const [state, dispatch] = useReducer(reduceViewer, author, startViewing);
   const { asked, answered } = state;

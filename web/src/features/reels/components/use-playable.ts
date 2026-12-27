@@ -2,7 +2,6 @@ import type { Post } from '@/features/posts/api';
 import { useAppDispatch } from '@/shared/store/hooks';
 import { reelsApi } from '../api';
 
-// What the player needs of a Reel.
 export function usePlayable({ id, author, photos, video }: Post) {
   const dispatch = useAppDispatch();
   const renew = async () =>

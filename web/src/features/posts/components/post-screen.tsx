@@ -9,7 +9,6 @@ import { Message } from '@/shared/ui/message';
 import { useGetPostQuery } from '../api';
 import { PostView } from './post-view';
 
-// One open post, on its page and in a window.
 export function PostScreen({ id }: { id: string }) {
   const t = useT();
   const request = useGetPostQuery(id);

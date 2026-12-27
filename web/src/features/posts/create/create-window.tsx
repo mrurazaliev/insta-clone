@@ -24,7 +24,6 @@ import { WriteCaption } from './write-caption';
 
 const OpenWindow = createContext(() => {});
 
-// Opens the window of a new post.
 export const useOpenCreateWindow = () => useContext(OpenWindow);
 
 // The window of a new post, one for the whole site: the menu and the empty feed open it.

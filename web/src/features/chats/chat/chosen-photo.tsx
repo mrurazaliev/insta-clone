@@ -4,7 +4,6 @@ import { Button } from '@/shared/ui/button';
 
 type Props = { preview: string; disabled: boolean; onRemove: () => void };
 
-// The photo that will be sent, above the field.
 export function ChosenPhoto({ preview, disabled, onRemove }: Props) {
   const t = useT();
 
