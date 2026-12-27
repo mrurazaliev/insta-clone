@@ -62,7 +62,9 @@ for (const place of places) {
     ];
     for (const close of ways) {
       await options(page).click();
-      await expect(postMenu(page)).toBeVisible();
+      // Radix hears a press outside only from a timer after the window has taken the focus, a few milliseconds later
+      await expect(postMenu(page).locator(':focus')).toHaveCount(1);
+      await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
       await close();
       await expect(postMenu(page)).toHaveCount(0);
       await expect(page).toHaveURL(address);

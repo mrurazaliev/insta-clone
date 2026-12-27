@@ -7,12 +7,14 @@ const button = (page: Page, name: string) => page.getByRole('main').getByRole('b
 const inReel = (page: Page, name: string | RegExp) => shownReel(page).getByRole('button', { name });
 const video = (page: Page) => shownReel(page).locator('video');
 const reelsOf = (total: number) => Array.from({ length: total }, (_, i) => madeUpReel(i + 1));
-// this Reel is on the screen, and the list stands still
+// This Reel is on the screen, the list and what is in it stand still. After the comments the buttons glide back to their
+// place: pressing one on its way, Playwright scrolls it to the middle of the screen, and the list goes on to the next Reel.
 async function onScreen(page: Page, reel: number | string) {
   const caption = typeof reel === 'string' ? reel : `reel ${reel}`;
   await expect(shownReel(page).getByText(caption, { exact: true })).toBeInViewport({ ratio: 1 });
   const offset = () => shownReel(page).evaluate((reel) => Math.abs(reel.getBoundingClientRect().top - reel.parentElement!.getBoundingClientRect().top));
   await expect.poll(offset).toBeLessThan(1);
+  await shownReel(page).evaluate(async (reel) => void (await Promise.allSettled(reel.getAnimations().map(({ finished }) => finished))));
 }
 
 async function open(page: Page, total: number) {
