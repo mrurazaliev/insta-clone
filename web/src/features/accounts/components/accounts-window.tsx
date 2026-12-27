@@ -23,7 +23,9 @@ export function AccountsWindow({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<unknown>();
   const [again, setAgain] = useState<string>();
   const [adding, setAdding] = useState(false);
+  const [sending, setSending] = useState(false);
   const showForm = adding || Boolean(again);
+  const locked = busy || sending;
 
   const run = async (work: () => Promise<{ error?: unknown }>, username?: string) => {
     setBusy(true);
@@ -42,7 +44,7 @@ export function AccountsWindow({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog title={t('accounts.switch')} locked={busy} onClose={onClose}>
+    <Dialog title={t('accounts.switch')} locked={locked} onClose={() => !locked && onClose()}>
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-2">
         {showForm ? (
           <AddAccountForm
@@ -51,6 +53,7 @@ export function AccountsWindow({ onClose }: { onClose: () => void }) {
               setAdding(false);
               setAgain(undefined);
             }}
+            onSending={setSending}
           />
         ) : (
           <>
@@ -58,14 +61,14 @@ export function AccountsWindow({ onClose }: { onClose: () => void }) {
               {({ accounts }) => (
                 <AccountList
                   accounts={accounts}
-                  locked={busy}
+                  locked={locked}
                   onSwitch={(username) => void run(() => switchAccount({ username }), username)}
                   onRemove={(username) => void run(() => removeAccount(username))}
                 />
               )}
             </LoadState>
             <ChangeError error={error} failed="error.send" />
-            <Button type="button" variant="ghost" className="mx-2 mb-2" disabled={busy} onClick={() => setAdding(true)}>
+            <Button type="button" variant="ghost" className="mx-2 mb-2" disabled={locked} onClick={() => setAdding(true)}>
               {t('accounts.add')}
             </Button>
           </>

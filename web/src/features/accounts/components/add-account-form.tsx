@@ -17,7 +17,7 @@ import { useAddAccountMutation } from '../api';
 import { tellTabs } from '../tabs';
 
 // Login and password in the same window. A wrong password leaves the open account as it is.
-export function AddAccountForm({ loginName, onBack }: { loginName?: string; onBack: () => void }) {
+export function AddAccountForm({ loginName, onBack, onSending }: { loginName?: string; onBack: () => void; onSending: (sending: boolean) => void }) {
   const t = useT();
   const [addAccount, { error, isLoading, isSuccess }] = useAddAccountMutation();
   const sendOnce = useSendOnce();
@@ -31,16 +31,21 @@ export function AddAccountForm({ loginName, onBack }: { loginName?: string; onBa
     reset({ login: loginName ?? '', password: '' });
   }, [loginName, reset]);
 
-  const send = (values: LoginValues) =>
-    sendOnce(
+  const send = (values: LoginValues) => {
+    onSending(true);
+    return sendOnce(
       () => addAccount(values),
       (result) => {
-        if (result.error) return false;
+        if (result.error) {
+          onSending(false);
+          return false;
+        }
         tellTabs();
         openPage('/');
         return true;
       },
     );
+  };
 
   const field = (name: keyof LoginValues) => {
     const message = formState.errors[name]?.message as TextKey | undefined;
