@@ -3,9 +3,9 @@ import { sendAccount } from '../lib/sendAccount.js';
 import { readOtherSessionTokens, setOtherSessionCookie, setSessionCookie } from '../lib/sessionCookie.js';
 import { addressOf, type Limits } from '../middlewares/limits.js';
 import { checkPassword } from '../services/auth.service.js';
-import { addBrowserAccount, readBrowserSessions } from '../services/browser-session.service.js';
+import { addBrowserAccount, readBrowserSessions, switchBrowserAccount } from '../services/browser-session.service.js';
 import { avatarLink } from '../services/file.service.js';
-import { loginSchema } from '../validation/auth.schema.js';
+import { loginSchema, switchAccountSchema } from '../validation/auth.schema.js';
 import { parse } from '../validation/parse.js';
 
 export const getBrowserAccounts: RequestHandler = async (req, res) => {
@@ -22,6 +22,14 @@ export const getBrowserAccounts: RequestHandler = async (req, res) => {
 export const postBrowserAccount = (limits: Limits): RequestHandler => async (req, res) => {
   const account = await checkPassword(parse(loginSchema, req.body), addressOf(req), limits);
   const { token, others } = await addBrowserAccount(account, req.sessionToken!, readOtherSessionTokens(req));
+  setSessionCookie(res, token);
+  setOtherSessionCookie(res, others);
+  sendAccount(res, account);
+};
+
+export const switchAccount: RequestHandler = async (req, res) => {
+  const { username } = parse(switchAccountSchema, req.body);
+  const { token, account, others } = await switchBrowserAccount(username, req.sessionToken!, readOtherSessionTokens(req));
   setSessionCookie(res, token);
   setOtherSessionCookie(res, others);
   sendAccount(res, account);

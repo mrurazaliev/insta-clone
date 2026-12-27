@@ -35,3 +35,14 @@ export async function addBrowserAccount(account: AccountInfo, current: string, o
   if (existing) await extendSession(token);
   return { token, others: sessions.filter((session) => session.account.id !== account.id).map((session) => session.token) };
 }
+
+export async function switchBrowserAccount(username: string, current: string, others: string[]) {
+  const sessions = await readBrowserSessions(current, others);
+  const chosen = sessions.slice(1).find((session) => session.account.username === username);
+  if (!chosen) throw new ApiError('not_found');
+  await extendSession(chosen.token);
+  return {
+    ...chosen,
+    others: sessions.filter((session) => session.token !== chosen.token).map((session) => session.token),
+  };
+}
