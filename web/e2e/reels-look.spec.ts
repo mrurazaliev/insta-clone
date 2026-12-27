@@ -63,18 +63,21 @@ for (const locale of ['en', 'ru'] as const) {
 
 test('[012-AC28] everything of a Reel is reached and pressed with the keyboard', async ({ page }) => {
   await fakeReels(page, [madeUpReel(1), madeUpReel(2)]);
+  // «Follow» stands only beside a person whom the server knows
+  await page.route('**/api/profiles/anna', (route) => route.fulfill({ json: { username: 'anna', followed: false, requested: false, isPrivate: false } }));
   await page.goto('/reels');
   await expect.poll(() => isPlaying(shownReel(page).locator('video'))).toBe(true);
+  await expect(shownReel(page).getByRole('button', { name: 'Follow', exact: true })).toBeVisible();
   await shownReel(page).getByRole('button', { name: 'Pause' }).focus();
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
 
   const order = [await focused()];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     await page.keyboard.press('Tab');
     order.push(await focused());
   }
   // nothing of the Reel below, which is not on the screen
-  expect(order).toEqual(['Pause', 'Unmute', expect.stringContaining('anna'), 'Like', 'Comments: 0', 'Repost', 'Share', 'Save', 'Post options', 'Next reel']);
+  expect(order).toEqual(['Pause', 'Unmute', expect.stringContaining('anna'), 'Follow', 'Like', 'Comments: 0', 'Repost', 'Share', 'Save', 'Post options', 'Next reel']);
 
   await page.keyboard.press('Enter');
   await expect(shownReel(page).getByText('reel 2')).toBeInViewport({ ratio: 1 });
