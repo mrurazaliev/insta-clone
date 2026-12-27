@@ -7,7 +7,9 @@ import { requireAccount } from './middlewares/requireAccount.js';
 import { sameSite } from './middlewares/sameSite.js';
 import accountRouter from './routes/account.routes.js';
 import archiveRouter from './routes/archive.routes.js';
+import activityRouter from './routes/activity.routes.js';
 import highlightRouter from './routes/highlight.routes.js';
+import problemRouter from './routes/problem.routes.js';
 import { closedAuthRouter, openAuthRouter } from './routes/auth.routes.js';
 import avatarRouter from './routes/avatar.routes.js';
 import { callRouter } from './routes/call.routes.js';
@@ -72,7 +74,7 @@ export function createApp() {
   // everything below needs login: a new route is closed unless it is put above (ADR-0006)
   app.use(requireAccount);
   app.use(limits.requestsPerAccount);
-  app.use('/api/auth', closedAuthRouter);
+  app.use('/api/auth', closedAuthRouter(limits));
   app.use('/api/account', accountRouter);
   app.use('/api/profiles', profileRouter);
   app.use('/api', followRouter);
@@ -96,6 +98,8 @@ export function createApp() {
   app.use('/api/notifications', notificationRouter);
   app.use('/api/archive', archiveRouter);
   app.use('/api/highlights', highlightRouter);
+  app.use('/api/activity', activityRouter);
+  app.use('/api/problems', problemRouter);
 
   // These two must come AFTER all routes
   app.use(notFound);

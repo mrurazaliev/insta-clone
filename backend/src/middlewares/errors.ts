@@ -23,6 +23,7 @@ const errors = {
   video_rejected: [422, 'Video rejected'],
   voice_rejected: [422, 'Voice message rejected'],
   too_many_attempts: [429, 'Too many attempts'],
+  too_many_accounts: [429, 'You can keep up to 5 accounts'],
   too_many_requests: [429, 'Too many requests'],
   server_error: [500, 'Internal server error'],
   service_unavailable: [503, 'Service unavailable'],
