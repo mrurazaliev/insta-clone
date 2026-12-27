@@ -8,6 +8,9 @@ const loginButton = (page: Page) => page.getByRole('button', { name: 'Log in' })
 // a person presses the picture: the box itself is not seen
 const pickFirst = (form: Locator) => form.locator('label:has(img)').first().click();
 
+// the row above the folder has a button of its own, so a Story is found by its name
+const photosOf = (page: Page) => main(page).getByRole('button', { name: 'Photo', exact: true });
+
 async function storiesIn(page: Page, id: string) {
   const res = await page.request.get(`${webUrl}/api/highlights/${id}`);
   return ((await res.json()) as { stories: { id: string }[] }).stories.map((story) => story.id);
@@ -78,13 +81,15 @@ test('[016-AC11] [016-AC12] [016-AC13] [016-AC15] stories can be added, taken ou
   await pickFirst(add);
   await expect(add.getByRole('radio').first()).toBeChecked();
   await add.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect.poll(() => storiesIn(page, folder.id)).toHaveLength(2);
+  await expect(photosOf(page)).toHaveCount(2);
+  const [stays, goes] = await storiesIn(page, folder.id);
+  expect([stays, goes].sort()).toEqual([first.id, second.id].sort());
 
-  await main(page).locator('ul button').first().click();
+  await photosOf(page).first().click();
   await expect(page.getByRole('dialog').locator('img').first()).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
-  await expect.poll(() => storiesIn(page, folder.id)).toEqual([second.id]);
+  await expect.poll(() => storiesIn(page, folder.id)).toEqual([stays]);
 
   await main(page).getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByRole('alertdialog', { name: 'Delete this highlight? Its Stories stay in the archive.' })).toBeVisible();
@@ -101,7 +106,7 @@ test('[016-AC16] a foreign folder names its owner and does not show the owner bu
   await page.goto(`/highlights/${folder.id}`);
   await expect(main(page).getByRole('heading', { name: 'Trip' })).toBeVisible();
   await expect(main(page).getByRole('button', { name: 'Rename', exact: true })).toHaveCount(0);
-  await main(page).locator('ul button').first().click();
+  await photosOf(page).first().click();
   await expect(page.getByRole('dialog').getByRole('img', { name: `Photo by ${account!.username}` })).toBeVisible();
 });
 
