@@ -25,36 +25,44 @@ export function NotesRow() {
   }, [hidden]);
 
   return (
-    <ul aria-label={t('note.list')} className="-mx-4 flex shrink-0 gap-1 overflow-x-auto px-3 [scrollbar-width:none]">
-      <li>
-        <Face note={data?.mine ?? null} username={me} avatar={avatar} caption={t('note.mine')} />
-      </li>
-      {data?.notes.map((note) => (
-        <li key={note.username}>
-          <Face note={note} username={note.username} avatar={note.avatar} caption={note.name || note.username} />
-        </li>
-      ))}
-    </ul>
+    <NoteWindows>
+      {(open) => (
+        <ul aria-label={t('note.list')} className="-mx-4 flex shrink-0 gap-1 overflow-x-auto px-3 [scrollbar-width:none]">
+          <li>
+            {/* until it is known whether I have a note, a press asks again: a new one would take the place of the old one unseen */}
+            <Face note={data?.mine} username={me} avatar={avatar} caption={t('note.mine')} onClick={() => (data ? open(data.mine) : void refetch())} />
+          </li>
+          {data?.notes.map((note) => (
+            <li key={note.username}>
+              <Face note={note} username={note.username} avatar={note.avatar} caption={note.name || note.username} onClick={() => open(note)} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </NoteWindows>
   );
 }
 
-function Face({ note, username, avatar, caption }: { note: Note | null; username: string; avatar?: string | null; caption: string }) {
+type FaceProps = {
+  // `null`: no note yet; nothing at all: not known
+  note: Note | null | undefined;
+  username: string;
+  avatar?: string | null;
+  caption: string;
+  onClick: () => void;
+};
+
+function Face({ note, username, avatar, caption, onClick }: FaceProps) {
   return (
-    <NoteWindows note={note}>
-      {(open) => (
-        <button
-          type="button"
-          onClick={open}
-          className="flex w-22 flex-col items-center rounded-lg p-1 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {/* one line or two, the photos stand in one row */}
-          <span className="z-10 -mb-3 flex h-11 w-full items-end justify-center">
-            <NoteBubble note={note} />
-          </span>
-          <Avatar username={username} link={avatar} className="size-16" />
-          <span className="mt-1 w-full truncate text-center text-xs text-muted-foreground">{caption}</span>
-        </button>
-      )}
-    </NoteWindows>
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-22 flex-col items-center rounded-lg p-1 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {/* one line or two, the photos stand in one row */}
+      <span className="z-10 -mb-3 flex h-11 w-full items-end justify-center">{note !== undefined && <NoteBubble note={note} />}</span>
+      <Avatar username={username} link={avatar} className="size-16" />
+      <span className="mt-1 w-full truncate text-center text-xs text-muted-foreground">{caption}</span>
+    </button>
   );
 }

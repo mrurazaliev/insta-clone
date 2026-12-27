@@ -100,7 +100,7 @@ export function NewNote({ onBusy, onClose }: { onBusy: (busy: boolean) => void; 
         <p id={`${id}-error`} className="min-h-5 text-sm text-danger">
           {tooLong && t('note.long')}
         </p>
-        <div className="flex gap-2">
+        <div className="flex gap-2 [&>button]:size-11 md:[&>button]:size-10">
           <EmojiPicker label={t('chat.emoji')} disabled={!isIdle} onPick={insert} onClosed={() => field.current?.focus()} />
           <SongPicker disabled={!isIdle} onPick={setSong} />
         </div>

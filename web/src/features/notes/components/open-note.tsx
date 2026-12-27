@@ -108,6 +108,8 @@ function Reply({ note: { id, username, name }, onBusy }: { note: Note; onBusy: (
     onBusy(false);
     if (!result) return;
     if (result.error) return setError(result.error);
+    // the form stays: the same words again are another answer
+    requestIds.current.delete(text);
     setTyped('');
     setIsSent(true);
   };
@@ -143,9 +145,9 @@ function Reply({ note: { id, username, name }, onBusy }: { note: Note; onBusy: (
           readOnly={!isIdle}
           autoComplete="off"
           enterKeyHint="send"
-          className="h-10 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+          className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
         />
-        <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label={t('chat.send')} title={t('chat.send')} disabled={!maySend} aria-busy={!isIdle}>
+        <Button type="submit" size="icon" className="size-11 shrink-0 rounded-full md:size-10" aria-label={t('chat.send')} title={t('chat.send')} disabled={!maySend} aria-busy={!isIdle}>
           <Send aria-hidden className="size-5" />
         </Button>
       </div>

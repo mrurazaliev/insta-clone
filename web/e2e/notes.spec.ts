@@ -76,9 +76,12 @@ test('[037-AC10] the answer comes into the chat with the words of the note', asy
   await answer.fill('Take me with you');
   await answer.press('Enter');
   await expect(dialog(page).getByRole('status')).toHaveText('Sent');
+  // the same words again are another answer
+  await answer.fill('Take me with you');
+  await answer.press('Enter');
+  await expect.poll(() => textsOf(boris.request, account!.username)).toEqual(['Take me with you', 'Take me with you']);
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toHaveCount(0);
-  expect(await textsOf(boris.request, account!.username)).toEqual(['Take me with you']);
   await boris.request.delete(`${webUrl}/api/notes`);
   await page.goto(`/messages/${boris.username}`);
   await expect(messages(page)).toContainText(['Reply to a note']);
@@ -141,12 +144,42 @@ test('[037-AC15] what goes wrong is said, the words stay', async ({ page, accoun
   await inDialog(page, 'Share').click();
   await expect(face(page, 'At home')).toBeVisible();
 
-  // the row failed: the chats are there, and a note can be written
+  // the row failed: the chats are there, nothing says that I have no note, and a press asks again
   await page.route('**/api/notes', (route) => route.fulfill(fails));
   await page.goto('/messages');
   await expect(main(page).getByText('Chats will appear here when you send or receive a message')).toBeVisible();
   await expect(face(page, 'Your note')).toBeVisible();
+  await expect(row(page).getByText('Note…')).toHaveCount(0);
+  await page.unroute('**/api/notes');
+  await face(page, 'Your note').click();
+  await expect(face(page, 'At home')).toBeVisible();
+  await expect(dialog(page)).toHaveCount(0);
 });
+
+for (const place of ['the row', 'the profile']) {
+  test(`[037-AC15] a note opened from ${place} goes away while it is answered: the window and the words stay`, async ({ page, account, browser }) => {
+    const boris = await mutual(page, account!.username, browser);
+    await publish(boris.request, 'At the sea');
+    await page.goto(place === 'the row' ? '/messages' : `/${boris.username}`);
+    const opener = main(page).getByRole('button', { name: /At the sea/ });
+    await opener.click();
+    const answer = dialog(page).getByRole('textbox', { name: /^Reply to/ });
+    await answer.fill('Hello');
+    await boris.request.delete(`${webUrl}/api/notes`);
+    // the internet comes back, and everything is read again
+    const again = page.waitForResponse('**/api/notes**');
+    await page.context().setOffline(true);
+    await page.context().setOffline(false);
+    await again;
+    await expect(main(page).getByText('At the sea')).toHaveCount(0);
+    await expect(answer).toHaveValue('Hello');
+    await answer.press('Enter');
+    await expect(dialog(page).getByRole('alert')).toHaveText('This note is no longer available');
+    await page.goBack();
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(page).toHaveURL(place === 'the row' ? '/messages' : `/${boris.username}`);
+  });
+}
 
 test('[037-AC15] a sleeping server: the wait is said, then the note is published once', async ({ page }) => {
   const requests = unanswered(page);
@@ -201,7 +234,7 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
         await page.setViewportSize({ width, height: 800 });
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${screen} ${width}`).toBe(width);
         expect(await lowContrast(page), `${screen} ${width}`).toEqual([]);
-        if (width < 768) for (const button of await page.locator('[role=dialog] button:visible').all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+        if (width < 768) for (const button of await page.locator('[role=dialog] button:visible').all()) expect((await button.boundingBox())!.height, screen).toBeGreaterThanOrEqual(44);
         if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/note-${screen}-${locale}-${width}.png` });
       }
     };
@@ -221,5 +254,7 @@ for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
     await page.goto('/profile');
     await expect(main(page).getByRole('button', { name: /^Моя заметка/ })).toBeVisible();
     await check('profile');
+    await page.setViewportSize({ width: 375, height: 800 });
+    expect((await main(page).getByRole('button', { name: /^Моя заметка/ }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 }
