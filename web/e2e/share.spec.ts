@@ -1,5 +1,7 @@
 import { newPerson, sendText, textsOf } from './chats';
-import { expect, password, test, webUrl, type Page } from './fixtures';
+import { lowContrast } from './contrast';
+import { expect, password, prefer, test, webUrl, type Page } from './fixtures';
+import { tabTo } from './keyboard';
 import { publish } from './posts';
 import { fakeReels, madeUpReel, shownReel } from './reels';
 import { noteIn, openShare, personIn, searchIn, sendIn, sent, shareWindow } from './share';
@@ -217,4 +219,72 @@ test('[039-AC10] «Add to your story» stands in the row and opens the window of
   await shareWindow(page).getByRole('button', { name: 'Add to your story' }).click();
   await expect(shareWindow(page)).toHaveCount(0);
   await expect(page.getByRole('dialog', { name: 'New story' })).toBeVisible();
+});
+
+const words = {
+  en: { share: 'Share', cross: 'Close', send: 'Send', copy: 'Copy link' },
+  ru: { share: 'Поделиться', cross: 'Закрыть', send: 'Отправить', copy: 'Копировать ссылку' },
+};
+
+for (const [locale, theme] of [['en', 'dark'], ['ru', 'light']] as const) {
+  test(`[039-AC11] the window fits, is readable and big enough for a finger (${locale}, ${theme})`, async ({ page }, info) => {
+    const t = words[locale];
+    await fakeChats(page, ['w'.repeat(30), ...names(12)]);
+    const post = await publish(page.request);
+    await prefer(page.request, { locale, theme });
+    await page.goto(`/p/${post.id}`);
+    await page.getByRole('main').getByRole('button', { name: t.share, exact: true }).click();
+    const window = page.getByRole('dialog', { name: t.share, exact: true });
+    const friend = window.getByRole('button', { name: 'friend1', exact: true });
+
+    for (const step of ['people', 'text'] as const) {
+      if (step === 'text') await friend.click();
+      for (const width of [360, 375, 768, 1280, 1920]) {
+        const screen = `${step} ${width}`;
+        await page.setViewportSize({ width, height: 800 });
+        await expect(friend).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), screen).toBe(width);
+        // only the row of applications moves sideways
+        expect(await window.locator('fieldset').evaluate((people) => people.scrollWidth <= people.clientWidth), screen).toBe(true);
+        await expect(window.getByRole('button', { name: step === 'text' ? t.send : t.copy, exact: true })).toBeInViewport({ ratio: 1 });
+        await expect.poll(() => lowContrast(page), screen).toEqual([]);
+        if (width === 375) {
+          for (const button of await window.locator('button:visible, a:visible').all()) {
+            const { width: w, height: h } = (await button.boundingBox())!;
+            expect(Math.min(w, h), await button.innerText()).toBeGreaterThanOrEqual(44);
+          }
+        }
+        if (width === 375 || width === 1280) await page.screenshot({ path: info.outputPath(`share-${step}-${theme}-${width}.png`) });
+      }
+    }
+  });
+}
+
+test('[039-AC11] everything works from the keyboard, and the row shows the button that has the focus', async ({ page, account, browser }) => {
+  const boris = await newPerson(browser);
+  await sendText(boris.request, account!.username);
+  await openShare(page, (await publish(page.request)).id);
+
+  const last = shareWindow(page).getByRole('link', { name: 'X', exact: true });
+  await tabTo(page, last, shareWindow(page));
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await tabTo(page, personIn(page, boris.username), shareWindow(page));
+  await page.keyboard.press('Space');
+  await tabTo(page, noteIn(page), shareWindow(page));
+  await page.keyboard.type('hi');
+  await page.keyboard.press('Enter');
+  await expect(sent(page)).toBeVisible();
+  expect(await textsOf(boris.request, account!.username)).toEqual(['Hello', 'hi']);
+  await page.keyboard.press('Escape');
+  await expect(shareWindow(page)).toHaveCount(0);
+});
+
+test('[039-AC11] with a mouse the arrows move the row of applications', async ({ page }) => {
+  await openShare(page, (await publish(page.request)).id);
+  const last = shareWindow(page).getByRole('link', { name: 'X', exact: true });
+  await expect(last).not.toBeInViewport({ ratio: 1 });
+  await shareWindow(page).locator('button[data-side=right]').click();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await shareWindow(page).locator('button[data-side=left]').click();
+  await expect(shareWindow(page).getByRole('button', { name: 'Copy link', exact: true })).toBeInViewport({ ratio: 1 });
 });

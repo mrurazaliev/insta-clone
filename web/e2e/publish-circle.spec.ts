@@ -69,8 +69,8 @@ test('[010-AC106] a post that goes into a Story: the circle stands in the button
   const anna = await another(browser);
   const { id } = await publish(anna.page.request);
   await page.goto(`/p/${id}`);
-  await page.getByRole('main').getByRole('button', { name: 'Send in a chat' }).click();
-  await page.getByRole('dialog', { name: 'Send in a chat' }).getByRole('button', { name: 'Add to your story' }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Share', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Share', exact: true }).getByRole('button', { name: 'Add to your story' }).click();
   const button = storyWindow(page).locator('button[type="submit"]');
   await expect(button).toBeEnabled();
 
