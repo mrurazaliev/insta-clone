@@ -124,7 +124,9 @@ test('[016-AC11] [016-AC12] [016-AC13] [016-AC15] stories can be added, taken ou
   const folder = (await created.json()) as { id: string };
 
   await page.goto(`/highlights/${folder.id}`);
-  await main(page).getByRole('button', { name: 'Add', exact: true }).click();
+  // the row of Highlights above the folder has an «Add» of its own, for a new folder
+  await main(page).getByRole('region', { name: 'Highlights' }).getByRole('button', { name: 'Add', exact: true }).waitFor();
+  await main(page).getByRole('button', { name: 'Add', exact: true }).last().click();
   const add = page.getByRole('dialog').locator('form');
   await expect(add.getByRole('button', { name: 'Add', exact: true })).toHaveAttribute('type', 'submit');
   await pickFirst(add);

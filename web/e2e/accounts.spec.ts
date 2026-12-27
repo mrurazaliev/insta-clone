@@ -10,7 +10,7 @@ async function openSwitch(page: Page) {
   await expect(windowOf(page)).toBeVisible();
 }
 
-async function addAccount(page: Page, login: string, pass = password) {
+async function sendLogin(page: Page, login: string, pass = password) {
   await openSwitch(page);
   await expect(windowOf(page).getByLabel('Password', { exact: true })).toHaveCount(0);
   await windowOf(page).getByRole('button', { name: 'Add account', exact: true }).click();
@@ -20,6 +20,15 @@ async function addAccount(page: Page, login: string, pass = password) {
   await form.getByLabel('Password', { exact: true }).fill(pass);
   await form.getByRole('button', { name: 'Log in', exact: true }).click();
 }
+
+// The address is the same before and after, so only the load of the new page says that the account has changed.
+async function untilNewPage(page: Page, act: () => Promise<void>) {
+  const loaded = page.waitForEvent('load');
+  await act();
+  await loaded;
+}
+
+const addAccount = (page: Page, login: string) => untilNewPage(page, () => sendLogin(page, login));
 
 const held = async (page: Page) => (await (await page.request.get(`${webUrl}/api/auth/accounts`)).json()) as { accounts: { username: string; current: boolean }[] };
 
@@ -39,7 +48,7 @@ test('[040-AC13] a correct login and password open that account and keep the pre
 test('[040-AC14] a wrong password leaves the open account and shows the login refusal', async ({ page, account, playwright }) => {
   const other = await otherPerson(playwright);
   await page.goto('/');
-  await addAccount(page, other.username, 'not the password');
+  await sendLogin(page, other.username, 'not the password');
   await expect(windowOf(page).getByRole('alert')).toContainText('Incorrect username, email or password');
   await page.keyboard.press('Escape');
   await page.goto('/profile');
@@ -54,11 +63,11 @@ test('[040-AC15] another account opens its Home, with its language and theme', a
   await expect(page).toHaveURL('/');
 
   await openSwitch(page);
-  await windowOf(page).getByRole('button', { name: account!.username }).click();
+  await untilNewPage(page, () => windowOf(page).getByRole('button', { name: account!.username }).click());
   await expect(page).toHaveURL('/');
 
   await openSwitch(page);
-  await windowOf(page).getByRole('button', { name: other.username }).click();
+  await untilNewPage(page, () => windowOf(page).getByRole('button', { name: other.username }).click());
   await expect(page).toHaveURL('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -78,8 +87,9 @@ test('[040-AC16] a switch the server refuses keeps the open account and asks for
   await windowOf(page).getByRole('button', { name: account!.username }).click();
   await expect(windowOf(page).getByText('Log in to this account again', { exact: true })).toBeVisible();
   await expect(windowOf(page).getByLabel('Password', { exact: true })).toBeVisible();
-  await expect(windowOf(page).getByRole('button', { name: other.username })).toHaveAttribute('aria-current', 'true');
   await windowOf(page).getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(windowOf(page).getByRole('button', { name: other.username })).toHaveAttribute('aria-current', 'true');
+  expect((await held(page)).accounts.find(({ current }) => current)?.username).toBe(other.username);
   await expect(windowOf(page).getByRole('button', { name: 'Add account', exact: true })).toBeVisible();
   await expect(windowOf(page).getByLabel('Password', { exact: true })).toHaveCount(0);
 });
@@ -139,7 +149,7 @@ test('[040-AC20] a sixth account is refused, and the same account is not listed 
   }
 
   const sixth = await otherPerson(playwright);
-  await addAccount(page, sixth.username);
+  await sendLogin(page, sixth.username);
   await expect(windowOf(page).getByRole('alert')).toContainText('You can keep up to 5 accounts');
   await page.keyboard.press('Escape');
 
