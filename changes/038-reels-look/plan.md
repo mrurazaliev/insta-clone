@@ -30,12 +30,12 @@ First the frame of a Reel and the column of buttons, then the comments, then the
 
 ## Tasks
 
-- [ ] T1 — The frame of a Reel: the video, the column of buttons, the author with «Follow», the caption, the sound, the pause, the arrows · AC: 038-AC1, 038-AC2, 038-AC3, 038-AC4 · files: web/src/features/reels/components/{reel-item,reel-actions,reel-author,reel-player,reel-sound,reels-screen}.tsx, web/src/features/reactions/components/{post-actions.tsx,use-like.ts}, web/src/features/reposts/components/repost-button.tsx, web/src/features/saved/components/save-button.tsx, web/e2e/reels-frame.spec.ts · after: nothing
-- [ ] T2 — The comments beside the video and from the bottom · AC: 038-AC5, 038-AC6, 038-AC7, 038-AC12 · files: web/src/features/reels/components/{reel-comments,reels-screen}.tsx, web/src/features/reactions/components/{comments,comment-form}.tsx, web/e2e/reels-comments.spec.ts · after: T1
-- [ ] T3 — The menu at its button · AC: 038-AC8, 038-AC12 · files: web/src/features/reels/components/reel-menu.tsx, web/src/features/posts/components/post-windows.tsx, web/e2e/reels-menu.spec.ts · after: T1
-- [ ] T4 — «Report»: the server and the window · AC: 038-AC9, 038-AC10 · files: backend/prisma/schema.prisma, a new migration, backend/src/{routes,services,validation}/report.*, backend/test/report.test.ts, web/src/features/reports/, one row in reel-menu.tsx, web/e2e/reel-report.spec.ts · the server part after: nothing; the row after: T3
-- [ ] T5 — «About this account»: the server and the window · AC: 038-AC11 · files: backend/src/{routes,services}/about.*, backend/test/about.test.ts, web/src/features/profile/components/about-account.tsx, one row in reel-menu.tsx, web/e2e/reel-about.spec.ts · the server part after: nothing; the row after: T3
-- [ ] T6 — A walk on a phone and a computer, the evidence, the descriptions · AC: 038-AC13 · files: web/e2e/reels-look.spec.ts, changes/038-reels-look/evidence.md, specs/reels.md · after: T1–T3
+- [x] T1 — The frame of a Reel: the video, the column of buttons, the author with «Follow», the caption, the sound, the pause, the arrows · AC: 038-AC1, 038-AC2, 038-AC3, 038-AC4 · files: web/src/features/reels/components/{reel-item,reel-actions,reel-author,reel-player,reel-sound,reels-screen}.tsx, web/src/features/reactions/components/{post-actions.tsx,use-like.ts}, web/src/features/reposts/components/repost-button.tsx, web/src/features/saved/components/save-button.tsx, web/e2e/reels-frame.spec.ts · after: nothing
+- [x] T2 — The comments beside the video and from the bottom · AC: 038-AC5, 038-AC6, 038-AC7, 038-AC12 · files: web/src/features/reels/components/{reel-comments,reels-screen}.tsx, web/src/features/reactions/components/{comments,comment-form}.tsx, web/e2e/reels-comments.spec.ts · after: T1
+- [x] T3 — The menu at its button · AC: 038-AC8, 038-AC12 · files: web/src/features/reels/components/reel-menu.tsx, web/src/features/posts/components/post-windows.tsx, web/e2e/reels-menu.spec.ts · after: T1
+- [x] T4 — «Report»: the server and the window · AC: 038-AC9, 038-AC10 · files: backend/prisma/schema.prisma, a new migration, backend/src/{routes,services,validation}/report.*, backend/test/report.test.ts, web/src/features/reports/, one row in reel-menu.tsx, web/e2e/reel-report.spec.ts · the server part after: nothing; the row after: T3
+- [x] T5 — «About this account»: the server and the window · AC: 038-AC11 · files: backend/src/{routes,services}/about.*, backend/test/about.test.ts, web/src/features/profile/components/about-account.tsx, one row in reel-menu.tsx, web/e2e/reel-about.spec.ts · the server part after: nothing; the row after: T3
+- [x] T6 — A walk on a phone and a computer, the evidence, the descriptions · AC: 038-AC13 · files: web/e2e/reels-look.spec.ts, changes/038-reels-look/evidence.md, specs/reels.md · after: T1–T3
 
 T4 and T5 can go to another developer from the start: their files are their own, apart from one row in the menu and their own block of texts in `en.ts` and `ru.ts`.
 
@@ -55,3 +55,6 @@ T4 and T5 can go to another developer from the start: their files are their own,
 
 - 2026-12-27 — written together with the spec, both wait for the user.
 - 2026-12-27 — approved: the user in the chat, «Утверждаю 038», on CR-025, the spec with its assumptions and this plan.
+- 2026-12-27 — the table is `PostReport`, for 040 has a `ProblemReport`; the migration is `20261227050000_post_reports`.
+- 2026-12-27 — T1 to T6 done. The code and the tests were written together, so no test was seen red before its code. `[038-AC7]` failed in the browser and found a real mistake: the keys scrolled the Reels under the open comments; repaired in bc01bdd.
+- 2026-12-27 — beyond the plan: `small` in `shared/ui/dialog.tsx`, `posts/use-copy-link.ts`; a report shares the limit of the comments, 20 in a minute, not in an hour as the contract above says.

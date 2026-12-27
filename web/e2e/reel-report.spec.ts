@@ -1,12 +1,12 @@
 import { expect, test, type Page } from './fixtures';
 import { serverError } from './panels';
-import { fakeReels, madeUpReel, shownReel } from './reels';
+import { fakeReels, madeUpReel, openReels, shownReel } from './reels';
 
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Report' });
 
 async function open(page: Page) {
   await fakeReels(page, [madeUpReel(1)]);
-  await page.goto('/reels');
+  await openReels(page);
   await shownReel(page).getByRole('button', { name: 'Post options' }).click();
   await page.getByRole('menuitem', { name: 'Report' }).click();
   await expect(dialog(page)).toBeVisible();
