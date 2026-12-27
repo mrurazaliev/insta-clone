@@ -456,6 +456,7 @@ export const en = {
   'highlights.unavailable': 'Unavailable',
   'highlights.failed': "Couldn't change Highlights",
   'highlights.pick': 'Stories',
+  'highlights.story': 'Story {n}',
   'highlights.photo': 'Photo',
   'highlights.video': 'Video',
   'highlights.post': 'Post',

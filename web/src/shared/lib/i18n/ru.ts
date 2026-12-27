@@ -458,6 +458,7 @@ export const ru: Record<TextKey, string> = {
   'highlights.unavailable': 'Недоступно',
   'highlights.failed': 'Не удалось изменить Актуальное',
   'highlights.pick': 'Stories',
+  'highlights.story': 'История {n}',
   'highlights.photo': 'Фото',
   'highlights.video': 'Видео',
   'highlights.post': 'Пост',
