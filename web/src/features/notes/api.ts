@@ -28,6 +28,7 @@ export const notesApi = baseApi.injectEndpoints({
         queryFulfilled.then(({ data }) => dispatch(showMine(data)), () => {});
       },
     }),
+    getSongs: build.query<{ songs: Song[] }, void>({ query: () => 'songs' }),
     deleteNote: build.mutation<null, void>({
       query: () => ({ url: 'notes', method: 'DELETE' }),
       onQueryStarted: (_, { dispatch, queryFulfilled }) => {
@@ -42,4 +43,4 @@ const showMine = (note: Note | null) =>
     notes.mine = note;
   });
 
-export const { useGetNotesQuery, useGetNoteQuery, useSaveNoteMutation, useDeleteNoteMutation } = notesApi;
+export const { useGetNotesQuery, useGetNoteQuery, useGetSongsQuery, useSaveNoteMutation, useDeleteNoteMutation } = notesApi;

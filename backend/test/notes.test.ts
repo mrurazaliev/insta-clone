@@ -63,6 +63,17 @@ describe('publishing', () => {
     expect((await anna.get('/api/notes')).body.mine.text).toBe('🌊'.repeat(60));
   });
 
+  it('[037-AC12] [037-AC13] a melody of the list alone or with a text; an answer keeps its title', async () => {
+    const { songs } = (await anna.get('/api/songs')).body;
+    expect(songs.length).toBeGreaterThan(9);
+    for (const { seconds } of songs) expect(seconds).toBeLessThanOrEqual(30);
+    const { body } = await publish(anna, { text: undefined, song: songs[0].id });
+    expect(body).toMatchObject({ text: null, song: songs[0] });
+    expect((await boris.get(`/api/notes/${anna.username}`)).body.song).toEqual(songs[0]);
+    expect((await reply(boris, anna, body.id)).body.note).toBe(songs[0].title);
+    expect((await publish(anna, { song: songs[1].id })).body).toMatchObject({ text: 'At the sea', song: songs[1] });
+  });
+
   it('[037-AC14] 20 an hour', async () => {
     for (let i = 0; i < 20; i++) expect((await publish(anna)).status).toBe(200);
     expect((await publish(anna)).body.code).toBe('too_many_requests');
