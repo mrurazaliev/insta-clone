@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { ProfileNote } from '@/features/notes/components/profile-note';
 import { pluralOf, type TextKey } from '@/shared/lib/i18n';
 import { useLocale, useT } from '@/shared/lib/i18n/use-t';
 import { isClosed, type Profile, type Side } from '../api';
@@ -16,10 +15,7 @@ export function ProfileHeader({ profile, children }: { profile: Profile; childre
   return (
     <header className="mx-auto flex max-w-[686px] flex-col gap-6 px-4 py-6 md:py-8">
       <div className="flex items-start gap-4 md:gap-10">
-        <div className="relative shrink-0">
-          <ProfilePhoto profile={profile} />
-          <ProfileNote username={username} mine={mine} />
-        </div>
+        <ProfilePhoto profile={profile} />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div>
             <div className="flex items-center gap-2">
