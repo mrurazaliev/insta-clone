@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: L
 branch: work/2026-12-25-010-stories-photo-video
 created: 2026-12-25
