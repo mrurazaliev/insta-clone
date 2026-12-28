@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: L
 branch: work/2026-12-26-018-posts-like-instagram
 created: 2026-12-26
