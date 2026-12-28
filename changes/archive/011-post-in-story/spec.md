@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: S
 branch: work/2026-12-26-011-post-in-story
 created: 2026-12-26
