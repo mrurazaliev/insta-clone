@@ -1,11 +1,11 @@
 ---
-status: draft
+status: review
 change: "010"
 ---
 
 # 010 — Evidence
 
-Written with T20. The verify step (`/aw:verify`) has not been run yet, so there is no review here.
+Written with T20, completed on 28 December for the archive. The reviewers of `/aw:verify` did not run.
 
 ## Evidence
 | AC | Status | Evidence |
@@ -115,6 +115,7 @@ Written with T20. The verify step (`/aw:verify`) has not been run yet, so there 
 | 010-AC103 | ✅ | tests `[010-AC103]` in web/e2e/sweep.spec.ts, web/test/i18n.test.ts |
 | 010-AC104 | ✅ | tests `[010-AC104]` in web/e2e/sweep.spec.ts |
 | 010-AC105 | ✅ | tests `[010-AC105]` in web/e2e/story-keyboard.spec.ts |
+| 010-AC106 | ✅ | tests `[010-AC106]` in web/e2e/publish-circle.spec.ts: a post, a Story, a Reel and a post that goes into a Story |
 
 ## Walk
 On 2026-12-25, by a script in Chromium on this computer, not by a person: the production build, the real server, a test database and the storage of the tests, nothing made up. Twice, in Russian: 390 px with the light theme and 1280 px with the dark one. Two accounts.
@@ -132,7 +133,7 @@ The console of the browser had 404 answers for three files, the same ones for bo
 - [x] unit tests of the site — 148 passed
 - [x] browser tests — 566 passed on ee2a597, in two parts. In the first one 463 passed, then the site of the tests stopped without a message and the other 103 could not reach it. In the second part these 103 passed, with 33 more of the same files
 - [x] tests of the server — 541 passed, not in one run. In the whole run 532 passed and the process of `deleteStory.test.ts` broke off; in a second whole run those of four other files broke off (code 0xC0000409, before a result). No test failed. The five files passed on their own with two workers. The 9 tests of `files.test.ts` were skipped: they need the keys of the real storage
-- [ ] review (gate 4) — not done
+- [ ] review (gate 4) — not done; the code was read twice, see the repairs below
 
 ## Repairs of 26 December
 Found by a second reading, each with a test that was red first, up to db952c6:
@@ -151,3 +152,16 @@ After them (c035159): tests of the server 699 passed without `files.test.ts`; br
 - Safari, Firefox and phones were not tried, nor was a screen reader.
 - The published site and the real storage in Neon were not tried with Stories.
 - The walk used a short video; how long a minute takes on a slow phone is not known.
+
+## The joined code (4bd744f, quoted from the common run of 28 December 2026)
+- [x] the server: 1212 of 1212, without `files.test.ts`, which needs the keys of the real storage
+- [x] unit tests of the site: 196 of 196
+- [x] the browser: 1271 of 1277; the 6 that failed passed when repeated. All 215 tests with an id of 010 are green.
+
+## Changed since by other features
+The tests above check the later rule. The system as it is now is in `specs/stories.md`.
+- AC1, AC101: people have avatars, the first letter stands only without one (022).
+- AC1: only the people one follows stand in the row (R-032).
+- AC52: a press on a sticker opens the profile and does not turn over (026).
+- AC53: a Story also waits for the opening screen, decided by the user on 27 December.
+- «Known limits»: a mentioned person gets a message now (009).
