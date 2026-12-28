@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: M
 branch: work/2026-12-27-034-notifications-look
 created: 2026-12-27
