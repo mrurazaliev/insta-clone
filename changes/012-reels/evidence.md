@@ -79,4 +79,4 @@ The code of T5 and T6 was written before its tests, not after them as the plan s
 - AC15, AC20: the buttons and the comments stand beside the video from 768 and 1024 px (038).
 
 ## Open
-- `spec.md` and `plan.md` still say `draft`. The log of the spec has an approval by Habiba on 25 December. The user decides.
+- Nothing: the author confirmed the approval of the spec and the plan on 28 December («Утверждаю»). Habiba had approved both on 25 December, a merge had lost the status.
