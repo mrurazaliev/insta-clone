@@ -59,3 +59,14 @@ The server tests and those of the button and the tab were seen to fail before th
 - The tabs of a profile are icons with names for screen readers.
 - `changeLike` of `features/reactions/api.ts` is exported and used for reposts too, so «the last wish wins» is written once.
 - A repost taken back, or one's own publication deleted, above an open tab: the tab asks for its reposts again.
+
+## The joined code (4bd744f, quoted from the common run of 28 December 2026)
+- [x] the server: 1212 of 1212, without `files.test.ts`, which needs the keys of the real storage
+- [x] unit tests of the site: 196 of 196
+- [x] the browser: 1271 of 1277; the 6 that failed passed when repeated. All 22 tests with an id of 014 are green.
+
+## Changed since by other features
+- «Must NOT» says no notifications: the author gets one since 017.
+
+## Open
+- `spec.md` and `plan.md` still say `draft`. The log of the spec has an approval by Habiba on 25 December. The user decides.
