@@ -38,6 +38,7 @@ Browser tests: `web/e2e/reel-create.spec.ts`, `reel-publish.spec.ts`, `reels.spe
 | 012-AC26 | ✅ | tests `[012-AC26]`: reels, reel-post |
 | 012-AC27 | ✅ | tests `[012-AC27]`: server |
 | 012-AC28 | ✅ | tests `[012-AC28]`: reels-look |
+| 012-AC29 | ✅ | tests `[012-AC29]`: reel-publish (published and seen whole everywhere), reels-frame (on a phone) |
 
 ## Checks (26 December 2026, joined with 010 at `910010a`)
 - [x] typecheck and lint, backend and web
@@ -66,4 +67,16 @@ The code of T5 and T6 was written before its tests, not after them as the plan s
 
 ## Not done
 - A real phone, Safari and Firefox, the real storage and database of Neon.
-- Sending a Reel to a chat: 011.
+
+## The joined code (4bd744f, quoted from the common run of 28 December 2026)
+- [x] the server: 1212 of 1212, without `files.test.ts`, which needs the keys of the real storage
+- [x] unit tests of the site: 196 of 196
+- [x] the browser: 1271 of 1277; the 6 that failed passed when repeated. All 49 tests with an id of 012 are green. One `[012-AC4]` and one `[012-AC6] [012-AC4]` failed first, the Wi-Fi had gone, and passed when repeated.
+
+## Changed since by other features
+- AC2, AC29: a horizontal video is taken too (CR-022).
+- AC6: a circle stands where the percents were, a screen reader still hears them (036).
+- AC15, AC20: the buttons and the comments stand beside the video from 768 and 1024 px (038).
+
+## Open
+- `spec.md` and `plan.md` still say `draft`. The log of the spec has an approval by Habiba on 25 December. The user decides.
