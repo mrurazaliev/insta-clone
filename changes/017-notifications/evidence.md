@@ -18,7 +18,7 @@ change: "017"
 | 017-AC8 | ✅ | tests `[017-AC8]`: notifications-new (site) |
 | 017-AC9 | ✅ | tests `[017-AC9]`: notifications-new (site) |
 | 017-AC10 | ✅ | tests `[017-AC10]`: notifications (site) |
-| 017-AC11 | ⚠️ | tests `[017-AC11]`: notifications (server), notifications (site); a Story that has ended is a row, a deleted Story leaves none: 010 erases its likes and comments |
+| 017-AC11 | ⚠️ | tests `[017-AC11]`: notifications (server), notifications (site); a deleted publication and a Story that has ended stay as rows, proven. A deleted Story leaves no row, though the criterion asks for one: deleting erases its likes and comments (010-AC92), and the list is read from them |
 | 017-AC12 | ✅ | tests `[017-AC12]`: notifications (server) |
 | 017-AC14 | ✅ | tests `[017-AC14]`: notifications-panel (site); screenshots `evidence/laptop-panel.png`, `evidence/phone-panel.png` |
 | 017-AC13 | ✅ | tests `[017-AC13]`: notifications-look (site) |
@@ -59,3 +59,14 @@ The tests were written before the code they check (server) or together with it (
 ## Decided while building
 - A row about a Story opens the viewer above the list, not its page: «Back» on the page of a Story leads to Home (010-AC56).
 - The badge of the menu is one component, `shared/layout/nav-count.tsx`, for messages and notifications.
+
+## The joined code (4bd744f, quoted from the common run of 28 December 2026)
+- [x] the server: 1212 of 1212, without `files.test.ts`, which needs the keys of the real storage
+- [x] unit tests of the site: 196 of 196
+- [x] the browser: 1271 of 1277; the 6 that failed passed when repeated. All 26 tests with an id of 017 are green.
+
+Looked at again on 28 December: `eraseStory` still erases views, likes and comments, so 017-AC11 stays as it is for a deleted Story. «Known limits» of the approved spec say the same as the code, the criterion says otherwise. The user decides which one stands.
+
+## Changed since by other features
+- A red dot stands in the menu, the number is heard by screen readers only (033).
+- Missed calls, message requests and mentions in Stories are in the list too, and there are groups and filters (028, 031, 034).
