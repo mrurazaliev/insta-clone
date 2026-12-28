@@ -33,6 +33,7 @@ change: "028"
 - [x] browser with `f181324`, on the joined code `8ccd033`: all of `calls` and `chat-voice`
 - [ ] Edge with `f181324`: 29 of 31; two tests of 028-AC14 failed one after the other while the computer was busy, and repeated alone they passed 18 of 18
 - [x] by the user's own hand, 27 December 2026, passed on by the lead: calls with a voice and with video work; the devices and networks were not named
+- [x] the whole run of the lead on the joined code `4bd744f`: all browser tests of this feature passed, and server 1212 of 1212; the code has not changed since
 - [ ] a call between two real networks, by the author and another person on the published site
 - [ ] Firefox, Safari; review by the reviewers of `aw`
 
