@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: S
 branch: work/2026-12-26-026-profile-look
 created: 2026-12-26
