@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: M
 branch: work/2026-12-27-042-camera
 created: 2026-12-27
