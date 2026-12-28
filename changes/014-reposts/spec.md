@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: M
 branch: work/2026-12-25-014-reposts
 created: 2026-12-25

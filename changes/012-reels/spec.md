@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: L
 branch: work/2026-12-25-012-reels
 created: 2026-12-25

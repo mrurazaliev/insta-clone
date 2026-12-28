@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "014"
 spec: changes/014-reposts/spec.md
 created: 2026-12-25
