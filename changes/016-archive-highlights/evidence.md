@@ -35,8 +35,8 @@ change: "016"
 | 016-AC18 | ✅ | tests `[016-AC18]`: server `backend/test/highlights.test.ts` |
 | 016-AC19 | ✅ | tests `[016-AC19]`: server `backend/test/highlights.test.ts` |
 | 016-AC32 | ✅ | tests `[016-AC32]`: server `backend/test/highlights.test.ts` |
-| 016-AC33 | ✅ | tests `[016-AC33]`: server `backend/test/highlights.test.ts`, server `backend/test/storyComments.test.ts` |
-| 016-AC34 | ✅ | tests `[016-AC34]`: server `backend/test/highlights.test.ts`, server `backend/test/storyViews.test.ts` |
+| 016-AC33 | ⚠️ | the server keeps them and refuses new ones: tests `[016-AC33]`, server `backend/test/highlights.test.ts`, server `backend/test/storyComments.test.ts`. On the site the comments of a Story in Highlights are shown to nobody (`highlight-viewer.tsx`) |
+| 016-AC34 | ⚠️ | the server gives them: tests `[016-AC34]`, server `backend/test/highlights.test.ts`, server `backend/test/storyViews.test.ts`. On the site the author sees the list with likes in Highlights, without a browser test; in the archive only the number of viewers (`story-view.tsx`) |
 | 016-AC35 | ✅ | tests `[016-AC35]`: server `backend/test/highlights.test.ts` |
 | 016-AC36 | ✅ | tests `[016-AC36]`: server `backend/test/highlights.test.ts` |
 | 016-AC37 | ✅ | tests `[016-AC37]`: server `backend/test/highlights.test.ts` |
@@ -58,7 +58,10 @@ change: "016"
 - [x] unit tests of the site: 195 of 195
 - [x] browser tests `archive` and `highlights`, each three times: 46 of 51. The five failures were two tests: one looked for the answer before the question had closed, the other pressed the button of the row above. Both repaired, three repeats of the repaired tests passed
 
+- [x] 28 December, the whole run on 4bd744f: server 1212 of 1212 without `files.test.ts`, unit 196 of 196; `archive` and `highlights` passed in the browser
+
 ## Not done
+- on the site: the saved comments of a Story in Highlights, and the likes of an archived Story (`[016-AC33]`, `[016-AC34]`)
 - pictures of the screens
 - `backend/test/files.test.ts`, which writes to the real storage
 - the four review lenses: the lead has read the code
