@@ -26,4 +26,4 @@ Leaving for another page while the window is open has no test of its own: the wi
 - [x] browser: 109 of 110 with Instants, chats, notes, sharing and other windows with «Back»; the one was the focus of «Take», repaired; then camera, chat-look, chat-send, chat-window 33 of 33
 - [x] the server and the database did not change
 - [ ] by hand on a real phone and with a real web camera
-- [ ] the whole run on the joined code: by the lead
+- [x] the whole run of the lead on the joined code `4bd744f`: all browser tests of this feature passed, and unit 196 of 196; the code has not changed since
