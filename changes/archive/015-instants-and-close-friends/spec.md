@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: M
 branch: work/2026-12-26-015-instants
 created: 2026-12-26
