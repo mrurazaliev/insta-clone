@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: L
 branch: work/2026-12-27-035-profile-and-settings
 created: 2026-12-27
