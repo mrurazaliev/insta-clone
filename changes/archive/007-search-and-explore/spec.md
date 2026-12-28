@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: M
 branch: work/2026-12-25-007-search-and-explore
 created: 2026-12-25
