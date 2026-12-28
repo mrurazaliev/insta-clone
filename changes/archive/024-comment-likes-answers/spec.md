@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: M
 branch: work/2026-12-26-023-comments-look
 created: 2026-12-26
