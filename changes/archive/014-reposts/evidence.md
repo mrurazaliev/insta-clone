@@ -1,5 +1,5 @@
 ---
-status: review
+status: done
 change: "014"
 ---
 
@@ -69,4 +69,4 @@ The server tests and those of the button and the tab were seen to fail before th
 - «Must NOT» says no notifications: the author gets one since 017.
 
 ## Open
-- `spec.md` and `plan.md` still say `draft`. The log of the spec has an approval by Habiba on 25 December. The user decides.
+- Nothing: the author confirmed the approval of the spec and the plan on 28 December («Утверждаю»). Habiba had approved both on 25 December, a merge had lost the status.
