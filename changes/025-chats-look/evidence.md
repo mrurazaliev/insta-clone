@@ -1,21 +1,35 @@
+---
+status: review
+change: "025"
+---
+
 # 025 — Evidence
 
-2026-12-26, branch `work/2026-12-25-009-chats`. Browser tests: Playwright on the production build with the real server, database and the storage of the tests. The whole browser run of the project was not repeated.
+Every row names the files that have tests with the ID of the row. "Browser" is `web/e2e`: Playwright on the production build with the real server, database and the storage of the tests. "Server" is `backend/test`, "unit" is `web/test`.
 
-| AC | Test | Result |
+All of them passed in the whole run of the lead on the joined code `4bd744f`: server 1212 of 1212 (without `files.test.ts`), unit 196 of 196, browser 1271 of 1277. None of the six that failed there belongs to this feature. Since then the code has not changed.
+
+## Evidence
+| AC | Status | Evidence |
 |---|---|---|
-| 025-AC1, 025-AC2 | `chat-columns.spec.ts` `[025-AC1] [025-AC2]` | passed |
-| 025-AC3 | `chat-columns.spec.ts` `[025-AC3]` | passed |
-| 025-AC4 | `chat-columns.spec.ts` `[025-AC4]` | passed |
-| 025-AC5 | `chat-columns.spec.ts` `[025-AC5]`: with a text; a photo is held by the same question, `chat-photo.spec.ts` | passed |
-| 025-AC6 | `chat-columns.spec.ts` `[025-AC6]` | passed |
-| 025-AC7 | `chatList.test.ts`, `readChat.test.ts`, `chat-look.spec.ts` `[025-AC7]` | passed |
-| 025-AC8 | `chat-look.spec.ts` `[025-AC8]` | passed |
-| 025-AC9 | `chat-columns.spec.ts` `[025-AC9]` | passed |
-| 025-AC10, 025-AC11, 025-AC12 | `chat-enter.spec.ts` `[025-AC10]`, `[025-AC11] [025-AC12]` | passed |
-| 025-AC13 | `chat-look.spec.ts` `[025-AC13]` | passed |
-| 025-AC14 | `chat-look.spec.ts` `[025-AC14]`: 360–1920 px, two languages, two themes, contrast, the keyboard | passed |
+| 025-AC1 | ✅ | browser `chat-columns.spec.ts` |
+| 025-AC2 | ✅ | browser `chat-columns.spec.ts` |
+| 025-AC3 | ✅ | browser `chat-columns.spec.ts`. With the texts of today (034) |
+| 025-AC4 | ✅ | browser `chat-columns.spec.ts` |
+| 025-AC5 | ✅ | browser `chat-columns.spec.ts`. With a text; a photo is held by the same question, `chat-photo.spec.ts` `[009-AC21]` |
+| 025-AC6 | ✅ | browser `chat-columns.spec.ts` |
+| 025-AC7 | ✅ | browser `chat-look.spec.ts`; server `chatList.test.ts`, `readChat.test.ts` |
+| 025-AC8 | ✅ | browser `chat-look.spec.ts` |
+| 025-AC9 | ✅ | browser `chat-columns.spec.ts` |
+| 025-AC10 | ✅ | browser `chat-enter.spec.ts` |
+| 025-AC11 | ✅ | browser `chat-enter.spec.ts` |
+| 025-AC12 | ✅ | browser `chat-enter.spec.ts` |
+| 025-AC13 | ✅ | browser `chat-look.spec.ts`. 034 has added the button of emoji, 042 the camera |
+| 025-AC14 | ✅ | browser `chat-look.spec.ts` |
 
-Runs: server `readChat` 27, `chatList` 7, `chatNews` 3 passed. Browser: 159 of 161 passed (all chats, the menu, the sections, the widths, offline), the two that failed were corrected and passed with the last run, 44 of 44. Unit tests 157, lint and build clean.
+## Checks
+- [x] the whole run on the joined code, see above
+- [x] 26 December 2026, with one's own eyes: pictures at 360, 1280 and 1920 px, dark and light, beside the author's pictures of Instagram: two columns, the search, the avatars, the header, the beginning of a chat and the field match
+- [ ] a real screen reader, Firefox and Safari
 
-With one's own eyes: pictures at 360, 1280 and 1920 px, dark and light, beside the author's pictures of Instagram: two columns, the search, the avatars, the header, the beginning of a chat and the field match. Not there on purpose: notes, requests, calls, the blue mark, the button of emoji in the field.
+Not there on purpose at that time: notes, requests, calls and the button of emoji. They came later with 037, 031, 028 and 034.
