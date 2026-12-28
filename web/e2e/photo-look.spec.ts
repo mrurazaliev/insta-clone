@@ -113,6 +113,8 @@ test('[018-AC19] a published post has no filters to change', async ({ page }) =>
   await toCaptionFromLooks(page);
   await inWindow(page, 'Share').click();
   await expect(createWindow(page)).toHaveCount(0);
+  // for a moment the page below is still there, with the menus of its Reels
+  await expect(page).toHaveURL('/');
   await chooseItem(page, 'Edit');
   await expect(editWindow(page).getByRole('textbox', { name: 'Caption' })).toBeVisible();
   await expect(editWindow(page).getByRole('slider')).toHaveCount(0);
