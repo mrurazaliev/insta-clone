@@ -1,5 +1,5 @@
 ---
-status: review
+status: done
 change: "016"
 ---
 
@@ -65,9 +65,11 @@ change: "016"
 - [x] pictures at 360 px, archive and Highlights, light and dark: `evidence/`
 
 ## Not done
-- after this change neither the whole server run nor the whole browser run was repeated
 - `backend/test/files.test.ts`, which writes to the real storage
 - the four review lenses: the lead has read the code
 
 ## Unsure about
 - a real phone and other browsers than Chromium
+
+## The joined code (f5e34f0, 29 December 2026, run by the lead)
+Server 1216 of 1216 without `files.test.ts`, unit 196 of 196, browser 1285 of 1285 in Chromium; types and lint clean.

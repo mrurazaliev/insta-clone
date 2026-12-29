@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: L
 branch: work/2026-12-26-016-archive-highlights
 created: 2026-12-26
