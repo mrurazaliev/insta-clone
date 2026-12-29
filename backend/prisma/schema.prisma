@@ -190,7 +190,9 @@ model Story {
   requestId String // one sending makes one Story (ADR-0013)
   color     String? // behind the picture, '#rrggbb'; empty when deleted
   createdAt DateTime       @default(now()) // shown for 24 hours, then kept for the archive
-  deletedAt DateTime? // erased for good, the row stays only for the limit
+  // erased for good; the row stays for the limit, and its likes and comments without text for the notifications (044):
+  // whoever else reads those must leave out the deleted
+  deletedAt DateTime?
   // shown in place of a file; its picture is never copied, so it disappears with the post (011)
   postId    String?
   post      Post?          @relation(fields: [postId], references: [id], onDelete: SetNull)

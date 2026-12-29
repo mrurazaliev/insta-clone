@@ -321,7 +321,8 @@ export async function readStoryForChat(viewerId: string, id: string) {
 }
 
 // Everything is erased for good, for a Story that has ended too. Only a row without content stays: it counts for
-// the limit, and a repeated sending finds it and does not publish the Story again.
+// the limit, and a repeated sending finds it and does not publish the Story again. Who liked it or commented on it,
+// and when, stays for the notifications of its author (044).
 export async function eraseStory(authorId: string, id: string) {
   const own = isId(id) && (await prisma.story.findFirst({ where: { id, authorId }, select: { files: { select: { fileKey: true } } } }));
   if (!own) {
@@ -334,8 +335,9 @@ export async function eraseStory(authorId: string, id: string) {
     // goes first: it waits for those who are adding something, and nobody can add anything after it (see onStory)
     prisma.story.updateMany({ where: { id, deletedAt: null }, data: { deletedAt: new Date(), color: null, postId: null } }),
     prisma.storyMention.deleteMany({ where: { storyId: id } }),
-    prisma.storyView.deleteMany({ where: { storyId: id } }),
-    prisma.storyComment.deleteMany({ where: { storyId: id } }),
+    prisma.storyView.deleteMany({ where: { storyId: id, likedAt: null } }),
+    prisma.storyComment.deleteMany({ where: { storyId: id, authorId } }),
+    prisma.storyComment.updateMany({ where: { storyId: id }, data: { text: '' } }),
     prisma.storyFile.updateMany({ where: { storyId: id }, data: { storyId: null, ready: false } }),
   ]);
 
