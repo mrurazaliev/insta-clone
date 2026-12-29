@@ -13,6 +13,8 @@ export async function startStorage(port = 0) {
     refused: 0,
     // what a test wants to happen while a file is being deleted
     beforeDelete: async () => {},
+    // what the browser tests ask for past the site (e2eServer.ts)
+    onPost: undefined as ((key: string) => PromiseLike<unknown>) | undefined,
   };
 
   const server = createServer(async (req, res) => {
@@ -29,6 +31,10 @@ export async function startStorage(port = 0) {
       const { 'content-type': type = '', 'cache-control': cacheControl = '' } = req.headers;
       files.set(key, { body: Buffer.concat(parts), type, cacheControl });
       return res.end();
+    }
+    if (req.method === 'POST') {
+      await storage.onPost?.(key);
+      return res.writeHead(204).end();
     }
     if (req.method === 'DELETE') {
       await storage.beforeDelete();

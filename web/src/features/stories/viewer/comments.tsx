@@ -13,15 +13,17 @@ import { DeleteComment } from './delete-comment';
 import { Panel, PanelList, type PanelHandle } from './panel';
 
 type Props = {
-  ref: React.Ref<PanelHandle>;
-  story: Story;
+  ref?: React.Ref<PanelHandle>;
+  story: Pick<Story, 'id' | 'comments'>;
+  // in the archive and in Highlights: nothing is added or deleted (016-AC33)
+  readOnly?: boolean;
   // the list knows a newer number than the Story
-  onCount: (comments: number) => void;
+  onCount?: (comments: number) => void;
   onClose: () => void;
 };
 
 // The comments of the open Story, the newest first, and the field for a new one.
-export function Comments({ ref, story, onCount, onClose }: Props) {
+export function Comments({ ref, story, readOnly, onCount, onClose }: Props) {
   const t = useT();
   const dispatch = useAppDispatch();
   const request = useGetCommentsInfiniteQuery(story.id);
@@ -34,7 +36,7 @@ export function Comments({ ref, story, onCount, onClose }: Props) {
   // the comment that the person is asked about
   const [chosenId, setChosenId] = useState<string>();
 
-  const tellCount = useEffectEvent(onCount);
+  const tellCount = useEffectEvent((known: number) => onCount?.(known));
   useEffect(() => {
     if (count !== undefined) tellCount(count);
   }, [count]);
@@ -51,10 +53,12 @@ export function Comments({ ref, story, onCount, onClose }: Props) {
     <Panel title={t('comment.count', { n: count ?? story.comments })} onClose={() => tryClose() && onClose()}>
       <div ref={list} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
         <PanelList request={request} items={comments} empty={t('comment.none')}>
-          {(comment) => <CommentItem key={comment.id} comment={comment} onDelete={() => setChosenId(comment.id)} />}
+          {(comment) => <CommentItem key={comment.id} comment={comment} onDelete={readOnly ? undefined : () => setChosenId(comment.id)} />}
         </PanelList>
       </div>
-      <CommentForm ref={form} storyId={story.id} onSent={(comment) => dispatch(showNewComment(story.id, comment))} onDiscard={onClose} />
+      {!readOnly && (
+        <CommentForm ref={form} storyId={story.id} onSent={(comment) => dispatch(showNewComment(story.id, comment))} onDiscard={onClose} />
+      )}
       {chosenId && (
         <DeleteComment
           ref={question}
@@ -73,7 +77,7 @@ export function Comments({ ref, story, onCount, onClose }: Props) {
   );
 }
 
-function CommentItem({ comment: { author, authorAvatar, text, createdAt, mayDelete }, onDelete }: { comment: Comment; onDelete: () => void }) {
+function CommentItem({ comment: { author, authorAvatar, text, createdAt, mayDelete }, onDelete }: { comment: Comment; onDelete?: () => void }) {
   const t = useT();
   const [locale] = useLocale();
   const [now] = useState(() => new Date());
@@ -91,7 +95,7 @@ function CommentItem({ comment: { author, authorAvatar, text, createdAt, mayDele
         </div>
         <p className="wrap-anywhere whitespace-pre-wrap">{text}</p>
       </div>
-      {mayDelete && (
+      {mayDelete && onDelete && (
         <Button variant="ghost" size="icon" aria-label={t('comment.delete')} title={t('comment.delete')} onClick={onDelete} className="shrink-0">
           <Trash2 aria-hidden className="size-4" />
         </Button>
