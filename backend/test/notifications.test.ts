@@ -148,6 +148,32 @@ describe('the list', () => {
   });
 });
 
+it('[017-AC11] [044-AC1] [044-AC2] a deleted Story leaves its rows where they were, without a photo and a text, and the number as it was', async () => {
+  const post = await savedPost(anna.id);
+  const story = await savedStory(anna.id);
+  await watch(story.id, vera.id);
+  await watch(story.id, boris.id, { likedAt: hoursAgo(3) });
+  await saveComment(vera, post.id, 'Nice', undefined, hoursAgo(2));
+  await saveStoryComment(boris, story.id, 'Wow', hoursAgo(1));
+  // the like was seen, the two comments are new
+  await anna.put('/api/notifications/seen', { to: hoursAgo(2.5) });
+  const before = await ask(anna);
+  expect([before.notifications.map(({ kind }) => kind), await number(anna)]).toEqual([['storyComment', 'postComment', 'storyLike'], 2]);
+
+  expect((await anna.delete(`/api/stories/${story.id}`)).status).toBe(204);
+
+  const gone = { photo: null, text: null, postId: null, available: false };
+  const expected = before.notifications.map((row) => (row.kind === 'postComment' ? { ...row, photo: expect.any(String) } : { ...row, ...gone }));
+  const after = await ask(anna);
+  expect(after).toEqual({ ...before, notifications: expected });
+  expect(JSON.stringify(after)).not.toContain(story.id);
+  expect(await number(anna)).toBe(2);
+  const comments = (await anna.get('/api/notifications?filter=comments')).body.notifications;
+  expect(comments).toEqual(expected.slice(0, 2));
+  // nobody else hears of it
+  expect(await kinds(boris)).toEqual([]);
+});
+
 it('[017-AC11] what a private account has closed is not shown: neither the photo nor the answer there', async () => {
   const post = await savedPost(vera.id);
   const { id: followId } = await prisma.follow.create({ data: { followerId: anna.id, followedId: vera.id } });
