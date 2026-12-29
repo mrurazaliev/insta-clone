@@ -1,5 +1,5 @@
 ---
-status: review
+status: done
 change: "017"
 ---
 
@@ -69,3 +69,6 @@ The tests were written before the code they check (server) or together with it (
 ## Changed since by other features
 - A red dot stands in the menu, the number is heard by screen readers only (033).
 - Missed calls, message requests and mentions in Stories are in the list too, and there are groups and filters (028, 031, 034).
+
+## The joined code (f5e34f0, 29 December 2026, run by the lead)
+Server 1216 of 1216 without `files.test.ts`, unit 196 of 196, browser 1285 of 1285 in Chromium; types and lint clean.
