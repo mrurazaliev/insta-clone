@@ -42,8 +42,8 @@ created: 2026-12-29
 
 ## Задачи
 
-- [ ] T1 — Удаление оставляет, кто и когда, и ничего больше · AC: 044-AC1, 044-AC2, 044-AC3, 044-AC4 · файлы: `story.service.ts`, `schema.prisma`, `deleteStory.test.ts`, `notifications.test.ts`
-- [ ] T2 — Строка на сайте и описания · AC: 044-AC1 · файлы: `notifications.spec.ts`, `specs/notifications.md`, `specs/stories.md`
+- [x] T1 — Удаление оставляет, кто и когда, и ничего больше · AC: 044-AC1, 044-AC2, 044-AC3, 044-AC4 · файлы: `story.service.ts`, `schema.prisma`, `deleteStory.test.ts`, `notifications.test.ts`
+- [x] T2 — Строка на сайте и описания · AC: 044-AC1 · файлы: `notifications.spec.ts`, `specs/notifications.md`, `specs/stories.md`
 
 ## Coverage matrix
 
