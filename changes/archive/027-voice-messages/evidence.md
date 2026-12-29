@@ -1,5 +1,5 @@
 ---
-status: review
+status: done
 change: "027"
 ---
 
@@ -40,3 +40,6 @@ change: "027"
 - [ ] review by the reviewers of `aw`
 
 Node 24.15 stops by itself on this computer (code 3221226505) and takes the site with it, so the last runs used Node 24.24.
+
+## Closed with a gap
+027-AC18 stays ⚠️: Firefox and Safari were not checked. The user accepted this on 29 December 2026, asked whether to close the feature with this note: «Да, закрыть».
