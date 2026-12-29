@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "044"
 spec: changes/044-story-notifications/spec.md
 created: 2026-12-29
@@ -61,3 +61,4 @@ created: 2026-12-29
 ## Log
 
 - 2026-12-29 — черновик. Код не написан, тесты не запускались.
+- 2026-12-29 — утверждён автором в чате: «Утверждаю 044».
