@@ -74,6 +74,27 @@ test('[017-AC11] a deleted publication is unavailable and leads nowhere', async 
   await expect(rows(page).locator('img')).toHaveCount(0);
 });
 
+test('[017-AC11] [044-AC1] a deleted Story stays in the list, unavailable and without the comment', async ({ page, playwright }) => {
+  const anna = await otherPerson(playwright);
+  const story = await publishStory(page.request);
+  await put(anna.request, `stories/${story.id}/view`);
+  await put(anna.request, `stories/${story.id}/like`);
+  await commentStory(anna.request, story.id, 'What a Story');
+  expect((await page.request.delete(`${webUrl}/api/stories/${story.id}`)).ok()).toBe(true);
+
+  await page.goto('/notifications');
+  await expect(rows(page)).toHaveCount(2);
+  for (const [index, text] of ['commented on your Story:', 'liked your Story'].entries()) {
+    const row = rows(page).nth(index);
+    await expect(row).toContainText(text);
+    await expect(row.getByText('Story unavailable', { exact: true })).toBeVisible();
+    await expect(row.getByRole('button')).toHaveCount(0);
+    await expect(row.getByRole('link')).toHaveCount(1);
+    await expect(row.locator('img')).toHaveCount(0);
+  }
+  await expect(page.getByText('What a Story')).toHaveCount(0);
+});
+
 test('[017-AC4] [017-AC5] the next parts come while scrolling; one that failed is asked for again', async ({ page }) => {
   const server = await fakeList(page, 45);
   await page.goto('/notifications');

@@ -43,7 +43,8 @@ async function fullStory(changes: Parameters<typeof savedStory>[1] = {}) {
 const inDatabase = (id: string) =>
   prisma.story.findUniqueOrThrow({ where: { id }, include: { files: true, mentions: true, views: true, comments: true } });
 
-// only the number, the author and the date, and what stops a repeated sending
+// only the number, the author and the date, what stops a repeated sending, and for the notifications of the author
+// who liked it or commented on it, and when (044)
 const erased = ({ id, authorId, requestId, createdAt }: Awaited<ReturnType<typeof savedStory>>) => ({
   id,
   authorId,
@@ -54,8 +55,8 @@ const erased = ({ id, authorId, requestId, createdAt }: Awaited<ReturnType<typeo
   deletedAt: expect.any(Date),
   files: [],
   mentions: [],
-  views: [],
-  comments: [],
+  views: [{ storyId: id, viewerId: boris.id, createdAt: expect.any(Date), likedAt: expect.any(Date) }],
+  comments: [{ id: expect.any(String), storyId: id, authorId: boris.id, requestId: expect.any(String), text: '', createdAt: expect.any(Date) }],
 });
 
 describe('[010-AC92] a deleted Story is erased for good', () => {
@@ -104,8 +105,49 @@ describe('[010-AC92] a deleted Story is erased for good', () => {
 
     await Promise.all([write(), write(), write(), remove(anna, story.id), write(), write(), boris.put(`/api/stories/${story.id}/like`)]);
 
-    expect(await inDatabase(story.id)).toEqual(erased(story));
+    const left = await inDatabase(story.id);
+    expect(left).toEqual({ ...erased(story), comments: expect.any(Array) });
+    // those that came in time stay without their text (044)
+    expect(new Set(left.comments.map(({ text }) => text))).toEqual(new Set(['']));
   });
+
+  it('[044-AC3] views without a like and what its author wrote there are erased as well', async () => {
+    const [vera, active, ended] = [await newPerson(app), await fullStory(), await fullStory({ createdAt: hoursAgo(25) })];
+    for (const { id } of [active, ended]) {
+      await watch(id, vera.id);
+      await prisma.storyComment.create({ data: { storyId: id, authorId: anna.id, requestId: randomUUID(), text: 'mine' } });
+    }
+
+    expect((await remove(anna, active.id)).status).toBe(204);
+    expect((await anna.delete(`/api/archive/stories/${ended.id}`)).status).toBe(204);
+
+    for (const story of [active, ended]) expect(await inDatabase(story.id)).toEqual(erased(story));
+  });
+});
+
+it('[044-AC4] a deleted Story is «not found» for everybody, its author too', async () => {
+  const story = await fullStory();
+  const { id: comment } = await prisma.storyComment.findFirstOrThrow({ where: { storyId: story.id } });
+  await remove(anna, story.id);
+  const left = await inDatabase(story.id);
+
+  const path = `/api/stories/${story.id}`;
+  for (const person of [anna, boris, await newPerson(app)]) {
+    const answers = [
+      await person.get(`${path}/links`),
+      await person.get(`${path}/viewers`),
+      await person.get(`${path}/comments`),
+      await person.put(`${path}/view`),
+      await person.put(`${path}/like`),
+      await person.delete(`${path}/like`),
+      await person.post(`${path}/comments`, { requestId: randomUUID(), text: 'late' }),
+      await person.delete(`${path}/comments/${comment}`),
+      await person.get(`/api/archive/stories/${story.id}`),
+      await person.get(`/api/stories?author=${anna.username}`),
+    ];
+    expect(answers.map(({ status, body }) => [status, body.code])).toEqual(answers.map(() => [404, 'not_found']));
+  }
+  expect(await inDatabase(story.id)).toEqual(left);
 });
 
 it('[010-AC93] the second time is not an error and changes nothing', async () => {
