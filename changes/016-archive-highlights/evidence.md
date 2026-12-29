@@ -35,8 +35,8 @@ change: "016"
 | 016-AC18 | ✅ | tests `[016-AC18]`: server `backend/test/highlights.test.ts` |
 | 016-AC19 | ✅ | tests `[016-AC19]`: server `backend/test/highlights.test.ts` |
 | 016-AC32 | ✅ | tests `[016-AC32]`: server `backend/test/highlights.test.ts` |
-| 016-AC33 | ⚠️ | the server keeps them and refuses new ones: tests `[016-AC33]`, server `backend/test/highlights.test.ts`, server `backend/test/storyComments.test.ts`. On the site the comments of a Story in Highlights are shown to nobody (`highlight-viewer.tsx`) |
-| 016-AC34 | ⚠️ | the server gives them: tests `[016-AC34]`, server `backend/test/highlights.test.ts`, server `backend/test/storyViews.test.ts`. On the site the author sees the list with likes in Highlights, without a browser test; in the archive only the number of viewers (`story-view.tsx`) |
+| 016-AC33 | ✅ | tests `[016-AC33]`: server `backend/test/highlights.test.ts`, server `backend/test/storyComments.test.ts`, browser `web/e2e/ended-story.spec.ts` |
+| 016-AC34 | ✅ | tests `[016-AC34]`: server `backend/test/highlights.test.ts`, server `backend/test/storyViews.test.ts`, browser `web/e2e/ended-story.spec.ts` |
 | 016-AC35 | ✅ | tests `[016-AC35]`: server `backend/test/highlights.test.ts` |
 | 016-AC36 | ✅ | tests `[016-AC36]`: server `backend/test/highlights.test.ts` |
 | 016-AC37 | ✅ | tests `[016-AC37]`: server `backend/test/highlights.test.ts` |
@@ -59,10 +59,13 @@ change: "016"
 - [x] browser tests `archive` and `highlights`, each three times: 46 of 51. The five failures were two tests: one looked for the answer before the question had closed, the other pressed the button of the row above. Both repaired, three repeats of the repaired tests passed
 
 - [x] 28 December, the whole run on 4bd744f: server 1212 of 1212 without `files.test.ts`, unit 196 of 196; `archive` and `highlights` passed in the browser
+- [x] 29 December, `ended-story.spec.ts` before the views were changed: 0 of 7, as it should be. On ca18e07 twice: 14 of 14
+- [x] 29 December, the neighbouring browser files `highlights`, `archive`, `story-comments`, `story-likes`, `story-keyboard`, `viewer`, `viewer-once`, `chat-story`: 6 failed while the Wi-Fi of the computer was gone for 16 seconds (the log of Windows says so). The three files they stand in were run again whole: 58 of 58
+- [x] 29 December, server tests of the archive, its files and voice messages: 28 of 28; typecheck of both packages, lint of the server and of the changed folders of the site
+- [x] pictures at 360 px, archive and Highlights, light and dark: `evidence/`
 
 ## Not done
-- on the site: the saved comments of a Story in Highlights, and the likes of an archived Story (`[016-AC33]`, `[016-AC34]`)
-- pictures of the screens
+- after this change neither the whole server run nor the whole browser run was repeated
 - `backend/test/files.test.ts`, which writes to the real storage
 - the four review lenses: the lead has read the code
 

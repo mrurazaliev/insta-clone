@@ -8,9 +8,9 @@ import { useGetViewersInfiniteQuery, type Story } from '../api';
 import { Panel, PanelList } from './panel';
 
 type Props = {
-  story: Story;
+  story: Pick<Story, 'id' | 'views'>;
   // the list knows a newer number than the Story
-  onCount: (views: number) => void;
+  onCount?: (views: number) => void;
   onClose: () => void;
 };
 
@@ -22,7 +22,7 @@ export function ViewersList({ story, onCount, onClose }: Props) {
   const viewers = useMemo(() => data?.pages.flatMap((part) => part.viewers) ?? [], [data]);
   const { views, likes } = data?.pages.at(-1) ?? {};
 
-  const tellCount = useEffectEvent(onCount);
+  const tellCount = useEffectEvent((count: number) => onCount?.(count));
   useEffect(() => {
     if (views !== undefined) tellCount(views);
   }, [views]);

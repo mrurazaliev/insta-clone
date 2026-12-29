@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { PostInStory, PostPlace } from '@/features/stories/post-in-story';
 import { StoryFrame, StoryPicture } from '@/features/stories/story-frame';
 import { Bars } from '@/features/stories/viewer/bars';
+import { Comments } from '@/features/stories/viewer/comments';
 import { ViewersList } from '@/features/stories/viewer/viewers-list';
-import type { Story } from '@/features/stories/api';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -27,22 +27,10 @@ type Props = {
   onClose: () => void;
 };
 
-const asStory = (story: HighlightStory): Story => ({
-  id: story.id,
-  kind: story.kind,
-  color: story.color ?? '#000000',
-  createdAt: story.createdAt,
-  picture: story.picture,
-  mentions: [],
-  liked: false,
-  comments: story.comments,
-  views: story.views,
-});
-
 export function HighlightViewer({ id, stories, start, mine, author, onClose }: Props) {
   const t = useT();
   const [open, setOpen] = useState(start);
-  const [viewers, setViewers] = useState(false);
+  const [panel, setPanel] = useState<'viewers' | 'comments'>();
   const video = useRef<HTMLVideoElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(0);
@@ -66,7 +54,6 @@ export function HighlightViewer({ id, stories, start, mine, author, onClose }: P
     const next = open + step;
     if (next < 0) return;
     if (next >= stories.length) return onClose();
-    setViewers(false);
     setReady(0);
     setOpen(next);
   };
@@ -108,7 +95,7 @@ export function HighlightViewer({ id, stories, start, mine, author, onClose }: P
                   total={stories.length}
                   open={open}
                   turn={`${story.id}-${ready}`}
-                  running={!viewers}
+                  running={!panel}
                   kind={story.kind}
                   video={video.current ?? undefined}
                   onEnd={() => go(1)}
@@ -139,7 +126,7 @@ export function HighlightViewer({ id, stories, start, mine, author, onClose }: P
                   <StoryPicture src={links.file} alt={t('story.photo', { username: author })} />
                 )}
               </StoryFrame>
-              <div className="mt-3 flex items-center gap-2">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 [&_button]:h-11 md:[&_button]:h-9">
                 <button type="button" aria-label={t('story.previous')} onClick={() => go(-1)} className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }))}>
                   <ChevronLeft aria-hidden className="size-5" />
                 </button>
@@ -147,10 +134,13 @@ export function HighlightViewer({ id, stories, start, mine, author, onClose }: P
                   <ChevronRight aria-hidden className="size-5" />
                 </button>
                 {mine && (
-                  <Button variant="ghost" onClick={() => setViewers(true)}>
+                  <Button variant="ghost" onClick={() => setPanel('viewers')}>
                     {t('story.seen', { n: story.views })}
                   </Button>
                 )}
+                <Button variant="ghost" onClick={() => setPanel('comments')}>
+                  {t('comment.count', { n: story.comments })}
+                </Button>
                 {mine && (
                   <Button onClick={() => void takeOut()} disabled={state !== 'idle'}>
                     {t('highlights.remove')}
@@ -158,11 +148,13 @@ export function HighlightViewer({ id, stories, start, mine, author, onClose }: P
                 )}
               </div>
               <ChangeError error={error} failed="highlights.failed" gone="highlights.unavailable" />
-              {viewers && mine && <ViewersList story={asStory(story)} onCount={() => undefined} onClose={() => setViewers(false)} />}
             </>
           )}
         </LoadState>
       </div>
+      {/* beside the Story and not in it, so that the arrow keys do not turn it over */}
+      {panel === 'viewers' && <ViewersList story={story} onClose={() => setPanel(undefined)} />}
+      {panel === 'comments' && <Comments story={story} readOnly onClose={() => setPanel(undefined)} />}
     </Dialog>
   );
 }

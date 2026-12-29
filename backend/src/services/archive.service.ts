@@ -142,8 +142,9 @@ export async function erasePublication(ownerId: string, id: string, kind: 'photo
   if (!own) throw new ApiError('not_found');
 
   await prisma.$transaction([
-    prisma.photo.deleteMany({ where: { postId: id } }),
-    prisma.reelFile.deleteMany({ where: { postId: id } }),
+    // the rows stay for the hourly cleaning: it takes the files that the storage does not delete now
+    prisma.photo.updateMany({ where: { postId: id }, data: { postId: null, position: null, ready: false } }),
+    prisma.reelFile.updateMany({ where: { postId: id }, data: { postId: null, ready: false } }),
     prisma.post.delete({ where: { id } }),
   ]);
 

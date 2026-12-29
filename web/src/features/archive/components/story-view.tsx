@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { Comments } from '@/features/stories/viewer/comments';
+import { ViewersList } from '@/features/stories/viewer/viewers-list';
 import { errorData } from '@/shared/api/api-error';
 import { useChange } from '@/shared/api/use-change';
 import { useT } from '@/shared/lib/i18n/use-t';
@@ -17,6 +19,7 @@ export function StoryView({ id, onClose }: { id: string; onClose: () => void }) 
   const request = useGetArchiveStoryQuery(id);
   const [erase] = useEraseArchiveStoryMutation();
   const { run, state } = useChange();
+  const [panel, setPanel] = useState<'viewers' | 'comments'>();
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<unknown>();
   const gone = errorData(request.error).code === 'not_found';
@@ -47,10 +50,17 @@ export function StoryView({ id, onClose }: { id: string; onClose: () => void }) 
                   <img src={story.links.file} alt={t('archive.story')} className="size-full object-contain" />
                 )}
               </div>
-              <p className="mt-3 text-sm">{t('story.seen', { n: story.views })}</p>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap justify-center gap-2 [&_button]:h-11 md:[&_button]:h-9">
+                <Button variant="ghost" onClick={() => setPanel('viewers')}>
+                  {t('story.seen', { n: story.views })}
+                </Button>
+                <Button variant="ghost" onClick={() => setPanel('comments')}>
+                  {t('comment.count', { n: story.comments })}
+                </Button>
                 <Button onClick={() => setAsking(true)}>{t('archive.erase')}</Button>
               </div>
+              {panel === 'viewers' && <ViewersList story={story} onClose={() => setPanel(undefined)} />}
+              {panel === 'comments' && <Comments story={story} readOnly onClose={() => setPanel(undefined)} />}
               {asking && (
                 <Confirm
                   question={t('archive.eraseQuestion')}

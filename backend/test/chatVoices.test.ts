@@ -107,7 +107,10 @@ describe('the file of a voice message', () => {
       damaged: webm.subarray(0, 100),
       'too heavy': Buffer.concat([webm, Buffer.alloc(10 * 1024 * 1024 - webm.length + 1)]),
     };
-    for (const [name, body] of Object.entries(wrong)) expect((await upload(body)).status, name).toBe(422);
+    for (const [name, body] of Object.entries(wrong)) {
+      const refused = await upload(body);
+      expect([refused.status, refused.body.code], name).toEqual([422, 'voice_rejected']);
+    }
     expect([await prisma.chatVoice.count({ where: { ownerId: anna.id } }), storage.files.size]).toEqual([0, 0]);
   });
 

@@ -225,7 +225,8 @@ describe('restore and erase for good', () => {
     expect((await anna.delete(`/api/archive/posts/${post.id}`)).status).toBe(204);
 
     await vi.waitFor(() => expect(storage.files.has(video.fileKey)).toBe(false));
-    expect(await prisma.postVideo.findUnique({ where: { photoId: post.photos[0]!.id } })).toBeNull();
+    // the row belongs to no post, cannot be used again and waits for the cleaning
+    expect(await prisma.photo.findUnique({ where: { id: post.photos[0]!.id } })).toMatchObject({ postId: null, ready: false });
   });
 
   it('[016-AC28] erases an expired Story for good and does not restore it to active', async () => {

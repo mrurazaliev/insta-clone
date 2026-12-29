@@ -18,6 +18,17 @@ export async function publishStory(request: APIRequestContext, { photo = png(90,
   return (await res.json()) as { id: string };
 }
 
+// Makes a Story 25 hours old (backend/test/e2eServer.ts).
+export async function endStory(request: APIRequestContext, id: string) {
+  const res = await request.post(`${filesUrl}/files/${id}`);
+  if (res.status() !== 204) throw new Error(`ending a Story was answered ${res.status()}`);
+}
+
+export async function likeStory(request: APIRequestContext, id: string) {
+  const res = await request.put(`${webUrl}/api/stories/${id}/like`);
+  if (!res.ok()) throw new Error(`a like was answered ${res.status()}`);
+}
+
 // Another person who has published Stories of these colours, from old to new.
 export async function newAuthor(playwright: PlaywrightWorkerArgs['playwright'], colours: Parameters<typeof png>[2] = [[blue]]) {
   const request = await playwright.request.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': visitorAddress() } });
