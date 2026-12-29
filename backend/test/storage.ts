@@ -10,6 +10,7 @@ export async function startStorage(port = 0) {
   const storage = {
     files,
     refuses: false,
+    refused: 0,
     // what a test wants to happen while a file is being deleted
     beforeDelete: async () => {},
   };
@@ -20,6 +21,7 @@ export async function startStorage(port = 0) {
     for await (const part of req) parts.push(part as Buffer);
 
     if (storage.refuses) {
+      storage.refused++;
       const error = `<Error><Code>InvalidAccessKeyId</Code><Message>No such key</Message><AWSAccessKeyId>${accessKey}</AWSAccessKeyId></Error>`;
       return res.writeHead(403, { 'Content-Type': 'application/xml' }).end(error);
     }
