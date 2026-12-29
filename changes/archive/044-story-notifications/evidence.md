@@ -1,5 +1,5 @@
 ---
-status: review
+status: done
 change: "044"
 ---
 
@@ -24,5 +24,7 @@ Red before the code: 6 of 20 in `deleteStory` and `notifications`. `[044-AC4]` w
 - `[010-AC92]` and `[010-AC94]` in `deleteStory.test.ts`: a like and a comment without its text are left, as the new wording says. The other checks are the same.
 
 ## Not proven
-- The whole server run and the whole browser run.
 - The rows of Stories deleted before this change do not come back: their data is erased.
+
+## The joined code (f5e34f0, 29 December 2026, run by the lead)
+Server 1216 of 1216 without `files.test.ts`, unit 196 of 196, browser 1285 of 1285 in Chromium; types and lint clean.

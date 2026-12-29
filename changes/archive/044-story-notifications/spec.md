@@ -1,5 +1,5 @@
 ---
-status: approved
+status: done
 size: S
 branch: work/2026-12-29-044-story-notifications
 created: 2026-12-29
